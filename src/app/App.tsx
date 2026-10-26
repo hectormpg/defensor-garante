@@ -1,17 +1,50 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createFoundationGoldenCase } from '../cases/fixtures/foundation-golden-case';
 import { createSessionId } from '../domain/identifiers';
 import { createSession, transitionSession, type Session } from '../domain/session';
 import { createBrowserSessionStore } from '../persistence/browser-session-store';
 import { createSessionEnvelope } from '../persistence/session-schema';
+import { evaluateSession } from '../engine/evaluate-session';
 
 const fixture = createFoundationGoldenCase();
 const storageKey = 'defensor-garante:foundation-shell-session-id';
+const decisionStorageKey = `${storageKey}:decision`;
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [message, setMessage] = useState('Fixture lista para iniciar.');
   const [selectedValue, setSelectedValue] = useState('ALLOW');
+  const [result, setResult] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const restore = async (): Promise<void> => {
+      try {
+        const sessionId = globalThis.localStorage.getItem(storageKey);
+        if (!sessionId) return;
+        const stored = await createBrowserSessionStore().load(createSessionId(sessionId));
+        if (cancelled || !stored) return;
+        setSession(stored.session);
+        setMessage(`Sesión restaurada. Estado: ${stored.session.attempts.at(-1)?.state}.`);
+        if (stored.session.attempts.at(-1)?.state === 'LOCKED') {
+          const storedValue = globalThis.localStorage.getItem(decisionStorageKey) ?? 'ALLOW';
+          const restoredDecision = Object.freeze({ ...fixture.decisions[0]!, selectedValue: storedValue });
+          const evaluated = evaluateSession({
+            snapshot: fixture.snapshot,
+            session: transitionSession(transitionSession(stored.session, 'VIEW_RESULTS'), 'COMPLETE'),
+            decisions: [restoredDecision],
+            bundle: fixture.bundle,
+            completedAt: '2026-10-22T12:03:00.000Z',
+          });
+          if (!cancelled) setResult(evaluated?.globalScore ?? null);
+        }
+      } catch (error) {
+        if (!cancelled) setMessage(error instanceof Error ? error.message : 'No fue posible restaurar.');
+      }
+    };
+    void restore();
+    return () => { cancelled = true; };
+  }, []);
 
   const start = (): void => {
     let next = createSession(createSessionId('foundation-shell-evaluation'), 'EVALUATION');
@@ -26,6 +59,18 @@ export default function App() {
       let next = transitionSession(session, 'SUBMIT');
       next = transitionSession(next, 'LOCK');
       setSession(next);
+      const selectedDecision = Object.freeze({
+        ...fixture.decisions[0]!,
+        selectedValue,
+      });
+      const evaluated = evaluateSession({
+        snapshot: fixture.snapshot,
+        session: transitionSession(transitionSession(next, 'VIEW_RESULTS'), 'COMPLETE'),
+        decisions: [selectedDecision],
+        bundle: fixture.bundle,
+        completedAt: '2026-10-22T12:03:00.000Z',
+      });
+      setResult(evaluated?.globalScore ?? null);
       setMessage(`Decisión presentada: ${selectedValue}. Quedó bloqueada.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'No fue posible presentar la decisión.');
@@ -38,6 +83,7 @@ export default function App() {
       if (session) {
         await store.save(createSessionEnvelope(session));
         globalThis.localStorage.setItem(storageKey, session.sessionId);
+        globalThis.localStorage.setItem(decisionStorageKey, selectedValue);
       }
       const sessionId = globalThis.localStorage.getItem(storageKey);
       if (!sessionId) {
@@ -66,6 +112,7 @@ export default function App() {
         <p>{fixture.caseDefinition.narrative}</p>
         <p>Estado: {state}</p>
         <p role="status">{message}</p>
+        {result !== null && <p>Resultado: {result}</p>}
         <button type="button" onClick={start} disabled={state !== 'NOT_STARTED'}>
           Iniciar evaluación
         </button>
