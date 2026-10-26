@@ -1,6 +1,7 @@
 import { BASELINE_COMPETENCIES } from '../domain/competencies';
 import type { KnowledgeBundle } from './bundle';
 import { calculateBundleFingerprint } from './bundle';
+import { canUseCriterionInEvaluation } from './criteria';
 
 export interface BundleValidationResult {
   readonly valid: boolean;
@@ -22,6 +23,9 @@ export function validateKnowledgeBundle(bundle: KnowledgeBundle): BundleValidati
   const sourceIds = new Set(bundle.sources.map((source) => source.sourceId));
   const referenceIds = new Set(bundle.legalReferences.map((reference) => reference.referenceId));
   const criterionIds = new Set(bundle.criteria.map((criterion) => criterion.criterionId));
+  const criteriaById = new Map(bundle.criteria.map((criterion) => [criterion.criterionId, criterion]));
+  const referencesById = new Map(bundle.legalReferences.map((reference) => [reference.referenceId, reference]));
+  const sourcesById = new Map(bundle.sources.map((source) => [source.sourceId, source]));
   const competencyIds = new Set(BASELINE_COMPETENCIES.map((competency) => competency.id));
 
   for (const sourceId of duplicateValues(bundle.sources.map((source) => source.sourceId))) {
@@ -43,6 +47,28 @@ export function validateKnowledgeBundle(bundle: KnowledgeBundle): BundleValidati
     }
   }
 
+  for (const criterion of bundle.criteria) {
+    for (const relation of criterion.laterCriterionRelations) {
+      const target = criteriaById.get(relation.criterionId);
+      if (!target) {
+        errors.push(`Criterion ${criterion.criterionId} references missing criterion ${relation.criterionId}`);
+        continue;
+      }
+      if (relation.relation === 'SUPERSEDED_BY' &&
+        (criterion.status !== 'SUPERSEDED_CRITERION' || !canUseCriterionInEvaluation(target))) {
+        errors.push(`Criterion ${criterion.criterionId} has an inconsistent SUPERSEDED_BY relation`);
+      }
+      if (relation.relation === 'SUPERSEDES' &&
+        (!canUseCriterionInEvaluation(criterion) || target.status !== 'SUPERSEDED_CRITERION')) {
+        errors.push(`Criterion ${criterion.criterionId} has an inconsistent SUPERSEDES relation`);
+      }
+      if (relation.relation === 'CONFLICTS_WITH' &&
+        (criterion.status !== 'CONFLICTING_CRITERION' || target.status !== 'CONFLICTING_CRITERION')) {
+        errors.push(`Criterion ${criterion.criterionId} has an inconsistent CONFLICTS_WITH relation to ${target.criterionId}`);
+      }
+    }
+  }
+
   for (const rule of bundle.rules) {
     for (const referenceId of rule.legalReferenceIds) {
       if (!referenceIds.has(referenceId)) {
@@ -57,6 +83,25 @@ export function validateKnowledgeBundle(bundle: KnowledgeBundle): BundleValidati
     for (const competencyId of rule.competencyIds) {
       if (!competencyIds.has(competencyId)) {
         errors.push(`Rule ${rule.ruleId} references missing competency ${competencyId}`);
+      }
+    }
+    if (rule.status === 'APPROVED_FOR_EVALUATION') {
+      for (const referenceId of rule.legalReferenceIds) {
+        const reference = referencesById.get(referenceId);
+        if (!reference) continue;
+        if (reference.status !== 'CURRENT') {
+          errors.push(`Approved rule ${rule.ruleId} cites legal reference ${referenceId} with ineligible status ${reference.status}`);
+        }
+        const source = sourcesById.get(reference.sourceId);
+        if (source && source.status !== 'IN_FORCE') {
+          errors.push(`Approved rule ${rule.ruleId} cites legal source ${source.sourceId} with ineligible status ${source.status}`);
+        }
+      }
+      for (const criterionId of rule.criterionIds) {
+        const criterion = criteriaById.get(criterionId);
+        if (criterion && !canUseCriterionInEvaluation(criterion)) {
+          errors.push(`Approved rule ${rule.ruleId} cites criterion ${criterionId} that is not eligible for evaluation (${criterion.status})`);
+        }
       }
     }
   }

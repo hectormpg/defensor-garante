@@ -3,6 +3,9 @@ import { createSessionId } from '../../src/domain/identifiers';
 import { createSession, transitionSession } from '../../src/domain/session';
 import { createBrowserSessionStore } from '../../src/persistence/browser-session-store';
 import { createSessionEnvelope } from '../../src/persistence/session-schema';
+import { createEvaluationRecord } from '../../src/persistence/evaluation-record';
+import { createFoundationGoldenCase } from '../../src/cases/fixtures/foundation-golden-case';
+import { recordDecisionSubmitted } from '../../src/audit/audit-event';
 
 class MemoryStorage implements Storage {
   private readonly values = new Map<string, string>();
@@ -51,9 +54,18 @@ describe('browser session store', () => {
     session = transitionSession(session, 'START');
     session = transitionSession(session, 'SUBMIT');
     session = transitionSession(session, 'LOCK');
-    await store.save(createSessionEnvelope(session));
+    const fixture = createFoundationGoldenCase();
+    const decision = fixture.decisions[0]!;
+    await store.saveEvaluation(createEvaluationRecord({
+      session,
+      snapshot: fixture.snapshot,
+      bundle: fixture.bundle,
+      decisions: [decision],
+      auditTrail: recordDecisionSubmitted([], session.sessionId, decision, '2026-10-22T12:01:00.000Z'),
+      submittedAt: '2026-10-22T12:01:00.000Z',
+    }));
 
-    const restored = await store.load(session.sessionId);
+    const restored = await store.loadEvaluation(session.sessionId);
 
     expect(restored?.session.attempts.at(-1)?.state).toBe('LOCKED');
     expect(() => transitionSession(restored!.session, 'START')).toThrow();

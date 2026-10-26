@@ -9,6 +9,7 @@ import type { RuleEvaluation } from './rule-evaluator';
 import type { DecisionScoreEffect, ScoreResult } from './scoring';
 import { calculateScore } from './scoring';
 import type { DecisionTrace } from '../audit/trace-decision';
+import { isValidatedKnowledgeBundle, validateAndFreezeKnowledgeBundle } from '../knowledge/validated-bundle';
 
 export interface EvaluateSessionInput {
   readonly snapshot: CaseSnapshot;
@@ -41,8 +42,12 @@ export function evaluateSession(input: EvaluateSessionInput): SessionEvaluation 
     throw new TypeError('completedAt must be a valid date-time');
   }
 
+  const bundle = isValidatedKnowledgeBundle(input.bundle)
+    ? input.bundle
+    : validateAndFreezeKnowledgeBundle(input.bundle);
+
   const decisionEvaluations = input.decisions.map((decision) =>
-    evaluateDecision(input.snapshot, decision, input.bundle, input.session.mode),
+    evaluateDecision(input.snapshot, decision, bundle, input.session.mode),
   );
   const ruleEvaluations = decisionEvaluations.flatMap((result) => result.ruleEvaluations);
   const score = calculateScore(ruleEvaluations);
@@ -57,7 +62,7 @@ export function evaluateSession(input: EvaluateSessionInput): SessionEvaluation 
     ruleEvaluations: Object.freeze(ruleEvaluations),
     scoreEffects: score.decisionEffects,
     scoringVersion: score.version,
-    bundleFingerprint: input.bundle.fingerprint,
+    bundleFingerprint: bundle.fingerprint,
     caseId: input.snapshot.caseId,
     caseVersion: input.snapshot.caseVersion,
     seed: input.snapshot.seed,

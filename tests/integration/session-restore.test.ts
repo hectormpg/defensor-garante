@@ -5,7 +5,7 @@ import { createSessionId } from '../../src/domain/identifiers';
 import { createSession, transitionSession } from '../../src/domain/session';
 import { evaluateSession } from '../../src/engine/evaluate-session';
 import { createBrowserSessionStore } from '../../src/persistence/browser-session-store';
-import { createSessionEnvelope } from '../../src/persistence/session-schema';
+import { createEvaluationRecord } from '../../src/persistence/evaluation-record';
 
 class MemoryStorage implements Storage {
   private readonly values = new Map<string, string>();
@@ -30,10 +30,18 @@ describe('immutable Evaluation restoration', () => {
     session = transitionSession(session, 'SUBMIT');
     session = transitionSession(session, 'LOCK');
     events = recordDecisionSubmitted(events, session.sessionId, decision, '2026-10-22T12:02:01.000Z');
-    await firstStore.save(createSessionEnvelope(session));
+    const record = createEvaluationRecord({
+      session,
+      snapshot: fixture.snapshot,
+      bundle: fixture.bundle,
+      decisions: [decision],
+      auditTrail: events,
+      submittedAt: '2026-10-22T12:02:01.000Z',
+    });
+    await firstStore.saveEvaluation(record);
 
     const restartedStore = createBrowserSessionStore(storage);
-    const restored = await restartedStore.load(session.sessionId);
+    const restored = await restartedStore.loadEvaluation(session.sessionId);
     expect(restored?.session.attempts.at(-1)?.state).toBe('LOCKED');
     expect(() => transitionSession(restored!.session, 'START')).toThrow(/Invalid submission transition/i);
 
@@ -44,17 +52,17 @@ describe('immutable Evaluation restoration', () => {
       'COMPLETE',
     );
     const result = evaluateSession({
-      snapshot: fixture.snapshot,
+      snapshot: restored!.snapshot,
       session: completedSessionFinal,
-      decisions: [decision],
-      bundle: fixture.bundle,
+      decisions: restored!.decisions,
+      bundle: restored!.bundle,
       completedAt: '2026-10-22T12:03:00.000Z',
     });
     const originalResult = evaluateSession({
-      snapshot: fixture.snapshot,
+      snapshot: record.snapshot,
       session: originalCompletedSession,
-      decisions: [decision],
-      bundle: fixture.bundle,
+      decisions: record.decisions,
+      bundle: record.bundle,
       completedAt: '2026-10-22T12:03:00.000Z',
     });
 

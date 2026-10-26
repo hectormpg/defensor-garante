@@ -3,12 +3,12 @@ import { createFoundationGoldenCase } from '../cases/fixtures/foundation-golden-
 import { createSessionId } from '../domain/identifiers';
 import { createSession, transitionSession, type Session } from '../domain/session';
 import { createBrowserSessionStore } from '../persistence/browser-session-store';
-import { createSessionEnvelope } from '../persistence/session-schema';
+import { createEvaluationRecord } from '../persistence/evaluation-record';
 import { evaluateSession } from '../engine/evaluate-session';
+import { recordDecisionSubmitted } from '../audit/audit-event';
 
 const fixture = createFoundationGoldenCase();
 const storageKey = 'defensor-garante:foundation-shell-session-id';
-const decisionStorageKey = `${storageKey}:decision`;
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -22,18 +22,16 @@ export default function App() {
       try {
         const sessionId = globalThis.localStorage.getItem(storageKey);
         if (!sessionId) return;
-        const stored = await createBrowserSessionStore().load(createSessionId(sessionId));
+        const stored = await createBrowserSessionStore().loadEvaluation(createSessionId(sessionId));
         if (cancelled || !stored) return;
         setSession(stored.session);
         setMessage(`Sesión restaurada. Estado: ${stored.session.attempts.at(-1)?.state}.`);
         if (stored.session.attempts.at(-1)?.state === 'LOCKED') {
-          const storedValue = globalThis.localStorage.getItem(decisionStorageKey) ?? 'ALLOW';
-          const restoredDecision = Object.freeze({ ...fixture.decisions[0]!, selectedValue: storedValue });
           const evaluated = evaluateSession({
-            snapshot: fixture.snapshot,
+            snapshot: stored.snapshot,
             session: transitionSession(transitionSession(stored.session, 'VIEW_RESULTS'), 'COMPLETE'),
-            decisions: [restoredDecision],
-            bundle: fixture.bundle,
+            decisions: stored.decisions,
+            bundle: stored.bundle,
             completedAt: '2026-10-22T12:03:00.000Z',
           });
           if (!cancelled) setResult(evaluated?.globalScore ?? null);
@@ -62,6 +60,16 @@ export default function App() {
       const selectedDecision = Object.freeze({
         ...fixture.decisions[0]!,
         selectedValue,
+        submissionState: 'SUBMITTED' as const,
+      });
+      const auditTrail = recordDecisionSubmitted([], next.sessionId, selectedDecision, '2026-10-22T12:03:00.000Z');
+      const record = createEvaluationRecord({
+        session: next,
+        snapshot: fixture.snapshot,
+        bundle: fixture.bundle,
+        decisions: [selectedDecision],
+        auditTrail,
+        submittedAt: '2026-10-22T12:03:00.000Z',
       });
       const evaluated = evaluateSession({
         snapshot: fixture.snapshot,
@@ -71,6 +79,11 @@ export default function App() {
         completedAt: '2026-10-22T12:03:00.000Z',
       });
       setResult(evaluated?.globalScore ?? null);
+      void createBrowserSessionStore().saveEvaluation(record).then(() => {
+        globalThis.localStorage.setItem(storageKey, next.sessionId);
+      }).catch((error: unknown) => {
+        setMessage(error instanceof Error ? error.message : 'No fue posible guardar la evaluación.');
+      });
       setMessage(`Decisión presentada: ${selectedValue}. Quedó bloqueada.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'No fue posible presentar la decisión.');
@@ -80,17 +93,16 @@ export default function App() {
   const saveAndRestore = async (): Promise<void> => {
     try {
       const store = createBrowserSessionStore();
-      if (session) {
-        await store.save(createSessionEnvelope(session));
-        globalThis.localStorage.setItem(storageKey, session.sessionId);
-        globalThis.localStorage.setItem(decisionStorageKey, selectedValue);
+      if (!session || session.attempts.at(-1)?.state !== 'LOCKED') {
+        setMessage('Presenta la decisión antes de guardar y restaurar.');
+        return;
       }
       const sessionId = globalThis.localStorage.getItem(storageKey);
       if (!sessionId) {
         setMessage('Inicia la evaluación antes de guardar y restaurar.');
         return;
       }
-      const restored = await store.load(createSessionId(sessionId));
+      const restored = await store.loadEvaluation(createSessionId(sessionId));
       if (!restored) {
         setMessage('No se encontró una sesión guardada.');
         return;

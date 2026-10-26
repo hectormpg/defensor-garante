@@ -106,4 +106,79 @@ describe('knowledge bundle', () => {
     expect(calculateBundleFingerprint(first)).toBe(calculateBundleFingerprint(second));
     expect(changed.fingerprint).not.toBe(first.fingerprint);
   });
+
+  it('rejects a criterion relation whose target does not exist', () => {
+    const input = makeBundleInput();
+    const criterion = createInterpretiveCriterion({
+      ...input.criteria[0]!,
+      laterCriterionRelations: [{ criterionId: createCriterionId('missing-later'), relation: 'SUPERSEDES' }],
+    });
+    const bundle = createKnowledgeBundle({ ...input, criteria: [criterion] });
+    expect(validateKnowledgeBundle(bundle).errors.join(' ')).toMatch(/missing criterion/i);
+  });
+
+  it.each([
+    'LEGACY_CRITERION_REQUIRES_REVIEW', 'SUPERSEDED_CRITERION', 'CONFLICTING_CRITERION', 'RETIRED_CRITERION',
+  ] as const)('rejects approved rules citing %s', (status) => {
+    const input = makeBundleInput();
+    const criterion = createInterpretiveCriterion({ ...input.criteria[0]!, status });
+    const bundle = createKnowledgeBundle({ ...input, criteria: [criterion] });
+    expect(validateKnowledgeBundle(bundle).valid).toBe(false);
+  });
+
+  it.each(['CURRENT_CRITERION', 'LEGACY_CRITERION_STILL_APPLICABLE'] as const)(
+    'allows approved rules citing %s', (status) => {
+      const input = makeBundleInput();
+      const criterion = createInterpretiveCriterion({ ...input.criteria[0]!, status });
+      const bundle = createKnowledgeBundle({ ...input, criteria: [criterion] });
+      expect(validateKnowledgeBundle(bundle).valid).toBe(true);
+    },
+  );
+
+  it.each([
+    ['source', 'HISTORICAL'], ['source', 'REPEALED'], ['source', 'UNKNOWN'],
+  ] as const)('rejects approved rules whose %s is %s', (kind, status) => {
+    const input = makeBundleInput();
+    const sources = input.sources.map((source) => createLegalSource({ ...source, status }));
+    const references = input.legalReferences.map((reference) => ({ ...reference, status: 'CURRENT' as const }));
+    const bundle = createKnowledgeBundle({ ...input, sources, legalReferences: references });
+    expect(validateKnowledgeBundle(bundle).valid).toBe(false);
+    void kind;
+  });
+
+  it.each(['HISTORICAL', 'REQUIRES_REVIEW', 'SUPERSEDED', 'RETIRED'] as const)(
+    'rejects approved rules citing a %s legal reference', (status) => {
+      const input = makeBundleInput();
+      const references = input.legalReferences.map((reference) => ({ ...reference, status }));
+      const bundle = createKnowledgeBundle({ ...input, legalReferences: references });
+      expect(validateKnowledgeBundle(bundle).valid).toBe(false);
+    },
+  );
+
+  it('accepts a coherent superseded-by relation', () => {
+    const input = makeBundleInput();
+    const later = createInterpretiveCriterion({
+      ...input.criteria[0]!, criterionId: createCriterionId('criterion-later'), status: 'CURRENT_CRITERION',
+      laterCriterionRelations: [],
+    });
+    const original = createInterpretiveCriterion({
+      ...input.criteria[0]!, status: 'SUPERSEDED_CRITERION', laterCriterionRelations: [{ criterionId: later.criterionId, relation: 'SUPERSEDED_BY' }],
+    });
+    const bundle = createKnowledgeBundle({ ...input, criteria: [original, later], rules: [] });
+    expect(validateKnowledgeBundle(bundle).valid).toBe(true);
+  });
+
+  it('rejects a conflict relation unless both criteria are marked conflicting', () => {
+    const input = makeBundleInput();
+    const conflicting = createInterpretiveCriterion({
+      ...input.criteria[0]!, status: 'CONFLICTING_CRITERION',
+      laterCriterionRelations: [{ criterionId: createCriterionId('criterion-conflict'), relation: 'CONFLICTS_WITH' }],
+    });
+    const target = createInterpretiveCriterion({
+      ...input.criteria[0]!, criterionId: createCriterionId('criterion-conflict'), status: 'CURRENT_CRITERION',
+      laterCriterionRelations: [],
+    });
+    const bundle = createKnowledgeBundle({ ...input, criteria: [conflicting, target] });
+    expect(validateKnowledgeBundle(bundle).valid).toBe(false);
+  });
 });

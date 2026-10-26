@@ -1,7 +1,8 @@
 import type { CaseSnapshot } from '../cases/case-snapshot';
 import type { Decision } from '../domain/decisions';
 import type { PlayerMode } from '../domain/modes';
-import type { KnowledgeBundle } from '../knowledge/bundle';
+import type { ValidatedKnowledgeBundle } from '../knowledge/validated-bundle';
+import { isValidatedKnowledgeBundle } from '../knowledge/validated-bundle';
 import { evaluateRule, type RuleEvaluation } from './rule-evaluator';
 import { calculateScore, type DecisionScoreEffect, type ScoreResult } from './scoring';
 import { traceDecision, type DecisionTrace } from '../audit/trace-decision';
@@ -32,9 +33,10 @@ function versionsMatch(
 export function evaluateDecision(
   snapshot: CaseSnapshot,
   decision: Decision,
-  bundle: KnowledgeBundle,
-  mode: PlayerMode = 'EVALUATION',
+  bundle: ValidatedKnowledgeBundle,
+  mode: PlayerMode,
 ): DecisionEvaluation {
+  if (!isValidatedKnowledgeBundle(bundle)) throw new Error('Evaluation requires a validated Knowledge Bundle');
   if (decision.caseId !== snapshot.caseId) {
     throw new Error('Decision caseId does not match the CaseSnapshot');
   }

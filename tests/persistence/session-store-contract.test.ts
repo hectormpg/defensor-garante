@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createSessionId } from '../../src/domain/identifiers';
 import { createSession, type Session } from '../../src/domain/session';
 import type { SessionStore } from '../../src/persistence/session-store';
+import type { EvaluationRecord } from '../../src/persistence/evaluation-record';
 import {
   createSessionEnvelope,
   SESSION_SCHEMA_VERSION,
@@ -33,6 +34,13 @@ class MemorySessionStore implements SessionStore {
     }
     this.records.delete(sessionId);
   }
+
+  async saveEvaluation(record: EvaluationRecord): Promise<void> {
+    if (this.records.has(record.session.sessionId)) throw new Error('Evaluation record is immutable and already exists');
+    throw new Error('Not used by Practice-only contract fixture');
+  }
+
+  async loadEvaluation() { return null; }
 }
 
 function session(id: string, mode: 'PRACTICE' | 'EVALUATION' = 'PRACTICE'): Session {

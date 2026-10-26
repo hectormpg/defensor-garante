@@ -6,10 +6,10 @@ describe('foundation golden case', () => {
   it('produces the known result and the same output on replay', () => {
     const fixture = createFoundationGoldenCase();
     const first = fixture.decisions.map((decision) =>
-      evaluateDecision(fixture.snapshot, decision, fixture.bundle),
+      evaluateDecision(fixture.snapshot, decision, fixture.bundle, 'EVALUATION'),
     );
     const replay = fixture.decisions.map((decision) =>
-      evaluateDecision(fixture.snapshot, decision, fixture.bundle),
+      evaluateDecision(fixture.snapshot, decision, fixture.bundle, 'EVALUATION'),
     );
 
     expect(first).toEqual(replay);

@@ -5,11 +5,12 @@ import { createFoundationBundle } from '../../knowledge/fixtures/foundation-bund
 import { createCaseId, createCompetencyId, createRuleId } from '../../domain/identifiers';
 import { createSemanticVersion } from '../../domain/version';
 import { createDecision } from '../../domain/decisions';
+import { validateAndFreezeKnowledgeBundle } from '../../knowledge/validated-bundle';
 
 export const FOUNDATION_GOLDEN_SEED = 4242;
 
 export function createFoundationGoldenCase() {
-  const bundle = createFoundationBundle();
+  const bundle = validateAndFreezeKnowledgeBundle(createFoundationBundle());
   const caseDefinition: CaseDefinition = Object.freeze({
     caseId: createCaseId('foundation-golden-case'),
     version: createSemanticVersion(1, 0, 0),
