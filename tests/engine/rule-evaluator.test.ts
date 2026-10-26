@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { createCaseId, createCompetencyId, createRuleId } from '../../src/domain/identifiers';
+import { createDecision } from '../../src/domain/decisions';
+import { createRule, type Rule } from '../../src/knowledge/rules';
+import { evaluateRule } from '../../src/engine/rule-evaluator';
+
+function makeRule(status: Rule['status'] = 'APPROVED_FOR_EVALUATION'): Rule {
+  return createRule({
+    ruleId: createRuleId('rule-evaluator'),
+    version: { major: 1, minor: 0, patch: 0 },
+    status,
+    legalReferenceIds: [],
+    criterionIds: [],
+    competencyIds: [createCompetencyId('C1')],
+    severity: 'SIGNIFICANT',
+    conditions: { phase: 'TEST' },
+    outcome: 'APPROVE',
+  });
+}
+
+function makeDecision(selectedValue: string) {
+  return createDecision({
+    decisionId: 'decision-evaluator',
+    caseId: createCaseId('case-evaluator'),
+    decisionPointId: 'decision-point-1',
+    decisionType: 'REVIEW',
+    selectedValue,
+    timestamp: '2026-10-26T12:00:00.000Z',
+    submissionState: 'SUBMITTED',
+  });
+}
+
+describe('rule evaluator', () => {
+  it('returns a neutral result when the rule conditions do not apply', () => {
+    const result = evaluateRule(makeRule(), { phase: 'OTHER' }, makeDecision('APPROVE'), 'EVALUATION');
+
+    expect(result.applicable).toBe(false);
+    expect(result.outcome).toBe('NEUTRAL');
+    expect(result.scoreImpact).toBe(0);
+  });
+
+  it('returns the approved outcome when the submitted decision is correct', () => {
+    const result = evaluateRule(makeRule(), { phase: 'TEST' }, makeDecision('APPROVE'), 'EVALUATION');
+
+    expect(result.applicable).toBe(true);
+    expect(result.outcome).toBe('CORRECT');
+    expect(result.affectedCompetencies).toEqual(['C1']);
+    expect(result.severity).toBe('SIGNIFICANT');
+    expect(result.scoreImpact).toBe(1);
+    expect(result.trace.ruleId).toBe('rule-evaluator');
+  });
+
+  it('reports an incorrect approved decision as a finding', () => {
+    const result = evaluateRule(makeRule(), { phase: 'TEST' }, makeDecision('DENY'), 'EVALUATION');
+
+    expect(result.applicable).toBe(true);
+    expect(result.outcome).toBe('INCORRECT');
+    expect(result.scoreImpact).toBe(-1);
+  });
+
+  it('does not score a practice-only rule during evaluation', () => {
+    const result = evaluateRule(makeRule('PRACTICE_ONLY'), { phase: 'TEST' }, makeDecision('APPROVE'), 'EVALUATION');
+
+    expect(result.outcome).toBe('NOT_EVALUATED');
+    expect(result.scoreImpact).toBe(0);
+    expect(result.affectedCompetencies).toEqual([]);
+  });
+
+  it('does not score a rule pending canonical verification', () => {
+    const result = evaluateRule(
+      makeRule('PENDING_CANONICAL_VERIFICATION'),
+      { phase: 'TEST' },
+      makeDecision('APPROVE'),
+      'EVALUATION',
+    );
+
+    expect(result.outcome).toBe('NOT_EVALUATED');
+    expect(result.scoreImpact).toBe(0);
+  });
+
+  it('rejects formal evaluation when the rule is in conflict', () => {
+    expect(() => evaluateRule(makeRule('CONFLICT'), { phase: 'TEST' }, makeDecision('APPROVE'), 'EVALUATION')).toThrow(
+      /conflict/i,
+    );
+  });
+});
