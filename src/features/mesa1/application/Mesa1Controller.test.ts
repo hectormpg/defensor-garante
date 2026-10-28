@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createFoundationGoldenCase } from '../../../cases/fixtures/foundation-golden-case';
-import { createMesa1CaseSnapshot, createMesa1Decision } from '../foundationAdapter';
+import { createMesa1CaseId, createMesa1CompetencyId, createMesa1CaseSnapshot, createMesa1Decision } from '../foundationAdapter';
+import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { MESA1_EVALUATION_PROFILE } from '../content/mesa1EvaluationProfile';
 import { createNominaVariants } from '../content/caseVariants/nomina';
 import { createMesa1Attempt } from './createMesa1Attempt';
-import { createMesa1Controller } from "./Mesa1Controller";
+import { createMesa1Controller } from './Mesa1Controller';
 
 describe('Mesa 1 controller', () => {
   it('delegates decision submission, audit recording and evaluation to Foundation', () => {
@@ -48,5 +49,67 @@ describe('Mesa 1 controller', () => {
     );
     expect(evaluation.ruleEvaluations).toEqual([]);
     expect(evaluation.score.globalScore).toBe(0);
+  });
+});
+
+describe('Mesa 1 attempt immutability', () => {
+  it('locks Evaluation after submission and rejects later controller mutations', () => {
+    const { bundle, caseDefinition } = createFoundationGoldenCase();
+    const evaluationCase = Object.freeze({
+      ...caseDefinition,
+      caseId: createMesa1CaseId('mesa1-controller-eval-case'),
+      family: 'NOMINA',
+      difficulty: 'INTRODUCTORY' as const,
+      competencyIds: Object.freeze([createMesa1CompetencyId('C1')]),
+    });
+    const evaluationVariant: Mesa1CaseVariant = Object.freeze({
+      familyId: 'NOMINA', variantId: 'NOMINA_EVAL_CONTROLLER_TEST', difficulty: 1,
+      competencyIds: evaluationCase.competencyIds, evaluationEligible: true,
+      ruleIds: evaluationCase.applicableRuleIds, caseDefinition: evaluationCase,
+      contentStatus: 'APPROVED_FOR_EVALUATION', coverage: Object.freeze(['CLEAR_COMPETENCE_DIRECT_ROUTING'] as const),
+      expectedDecisionPath: Object.freeze([]), eligibilityNote: 'Approved synthetic Foundation fixture for controller test.',
+    });
+    const attempt = createMesa1Attempt({
+      mode: 'EVALUATION', levelId: 'UT_FOUNDATIONS', seed: 111, bundle,
+      profile: { profileId: 'one-evaluation-case', caseCount: 1, slots: [{ familyId: 'NOMINA', difficulty: 1, competencyIds: [createMesa1CompetencyId('C1')] }] },
+      caseVariants: [evaluationVariant], startedAt: '2026-10-28T16:10:00.000Z',
+    });
+    const controller = createMesa1Controller(attempt);
+    const decision = createMesa1Decision({
+      decisionId: 'evaluation-decision-before-lock', caseId: evaluationCase.caseId,
+      decisionPointId: 'decision-incorrect', decisionType: 'ROUTING', selectedValue: 'DENY',
+      timestamp: '2026-10-28T16:11:00.000Z', submissionState: 'ACTIVE',
+    });
+    controller.submitDecision(decision, '2026-10-28T16:11:01.000Z');
+    const evaluationSnapshot = createMesa1CaseSnapshot({
+      caseDefinition: evaluationCase, knowledgeBundle: bundle, seed: attempt.seed,
+      startedAt: attempt.startedAt, syntheticValues: {}, decisionsSubmitted: [],
+    });
+    const submittedDecision = controller.getSnapshot().decisions[0];
+    expect(() => controller.evaluateDecision(evaluationSnapshot, submittedDecision)).toThrow(/after the attempt is submitted and locked/i);
+
+    controller.submitEvaluation('2026-10-28T16:12:00.000Z');
+    expect(controller.getSnapshot().attempt.session.attempts.at(-1)?.state).toBe('LOCKED');
+    expect(controller.evaluateDecision(evaluationSnapshot, submittedDecision).findings.length).toBeGreaterThan(0);
+    expect(() => controller.submitDecision(createMesa1Decision({
+      decisionId: 'evaluation-decision-after-lock', caseId: evaluationCase.caseId,
+      decisionPointId: 'decision-incorrect', decisionType: 'ROUTING', selectedValue: 'ALLOW',
+      timestamp: '2026-10-28T16:12:01.000Z', submissionState: 'ACTIVE',
+    }), '2026-10-28T16:12:02.000Z')).toThrow(/locked|editable/i);
+  });
+
+  it('keeps the original Practice snapshot when an equivalent attempt is requested', () => {
+    const { bundle } = createFoundationGoldenCase();
+    const attempt = createMesa1Attempt({
+      mode: 'PRACTICE', levelId: 'UT_FOUNDATIONS', seed: 222, bundle,
+      profile: { profileId: 'one-practice-case', caseCount: 1, slots: [MESA1_EVALUATION_PROFILE.slots[0]] },
+      caseVariants: createNominaVariants(bundle), startedAt: '2026-10-28T16:15:00.000Z',
+    });
+    const controller = createMesa1Controller(attempt);
+    const prior = controller.getSnapshot();
+    const retry = controller.requestEquivalentPracticeAttempt(223, '2026-10-28T16:16:00.000Z');
+    expect(controller.getSnapshot()).toBe(prior);
+    expect(retry.seed).toBe(223);
+    expect(retry.attemptId).not.toBe(attempt.attemptId);
   });
 });

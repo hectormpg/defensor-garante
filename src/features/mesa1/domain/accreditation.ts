@@ -3,7 +3,7 @@ import type { Mesa1CompetencyId, Mesa1RuleId } from '../foundationAdapter';
 export interface AccreditationInput {
   readonly globalScore: number;
   readonly competencyProfile: readonly {
-    readonly competencyId: Mesa1CompetencyId;
+    readonly competencyId: string;
     readonly score: number | null;
   }[];
   readonly findings: readonly {

@@ -215,6 +215,19 @@
   cursor: not-allowed;
 }
 
+.mesa1-result__score {
+  flex: 0 0 auto;
+  color: #315e56;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mesa1-task__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
 .mesa1-task__check {
   display: flex !important;
   align-items: center;

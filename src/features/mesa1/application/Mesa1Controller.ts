@@ -1,5 +1,7 @@
 import {
+  advanceMesa1Session,
   evaluateMesa1Decision,
+  isMesa1SubmissionEditable,
   recordMesa1DecisionSubmitted,
   submitMesa1Decision,
   appendMesa1AuditEvent,
@@ -40,6 +42,9 @@ export class Mesa1Controller {
 
   submitDecision(decision: Mesa1Decision, submittedAt: string): Mesa1Decision {
     const { attempt, decisions, auditTrail } = this.snapshot;
+    if (!isMesa1SubmissionEditable(attempt.session)) {
+      throw new Error(`Mesa 1 attempt is not editable while its session is ${attempt.session.attempts.at(-1)?.state}`);
+    }
     if (!attempt.roster.some((variant) => variant.caseDefinition.caseId === decision.caseId)) {
       throw new Error('Decision case is not part of the frozen Mesa 1 attempt roster');
     }
@@ -60,7 +65,29 @@ export class Mesa1Controller {
     if (!this.snapshot.decisions.some((submitted) => submitted.decisionId === decision.decisionId)) {
       throw new Error('Mesa 1 decisions must be submitted before evaluation');
     }
+    if (this.snapshot.attempt.mode === 'EVALUATION' && this.snapshot.attempt.session.attempts.at(-1)?.state !== 'LOCKED') {
+      throw new Error('Evaluation feedback is available only after the attempt is submitted and locked');
+    }
     return evaluateMesa1Decision(snapshot, decision, this.snapshot.attempt.bundle, this.snapshot.attempt.mode);
+  }
+
+  submitEvaluation(submittedAt: string): void {
+    const { attempt, decisions, auditTrail } = this.snapshot;
+    if (attempt.mode !== 'EVALUATION') throw new Error('Only an Evaluation attempt can be submitted as an evaluation');
+    if (decisions.length === 0) throw new Error('Evaluation requires at least one submitted decision');
+    const submitted = advanceMesa1Session(attempt.session, 'SUBMIT');
+    const locked = advanceMesa1Session(submitted, 'LOCK');
+    const completedAuditTrail = appendMesa1AuditEvent(auditTrail, {
+      sessionId: attempt.session.sessionId,
+      type: 'EVALUATION_COMPLETED',
+      occurredAt: submittedAt,
+      payload: { decisionCount: decisions.length },
+    });
+    this.snapshot = Object.freeze({
+      attempt: Object.freeze({ ...attempt, session: locked }),
+      decisions,
+      auditTrail: completedAuditTrail,
+    });
   }
 
   requestEquivalentPracticeAttempt(seed: number, startedAt?: string): Mesa1Attempt {
