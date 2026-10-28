@@ -6,6 +6,7 @@ import { createBrowserSessionStore } from '../persistence/browser-session-store'
 import { createEvaluationRecord } from '../persistence/evaluation-record';
 import { evaluateSession } from '../engine/evaluate-session';
 import { recordDecisionSubmitted } from '../audit/audit-event';
+import { Mesa1Experience } from '../features/mesa1/ui/Mesa1Experience';
 
 const fixture = createFoundationGoldenCase();
 const storageKey = 'defensor-garante:foundation-shell-session-id';
@@ -15,6 +16,7 @@ export default function App() {
   const [message, setMessage] = useState('Fixture lista para iniciar.');
   const [selectedValue, setSelectedValue] = useState('ALLOW');
   const [result, setResult] = useState<number | null>(null);
+  const [showMesa1, setShowMesa1] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -116,9 +118,19 @@ export default function App() {
 
   const state = session?.attempts.at(-1)?.state ?? 'NOT_STARTED';
 
+  if (showMesa1) {
+    return (
+      <main>
+        <button type="button" onClick={() => setShowMesa1(false)}>Volver a Foundation</button>
+        <Mesa1Experience />
+      </main>
+    );
+  }
+
   return (
     <main>
       <h1>Defensor Garante</h1>
+      <button type="button" onClick={() => setShowMesa1(true)}>Abrir Mesa 1</button>
       <section aria-labelledby="fixture-title">
         <h2 id="fixture-title">{fixture.caseDefinition.title}</h2>
         <p>{fixture.caseDefinition.narrative}</p>

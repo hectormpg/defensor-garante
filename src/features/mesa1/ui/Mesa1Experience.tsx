@@ -1,0 +1,269 @@
+import { Component, lazy, Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-bundle';
+import { createMesa1CaseSnapshot } from '../foundationAdapter';
+import type { Mesa1Mode } from '../foundationAdapter';
+import type { InteractionPointId } from '../domain/interactionGraph';
+import { MESA1_EVALUATION_PROFILE } from '../content/mesa1EvaluationProfile';
+import { createMesa1CaseVariants } from '../content/caseVariants';
+import { createMesa1Attempt, type Mesa1Attempt } from '../application/createMesa1Attempt';
+import { createMesa1Controller, type Mesa1Controller, type Mesa1ControllerSnapshot } from '../application/Mesa1Controller';
+import type { RequestTriageDraft } from './RequestTriageTask';
+import { RequestTriageTask } from './RequestTriageTask';
+import type { RoutingDraft } from './RoutingTask';
+import { RoutingTask } from './RoutingTask';
+import type { SearchAssessmentDraft } from './SearchAssessmentTask';
+import { SearchAssessmentTask } from './SearchAssessmentTask';
+import type { ResponseDecisionDraft } from './ResponseDecisionTask';
+import { ResponseDecisionTask } from './ResponseDecisionTask';
+import { PracticeFeedback } from './PracticeFeedback';
+import { FallbackOffice } from './FallbackOffice';
+import '../styles/mesa1.css';
+
+const OfficeScene = lazy(() => import('./OfficeScene').then(({ OfficeScene: scene }) => ({ default: scene })));
+
+export type Mesa1PresentationPreference = 'AUTO' | '2D' | '3D';
+export type Mesa1Presentation = '2D' | '3D';
+
+export function chooseMesa1Presentation(
+  preference: Mesa1PresentationPreference,
+  reducedMotion: boolean,
+  webglAvailable: boolean,
+): Mesa1Presentation {
+  if (preference === '2D' || reducedMotion || !webglAvailable) return '2D';
+  return '3D';
+}
+
+export function detectMesa1WebGLAvailability(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+interface CanvasBoundaryProps {
+  readonly children: ReactNode;
+  readonly activePoint: InteractionPointId | null;
+  readonly onSelectPoint: (pointId: InteractionPointId) => void;
+}
+
+interface CanvasBoundaryState {
+  readonly failed: boolean;
+}
+
+class CanvasFailureBoundary extends Component<CanvasBoundaryProps, CanvasBoundaryState> {
+  state: CanvasBoundaryState = { failed: false };
+
+  static getDerivedStateFromError(): CanvasBoundaryState {
+    return { failed: true };
+  }
+
+  render(): ReactNode {
+    return this.state.failed
+      ? <FallbackOffice activePoint={this.props.activePoint} onSelectPoint={this.props.onSelectPoint} />
+      : this.props.children;
+  }
+}
+
+const emptyTriageDraft: RequestTriageDraft = {
+  requestSummary: '', clarificationNeeded: false, clarificationQuestion: '', competence: '', alreadyPublic: '', rationale: '',
+};
+const emptyRoutingDraft: RoutingDraft = { areaNames: '', rationale: '' };
+const emptySearchDraft: SearchAssessmentDraft = { assessment: '', missingSteps: '', requestedAction: '' };
+const emptyResponseDraft: ResponseDecisionDraft = { outcome: '', responseSummary: '', rationale: '' };
+
+type ExperienceScreen = 'WELCOME' | 'OFFICE' | 'TASK' | 'FEEDBACK' | 'LIBRARY';
+
+export interface Mesa1ExperienceProps {
+  readonly presentation?: Mesa1PresentationPreference;
+  readonly webglAvailable?: boolean;
+  readonly reducedMotion?: boolean;
+}
+
+function readReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+}
+
+export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reducedMotion = readReducedMotion() }: Mesa1ExperienceProps): React.JSX.Element {
+  const bundle = useMemo(() => createFoundationBundle(), []);
+  const variants = useMemo(() => createMesa1CaseVariants(bundle), [bundle]);
+  const [screen, setScreen] = useState<ExperienceScreen>('WELCOME');
+  const [attempt, setAttempt] = useState<Mesa1Attempt | null>(null);
+  const [controller, setController] = useState<Mesa1Controller | null>(null);
+  const [practiceHistory, setPracticeHistory] = useState<readonly Mesa1ControllerSnapshot[]>([]);
+  const [activePoint, setActivePoint] = useState<InteractionPointId | null>(null);
+  const [transitioning, setTransitioning] = useState(false);
+  const [requestDraft, setRequestDraft] = useState<RequestTriageDraft>(emptyTriageDraft);
+  const [routingDraft, setRoutingDraft] = useState<RoutingDraft>(emptyRoutingDraft);
+  const [searchDraft, setSearchDraft] = useState<SearchAssessmentDraft>(emptySearchDraft);
+  const [responseDraft, setResponseDraft] = useState<ResponseDecisionDraft>(emptyResponseDraft);
+  const [practiceResult, setPracticeResult] = useState<ReturnType<Mesa1Controller['evaluateDecision']> | null>(null);
+  const [status, setStatus] = useState('');
+  const submissionSequence = useRef(0);
+
+  const selectedPresentation = chooseMesa1Presentation(
+    presentation,
+    reducedMotion,
+    webglAvailable ?? detectMesa1WebGLAvailability(),
+  );
+  const currentVariant = attempt?.roster[0] ?? null;
+  const mode: Mesa1Mode = attempt?.mode ?? 'PRACTICE';
+
+  const startPractice = (): void => {
+    const startedAt = new Date().toISOString();
+    const nextAttempt = createMesa1Attempt({
+      mode: 'PRACTICE',
+      levelId: 'UT_FOUNDATIONS',
+      seed: Date.now(),
+      bundle,
+      profile: MESA1_EVALUATION_PROFILE,
+      caseVariants: variants,
+      startedAt,
+    });
+    setAttempt(nextAttempt);
+    setController(createMesa1Controller(nextAttempt));
+    setActivePoint('INBOX');
+    setScreen('OFFICE');
+    setStatus('Práctica iniciada. Los casos disponibles aún son sintéticos y no forman parte de Evaluación.');
+  };
+
+  const handlePointSelected = useCallback((pointId: InteractionPointId): void => {
+    setActivePoint(pointId);
+    if (pointId === 'LEGAL_LIBRARY') setScreen('LIBRARY');
+    else setScreen('TASK');
+  }, []);
+  const handleTransitionChange = useCallback((active: boolean): void => setTransitioning(active), []);
+  const returnToOffice = useCallback((): void => setScreen('OFFICE'), []);
+
+  const submitPracticeDecision = useCallback((decision: Parameters<NonNullable<Mesa1Controller['submitDecision']>>[0]): void => {
+    if (!controller || !attempt || !currentVariant) return;
+    try {
+      const submittedAt = new Date().toISOString();
+      const submitted = controller.submitDecision(decision, submittedAt);
+      const decisionsSubmitted = controller.getSnapshot().decisions
+        .filter(({ caseId }) => caseId === currentVariant.caseDefinition.caseId)
+        .map(({ decisionId, selectedValue }) => ({ decisionId, value: selectedValue }));
+      const snapshot = createMesa1CaseSnapshot({
+        caseDefinition: currentVariant.caseDefinition,
+        knowledgeBundle: attempt.bundle,
+        seed: attempt.seed,
+        startedAt: attempt.startedAt,
+        syntheticValues: {},
+        decisionsSubmitted,
+      });
+      setPracticeResult(controller.evaluateDecision(snapshot, submitted));
+      setScreen('FEEDBACK');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'No fue posible registrar la decisión.');
+    }
+  }, [attempt, controller, currentVariant]);
+
+  const retryEquivalent = (seed: number): void => {
+    if (!controller || !attempt) return;
+    const prior = controller.getSnapshot();
+    const nextAttempt = controller.requestEquivalentPracticeAttempt(seed, new Date().toISOString());
+    setPracticeHistory((history) => [...history, prior]);
+    setAttempt(nextAttempt);
+    setController(createMesa1Controller(nextAttempt));
+    setRequestDraft(emptyTriageDraft);
+    setRoutingDraft(emptyRoutingDraft);
+    setSearchDraft(emptySearchDraft);
+    setResponseDraft(emptyResponseDraft);
+    setPracticeResult(null);
+    setScreen('OFFICE');
+    setStatus(`Nuevo caso equivalente listo. Historial de práctica conservado: ${practiceHistory.length + 1}.`);
+  };
+
+  if (screen === 'WELCOME' || !attempt || !controller) {
+    return (
+      <main className="mesa1-experience">
+        <header className="mesa1-experience__welcome">
+          <p className="mesa1-task__eyebrow">Defensor Garante · Mesa 1</p>
+          <h1>Unidad de Transparencia</h1>
+          <p>Practica la recepción, gestión y salida de solicitudes en una oficina de interacción dirigida.</p>
+          <button type="button" onClick={startPractice}>Iniciar Práctica</button>
+          <button type="button" disabled aria-describedby="mesa1-evaluation-status">Iniciar Evaluación</button>
+          <p id="mesa1-evaluation-status" className="mesa1-task__note">Evaluación se habilitará cuando exista contenido Mesa 1 con reglas normativas verificadas.</p>
+          {status && <p role="status">{status}</p>}
+        </header>
+      </main>
+    );
+  }
+
+  if (screen === 'OFFICE') {
+    return (
+      <main className="mesa1-experience">
+        <header className="mesa1-experience__topbar">
+          <div><p className="mesa1-task__eyebrow">Práctica · UT Foundations</p><h1>{currentVariant?.caseDefinition.title}</h1></div>
+          <button type="button" onClick={() => setScreen('WELCOME')}>Salir de Mesa 1</button>
+        </header>
+        <section className="mesa1-experience__office" aria-label="Diorama de oficina">
+          {selectedPresentation === '3D' ? (
+            <CanvasFailureBoundary activePoint={activePoint} onSelectPoint={handlePointSelected}>
+              <Suspense fallback={<FallbackOffice activePoint={activePoint} onSelectPoint={handlePointSelected} />}>
+                <OfficeScene
+                  activePoint={activePoint}
+                  transition={transitioning}
+                  onSelectPoint={handlePointSelected}
+                  onTransitionChange={handleTransitionChange}
+                  avatarAppearance={{ presentation: 'woman', skinTone: 'medium', hair: 'curly', outfit: 'navy' }}
+                  reducedMotion={reducedMotion}
+                />
+              </Suspense>
+            </CanvasFailureBoundary>
+          ) : (
+            <FallbackOffice activePoint={activePoint} onSelectPoint={handlePointSelected} />
+          )}
+        </section>
+        <p className="mesa1-task__note">Caso {currentVariant?.variantId} · semilla {attempt.seed} · {attempt.roster.length} casos en el intento.</p>
+        {status && <p role="status">{status}</p>}
+        <p className="mesa1-task__note" hidden>{practiceHistory.length} intentos previos conservados.</p>
+      </main>
+    );
+  }
+
+  if (screen === 'FEEDBACK' && practiceResult) {
+    return (
+      <main className="mesa1-experience">
+        <PracticeFeedback result={practiceResult} seed={attempt.seed} onRevise={() => setScreen('TASK')} onRetryEquivalent={retryEquivalent} />
+        <button type="button" onClick={returnToOffice}>Volver al diorama</button>
+      </main>
+    );
+  }
+
+  if (screen === 'LIBRARY') {
+    return (
+      <main className="mesa1-experience">
+        <section className="mesa1-task" aria-label="Biblioteca normativa">
+          <header className="mesa1-task__header"><div><p className="mesa1-task__eyebrow">Mesa 1 · consulta formativa</p><h1>Biblioteca normativa</h1></div><button type="button" onClick={returnToOffice}>Volver al diorama</button></header>
+          <p>El banco actual contiene casos sintéticos de práctica y no incluye fuentes normativas Mesa 1 verificadas para consulta.</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (!currentVariant) return <main><p role="alert">No se encontró un caso activo.</p></main>;
+  const facts = currentVariant.caseDefinition.facts;
+  const caseState = facts.substantiveAnalysisRequired === true
+    ? 'SUBSTANTIVE_ANALYSIS_REQUIRED' as const
+    : typeof facts.systemsSpecified === 'number' && typeof facts.systemsVerified === 'number' && facts.systemsVerified < facts.systemsSpecified
+      ? 'SEARCH_IN_PROGRESS' as const
+      : 'RESPONSE_READY' as const;
+
+  const nextTimestamp = (): string => {
+    submissionSequence.current += 1;
+    return new Date(Date.now() + submissionSequence.current).toISOString();
+  };
+
+  return (
+    <main className="mesa1-experience">
+      {activePoint === 'INBOX' && <RequestTriageTask variant={currentVariant} mode={mode} draft={requestDraft} locked={false} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: compara lo solicitado con los hechos y documentos disponibles.')} guidance={status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+      {activePoint === 'DESK' && <RequestTriageTask variant={currentVariant} mode={mode} draft={requestDraft} locked={false} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: registra por separado cada componente de información.')} guidance={status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+      {activePoint === 'AREA_DIRECTORY' && <RoutingTask variant={currentVariant} mode={mode} draft={routingDraft} locked={false} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+      {activePoint === 'ARCHIVE' && <SearchAssessmentTask variant={currentVariant} mode={mode} draft={searchDraft} locked={false} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+      {activePoint === 'OUTPUT' && <ResponseDecisionTask variant={currentVariant} mode={mode} caseState={caseState} draft={responseDraft} locked={false} onDraftChange={setResponseDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+    </main>
+  );
+}
