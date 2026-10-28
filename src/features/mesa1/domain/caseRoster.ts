@@ -68,10 +68,11 @@ function variantKey(variant: Mesa1CaseVariantRef): string {
   return `${variant.familyId}:${variant.variantId}`;
 }
 
-export function buildEvaluationRoster(
+function selectRoster(
   profile: Mesa1EvaluationProfile,
   seed: number,
-  eligibleVariants: readonly Mesa1CaseVariantRef[],
+  variants: readonly Mesa1CaseVariantRef[],
+  isEligible: (variant: Mesa1CaseVariantRef) => boolean,
 ): readonly Mesa1CaseVariantRef[] {
   if (!Number.isSafeInteger(profile.caseCount) || profile.caseCount < 1 || profile.caseCount !== profile.slots.length) {
     throw new TypeError('Evaluation profile caseCount must match its non-empty slot matrix');
@@ -82,8 +83,8 @@ export function buildEvaluationRoster(
   const used = new Set<string>();
 
   profile.slots.forEach((slot, slotIndex) => {
-    const candidates = eligibleVariants.filter((variant) =>
-      variant.evaluationEligible &&
+    const candidates = variants.filter((variant) =>
+      isEligible(variant) &&
       slotMatches(slot, variant) &&
       (profile.allowDuplicateVariants === true || !used.has(variantKey(variant))),
     );
@@ -101,4 +102,20 @@ export function buildEvaluationRoster(
   });
 
   return Object.freeze(chosen);
+}
+
+export function buildEvaluationRoster(
+  profile: Mesa1EvaluationProfile,
+  seed: number,
+  eligibleVariants: readonly Mesa1CaseVariantRef[],
+): readonly Mesa1CaseVariantRef[] {
+  return selectRoster(profile, seed, eligibleVariants, (variant) => variant.evaluationEligible);
+}
+
+export function buildPracticeRoster(
+  profile: Mesa1EvaluationProfile,
+  seed: number,
+  practiceVariants: readonly Mesa1CaseVariantRef[],
+): readonly Mesa1CaseVariantRef[] {
+  return selectRoster(profile, seed, practiceVariants, () => true);
 }
