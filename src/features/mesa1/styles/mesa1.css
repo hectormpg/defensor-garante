@@ -36,6 +36,19 @@
   pointer-events: none;
 }
 
+.mesa1-office__transition {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgb(38 51 58 / 10%);
+  border-radius: 0.65rem;
+  background: rgb(250 249 245 / 92%);
+  color: #43545a;
+  font-size: 0.86rem;
+  pointer-events: none;
+}
+
 .mesa1-office__points {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

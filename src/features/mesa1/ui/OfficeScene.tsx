@@ -1,14 +1,18 @@
 import { Canvas } from '@react-three/fiber';
-import type { ThreeEvent } from '@react-three/fiber';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useMemo, useRef } from 'react';
+import { Vector3, type Group } from 'three';
 import { INTERACTION_POINTS, INTERACTION_POINT_IDS } from '../content/interactionPoints';
 import type { InteractionPointId } from '../domain/interactionGraph';
 import { StylizedAvatar, type AvatarAppearance } from './StylizedAvatar';
+import { getInteractionTransitionScheduler, InteractionOverlay } from './InteractionOverlay';
 import '../styles/mesa1.css';
 
 export interface OfficeSceneProps {
   readonly activePoint: InteractionPointId | null;
   readonly transition: boolean;
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
+  readonly onTransitionChange?: (transitioning: boolean, targetPoint: InteractionPointId) => void;
   readonly avatarAppearance: AvatarAppearance;
   readonly reducedMotion: boolean;
 }
@@ -56,9 +60,38 @@ function PointObject({ pointId, onSelectPoint }: {
   );
 }
 
+function DirectedCamera({ targetPoint }: { readonly targetPoint: InteractionPointId | null }): null {
+  const target = useMemo(() => {
+    const point = targetPoint ? INTERACTION_POINTS[targetPoint] : null;
+    return new Vector3(...(point?.cameraPosition ?? [8, 7, 10]));
+  }, [targetPoint]);
+  const lookAt = useMemo(() => {
+    const point = targetPoint ? INTERACTION_POINTS[targetPoint] : null;
+    return new Vector3(...(point?.cameraTarget ?? [0, 0, 0]));
+  }, [targetPoint]);
+  useFrame(({ camera }, delta) => {
+    camera.position.lerp(target, 1 - Math.exp(-delta * 5));
+    camera.lookAt(lookAt);
+  });
+  return null;
+}
+
+function AvatarRig({ targetPoint, appearance }: { readonly targetPoint: InteractionPointId | null; readonly appearance: AvatarAppearance }): React.JSX.Element {
+  const rig = useRef<Group>(null);
+  const target = useMemo(() => {
+    const position = targetPoint ? INTERACTION_POINTS[targetPoint].avatarPosition : [0, 0, 0];
+    return new Vector3(position[0], position[1], position[2]);
+  }, [targetPoint]);
+  useFrame((_, delta) => {
+    if (rig.current) rig.current.position.lerp(target, 1 - Math.exp(-delta * 4.2));
+  });
+  return <group ref={rig}><StylizedAvatar appearance={appearance} activePoint={targetPoint} /></group>;
+}
+
 function OfficeRoom({ onSelectPoint, avatarAppearance, activePoint }: Pick<OfficeSceneProps, 'onSelectPoint' | 'avatarAppearance' | 'activePoint'>): React.JSX.Element {
   return (
     <>
+      <DirectedCamera targetPoint={activePoint} />
       <color attach="background" args={['#e9e5dc']} />
       <ambientLight intensity={1.35} />
       <directionalLight position={[-4, 7, 5]} intensity={2.2} castShadow />
@@ -91,22 +124,27 @@ function OfficeRoom({ onSelectPoint, avatarAppearance, activePoint }: Pick<Offic
       {INTERACTION_POINT_IDS.map((pointId) => (
         <PointObject key={pointId} pointId={pointId} onSelectPoint={onSelectPoint} />
       ))}
-      <group position={[activePoint ? INTERACTION_POINTS[activePoint].avatarPosition[0] : 0, 0, activePoint ? INTERACTION_POINTS[activePoint].avatarPosition[2] : 0]}>
-        <StylizedAvatar appearance={avatarAppearance} activePoint={activePoint} />
-      </group>
+      <AvatarRig targetPoint={activePoint} appearance={avatarAppearance} />
     </>
   );
 }
 
 export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
-  const { activePoint, transition, onSelectPoint, avatarAppearance, reducedMotion } = props;
+  const { activePoint, transition, onSelectPoint, onTransitionChange, avatarAppearance, reducedMotion } = props;
+  const scheduler = getInteractionTransitionScheduler(onSelectPoint, reducedMotion);
+  const handleSelectPoint = (pointId: InteractionPointId): void => {
+    if (transition || pointId === activePoint) return;
+    scheduler.select(pointId, onSelectPoint, onTransitionChange);
+  };
+  const pointLabel = activePoint ? INTERACTION_POINTS[activePoint].label : 'la oficina';
   return (
     <section className="mesa1-office" aria-label="Oficina de la Unidad de Transparencia" aria-busy={transition}>
       <div className="mesa1-office__stage">
         <Canvas camera={{ position: [8, 7, 10], fov: 37 }} shadows dpr={[1, 1.5]}>
-          <OfficeRoom onSelectPoint={onSelectPoint} avatarAppearance={avatarAppearance} activePoint={activePoint} />
+          <OfficeRoom onSelectPoint={handleSelectPoint} avatarAppearance={avatarAppearance} activePoint={activePoint} />
         </Canvas>
         <div className="mesa1-office__caption" aria-hidden="true">Unidad de Transparencia</div>
+        <InteractionOverlay pointLabel={pointLabel} transitioning={transition} />
       </div>
       <nav className="mesa1-office__points" aria-label="Puntos de interacción">
         {INTERACTION_POINT_IDS.map((pointId) => {
@@ -119,7 +157,8 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
               className="mesa1-office__point"
               aria-label={point.label}
               aria-pressed={active}
-              onClick={() => onSelectPoint(pointId)}
+              disabled={transition || scheduler.isTransitioning()}
+              onClick={() => handleSelectPoint(pointId)}
               data-reduced-motion={reducedMotion}
             >
               <span className="mesa1-office__point-dot" aria-hidden="true" />

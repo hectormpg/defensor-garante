@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
 import { OfficeScene, type OfficeSceneProps } from './OfficeScene';
 
 vi.mock('@react-three/fiber', () => ({ Canvas: () => null }));
+afterEach(() => vi.useRealTimers());
 
 function findElements(node: ReactNode): React.ReactElement[] {
   if (Array.isArray(node)) return node.flatMap(findElements);
@@ -36,6 +37,7 @@ describe('OfficeScene', () => {
   });
 
   it('emits the selected interaction point ID', () => {
+    vi.useFakeTimers();
     const onSelectPoint = vi.fn();
     const tree = OfficeScene(props(onSelectPoint));
     const button = findElements(tree).find((element) =>
@@ -43,6 +45,7 @@ describe('OfficeScene', () => {
     );
     expect(button).toBeDefined();
     (button?.props as { onClick: () => void } | undefined)?.onClick();
+    vi.advanceTimersByTime(520);
     expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
   });
 
