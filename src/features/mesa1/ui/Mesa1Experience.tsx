@@ -37,10 +37,17 @@ export function canOpenMesa1Response(completedPoints: ReadonlySet<InteractionPoi
 }
 
 export function selectMesa1PracticeCaseIndex(seed: number, rosterLength: number): number {
-  if (!Number.isSafeInteger(seed) || seed < 0 || !Number.isSafeInteger(rosterLength) || rosterLength < 1) {
+  if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffff_ffff || !Number.isSafeInteger(rosterLength) || rosterLength < 1) {
     throw new TypeError('Mesa 1 practice case selection requires a non-negative seed and a non-empty roster');
   }
   return seed % rosterLength;
+}
+
+export function normalizeMesa1PracticeSeed(seed: number, fallbackSeed: number): number {
+  const seedRange = 0x1_0000_0000;
+  if (Number.isSafeInteger(seed) && seed >= 0) return seed % seedRange;
+  if (Number.isSafeInteger(fallbackSeed) && fallbackSeed >= 0) return fallbackSeed % seedRange;
+  return Date.now() % seedRange;
 }
 
 export function detectMesa1WebGLAvailability(): boolean {
@@ -133,9 +140,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     const nextAttempt = createMesa1Attempt({
       mode: 'PRACTICE',
       levelId: 'UT_FOUNDATIONS',
-      seed: Number.isSafeInteger(parsedSeed) && parsedSeed >= 0
-        ? parsedSeed
-        : Date.now(),
+      seed: normalizeMesa1PracticeSeed(parsedSeed, Date.now()),
       bundle,
       profile: MESA1_EVALUATION_PROFILE,
       caseVariants: variants,
@@ -193,7 +198,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   const retryEquivalent = (seed: number): void => {
     if (!controller || !attempt) return;
     const prior = controller.getSnapshot();
-    const nextSeed = seed;
+    const nextSeed = normalizeMesa1PracticeSeed(seed, Date.now());
     const nextAttempt = controller.requestEquivalentPracticeAttempt(nextSeed, new Date().toISOString());
     setPracticeHistory((history) => [...history, prior]);
     setAttempt(nextAttempt);

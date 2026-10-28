@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { canOpenMesa1Response, chooseMesa1Presentation, selectMesa1PracticeCaseIndex } from './Mesa1Experience';
+import { canOpenMesa1Response, chooseMesa1Presentation, normalizeMesa1PracticeSeed, selectMesa1PracticeCaseIndex } from './Mesa1Experience';
 import { createInteractionTransitionScheduler } from './InteractionOverlay';
 
 vi.mock('./OfficeScene', () => ({ OfficeScene: () => null }));
@@ -15,6 +15,12 @@ describe('Mesa1Experience presentation parity', () => {
   it('uses the attempt seed to move practice retries through the available roster', () => {
     expect(selectMesa1PracticeCaseIndex(42, 6)).toBe(0);
     expect(selectMesa1PracticeCaseIndex(43, 6)).toBe(1);
+  });
+
+  it('normalizes the default clock seed to the random engine supported range', () => {
+    expect(normalizeMesa1PracticeSeed(Number.NaN, 1_798_000_000_000)).toBe(1_798_000_000_000 % 0x1_0000_0000);
+    expect(normalizeMesa1PracticeSeed(0x1_0000_0000, 42)).toBe(0);
+    expect(normalizeMesa1PracticeSeed(0xffff_ffff, 42)).toBe(0xffff_ffff);
   });
 
   it('switches to the 2D office when WebGL is unavailable or initialization fails', () => {

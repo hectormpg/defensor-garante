@@ -14,6 +14,14 @@ async function submitTriage(page: Page, summary: string): Promise<void> {
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
 }
 
+test('Practice starts when no deterministic seed is configured', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
+  await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
+  await expect(page.locator('.mesa1-experience__topbar h1')).toBeVisible();
+  await expect(page.getByText(/semilla \d+/i)).toBeVisible();
+});
+
 test('Practice gates response preparation until the earlier office actions are recorded', async ({ page }) => {
   await enterPractice(page);
   await page.getByRole('button', { name: 'Salida y notificación' }).click();
