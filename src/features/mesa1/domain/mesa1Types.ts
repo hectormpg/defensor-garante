@@ -1,24 +1,23 @@
-import type { CaseDefinition } from '../../../cases/case-definition';
-import type { CaseSnapshot } from '../../../cases/case-snapshot';
-import type { Decision } from '../../../domain/decisions';
-import type { PlayerMode } from '../../../domain/modes';
-import type { DecisionEvaluation } from '../../../engine/evaluate-decision';
-import type { SessionEvaluation } from '../../../engine/evaluate-session';
-import type { ScoreResult } from '../../../engine/scoring';
-import type { KnowledgeBundle } from '../../../knowledge/bundle';
-import type { ValidatedKnowledgeBundle } from '../../../knowledge/validated-bundle';
-import type { EvaluationRecord } from '../../../persistence/evaluation-record';
-import type { SessionStore } from '../../../persistence/session-store';
-
 export type Mesa1LevelId = 'UT_FOUNDATIONS' | 'UT_APPLICATION';
-export type Mesa1Mode = PlayerMode;
-export type Mesa1CaseDefinition = CaseDefinition;
-export type Mesa1CaseSnapshot = CaseSnapshot;
-export type Mesa1Decision = Decision;
-export type Mesa1KnowledgeBundle = KnowledgeBundle;
-export type Mesa1ValidatedKnowledgeBundle = ValidatedKnowledgeBundle;
-export type Mesa1DecisionEvaluation = DecisionEvaluation;
-export type Mesa1SessionEvaluation = SessionEvaluation;
-export type Mesa1ScoreResult = ScoreResult;
-export type Mesa1EvaluationRecord = EvaluationRecord;
-export type Mesa1SessionStore = SessionStore;
+
+export type {
+  Mesa1CaseDefinition,
+  Mesa1CaseId,
+  Mesa1CaseSnapshot,
+  Mesa1CompetencyId,
+  Mesa1Decision,
+  Mesa1DecisionEvaluation,
+  Mesa1EvaluationRecord,
+  Mesa1KnowledgeBundle,
+  Mesa1KnowledgeBundleId,
+  Mesa1Mode,
+  Mesa1RuleId,
+  Mesa1ScoreResult,
+  Mesa1SeededRandom,
+  Mesa1SemanticVersion,
+  Mesa1SessionEvaluation,
+  Mesa1SessionId,
+  Mesa1SessionStore,
+  Mesa1SourceId,
+  Mesa1ValidatedKnowledgeBundle,
+} from '../foundationAdapter';
