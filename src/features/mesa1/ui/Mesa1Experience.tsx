@@ -113,10 +113,17 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
 
   const startPractice = (): void => {
     const startedAt = new Date().toISOString();
+    const devSeed = import.meta.env.DEV && typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('mesa1Seed')
+      : null;
+    const configuredSeed = import.meta.env.VITE_MESA1_E2E_SEED ?? devSeed;
+    const parsedSeed = configuredSeed === null || configuredSeed === undefined ? Number.NaN : Number(configuredSeed);
     const nextAttempt = createMesa1Attempt({
       mode: 'PRACTICE',
       levelId: 'UT_FOUNDATIONS',
-      seed: Date.now(),
+      seed: Number.isSafeInteger(parsedSeed) && parsedSeed >= 0
+        ? parsedSeed
+        : Date.now(),
       bundle,
       profile: MESA1_EVALUATION_PROFILE,
       caseVariants: variants,
@@ -142,6 +149,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     try {
       const submittedAt = new Date().toISOString();
       const submitted = controller.submitDecision(decision, submittedAt);
+      setStatus(`Decisión ${submitted.decisionPointId} registrada en el caso ${currentVariant.variantId}.`);
       const decisionsSubmitted = controller.getSnapshot().decisions
         .filter(({ caseId }) => caseId === currentVariant.caseDefinition.caseId)
         .map(({ decisionId, selectedValue }) => ({ decisionId, value: selectedValue }));
@@ -228,6 +236,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     return (
       <main className="mesa1-experience">
         <PracticeFeedback result={practiceResult} seed={attempt.seed} onRevise={() => setScreen('TASK')} onRetryEquivalent={retryEquivalent} />
+        {status && <p role="status">{status}</p>}
         <button type="button" onClick={returnToOffice}>Volver al diorama</button>
       </main>
     );
