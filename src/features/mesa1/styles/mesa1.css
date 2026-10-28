@@ -90,6 +90,153 @@
   background: #668e88;
 }
 
+.mesa1-task {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: #26333a;
+}
+
+.mesa1-task__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid #dedbd2;
+  padding-bottom: 1rem;
+}
+
+.mesa1-task__header h1,
+.mesa1-task__case h2,
+.mesa1-task__document h3 {
+  margin: 0.2rem 0 0.7rem;
+  color: #293b42;
+}
+
+.mesa1-task__eyebrow {
+  margin: 0;
+  color: #617878;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mesa1-task__case,
+.mesa1-task__form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.2rem;
+  border: 1px solid #dedbd2;
+  border-radius: 0.9rem;
+  background: #fbfaf7;
+}
+
+.mesa1-task__case p,
+.mesa1-task__document p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.mesa1-task__case dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.mesa1-task__case dl div {
+  padding: 0.65rem;
+  border-radius: 0.5rem;
+  background: #f1efe9;
+}
+
+.mesa1-task__case dt {
+  color: #617878;
+  font-size: 0.75rem;
+}
+
+.mesa1-task__case dd {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.mesa1-task__document {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.9rem;
+  border-left: 3px solid #8ca9a1;
+  background: #f5f3ed;
+}
+
+.mesa1-task__form label {
+  display: grid;
+  gap: 0.45rem;
+  color: #35474d;
+  font-size: 0.9rem;
+}
+
+.mesa1-task__form input:not([type='checkbox']),
+.mesa1-task__form select,
+.mesa1-task__form textarea {
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #c9ccc5;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #26333a;
+  font: inherit;
+}
+
+.mesa1-task__form textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.mesa1-task__form button,
+.mesa1-task__return,
+.mesa1-task__guidance button {
+  justify-self: start;
+  min-height: 2.65rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #64877f;
+  border-radius: 0.6rem;
+  background: #eef4f1;
+  color: #294b48;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mesa1-task__form button:disabled,
+.mesa1-task__guidance button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mesa1-task__check {
+  display: flex !important;
+  align-items: center;
+}
+
+.mesa1-task__guidance p,
+.mesa1-task__note {
+  margin: 0;
+  color: #566d67;
+  line-height: 1.5;
+}
+
+@media (max-width: 680px) {
+  .mesa1-task__header {
+    flex-direction: column;
+  }
+
+  .mesa1-task__case dl {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 680px) {
   .mesa1-office__stage,
   .mesa1-office__stage canvas {
