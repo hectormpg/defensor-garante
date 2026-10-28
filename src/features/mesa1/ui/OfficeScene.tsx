@@ -133,7 +133,11 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
   const { activePoint, transition, onSelectPoint, onTransitionChange, avatarAppearance, reducedMotion } = props;
   const scheduler = getInteractionTransitionScheduler(onSelectPoint, reducedMotion);
   const handleSelectPoint = (pointId: InteractionPointId): void => {
-    if (transition || pointId === activePoint) return;
+    if (transition) return;
+    if (pointId === activePoint) {
+      onSelectPoint(pointId);
+      return;
+    }
     scheduler.select(pointId, onSelectPoint, onTransitionChange);
   };
   const pointLabel = activePoint ? INTERACTION_POINTS[activePoint].label : 'la oficina';

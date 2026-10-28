@@ -14,7 +14,6 @@ export function createBecaApoyoVariants(bundle: Mesa1KnowledgeBundle) {
       documentTitle: 'Referencia de publicación',
       documentContent: 'Ficha sintética que indica que existe una página institucional del programa.',
       coverage: ['INFORMATION_ALREADY_PUBLIC'],
-      expectedDecisionPath: ['VERIFY_PUBLIC_SOURCE', 'CONFIRM_REQUESTED_INFORMATION', 'PROVIDE_SPECIFIC_LOCATION_AND_ACCESS_METHOD'],
     }),
     createPracticeOnlyVariant(bundle, {
       familyId: 'BECA_APOYO',
@@ -27,7 +26,6 @@ export function createBecaApoyoVariants(bundle: Mesa1KnowledgeBundle) {
       documentTitle: 'Alcance documental',
       documentContent: 'Resumen sintético de convocatorias, registros de entrega y montos agregados solicitados.',
       coverage: ['PARTIAL_COMPETENCE', 'MULTIPLE_COMPETENT_AREAS'],
-      expectedDecisionPath: ['SEPARATE_REQUESTED_INFORMATION', 'MAP_INFORMATION_TO_AREAS', 'ROUTE_ALL_RELEVANT_PARTS'],
     }),
     createPracticeOnlyVariant(bundle, {
       familyId: 'BECA_APOYO',
@@ -40,7 +38,6 @@ export function createBecaApoyoVariants(bundle: Mesa1KnowledgeBundle) {
       documentTitle: 'Archivos remitidos por las áreas',
       documentContent: 'Relación sintética de archivos remitidos para análisis posterior.',
       coverage: ['CONTINUE_TO_MESA2'],
-      expectedDecisionPath: ['REGISTER_AREA_RESPONSES', 'PRESERVE_DOCUMENTS_FOR_ANALYSIS', 'CONTINUE_TO_MESA2'],
     }),
   ]);
 }

@@ -37,7 +37,7 @@ export function PracticeFeedback({ result, seed, onRevise, onRetryEquivalent }: 
       </section>
       <div className="mesa1-task__actions">
         <button type="button" onClick={onRevise}>Revisar decisión</button>
-        <button type="button" onClick={() => onRetryEquivalent(seed + 1)}>Intentar un caso equivalente</button>
+        <button type="button" onClick={() => onRetryEquivalent(seed + 1)}>Intentar otro caso de práctica</button>
       </div>
     </section>
   );

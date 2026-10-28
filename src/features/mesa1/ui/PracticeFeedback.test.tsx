@@ -27,10 +27,10 @@ describe('PracticeFeedback', () => {
     expect(onRevise).toHaveBeenCalledOnce();
   });
 
-  it('requests an equivalent retry without replacing the prior practice result', () => {
+  it('requests another practice case without replacing the prior practice result', () => {
     const onRetryEquivalent = vi.fn();
     const tree = PracticeFeedback({ result, seed: 42, onRevise: vi.fn(), onRetryEquivalent });
-    const retry = elements(tree).find(({ type, props }) => type === 'button' && (props as { children?: ReactNode }).children === 'Intentar un caso equivalente');
+    const retry = elements(tree).find(({ type, props }) => type === 'button' && (props as { children?: ReactNode }).children === 'Intentar otro caso de práctica');
     (retry?.props as { onClick: () => void }).onClick();
     expect(onRetryEquivalent).toHaveBeenCalledWith(43);
     expect(result.findings).toHaveLength(1);

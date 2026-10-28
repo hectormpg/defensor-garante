@@ -67,7 +67,7 @@ describe('Mesa 1 attempt immutability', () => {
       competencyIds: evaluationCase.competencyIds, evaluationEligible: true,
       ruleIds: evaluationCase.applicableRuleIds, caseDefinition: evaluationCase,
       contentStatus: 'APPROVED_FOR_EVALUATION', coverage: Object.freeze(['CLEAR_COMPETENCE_DIRECT_ROUTING'] as const),
-      expectedDecisionPath: Object.freeze([]), eligibilityNote: 'Approved synthetic Foundation fixture for controller test.',
+      eligibilityNote: 'Approved synthetic Foundation fixture for controller test.',
     });
     const attempt = createMesa1Attempt({
       mode: 'EVALUATION', levelId: 'UT_FOUNDATIONS', seed: 111, bundle,

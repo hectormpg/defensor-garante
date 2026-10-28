@@ -12,9 +12,9 @@ function findElements(node: ReactNode): React.ReactElement[] {
   return [element, ...findElements(element.props.children)];
 }
 
-function props(onSelectPoint: OfficeSceneProps['onSelectPoint']): OfficeSceneProps {
+function props(onSelectPoint: OfficeSceneProps['onSelectPoint'], activePoint: OfficeSceneProps['activePoint'] = null): OfficeSceneProps {
   return {
-    activePoint: null,
+    activePoint,
     transition: false,
     onSelectPoint,
     avatarAppearance: { presentation: 'woman', skinTone: 'medium', hair: 'curly', outfit: 'navy' },
@@ -47,6 +47,33 @@ describe('OfficeScene', () => {
     (button?.props as { onClick: () => void } | undefined)?.onClick();
     vi.advanceTimersByTime(520);
     expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
+  });
+
+  it('begins the directed transition before opening the task', () => {
+    vi.useFakeTimers();
+    const onSelectPoint = vi.fn();
+    const onTransitionChange = vi.fn();
+    const tree = OfficeScene({ ...props(onSelectPoint), onTransitionChange });
+    const button = findElements(tree).find((element) =>
+      element.type === 'button' && (element.props as { 'aria-label'?: string })['aria-label'] === 'Archivo',
+    );
+
+    (button?.props as { onClick: () => void } | undefined)?.onClick();
+    expect(onTransitionChange).toHaveBeenCalledWith(true, 'ARCHIVE');
+    expect(onSelectPoint).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(520);
+    expect(onTransitionChange).toHaveBeenLastCalledWith(false, 'ARCHIVE');
+    expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
+  });
+
+  it('reopens an already active point immediately when returning from a task', () => {
+    const onSelectPoint = vi.fn();
+    const tree = OfficeScene(props(onSelectPoint, 'ARCHIVE'));
+    const button = findElements(tree).find((element) =>
+      element.type === 'button' && (element.props as { 'aria-label'?: string })['aria-label'] === 'Archivo',
+    );
+    (button?.props as { onClick: () => void } | undefined)?.onClick();
+    expect(onSelectPoint).toHaveBeenCalledExactlyOnceWith('ARCHIVE');
   });
 
   it('does not render score or legal expected-answer data', () => {

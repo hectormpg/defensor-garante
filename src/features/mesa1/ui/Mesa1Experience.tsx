@@ -1,6 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-bundle';
-import { createMesa1CaseSnapshot } from '../foundationAdapter';
+import { createMesa1CaseSnapshot, createMesa1FoundationBundle } from '../foundationAdapter';
 import type { Mesa1Mode } from '../foundationAdapter';
 import type { InteractionPointId } from '../domain/interactionGraph';
 import { MESA1_EVALUATION_PROFILE } from '../content/mesa1EvaluationProfile';
@@ -31,6 +30,17 @@ export function chooseMesa1Presentation(
 ): Mesa1Presentation {
   if (preference === '2D' || reducedMotion || !webglAvailable) return '2D';
   return '3D';
+}
+
+export function canOpenMesa1Response(completedPoints: ReadonlySet<InteractionPointId>): boolean {
+  return completedPoints.has('INBOX') && completedPoints.has('AREA_DIRECTORY') && completedPoints.has('ARCHIVE');
+}
+
+export function selectMesa1PracticeCaseIndex(seed: number, rosterLength: number): number {
+  if (!Number.isSafeInteger(seed) || seed < 0 || !Number.isSafeInteger(rosterLength) || rosterLength < 1) {
+    throw new TypeError('Mesa 1 practice case selection requires a non-negative seed and a non-empty roster');
+  }
+  return seed % rosterLength;
 }
 
 export function detectMesa1WebGLAvailability(): boolean {
@@ -87,13 +97,15 @@ function readReducedMotion(): boolean {
 }
 
 export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reducedMotion = readReducedMotion() }: Mesa1ExperienceProps): React.JSX.Element {
-  const bundle = useMemo(() => createFoundationBundle(), []);
+  const bundle = useMemo(() => createMesa1FoundationBundle(), []);
   const variants = useMemo(() => createMesa1CaseVariants(bundle), [bundle]);
   const [screen, setScreen] = useState<ExperienceScreen>('WELCOME');
   const [attempt, setAttempt] = useState<Mesa1Attempt | null>(null);
+  const [selectedCaseIndex, setSelectedCaseIndex] = useState(0);
   const [controller, setController] = useState<Mesa1Controller | null>(null);
   const [practiceHistory, setPracticeHistory] = useState<readonly Mesa1ControllerSnapshot[]>([]);
   const [activePoint, setActivePoint] = useState<InteractionPointId | null>(null);
+  const [completedPoints, setCompletedPoints] = useState<ReadonlySet<InteractionPointId>>(() => new Set());
   const [transitioning, setTransitioning] = useState(false);
   const [requestDraft, setRequestDraft] = useState<RequestTriageDraft>(emptyTriageDraft);
   const [routingDraft, setRoutingDraft] = useState<RoutingDraft>(emptyRoutingDraft);
@@ -108,7 +120,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     reducedMotion,
     webglAvailable ?? detectMesa1WebGLAvailability(),
   );
-  const currentVariant = attempt?.roster[0] ?? null;
+  const currentVariant = attempt?.roster[selectedCaseIndex] ?? attempt?.roster[0] ?? null;
   const mode: Mesa1Mode = attempt?.mode ?? 'PRACTICE';
 
   const startPractice = (): void => {
@@ -131,17 +143,26 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     });
     setAttempt(nextAttempt);
     setController(createMesa1Controller(nextAttempt));
-    setActivePoint('INBOX');
+    setSelectedCaseIndex(selectMesa1PracticeCaseIndex(nextAttempt.seed, nextAttempt.roster.length));
+    setCompletedPoints(new Set());
+    setActivePoint(null);
     setScreen('OFFICE');
     setStatus('Práctica iniciada. Los casos disponibles aún son sintéticos y no forman parte de Evaluación.');
   };
 
   const handlePointSelected = useCallback((pointId: InteractionPointId): void => {
+    if (pointId === 'OUTPUT' && !canOpenMesa1Response(completedPoints)) {
+      setStatus('Antes de preparar la respuesta, registra la recepción, el turnado y la revisión de búsqueda del caso.');
+      return;
+    }
     setActivePoint(pointId);
     if (pointId === 'LEGAL_LIBRARY') setScreen('LIBRARY');
     else setScreen('TASK');
+  }, [completedPoints]);
+  const handleTransitionChange = useCallback((active: boolean, targetPoint: InteractionPointId): void => {
+    setTransitioning(active);
+    if (active) setActivePoint(targetPoint);
   }, []);
-  const handleTransitionChange = useCallback((active: boolean): void => setTransitioning(active), []);
   const returnToOffice = useCallback((): void => setScreen('OFFICE'), []);
 
   const submitPracticeDecision = useCallback((decision: Parameters<NonNullable<Mesa1Controller['submitDecision']>>[0]): void => {
@@ -149,6 +170,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     try {
       const submittedAt = new Date().toISOString();
       const submitted = controller.submitDecision(decision, submittedAt);
+      if (activePoint) setCompletedPoints((points) => new Set([...points, activePoint]));
       setStatus(`Decisión ${submitted.decisionPointId} registrada en el caso ${currentVariant.variantId}.`);
       const decisionsSubmitted = controller.getSnapshot().decisions
         .filter(({ caseId }) => caseId === currentVariant.caseDefinition.caseId)
@@ -166,14 +188,17 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'No fue posible registrar la decisión.');
     }
-  }, [attempt, controller, currentVariant]);
+  }, [activePoint, attempt, controller, currentVariant]);
 
   const retryEquivalent = (seed: number): void => {
     if (!controller || !attempt) return;
     const prior = controller.getSnapshot();
-    const nextAttempt = controller.requestEquivalentPracticeAttempt(seed, new Date().toISOString());
+    const nextSeed = seed;
+    const nextAttempt = controller.requestEquivalentPracticeAttempt(nextSeed, new Date().toISOString());
     setPracticeHistory((history) => [...history, prior]);
     setAttempt(nextAttempt);
+    setSelectedCaseIndex(selectMesa1PracticeCaseIndex(nextAttempt.seed, nextAttempt.roster.length));
+    setCompletedPoints(new Set());
     setController(createMesa1Controller(nextAttempt));
     setRequestDraft(emptyTriageDraft);
     setRoutingDraft(emptyRoutingDraft);
@@ -181,7 +206,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     setResponseDraft(emptyResponseDraft);
     setPracticeResult(null);
     setScreen('OFFICE');
-    setStatus(`Nuevo caso equivalente listo. Historial de práctica conservado: ${practiceHistory.length + 1}.`);
+    setStatus(`Nuevo caso del mismo banco de práctica listo. Historial conservado: ${practiceHistory.length + 1}.`);
   };
 
   if (screen === 'WELCOME' || !attempt || !controller) {

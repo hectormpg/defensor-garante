@@ -23,6 +23,7 @@ import { calculateBundleFingerprint } from '../../knowledge/bundle';
 import { validateAndFreezeKnowledgeBundle, type ValidatedKnowledgeBundle } from '../../knowledge/validated-bundle';
 import type { EvaluationRecord } from '../../persistence/evaluation-record';
 import type { SessionStore } from '../../persistence/session-store';
+import { createFoundationBundle } from '../../knowledge/fixtures/foundation-bundle';
 
 export type Mesa1CaseId = CaseId;
 export type Mesa1CaseValidationResult = CaseValidationResult;
@@ -69,6 +70,7 @@ export const isMesa1SubmissionEditable = isCurrentSubmissionEditable;
 export const startMesa1PracticeAttempt = startNewPracticeAttempt;
 export const serializeMesa1Session = serializeSession;
 export const restoreMesa1Session = restoreSession;
+export const createMesa1FoundationBundle = createFoundationBundle;
 
 export function validateMesa1KnowledgeBundle(bundle: KnowledgeBundle): ValidatedKnowledgeBundle {
   return validateAndFreezeKnowledgeBundle(bundle);

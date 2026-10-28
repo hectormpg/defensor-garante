@@ -14,7 +14,6 @@ export interface Mesa1CaseVariant extends Mesa1CaseVariantRef {
   readonly caseDefinition: Mesa1CaseDefinition;
   readonly contentStatus: 'PRACTICE_ONLY' | 'APPROVED_FOR_EVALUATION';
   readonly coverage: readonly Mesa1CaseCoverage[];
-  readonly expectedDecisionPath: readonly string[];
   readonly eligibilityNote: string;
 }
 
@@ -29,7 +28,6 @@ export interface Mesa1CaseVariantInput {
   readonly documentTitle: string;
   readonly documentContent: string;
   readonly coverage: readonly Mesa1CaseCoverage[];
-  readonly expectedDecisionPath: readonly string[];
 }
 
 const CASE_DIFFICULTY: Readonly<Record<Mesa1Difficulty, Mesa1CaseDefinition['difficulty']>> = Object.freeze({
@@ -93,7 +91,6 @@ export function createPracticeOnlyVariant(
     caseDefinition,
     contentStatus: 'PRACTICE_ONLY',
     coverage: Object.freeze([...input.coverage]),
-    expectedDecisionPath: Object.freeze([...input.expectedDecisionPath]),
     eligibilityNote: 'Requires an approved Mesa 1 normative rule before this scenario can enter Evaluation.',
   });
 }

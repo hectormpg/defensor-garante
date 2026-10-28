@@ -1,11 +1,22 @@
 import { describe, expect, it, vi } from 'vitest';
-import { chooseMesa1Presentation } from './Mesa1Experience';
+import { canOpenMesa1Response, chooseMesa1Presentation, selectMesa1PracticeCaseIndex } from './Mesa1Experience';
 import { createInteractionTransitionScheduler } from './InteractionOverlay';
 
 vi.mock('./OfficeScene', () => ({ OfficeScene: () => null }));
 vi.mock('./FallbackOffice', () => ({ FallbackOffice: () => null }));
 
 describe('Mesa1Experience presentation parity', () => {
+  it('requires triage, routing and search actions before opening response preparation', () => {
+    expect(canOpenMesa1Response(new Set())).toBe(false);
+    expect(canOpenMesa1Response(new Set(['INBOX', 'AREA_DIRECTORY']))).toBe(false);
+    expect(canOpenMesa1Response(new Set(['INBOX', 'AREA_DIRECTORY', 'ARCHIVE']))).toBe(true);
+  });
+
+  it('uses the attempt seed to move practice retries through the available roster', () => {
+    expect(selectMesa1PracticeCaseIndex(42, 6)).toBe(0);
+    expect(selectMesa1PracticeCaseIndex(43, 6)).toBe(1);
+  });
+
   it('switches to the 2D office when WebGL is unavailable or initialization fails', () => {
     expect(chooseMesa1Presentation('AUTO', false, false)).toBe('2D');
     expect(chooseMesa1Presentation('3D', false, false)).toBe('2D');

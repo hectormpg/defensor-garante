@@ -36,7 +36,7 @@ describe('Mesa 1 synthetic case bank', () => {
       'INSUFFICIENT_SEARCH_EVIDENCE',
       'CONTINUE_TO_MESA2',
     ]));
-    expect(variants.every((variant) => variant.expectedDecisionPath.length > 0)).toBe(true);
+    expect(variants.every((variant) => !('expectedDecisionPath' in variant))).toBe(true);
   });
 
   it('keeps unsupported scenarios practice-only and validates each case against the active bundle', () => {
@@ -51,8 +51,9 @@ describe('Mesa 1 synthetic case bank', () => {
     }
   });
 
-  it('keeps internal decision-path notes out of learner-facing case fields', () => {
+  it('keeps evaluator-only decision paths out of learner-visible variant data', () => {
     for (const variant of variants) {
+      expect(variant).not.toHaveProperty('expectedDecisionPath');
       const learnerText = [
         variant.caseDefinition.title,
         variant.caseDefinition.narrative,

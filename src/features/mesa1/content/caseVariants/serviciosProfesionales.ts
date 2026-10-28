@@ -14,7 +14,6 @@ export function createServiciosProfesionalesVariants(bundle: Mesa1KnowledgeBundl
       documentTitle: 'Solicitud de contrato',
       documentContent: 'Referencia sintética a un contrato identificado por ejercicio y área.',
       coverage: ['CLEAR_COMPETENCE_DIRECT_ROUTING'],
-      expectedDecisionPath: ['IDENTIFY_REQUESTED_RECORD', 'IDENTIFY_COMPETENT_AREA', 'ROUTE_REQUEST'],
     }),
     createPracticeOnlyVariant(bundle, {
       familyId: 'SERVICIOS_PROFESIONALES',
@@ -27,7 +26,6 @@ export function createServiciosProfesionalesVariants(bundle: Mesa1KnowledgeBundl
       documentTitle: 'Relación de documentos solicitados',
       documentContent: 'Listado sintético de contratos, entregables y pagos por unidad administrativa.',
       coverage: ['PARTIAL_COMPETENCE', 'MULTIPLE_COMPETENT_AREAS'],
-      expectedDecisionPath: ['SEPARATE_RECORD_GROUPS', 'MAP_GROUPS_TO_AREAS', 'SEND_COMPLETE_TURNS'],
     }),
     createPracticeOnlyVariant(bundle, {
       familyId: 'SERVICIOS_PROFESIONALES',
@@ -40,7 +38,6 @@ export function createServiciosProfesionalesVariants(bundle: Mesa1KnowledgeBundl
       documentTitle: 'Constancia de búsqueda',
       documentContent: 'Nota breve que comunica ausencia de resultados y enumera un repositorio consultado.',
       coverage: ['INSUFFICIENT_SEARCH_EVIDENCE'],
-      expectedDecisionPath: ['COMPARE_REQUEST_SCOPE_TO_SEARCH_LOG', 'IDENTIFY_MISSING_SEARCH_STEPS', 'REQUEST_ADDITIONAL_SEARCH'],
     }),
   ]);
 }

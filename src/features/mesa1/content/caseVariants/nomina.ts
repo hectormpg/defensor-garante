@@ -14,7 +14,6 @@ export function createNominaVariants(bundle: Mesa1KnowledgeBundle) {
       documentTitle: 'Solicitud recibida',
       documentContent: 'Registro sintético de la solicitud con periodo y modalidad indicados.',
       coverage: ['CLEAR_COMPETENCE_DIRECT_ROUTING'],
-      expectedDecisionPath: ['UNDERSTAND_REQUEST', 'IDENTIFY_COMPETENT_AREA', 'ROUTE_REQUEST'],
     }),
     createPracticeOnlyVariant(bundle, {
       familyId: 'NOMINA',
@@ -27,7 +26,6 @@ export function createNominaVariants(bundle: Mesa1KnowledgeBundle) {
       documentTitle: 'Alcance de la solicitud',
       documentContent: 'Descripción sintética de dos componentes documentales y sus periodos.',
       coverage: ['PARTIAL_COMPETENCE'],
-      expectedDecisionPath: ['SEPARATE_REQUESTED_COMPONENTS', 'MAP_EACH_COMPONENT_TO_AN_AREA', 'ROUTE_WITHIN_COMPETENCE'],
     }),
     createPracticeOnlyVariant(bundle, {
       familyId: 'NOMINA',
@@ -40,7 +38,6 @@ export function createNominaVariants(bundle: Mesa1KnowledgeBundle) {
       documentTitle: 'Respuesta sintética del área',
       documentContent: 'Se reporta que no hubo resultados; no se adjuntan detalles de búsqueda.',
       coverage: ['MULTIPLE_COMPETENT_AREAS', 'INSUFFICIENT_SEARCH_EVIDENCE'],
-      expectedDecisionPath: ['REVIEW_SEARCH_EVIDENCE', 'IDENTIFY_UNCHECKED_REPOSITORIES', 'REQUEST_ADDITIONAL_SEARCH'],
     }),
   ]);
 }

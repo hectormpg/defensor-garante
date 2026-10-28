@@ -14,8 +14,16 @@ async function submitTriage(page: Page, summary: string): Promise<void> {
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
 }
 
-test('Practice allows revision after feedback and requests an equivalent case without replacing history', async ({ page }) => {
+test('Practice gates response preparation until the earlier office actions are recorded', async ({ page }) => {
   await enterPractice(page);
+  await page.getByRole('button', { name: 'Salida y notificación' }).click();
+  await expect(page.getByRole('status')).toContainText('Antes de preparar la respuesta');
+  await expect(page.getByLabel('Actuación de salida')).toHaveCount(0);
+});
+
+test('Practice allows revision and selects another case without replacing history', async ({ page }) => {
+  await enterPractice(page);
+  const previousCase = await page.locator('.mesa1-experience__topbar h1').textContent();
   await submitTriage(page, 'Montos y documentos del periodo solicitado');
 
   await expect(page.getByRole('heading', { name: 'Revisa tu actuación' })).toBeVisible();
@@ -28,9 +36,10 @@ test('Practice allows revision after feedback and requests an equivalent case wi
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
   await expect(page.getByRole('heading', { name: 'Revisa tu actuación' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Intentar un caso equivalente' }).click();
+  await page.getByRole('button', { name: 'Intentar otro caso de práctica' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Solicitud');
-  await expect(page.getByRole('status')).toContainText('Historial de práctica conservado: 1');
+  await expect(page.locator('.mesa1-experience__topbar h1')).not.toHaveText(previousCase ?? '');
+  await expect(page.getByRole('status')).toContainText('Historial conservado: 1');
 });
 
 test('reduced-motion 2D fallback keeps the same case and decision command', async ({ browser }) => {

@@ -97,6 +97,22 @@ describe('Mesa 1 attempts', () => {
     expect(restored.startedAt).toBe(attempt.startedAt);
   });
 
+  it('omits expected decision paths from the learner attempt and serialized catalog', () => {
+    const attempt = createMesa1Attempt({
+      mode: 'PRACTICE',
+      levelId: 'UT_FOUNDATIONS',
+      seed: 404,
+      bundle,
+      profile: MESA1_EVALUATION_PROFILE,
+      caseVariants: practiceVariants,
+      startedAt: '2026-10-28T16:01:30.000Z',
+    });
+    const serialized = JSON.parse(serializeMesa1Attempt(attempt)) as { caseCatalog: readonly Record<string, unknown>[] };
+
+    expect(attempt.roster.every((variant) => !('expectedDecisionPath' in variant))).toBe(true);
+    expect(serialized.caseCatalog.every((variant) => !('expectedDecisionPath' in variant))).toBe(true);
+  });
+
   it('allows Practice to request an equivalent new variant while preserving the original attempt', () => {
     const attempt = createMesa1Attempt({
       mode: 'PRACTICE',
