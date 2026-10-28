@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { createFoundationGoldenCase } from '../../../../cases/fixtures/foundation-golden-case';
+import { validateMesa1CaseDefinition } from '../../foundationAdapter';
+import { createBecaApoyoVariants } from './becaApoyo';
+import { createNominaVariants } from './nomina';
+import { createServiciosProfesionalesVariants } from './serviciosProfesionales';
+
+describe('Mesa 1 synthetic case bank', () => {
+  const { bundle } = createFoundationGoldenCase();
+  const variants = [
+    ...createNominaVariants(bundle),
+    ...createServiciosProfesionalesVariants(bundle),
+    ...createBecaApoyoVariants(bundle),
+  ];
+
+  it('contains nine stable, versioned variants across the three approved families', () => {
+    expect(variants).toHaveLength(9);
+    expect(new Set(variants.map((variant) => variant.variantId)).size).toBe(9);
+    expect(new Set(variants.map((variant) => variant.caseDefinition.caseId)).size).toBe(9);
+    expect(variants.every((variant) => variant.caseDefinition.version.major === 1)).toBe(true);
+    expect(variants.map((variant) => variant.familyId).sort()).toEqual([
+      'BECA_APOYO', 'BECA_APOYO', 'BECA_APOYO',
+      'NOMINA', 'NOMINA', 'NOMINA',
+      'SERVICIOS_PROFESIONALES', 'SERVICIOS_PROFESIONALES', 'SERVICIOS_PROFESIONALES',
+    ]);
+  });
+
+  it('covers the required distinct professional reasoning paths', () => {
+    const coverage = new Set(variants.flatMap((variant) => variant.coverage));
+
+    expect(coverage).toEqual(new Set([
+      'CLEAR_COMPETENCE_DIRECT_ROUTING',
+      'PARTIAL_COMPETENCE',
+      'INFORMATION_ALREADY_PUBLIC',
+      'MULTIPLE_COMPETENT_AREAS',
+      'INSUFFICIENT_SEARCH_EVIDENCE',
+      'CONTINUE_TO_MESA2',
+    ]));
+    expect(variants.every((variant) => variant.expectedDecisionPath.length > 0)).toBe(true);
+  });
+
+  it('keeps unsupported scenarios practice-only and validates each case against the active bundle', () => {
+    for (const variant of variants) {
+      expect(variant.contentStatus).toBe('PRACTICE_ONLY');
+      expect(variant.evaluationEligible).toBe(false);
+      expect(variant.ruleIds).toEqual([]);
+      expect(variant.caseDefinition.practiceEligibility).toBe(true);
+      expect(variant.caseDefinition.evaluationEligibility).toBe(false);
+      expect(variant.eligibilityNote).toMatch(/approved.*rule|rule.*approved/i);
+      expect(validateMesa1CaseDefinition(variant.caseDefinition, bundle).valid).toBe(true);
+    }
+  });
+
+  it('keeps internal decision-path notes out of learner-facing case fields', () => {
+    for (const variant of variants) {
+      const learnerText = [
+        variant.caseDefinition.title,
+        variant.caseDefinition.narrative,
+        ...variant.caseDefinition.documents.map((document) => `${document.title} ${document.content}`),
+        ...variant.caseDefinition.decisions.map((decision) => `${decision.prompt} ${decision.allowedValues.join(' ')}`),
+      ].join(' ');
+
+      expect(learnerText).not.toContain('expectedDecisionPath');
+      expect(learnerText).not.toMatch(/respuesta correcta|decisión correcta|la opción correcta/i);
+    }
+  });
+});
