@@ -13,6 +13,10 @@ import {
 import type { Mesa1Attempt } from './createMesa1Attempt';
 import { createMesa1Attempt } from './createMesa1Attempt';
 
+const STRUCTURED_EVALUATION_POINTS = Object.freeze([
+  'mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment', 'mesa1-response-outcome',
+]);
+
 export interface Mesa1ControllerSnapshot {
   readonly attempt: Mesa1Attempt;
   readonly decisions: readonly Mesa1Decision[];
@@ -48,6 +52,13 @@ export class Mesa1Controller {
     if (!attempt.roster.some((variant) => variant.caseDefinition.caseId === decision.caseId)) {
       throw new Error('Decision case is not part of the frozen Mesa 1 attempt roster');
     }
+    const structuredCase = attempt.mode === 'EVALUATION' && attempt.roster.find((variant) => variant.caseDefinition.caseId === decision.caseId)?.expectedDecisions;
+    if (structuredCase) {
+      const submitted = decisions.filter((item) => item.caseId === decision.caseId);
+      if (decision.decisionPointId !== STRUCTURED_EVALUATION_POINTS[submitted.length]) {
+        throw new Error('Evaluation stages must be submitted once in order');
+      }
+    }
     if (decisions.some((existing) => existing.decisionId === decision.decisionId)) {
       throw new Error(`Decision ${decision.decisionId} was already submitted`);
     }
@@ -75,6 +86,9 @@ export class Mesa1Controller {
     const { attempt, decisions, auditTrail } = this.snapshot;
     if (attempt.mode !== 'EVALUATION') throw new Error('Only an Evaluation attempt can be submitted as an evaluation');
     if (decisions.length === 0) throw new Error('Evaluation requires at least one submitted decision');
+    if (attempt.roster.some((variant) => variant.expectedDecisions && STRUCTURED_EVALUATION_POINTS.some((point) => !decisions.some((decision) => decision.caseId === variant.caseDefinition.caseId && decision.decisionPointId === point)))) {
+      throw new Error('Evaluation requires all structured stages before final submission');
+    }
     const submitted = advanceMesa1Session(attempt.session, 'SUBMIT');
     const locked = advanceMesa1Session(submitted, 'LOCK');
     const completedAuditTrail = appendMesa1AuditEvent(auditTrail, {
