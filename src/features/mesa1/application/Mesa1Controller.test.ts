@@ -5,11 +5,79 @@ import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { MESA1_EVALUATION_PROFILE } from '../content/mesa1EvaluationProfile';
 import { createNominaVariants } from '../content/caseVariants/nomina';
 import { createMesa1Attempt } from './createMesa1Attempt';
-import { createMesa1Controller } from './Mesa1Controller';
+import { createMesa1Controller, restoreMesa1Controller, serializeMesa1Controller } from './Mesa1Controller';
 import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
 import { createMesa1GoldenVariant } from '../content/caseVariants';
 
 describe('Mesa 1 controller', () => {
+  function goldenEvaluationController(seed = 42) {
+    const bundle = createGoldenKnowledgeBundle();
+    const variant = createMesa1GoldenVariant(bundle);
+    const attempt = createMesa1Attempt({ mode: 'EVALUATION', levelId: 'UT_FOUNDATIONS', seed, bundle, profile: { profileId: 'golden', caseCount: 1, slots: [{ familyId: variant.familyId, difficulty: variant.difficulty, competencyIds: variant.competencyIds }] }, caseVariants: [variant], startedAt: '2026-10-29T12:00:00.000Z' });
+    return { controller: createMesa1Controller(attempt), variant };
+  }
+
+  function receptionDecision(variant: ReturnType<typeof createMesa1GoldenVariant>) {
+    return createMesa1Decision({ decisionId: 'saved-triage', caseId: variant.caseDefinition.caseId, decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION', selectedValue: { requestedInformationIds: variant.requestedInformationOptions.map(({ id }) => id), clarificationAssessment: 'REQUEST_SUFFICIENT', clarificationNeeded: false, competence: 'FULL', alreadyPublic: 'PARTIAL', requestSummary: 'derivado de labels' }, timestamp: '2026-10-29T12:01:00.000Z', submissionState: 'ACTIVE' });
+  }
+
+  it('restores submitted evaluation stages without making them editable', () => {
+    const { controller, variant } = goldenEvaluationController();
+    const triage = receptionDecision(variant);
+    controller.submitDecision(triage, '2026-10-29T12:01:01.000Z');
+    const serialized = serializeMesa1Controller(controller);
+    expect(serialized).not.toContain('requestSummary');
+    expect(serialized).not.toContain('expectedDecisions');
+    expect(serialized).not.toContain('"label"');
+    const restoredResult = restoreMesa1Controller(serialized);
+    expect(restoredResult.ok).toBe(true);
+    if (!restoredResult.ok) return;
+    const restored = restoredResult.controller;
+    expect(restored.getSnapshot().attempt.seed).toBe(42);
+    expect(restored.getSnapshot().decisions).toHaveLength(1);
+    expect(restored.getSnapshot().decisions[0].submissionState).toBe('SUBMITTED');
+    expect((restored.getSnapshot().decisions[0].selectedValue as { requestSummary?: string }).requestSummary).toBeUndefined();
+    expect(() => restored.submitDecision({ ...triage, decisionId: 'retry' as typeof triage.decisionId }, '2026-10-29T12:02:00.000Z')).toThrow();
+    const routing = createMesa1Decision({ ...triage, decisionId: 'next', decisionPointId: 'mesa1-area-routing' });
+    expect(() => restored.submitDecision(routing, '2026-10-29T12:03:00.000Z')).not.toThrow();
+  });
+
+  it.each([
+    ['unknown requested-information ID', (checkpoint: any) => { checkpoint.decisions[0].selectedValue.requestedInformationIds[0] = 'UNKNOWN'; }],
+    ['unknown routing AreaId', (checkpoint: any) => { checkpoint.decisions.push({ ...checkpoint.decisions[0], decisionId: 'bad-routing', decisionPointId: 'mesa1-area-routing', decisionType: 'ROUTING', selectedValue: { selectedAreaIds: ['UNKNOWN_AREA'] } }); checkpoint.unlockedStage = 'SEARCH'; }],
+    ['wrong stage decision point', (checkpoint: any) => { checkpoint.decisions[0].decisionPointId = 'mesa1-area-routing'; }],
+    ['impossible progression', (checkpoint: any) => { checkpoint.decisions.push({ ...checkpoint.decisions[0], decisionId: 'search-without-routing', decisionPointId: 'mesa1-search-assessment', selectedValue: { assessment: 'SUFFICIENT', searchGapIds: [], requestedAction: '' } }); }],
+  ])('rejects a manipulated checkpoint with %s', (_label, mutate) => {
+    const { controller, variant } = goldenEvaluationController();
+    controller.submitDecision(receptionDecision(variant), '2026-10-29T12:01:01.000Z');
+    const checkpoint = JSON.parse(serializeMesa1Controller(controller));
+    mutate(checkpoint);
+
+    const result = restoreMesa1Controller(JSON.stringify(checkpoint));
+
+    expect(result).toMatchObject({ ok: false, reason: _label === 'impossible progression' ? 'INVALID_PROGRESSION' : 'INVALID_DECISION' });
+  });
+
+  it('distinguishes an unknown case from a changed frozen-case fingerprint', () => {
+    const { controller, variant } = goldenEvaluationController();
+    controller.submitDecision(receptionDecision(variant), '2026-10-29T12:01:01.000Z');
+    const serialized = serializeMesa1Controller(controller);
+    const unknownCase = JSON.parse(serialized);
+    unknownCase.caseId = 'missing-case';
+    expect(restoreMesa1Controller(JSON.stringify(unknownCase))).toMatchObject({ ok: false, reason: 'UNKNOWN_CASE' });
+    const alteredFingerprint = JSON.parse(serialized);
+    alteredFingerprint.caseFingerprint = 'fnv1a64:0000000000000000';
+    expect(restoreMesa1Controller(JSON.stringify(alteredFingerprint))).toMatchObject({ ok: false, reason: 'INTEGRITY_MISMATCH' });
+  });
+
+  it('rejects an unsupported checkpoint schema with a typed reason', () => {
+    const { controller, variant } = goldenEvaluationController();
+    controller.submitDecision(receptionDecision(variant), '2026-10-29T12:01:01.000Z');
+    const checkpoint = JSON.parse(serializeMesa1Controller(controller));
+    checkpoint.schemaVersion = 99;
+
+    expect(restoreMesa1Controller(JSON.stringify(checkpoint))).toMatchObject({ ok: false, reason: 'UNSUPPORTED_SCHEMA' });
+  });
   it('enforces evaluation stage order, immutability and complete submission', () => {
     const bundle = createGoldenKnowledgeBundle();
     const variant = createMesa1GoldenVariant(bundle);
