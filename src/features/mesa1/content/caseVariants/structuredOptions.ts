@@ -3,6 +3,10 @@ import { createMesa1Random } from '../../foundationAdapter';
 
 export type RequestedInformationId = string & { readonly __requestedInformationId: unique symbol };
 export type ClarificationAssessment = 'CLARIFICATION_NEEDED' | 'REQUEST_SUFFICIENT';
+export type CompetenceAssessment = 'FULL' | 'PARTIAL' | 'NONE' | 'UNDETERMINED';
+export type PublicationAssessment = 'YES' | 'PARTIAL' | 'NO' | 'UNCERTAIN';
+export type SearchAssessmentId = 'SUFFICIENT' | 'INSUFFICIENT' | 'UNCLEAR';
+export type SearchActionId = 'REQUEST_ADDITIONAL_SEARCH' | 'CLARIFY_SEARCH_RECORD';
 export type AreaId = string & { readonly __areaId: unique symbol };
 export type SearchGapId = string & { readonly __searchGapId: unique symbol };
 
@@ -16,6 +20,10 @@ export interface CaseOption<Id extends string = string> {
 export interface Mesa1StructuredCaseOptions {
   readonly requestedInformation: readonly CaseOption<RequestedInformationId>[];
   readonly clarification: readonly CaseOption<ClarificationAssessment>[];
+  readonly competence: readonly CaseOption<CompetenceAssessment>[];
+  readonly publication: readonly CaseOption<PublicationAssessment>[];
+  readonly searchAssessments: readonly CaseOption<SearchAssessmentId>[];
+  readonly searchActions: readonly CaseOption<SearchActionId>[];
   readonly areas: readonly CaseOption<AreaId>[];
   readonly searchGaps: readonly CaseOption<SearchGapId>[];
   readonly responseOutcomes: readonly CaseOption<'RESPOND_DIRECTLY' | 'REQUEST_ADDITIONAL_SEARCH' | 'CONTINUE_TO_MESA2'>[];

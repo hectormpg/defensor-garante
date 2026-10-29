@@ -112,8 +112,8 @@ function validEvaluationDecision(decision: Mesa1Decision, variant: Mesa1CaseVari
     const clarificationIds = variant.options.clarification.map(({ id }) => id);
     return multi('RECEPTION', 'requested-information', value.requestedInformationIds, variant.requestedInformationOptions.map(({ id }) => id)) &&
       single('RECEPTION', 'clarification', value.clarificationAssessment, clarificationIds) &&
-      single('RECEPTION', 'competence', value.competence, ['FULL', 'PARTIAL', 'NONE', 'UNDETERMINED']) &&
-      single('RECEPTION', 'publication', value.alreadyPublic, ['YES', 'PARTIAL', 'NO', 'UNCERTAIN']) &&
+      single('RECEPTION', 'competence', value.competence, variant.options.competence.map(({ id }) => id)) &&
+      single('RECEPTION', 'publication', value.alreadyPublic, variant.options.publication.map(({ id }) => id)) &&
       value.clarificationNeeded === (value.clarificationAssessment === 'CLARIFICATION_NEEDED');
   }
   if (stage === 'ROUTING') {
@@ -205,11 +205,17 @@ export class Mesa1Controller {
     return evaluateMesa1Decision(snapshot, decision, this.snapshot.attempt.bundle, this.snapshot.attempt.mode);
   }
 
+  canFinalizeEvaluation(): boolean {
+    const { attempt, decisions } = this.snapshot;
+    return attempt.mode === 'EVALUATION' && isMesa1SubmissionEditable(attempt.session) && decisions.length > 0 &&
+      !attempt.roster.some((variant) => variant.expectedDecisions && STRUCTURED_EVALUATION_POINTS.some((point) => !decisions.some((decision) => decision.caseId === variant.caseDefinition.caseId && decision.decisionPointId === point)));
+  }
+
   submitEvaluation(submittedAt: string): void {
     const { attempt, decisions, auditTrail } = this.snapshot;
     if (attempt.mode !== 'EVALUATION') throw new Error('Only an Evaluation attempt can be submitted as an evaluation');
     if (decisions.length === 0) throw new Error('Evaluation requires at least one submitted decision');
-    if (attempt.roster.some((variant) => variant.expectedDecisions && STRUCTURED_EVALUATION_POINTS.some((point) => !decisions.some((decision) => decision.caseId === variant.caseDefinition.caseId && decision.decisionPointId === point)))) {
+    if (!this.canFinalizeEvaluation()) {
       throw new Error('Evaluation requires all structured stages before final submission');
     }
     const submitted = advanceMesa1Session(attempt.session, 'SUBMIT');

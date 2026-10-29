@@ -46,6 +46,10 @@ export function mesa1OptionsForCase(namespace: string, requestedInformationOptio
   return Object.freeze({
     requestedInformation,
     clarification: Object.freeze([option('REQUEST_SUFFICIENT' as const, 'La solicitud permite continuar', true), option('CLARIFICATION_NEEDED' as const, 'Hace falta una aclaración')]),
+    competence: Object.freeze([option('FULL' as const, 'Competencia completa', true), option('PARTIAL' as const, 'Competencia parcial'), option('NONE' as const, 'Sin competencia'), option('UNDETERMINED' as const, 'Aún no determinada')]),
+    publication: Object.freeze([option('YES' as const, 'Toda la información ya está publicada'), option('PARTIAL' as const, 'Parte de la información ya está publicada', true), option('NO' as const, 'La información no está publicada'), option('UNCERTAIN' as const, 'Aún no puedo determinarlo')]),
+    searchAssessments: Object.freeze([option('SUFFICIENT' as const, 'La evidencia permite continuar', true), option('INSUFFICIENT' as const, 'La búsqueda requiere ampliarse'), option('UNCLEAR' as const, 'La constancia requiere aclaración')]),
+    searchActions: Object.freeze([option('REQUEST_ADDITIONAL_SEARCH' as const, 'Solicitar búsqueda adicional'), option('CLARIFY_SEARCH_RECORD' as const, 'Pedir aclaración sobre la búsqueda')]),
     areas: Object.freeze([option(`${namespace}:responsible-area` as never, 'Área responsable de la información', true), option(`${namespace}:archive-area` as never, 'Archivo institucional'), option(`${namespace}:finance-area` as never, 'Área de recursos financieros')]),
     searchGaps: Object.freeze([option(`${namespace}:unverified-period` as never, 'Periodo solicitado no verificado', true), option(`${namespace}:unlisted-repository` as never, 'Repositorio consultado no identificado', true), option(`${namespace}:missing-method` as never, 'Metodología de búsqueda no documentada', true)]),
     responseOutcomes: Object.freeze([option('RESPOND_DIRECTLY' as const, 'Preparar respuesta directa', true), option('REQUEST_ADDITIONAL_SEARCH' as const, 'Solicitar búsqueda adicional'), option('CONTINUE_TO_MESA2' as const, 'Continuar a análisis de Mesa 2')]),

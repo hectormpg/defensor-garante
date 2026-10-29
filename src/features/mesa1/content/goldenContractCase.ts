@@ -16,6 +16,9 @@ export const goldenContractCase = Object.freeze({
     Object.freeze({ id: 'DRH_CONTRATOS', label: 'Dirección de Recursos Humanos · Contratos', role: 'Tramita y custodia el contrato institucional.' }),
     Object.freeze({ id: 'DEPENDENCIA_SOLICITANTE', label: 'Dependencia solicitante del servicio', role: 'Rol sintético que originó la contratación y conserva documentación administrativa.' }),
   ]),
+  routingDistractors: Object.freeze([
+    Object.freeze({ id: 'AREA_SIN_VINCULO_CONTRACTUAL', label: 'Otra área universitaria', role: 'Los hechos del expediente no la identifican como custodio del contrato ni del trámite.' }),
+  ]),
   searchEvidence: Object.freeze([
     Object.freeze({ custodianId: 'DRH_CONTRATOS', description: 'Se consultó el Módulo de contratos para el ejercicio 2026, con la identificación sintética de la persona prestadora y la dependencia solicitante. Se localizó el contrato.' }),
     Object.freeze({ custodianId: 'DEPENDENCIA_SOLICITANTE', description: 'Se revisó el expediente administrativo sintético de la contratación y se localizaron la autorización, justificación, documentación de trámite y registros remitidos para formalización.' }),

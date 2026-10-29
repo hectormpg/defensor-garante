@@ -83,12 +83,14 @@ describe('Mesa 1 controller', () => {
     const variant = createMesa1GoldenVariant(bundle);
     const attempt = createMesa1Attempt({ mode: 'EVALUATION', levelId: 'UT_FOUNDATIONS', seed: 42, bundle, profile: { profileId: 'golden', caseCount: 1, slots: [{ familyId: variant.familyId, difficulty: variant.difficulty, competencyIds: variant.competencyIds }] }, caseVariants: [variant], startedAt: '2026-10-29T12:00:00.000Z' });
     const controller = createMesa1Controller(attempt);
+    expect(controller.canFinalizeEvaluation()).toBe(false);
     const decision = (point: string, id: string) => createMesa1Decision({ decisionId: id, caseId: variant.caseDefinition.caseId, decisionPointId: point, decisionType: 'CLASSIFICATION', selectedValue: 'choice', timestamp: '2026-10-29T12:01:00.000Z', submissionState: 'ACTIVE' });
     expect(() => controller.submitDecision(decision('mesa1-area-routing', 'early'), '2026-10-29T12:01:01.000Z')).toThrow();
     controller.submitDecision(decision('mesa1-request-triage', 'first'), '2026-10-29T12:01:01.000Z');
     expect(() => controller.submitDecision(decision('mesa1-request-triage', 'again'), '2026-10-29T12:01:02.000Z')).toThrow();
     expect(() => controller.submitEvaluation('2026-10-29T12:02:00.000Z')).toThrow();
     for (const [point, id] of [['mesa1-area-routing', 'routing'], ['mesa1-search-assessment', 'search'], ['mesa1-response-outcome', 'response']]) controller.submitDecision(decision(point, id), '2026-10-29T12:02:01.000Z');
+    expect(controller.canFinalizeEvaluation()).toBe(true);
     controller.submitEvaluation('2026-10-29T12:03:00.000Z');
     expect(controller.getSnapshot().attempt.session.attempts.at(-1)?.state).toBe('LOCKED');
     expect(() => controller.submitDecision(decision('mesa1-request-triage', 'late'), '2026-10-29T12:04:00.000Z')).toThrow();

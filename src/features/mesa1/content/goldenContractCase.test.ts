@@ -8,7 +8,12 @@ describe('golden contract content', () => {
     const variant = createMesa1GoldenVariant(createFoundationBundle());
     expect(variant.variantId).toBe(goldenContractCase.variantId);
     expect(variant.requestedInformationOptions.map(({ id }) => id)).toEqual(goldenContractCase.requestedInformation.map(({ id }) => id));
-    expect(variant.options.areas.map(({ id }) => id)).toEqual(goldenContractCase.custodians.map(({ id }) => id));
+    expect(variant.options.areas.map(({ id }) => id)).toEqual([...goldenContractCase.custodians, ...goldenContractCase.routingDistractors].map(({ id }) => id));
+    expect(variant.options.competence.map(({ id }) => id)).toEqual(['FULL', 'PARTIAL', 'NONE', 'UNDETERMINED']);
+    expect(variant.options.publication.map(({ id }) => id)).toEqual(['YES', 'PARTIAL', 'NO', 'UNCERTAIN']);
+    expect(variant.options.searchAssessments.map(({ id }) => id)).toEqual(['SUFFICIENT', 'INSUFFICIENT', 'UNCLEAR']);
+    expect(variant.options.searchActions.map(({ id }) => id)).toEqual(['REQUEST_ADDITIONAL_SEARCH', 'CLARIFY_SEARCH_RECORD']);
+    expect(variant.options.responseOutcomes.map(({ id }) => id)).toContain('CONTINUE_TO_MESA2');
     expect(variant.caseDefinition.evaluationEligibility).toBe(false);
   });
   it('declares the synthetic longitudinal case and the two custodians', () => {
@@ -22,5 +27,14 @@ describe('golden contract content', () => {
     expect(goldenContractCase.expected.publication).toBe('PARTIAL');
     expect(goldenContractCase.expected.clarification).toBe('REQUEST_SUFFICIENT');
     expect(goldenContractCase.expected.competence).toBe('FULL');
+  });
+
+  it('declares an explicit synthetic routing distractor without changing expected custodians', () => {
+    const variant = createMesa1GoldenVariant(createFoundationBundle());
+    const distractor = variant.options.areas.find(({ id }) => id === 'AREA_SIN_VINCULO_CONTRACTUAL');
+    expect(distractor).toMatchObject({ label: 'Otra área universitaria' });
+    expect(distractor?.description).toContain('no la identifican como custodio');
+    expect(distractor?.expected).toBe(false);
+    expect(variant.expectedDecisions?.routing).toEqual(['DRH_CONTRATOS', 'DEPENDENCIA_SOLICITANTE']);
   });
 });

@@ -22,7 +22,10 @@ export function createMesa1GoldenVariant(bundle: Mesa1KnowledgeBundle) {
     requestedInformationOptions: source.requestedInformation,
   });
   const requestedInformation = Object.freeze(source.requestedInformation.map(({ id, label }) => Object.freeze({ id: id as RequestedInformationId, label })));
-  const areas = Object.freeze(source.custodians.map(({ id, label, role }) => Object.freeze({ id: id as AreaId, label, description: role })));
+  const areas = Object.freeze([
+    ...source.custodians.map(({ id, label, role }) => Object.freeze({ id: id as AreaId, label, description: role, expected: true })),
+    ...source.routingDistractors.map(({ id, label, role }) => Object.freeze({ id: id as AreaId, label, description: role, expected: false })),
+  ]);
   const documents = Object.freeze([...base.caseDefinition.documents, ...source.searchEvidence.map(({ custodianId, description }) => Object.freeze({ documentId: `search-${custodianId}`, title: `Búsqueda: ${custodianId}`, content: description }))]);
   const ruleIds = Object.freeze(GOLDEN_RULE_IDS.map(createMesa1RuleId));
   let approved = bundle.status === 'FROZEN' && ruleIds.every((id) => bundle.rules.some((rule) => rule.ruleId === id && rule.status === 'APPROVED_FOR_EVALUATION'));
