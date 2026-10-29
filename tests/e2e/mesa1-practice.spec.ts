@@ -8,7 +8,7 @@ async function enterPractice(page: Page): Promise<void> {
 
 async function submitTriage(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
-  await page.getByRole('button', { name: /Documentos principales solicitados/ }).click();
+  await page.getByRole('group', { name: '¿Qué información se solicita?' }).getByRole('button').first().click();
   await page.getByRole('button', { name: /La solicitud permite continuar/ }).click();
   await page.getByRole('button', { name: 'Competencia parcial' }).click();
   await page.getByRole('button', { name: 'No', exact: true }).click();
@@ -69,13 +69,13 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await expect(taskContext).toContainText('Expediente de práctica');
   await expect(taskContext).toContainText(caseTitle ?? '');
   await expect(taskContext).not.toContainText(caseId ?? '');
-  await page.getByRole('button', { name: /Documentos principales solicitados/ }).click();
+  await page.getByRole('group', { name: '¿Qué información se solicita?' }).getByRole('button').first().click();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await expect(page.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('aria-pressed', 'true');
   expect(await completedStages(page)).toEqual([]);
 
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
-  await expect(page.getByRole('button', { name: /Documentos principales solicitados/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: '¿Qué información se solicita?' }).locator('.mesa1-choice.is-selected')).toHaveCount(1);
   await page.getByRole('button', { name: /La solicitud permite continuar/ }).click();
   await page.getByRole('button', { name: 'Competencia parcial' }).click();
   await page.getByRole('button', { name: 'No', exact: true }).click();
@@ -127,7 +127,7 @@ test('Practice starts when no deterministic seed is configured', async ({ page }
   await page.goto('/');
   await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
   await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
-  await expect(page.locator('.mesa1-experience__topbar h1')).toBeVisible();
+  await expect(page.locator('.mesa1-experience__case-meta')).toBeVisible();
   await expect(page.locator('.mesa1-experience__attempt-note')).toContainText(/Caso actual\s*\d+ de \d+/i);
   const caseMeta = page.locator('.mesa1-experience__case-meta');
   await expect(caseMeta).toHaveText('Expediente de práctica');
@@ -158,12 +158,12 @@ test('Practice allows revision and selects another case without replacing histor
   await expect(page.getByRole('status')).toContainText('Decisión registrada en el expediente de práctica');
 
   await page.getByRole('button', { name: 'Revisar decisión' }).click();
-  await expect(page.getByRole('button', { name: /Documentos principales solicitados/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: '¿Qué información se solicita?' }).locator('.mesa1-choice.is-selected')).toHaveCount(1);
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
   await expect(page.getByRole('heading', { name: 'Revisa tu actuación' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Intentar otro caso de práctica' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Solicitud');
+  await expect(page.locator('.mesa1-experience__topbar h1')).toBeVisible();
   await expect(page.locator('.mesa1-experience__topbar h1')).not.toHaveText(previousCase ?? '');
   await expect(page.getByRole('status')).toContainText('Historial conservado: 1');
 });

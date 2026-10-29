@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+// @ts-ignore Node typings are intentionally not part of the browser app.
+import { readFileSync } from 'node:fs';
 import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-bundle';
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import { ChoiceGroup, RequestTriageTask, type RequestTriageTaskProps } from './RequestTriageTask';
@@ -16,6 +18,36 @@ describe('RequestTriageTask', () => {
     expect(markup).toContain(variant.caseDefinition.title); expect(markup).toContain('¿Qué información se solicita?');
     expect(markup).not.toMatch(/<textarea|<select|<input|Notas para el expediente/);
     expect((markup.match(/aria-pressed="false"/g) ?? []).length).toBeGreaterThan(5);
+  });
+  it('uses specific requested information labels supported by case facts', () => {
+    const scholarship = createMesa1CaseVariants(createFoundationBundle()).find(({ variantId }) => variantId === 'BECA_SOLICITUD_MULTIAREA_V1')!;
+    const markup = renderToStaticMarkup(RequestTriageTask(props({ variant: scholarship })));
+    expect(markup).toContain('Convocatorias');
+    expect(markup).toContain('Registros de entrega');
+    expect(markup).toContain('Montos agregados');
+    expect(markup).toContain('Periodos solicitados');
+    expect(scholarship.options.requestedInformation.map(({ id }) => id)).toEqual(expect.arrayContaining(['beca_solicitud_multiarea_v1:convocatorias', 'beca_solicitud_multiarea_v1:registros-entrega']));
+  });
+  it('shows accessible selected card styling and section completion states', () => {
+    const complete = { requestedInformationIds: [variant.options.requestedInformation[0]!.id], clarificationAssessment: 'REQUEST_SUFFICIENT' as const, competence: 'PARTIAL' as const, alreadyPublic: 'NO' as const };
+    const markup = renderToStaticMarkup(RequestTriageTask(props({ draft: complete })));
+    expect(markup).toMatch(/class="mesa1-choice is-selected"[^>]*aria-pressed="true"/);
+    expect(markup).toContain('is-complete');
+    expect(markup).toContain('aria-label="¿Qué información se solicita?: listo"');
+    expect(markup).toContain('aria-label="Valoración de aclaración: listo"');
+    expect(markup).toContain('aria-label="Valoración de competencia: listo"');
+    expect(markup).toContain('aria-label="¿La información ya está publicada?: listo"');
+    expect(markup).not.toContain('incompleto');
+    const selectedCardCss = readFileSync('src/features/mesa1/styles/mesa1.css', 'utf8');
+    expect(selectedCardCss).toMatch(/\.mesa1-choice\.is-selected\s*\{[^}]*background:\s*var\(--mesa1-navy\)/s);
+    expect(selectedCardCss).toMatch(/\.mesa1-choice\.is-selected\s*\{[^}]*color:\s*#fffefa/s);
+    expect(selectedCardCss).toMatch(/\.mesa1-choice\.is-selected\s*\{[^}]*border-color:\s*var\(--mesa1-yellow\)/s);
+  });
+  it('identifies incomplete sections discreetly before registration is enabled', () => {
+    const markup = renderToStaticMarkup(RequestTriageTask(props()));
+    expect(markup).toContain('aria-label="¿Qué información se solicita?: pendiente"');
+    expect(markup).toContain('Completa esta sección');
+    expect(markup).toContain('disabled=""');
   });
   it('toggles multiple requested information IDs and replaces single selections', () => {
     const onDraftChange = vi.fn();

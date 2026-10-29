@@ -21,6 +21,9 @@ export function isRequestTriageDraftValid(draft: RequestTriageDraft): boolean {
   return draft.requestedInformationIds.length > 0 && draft.clarificationAssessment !== '' && draft.competence !== '' && draft.alreadyPublic !== '';
 }
 function canonical(ids: readonly string[]): readonly string[] { return Object.freeze([...new Set(ids)].sort()); }
+function CompletionStatus({ label, complete }: { readonly label: string; readonly complete: boolean }): React.JSX.Element {
+  return <span className={`mesa1-task__completion${complete ? ' is-complete' : ' is-pending'}`} aria-label={`${label}: ${complete ? 'listo' : 'pendiente'}`} aria-live="polite"><span aria-hidden="true">{complete ? '✓' : '○'}</span>{complete ? 'Listo' : 'Completa esta sección'}</span>;
+}
 function createTriageDecision({ variant, draft, now }: RequestTriageTaskProps): Mesa1Decision {
   const timestamp = (now ?? (() => new Date().toISOString()))();
   return createMesa1Decision({
@@ -40,7 +43,8 @@ export function ChoiceGroup<Id extends string>({ label, options, value, multiple
   value: readonly Id[] | Id | ''; multiple?: boolean; disabled: boolean; onChange: (value: readonly Id[] | Id) => void;
 }): React.JSX.Element {
   const selected = Array.isArray(value) ? value : [value].filter(Boolean);
-  return <fieldset className="mesa1-task__choices"><legend>{label}</legend><div className="mesa1-choice-grid">
+  const complete = Array.isArray(value) ? value.length > 0 : value !== '';
+  return <fieldset className="mesa1-task__choices"><legend>{label}<CompletionStatus label={label} complete={complete} /></legend><div className="mesa1-choice-grid">
     {options.map((option) => {
       const pressed = selected.includes(option.id);
       return <button key={option.id} type="button" className={`mesa1-choice${pressed ? ' is-selected' : ''}`} aria-pressed={pressed} disabled={disabled} onClick={() => {
