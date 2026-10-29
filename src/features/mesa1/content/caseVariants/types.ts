@@ -13,7 +13,7 @@ export type Mesa1CaseCoverage =
 
 export interface Mesa1CaseVariant extends Mesa1CaseVariantRef {
   readonly caseDefinition: Mesa1CaseDefinition;
-  readonly contentStatus: 'PRACTICE_ONLY' | 'APPROVED_FOR_EVALUATION';
+  readonly contentStatus: 'PRACTICE_ONLY' | 'CANDIDATE_FOR_EVALUATION' | 'APPROVED_FOR_EVALUATION';
   readonly coverage: readonly Mesa1CaseCoverage[];
   readonly eligibilityNote: string;
   readonly options: Mesa1StructuredCaseOptions;
