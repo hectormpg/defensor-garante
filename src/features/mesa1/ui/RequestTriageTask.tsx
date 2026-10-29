@@ -5,7 +5,7 @@ import { CaseFacts } from './CaseFacts';
 import { TaskWorkspace } from './TaskWorkspace';
 
 export type TriageCompetence = '' | 'FULL' | 'PARTIAL' | 'NONE' | 'UNDETERMINED';
-export type PublicInformationAssessment = '' | 'YES' | 'NO' | 'UNCERTAIN';
+export type PublicInformationAssessment = '' | 'YES' | 'PARTIAL' | 'NO' | 'UNCERTAIN';
 export interface RequestTriageDraft {
   readonly requestedInformationIds: readonly RequestedInformationId[];
   readonly clarificationAssessment: ClarificationAssessment | '';
@@ -59,7 +59,8 @@ const competenceOptions = [
   { id: 'NONE', label: 'Sin competencia' }, { id: 'UNDETERMINED', label: 'Aún no determinada' },
 ] as const;
 const publicOptions = [
-  { id: 'YES', label: 'Sí' }, { id: 'NO', label: 'No' }, { id: 'UNCERTAIN', label: 'No puedo determinarlo todavía' },
+  { id: 'YES', label: 'Toda la información ya está publicada' }, { id: 'PARTIAL', label: 'Parte de la información ya está publicada' },
+  { id: 'NO', label: 'La información no está publicada' }, { id: 'UNCERTAIN', label: 'Aún no puedo determinarlo' },
 ] as const;
 
 export function RequestTriageTask(props: RequestTriageTaskProps): React.JSX.Element {

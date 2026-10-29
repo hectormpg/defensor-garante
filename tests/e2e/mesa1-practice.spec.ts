@@ -11,7 +11,7 @@ async function submitTriage(page: Page): Promise<void> {
   await page.getByRole('group', { name: '¿Qué información se solicita?' }).getByRole('button').first().click();
   await page.getByRole('button', { name: /La solicitud permite continuar/ }).click();
   await page.getByRole('button', { name: 'Competencia parcial' }).click();
-  await page.getByRole('button', { name: 'No', exact: true }).click();
+  await page.getByRole('button', { name: 'La información no está publicada' }).click();
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
 }
 
@@ -78,7 +78,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await expect(page.getByRole('group', { name: '¿Qué información se solicita?' }).locator('.mesa1-choice.is-selected')).toHaveCount(1);
   await page.getByRole('button', { name: /La solicitud permite continuar/ }).click();
   await page.getByRole('button', { name: 'Competencia parcial' }).click();
-  await page.getByRole('button', { name: 'No', exact: true }).click();
+  await page.getByRole('button', { name: 'La información no está publicada' }).click();
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
   const triageStatus = page.locator('[role="status"][data-decision-point-id]');
   const triageDecisionPointId = await triageStatus.getAttribute('data-decision-point-id');

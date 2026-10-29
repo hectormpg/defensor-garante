@@ -13,6 +13,10 @@ const emptyDraft: RequestTriageTaskProps['draft'] = { requestedInformationIds: [
 function props(overrides: Partial<RequestTriageTaskProps> = {}): RequestTriageTaskProps { return { variant, mode: 'EVALUATION', draft: emptyDraft, locked: false, onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onRequestGuidance: vi.fn(), onReturnToOffice: vi.fn(), now: () => '2026-10-28T17:00:00.000Z', ...overrides }; }
 
 describe('RequestTriageTask', () => {
+  it('offers a distinct partial publication decision', () => {
+    const markup = renderToStaticMarkup(RequestTriageTask(props()));
+    expect(markup).toContain('Parte de la información ya está publicada');
+  });
   it('renders case facts and structured buttons without free-text controls or notes', () => {
     const tree = RequestTriageTask(props()); const markup = renderToStaticMarkup(tree);
     expect(markup).toContain(variant.caseDefinition.title); expect(markup).toContain('¿Qué información se solicita?');

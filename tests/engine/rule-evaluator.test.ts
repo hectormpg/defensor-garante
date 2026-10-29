@@ -31,6 +31,17 @@ function makeDecision(selectedValue: string) {
 }
 
 describe('rule evaluator', () => {
+  it('evaluates request selections by IDs independent of labels, summaries and ordering', () => {
+    const rule = createRule({ ...makeRule(), outcome: { requestedInformationIds: ['contract', 'amount'] } });
+    const makeRequest = (ids: string[], summary: string) => createDecision({
+      decisionId: 'request', caseId: createCaseId('case-evaluator'), decisionPointId: 'mesa1-request-triage',
+      decisionType: 'CLASSIFICATION', selectedValue: { requestedInformationIds: ids, requestSummary: summary },
+      timestamp: '2026-10-26T12:00:00.000Z', submissionState: 'SUBMITTED',
+    });
+    expect(evaluateRule(rule, { phase: 'TEST' }, makeRequest(['amount', 'contract'], 'Primer texto'), 'EVALUATION').outcome).toBe('CORRECT');
+    expect(evaluateRule(rule, { phase: 'TEST' }, makeRequest(['contract', 'amount'], 'Otro texto'), 'EVALUATION').outcome).toBe('CORRECT');
+    expect(evaluateRule(rule, { phase: 'TEST' }, makeRequest(['other', 'amount'], 'Primer texto'), 'EVALUATION').outcome).toBe('INCORRECT');
+  });
   it('returns a neutral result when the rule conditions do not apply', () => {
     const result = evaluateRule(makeRule(), { phase: 'OTHER' }, makeDecision('APPROVE'), 'EVALUATION');
 

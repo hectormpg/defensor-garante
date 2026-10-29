@@ -128,7 +128,18 @@ export function evaluateRule(
     );
   }
 
-  const correct = valuesEqual(decision.selectedValue, rule.outcome);
+  let correct: boolean;
+  if (decision.decisionPointId === 'mesa1-request-triage' && isRuleDataObject(rule.outcome) &&
+    Object.keys(rule.outcome).length === 1 && isRuleDataArray(rule.outcome.requestedInformationIds) &&
+    isRuleDataObject(decision.selectedValue) && isRuleDataArray(decision.selectedValue.requestedInformationIds)) {
+    const selected = decision.selectedValue.requestedInformationIds;
+    const expected = rule.outcome.requestedInformationIds;
+    correct = selected.every((id) => typeof id === 'string') && expected.every((id) => typeof id === 'string') &&
+      new Set(selected).size === selected.length && new Set(expected).size === expected.length &&
+      selected.length === expected.length && selected.every((id) => expected.includes(id));
+  } else {
+    correct = valuesEqual(decision.selectedValue, rule.outcome);
+  }
   return result(
     rule,
     decision,
