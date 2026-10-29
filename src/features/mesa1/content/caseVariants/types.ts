@@ -11,6 +11,11 @@ export type Mesa1CaseCoverage =
   | 'INSUFFICIENT_SEARCH_EVIDENCE'
   | 'CONTINUE_TO_MESA2';
 
+export interface Mesa1ExpectedDecisions {
+  readonly clarification?: string; readonly competence?: string; readonly publication?: string;
+  readonly routing?: readonly string[]; readonly search?: string; readonly response?: string;
+}
+
 export interface Mesa1CaseVariant extends Mesa1CaseVariantRef {
   readonly caseDefinition: Mesa1CaseDefinition;
   readonly contentStatus: 'PRACTICE_ONLY' | 'CANDIDATE_FOR_EVALUATION' | 'APPROVED_FOR_EVALUATION';
@@ -18,6 +23,7 @@ export interface Mesa1CaseVariant extends Mesa1CaseVariantRef {
   readonly eligibilityNote: string;
   readonly options: Mesa1StructuredCaseOptions;
   readonly requestedInformationOptions: Mesa1StructuredCaseOptions['requestedInformation'];
+  readonly expectedDecisions?: Mesa1ExpectedDecisions;
 }
 
 export interface Mesa1CaseVariantInput {

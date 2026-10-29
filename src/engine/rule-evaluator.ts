@@ -31,6 +31,11 @@ function isRuleDataObject(value: RuleData): value is { readonly [key: string]: R
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function semanticIdSetEqual(left: RuleData, right: RuleData): boolean {
+  return isRuleDataArray(left) && isRuleDataArray(right) && left.every((id) => typeof id === 'string') && right.every((id) => typeof id === 'string') &&
+    new Set(left).size === left.length && new Set(right).size === right.length && left.length === right.length && left.every((id) => right.includes(id));
+}
+
 function valuesEqual(left: RuleData, right: RuleData): boolean {
   if (Object.is(left, right)) return true;
   if (isRuleDataArray(left) || isRuleDataArray(right)) {
@@ -139,9 +144,10 @@ export function evaluateRule(
       if (key !== 'requestedInformationIds') return valuesEqual(selected[key], expected[key]);
       const actualIds = selected[key];
       const expectedIds = expected[key];
-      if (!isRuleDataArray(actualIds) || !isRuleDataArray(expectedIds) || !actualIds.every((id) => typeof id === 'string') || !expectedIds.every((id) => typeof id === 'string')) return false;
-      return new Set(actualIds).size === actualIds.length && new Set(expectedIds).size === expectedIds.length && actualIds.length === expectedIds.length && actualIds.every((id) => expectedIds.includes(id));
+      return semanticIdSetEqual(actualIds, expectedIds);
     });
+  } else if (decision.decisionPointId === 'mesa1-area-routing' && isRuleDataObject(rule.outcome) && isRuleDataObject(decision.selectedValue) && Object.keys(rule.outcome).length === 1 && Object.hasOwn(rule.outcome, 'selectedAreaIds') && Object.hasOwn(decision.selectedValue, 'selectedAreaIds')) {
+    correct = semanticIdSetEqual(decision.selectedValue.selectedAreaIds, rule.outcome.selectedAreaIds);
   } else {
     correct = valuesEqual(decision.selectedValue, rule.outcome);
   }

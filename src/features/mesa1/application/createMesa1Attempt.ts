@@ -17,6 +17,7 @@ import type { Mesa1EvaluationProfile, Mesa1CaseVariantRef } from '../domain/case
 import type { Mesa1LevelId } from '../domain/mesa1Types';
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
+import { evaluateGoldenEligibility } from '../domain/goldenEligibility';
 
 export interface Mesa1CaseVersion {
   readonly variantId: string;
@@ -106,7 +107,8 @@ export function createMesa1Attempt(input: CreateMesa1AttemptInput): Mesa1Attempt
     ? buildEvaluationRoster(
       input.profile,
       input.seed,
-      catalog.filter((variant) => validateEvaluationEligibility(variant, bundle).valid),
+      catalog.filter((variant) => validateEvaluationEligibility(variant, bundle).valid &&
+        (!(bundle.sources.some((source) => source.kind === 'INSTITUTIONAL_PROCESS' || source.kind === 'LAW') || 'expectedDecisions' in variant) || evaluateGoldenEligibility(variant, bundle, input.seed).eligible)),
     )
     : buildPracticeRoster(
       input.profile,
@@ -164,13 +166,23 @@ export function restoreMesa1Attempt(serialized: string): Mesa1Attempt {
     throw new TypeError('Serialized Mesa 1 attempt has an invalid shape');
   }
 
+  const restoredBundle = validateMesa1KnowledgeBundle(candidate.bundle as Mesa1KnowledgeBundle);
+  let restoredCatalog = candidate.caseCatalog as Mesa1CaseVariant[];
+  if (restoredBundle.sources.some((source) => source.kind === 'INSTITUTIONAL_PROCESS')) {
+    const canonical = createMesa1CaseVariants(restoredBundle);
+    restoredCatalog = restoredCatalog.map((entry) => {
+      const found = canonical.find((item) => matchesVariant(item, entry));
+      if (!found || JSON.stringify(found) !== JSON.stringify(entry)) throw new Error(`Serialized case ${entry.variantId} does not match the frozen canonical case`);
+      return found;
+    });
+  }
   const restored = createMesa1Attempt({
     mode: candidate.mode as Mesa1Mode,
     levelId: candidate.levelId as Mesa1LevelId,
     seed: candidate.seed as number,
-    bundle: candidate.bundle as Mesa1KnowledgeBundle,
+    bundle: restoredBundle,
     profile: candidate.profile as Mesa1EvaluationProfile,
-    caseVariants: candidate.caseCatalog as Mesa1CaseVariant[],
+    caseVariants: restoredCatalog,
     startedAt: candidate.startedAt,
   });
   if (restored.attemptId !== candidate.attemptId ||
