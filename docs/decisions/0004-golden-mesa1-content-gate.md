@@ -1,6 +1,6 @@
 # ADR 0004: Golden Mesa 1 content gate
 
-Date: 2026-10-29. Status: blocked on domain content; architecture direction accepted.
+Date: 2026-10-29. Status: SUPERSEDED by ADR 0005 (Golden eligibility/content) and ADR 0006 (evaluation integrity).
 
 Candidate: SERVICIOS_CONTRATO_V1, an identified professional-service contract requested electronically by area/year. It is a candidate, not yet goldenMesa1Case.
 
@@ -13,3 +13,5 @@ Required input to unblock: an approved longitudinal extension of this single var
 Ruling: preserve existing Practice-only eligibility and immutable Foundation evaluation behavior. Deliver architecture specifications and a tested semantic contract baseline; do not claim a complete golden Practice/Evaluation slice or enable Triplex before its green baseline. Shared component migration and orchestration remain pending in the implementation plan. Triplex disposition: DEFER until that baseline exists; this is not a completed tool spike or a NO-GO finding.
 
 Future debt: OfficeScene bundle >500 KB and existing Three deprecation warnings; no measured runtime issue established in this phase. No engine migration or scene optimization authorized by that warning alone.
+
+Historical note: the domain/content blocker described above was resolved by the approved synthetic Golden Content Pack. The blocker remains part of the decision history; it no longer describes the current implementation or eligibility state. The later vertical-slice plan records the completed flow and verification.

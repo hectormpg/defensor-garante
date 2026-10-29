@@ -9,7 +9,7 @@
 
 ## Global constraints
 
-Use feat/mesa-1, baseline f90bb91. No destructive Git commands. No new engines, state libraries, physics, backend, generated cases, audio or Theatre. No scoring/accreditation/bundle changes. Triplex waits for golden baseline; isolated branch only.
+Use feat/mesa-1, baseline f90bb91. No destructive Git commands. No new engines, state libraries, physics, backend, generated cases, audio or Theatre. The original scope deferred scoring/accreditation/bundle changes; the later approved Golden-content and evaluation-integrity gates superseded that constraint only for the Golden contract. No unrelated policy changes. Triplex waits for golden baseline; isolated branch only.
 
 ## Review focus
 
@@ -28,27 +28,27 @@ Interfaces: SingleDecision/MultiDecision tagged by stageId/groupId; DecisionCata
 
 Files: ui/DecisionGroup.tsx/test.tsx; RequestTriageTask, RoutingTask, SearchAssessmentTask, ResponseDecisionTask and their tests.
 Interfaces: DecisionCard button; DecisionGroup single/multi; neutral completion indicator. Preserve task props and typed submissions initially.
-- [ ] RED tests for single replacement/multi toggle/disabled/aria-pressed/Respondido/Pendiente/no text controls.
-- [ ] Extract existing ChoiceGroup, migrate Reception; GREEN unit suite before each subsequent task migration.
-- [ ] Move per-decision catalogs into explicit CaseVariant groups; reject foreign IDs at submission using Task 1.
-- [ ] Migrate Routing, Search, Response independently, GREEN after each; commit focused changes.
+- [x] RED tests for single replacement/multi toggle/disabled/aria-pressed/Respondido/Pendiente/no text controls.
+- [x] Extract existing ChoiceGroup, migrate Reception; GREEN unit suite before each subsequent task migration.
+- [x] Move per-decision catalogs into explicit CaseVariant groups; reject foreign IDs at submission using Task 1.
+- [x] Migrate Routing, Search, Response independently, GREEN after each; commit focused changes.
 
 ## Task 3: approved longitudinal case content
 
-Files: content/goldenMesa1Case.ts/test.ts; one existing service variant, stage evidence definitions.
-Interfaces: goldenMesa1Case preserves case identity and explicit stage evidence/catalogs/expected IDs. Does not fabricate sources.
-- [ ] Resolve domain gate: concrete routing areas, search record and approved applicable rule IDs for SERVICIOS_CONTRATO_V1. Existing generic areas/gaps are not approved longitudinal evidence.
-- [ ] RED tests stage-local catalogs, stable IDs, seed/order/labels independent evaluation.
-- [ ] Extend only that variant with supplied approved content; GREEN then commit.
+Files: canonical `content/goldenContractCase.ts` and its CaseVariant mapper/tests; Golden stage evidence and catalogs.
+Interfaces: `SERVICIOS_CONTRATO_GOLDEN_V1` preserves its own case identity with explicit stage evidence/catalogs/expected IDs. Does not promote or duplicate data into `SERVICIOS_CONTRATO_V1` and does not fabricate sources.
+- [x] Resolve domain gate with a separate synthetic `SERVICIOS_CONTRATO_GOLDEN_V1`; do not promote or combine `SERVICIOS_CONTRATO_V1`.
+- [x] RED tests stage-local catalogs, stable IDs, seed/order/labels independent evaluation.
+- [x] Add approved custodians, stage evidence, expected decisions, sources/rules and frozen bundle; retain the original variants as Practice-only.
 
 ## Task 4: golden orchestration and mode integration
 
 Files: application golden integration tests; Mesa1Experience and Mesa1Controller; tests/e2e golden spec.
 Interfaces: current case/stage, available interaction, directed transition, submission, feedback, return/next stage; preserve Foundation immutable Evaluation close.
-- [ ] RED integration tests four stages, office returns, unlock only after registration, Practice feedback/revision, no Evaluation feedback before close, irreversible presentation.
-- [ ] Wire shared contracts/components to existing orchestration; do not modify scene. GREEN integration/unit before E2E.
-- [ ] RED E2E golden Practice/Evaluation in WebGL and reduced-motion 2D; implement smallest orchestration changes and get GREEN.
-- [ ] Run npm test, npm run typecheck, npm run build, npm run test:e2e, git diff --check; commit baseline.
+- [x] RED integration tests four stages, office returns, unlock only after registration, Practice feedback/revision, no Evaluation feedback before close, irreversible presentation.
+- [x] Wire shared contracts/components to existing orchestration; do not modify scene. GREEN integration/unit before E2E.
+- [x] Add Golden Evaluation E2E through the UI, including active/completed restore and review-only.
+- [x] Run npm test, npm run typecheck, npm run build, npm run test:e2e, git diff --check; full vertical slice baseline passed before the current integrity gate.
 
 ## Task 5: isolated Triplex spike
 
@@ -60,8 +60,18 @@ Interfaces: current case/stage, available interaction, directed transition, subm
 
 Self-review: contracts from Task 1 are consumed by 2/4; content eligibility in 3 gates Evaluation in 4. All user requirements map to architecture/art specs and tasks. Inline execution, no new approval gate.
 
-Inspection finding: all nine real Mesa 1 variants are PRACTICE_ONLY, have empty ruleIds/applicableRuleIds and evaluationEligibility=false. validateEvaluationEligibility rejects them. Existing service contract has no concrete routing/search evidence. Task 3 is a real domain gate: do not turn synthetic Foundation fixtures into approved Mesa 1 legal rules. Task 4/Triplex must remain pending if content cannot be supplied from existing sources.
+### Initial inspection (historical; later resolved by an approved separate Golden case)
 
-Execution 2026-10-29: Task 1 implementation GREEN (4 tests); full baseline 206 tests across 48 files, typecheck/build PASS, existing E2E 8/8 PASS, diff check PASS. RED observed missing gameInteraction module before implementation. Self-review: validator rejects cross-stage/group IDs, duplicate sets and empty submissions; no React, labels, scoring or mutation dependency. Contracts are not wired into existing task submissions yet; Task 2 remains pending.
+Inspection finding: all nine original Mesa 1 variants were PRACTICE_ONLY, had empty ruleIds/applicableRuleIds and evaluationEligibility=false. `validateEvaluationEligibility` rejected them. The existing service contract had no concrete routing/search evidence. Task 3 was a real domain gate: synthetic Foundation fixtures were not turned into approved Mesa 1 legal rules. The later product ruling created a separate synthetic Golden case and bundle.
 
-Domain stop: see docs/decisions/0004-golden-mesa1-content-gate.md. Tasks 2–5 remain incomplete; current E2E verifies existing practice loop and Evaluation lock, not a completed golden Evaluation. No Triplex worktree, package, audio or final skills created. User explicitly authorized stopping at a real domain blocker.
+### Initial contract checkpoint (historical)
+
+Execution 2026-10-29: Task 1 implementation GREEN (4 tests); full baseline 206 tests across 48 files, typecheck/build PASS, existing E2E 8/8 PASS, diff check PASS. RED observed missing gameInteraction module before implementation. Self-review: validator rejects cross-stage/group IDs, duplicate sets and empty submissions; no React, labels, scoring or mutation dependency. At that checkpoint the contracts were not yet wired into task submissions; later tasks below completed that migration.
+
+### Initial implementation stop (historical; superseded)
+
+The initial domain stop is recorded in ADR 0004. At that point Tasks 2–5 were incomplete and E2E did not cover a complete Golden Evaluation. That blocker was resolved by later approved product/content gates; ADR 0004 remains historical and is marked SUPERSEDED.
+
+### Closure update
+
+Tasks 2–4 and Golden content/eligibility, orchestration, persistence and Golden E2E are complete. Golden Evaluation was manually exercised through four stages, final result and review-only; the dedicated Playwright flow and full suite passed. ADR 0005 records the approved synthetic case and normative bundle. ADR 0006 records submission validation and immutable awarded results. Original Practice variants remain unchanged. Triplex remains deferred and is the only unchecked task in this plan. The integrity code baseline at this Gate is `e2e3522`; this documentation closure commit follows it. Earlier baseline and blocker notes above are historical execution records, not current status.

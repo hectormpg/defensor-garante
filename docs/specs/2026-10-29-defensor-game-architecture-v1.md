@@ -1,6 +1,6 @@
 # Defensor Garante — Game Architecture v1
 
-Estado: contrato aprobado; implementación incremental. Baseline: f90bb91.
+Estado: contrato aprobado e implementado para el Golden vertical slice. Revisión de integridad cerrada en el Gate posterior a `60529bd`.
 
 ## Unidad de juego
 
@@ -36,9 +36,9 @@ Practice puede solicitar pista y revisar feedback posterior a cada registro. Eva
 
 ## Golden y criterio de entrada
 
-Candidato: SERVICIOS_CONTRATO_V1. Mantener un expediente longitudinal con evidencia por etapa. El caso actual contiene contrato identificado por área/año y formato electrónico, pero no identifica las áreas concretas del catálogo ni una constancia de búsqueda verificable. Las nueve variantes son PRACTICE_ONLY, sin reglas normativas. SERVICIOS_BUSQUEDA_INSUFICIENTE_V1 aporta otra situación de búsqueda, no prueba que sea el mismo expediente.
+Golden implementado: `SERVICIOS_CONTRATO_GOLDEN_V1` es un caso sintético separado materializado como `CaseVariant` desde `goldenContractCase.ts`. Su bundle congelado `GOLDEN_MESA1_CONTRACTS_V1` v1.1.0 está trazado a la ley estatal vigente de 2026 y el contexto institucional DRH está tipado por separado. Eligibility falla cerrado; las nueve variantes anteriores siguen `PRACTICE_ONLY`.
 
-Se requiere contenido explícito aprobado para áreas y búsqueda del candidato y reglas/acciones esperadas vinculadas a fuentes verificadas antes de un golden Evaluation. No concatenar variantes ni atribuir al contrato los hechos de otro caso. La arquitectura puede avanzar sin cambiar elegibilidad; el slice completo no puede declararse validado hasta resolver esa dependencia.
+El Golden recorre Recepción → Turnado → Búsqueda → Salida → resultado y revisión desde la oficina. Los IDs estructurados son canónicos; las decisiones Evaluation se validan al enviar y al restaurar. El resultado otorgado, las versiones del evaluador/política y las entradas enviadas se persisten en un registro versionado; review muestra el resultado guardado sin recalcularlo. El detalle de decisiones vigentes queda en ADR 0005 y ADR 0006. `SERVICIOS_CONTRATO_V1` no fue promovido ni mezclado con el caso sintético.
 
 ## Extensiones y rendimiento
 
