@@ -1,0 +1,98 @@
+import {
+  advanceMesa1Session,
+  createMesa1CaseSnapshot,
+  createMesa1Decision,
+  createMesa1EvaluationRecord,
+  evaluateMesa1Session,
+  validateMesa1EvaluationRecord,
+  type Mesa1EvaluationRecord,
+  type Mesa1SessionEvaluation,
+} from '../foundationAdapter';
+import { evaluateAccreditation, MESA1_ACCREDITATION_POLICY, type AccreditationDecision } from '../domain/accreditation';
+import { createGoldenEvaluationAttempt } from './goldenEvaluation';
+import { createMesa1Controller, restoreMesa1Controller, serializeMesa1Controller, type Mesa1Controller } from './Mesa1Controller';
+
+export interface Mesa1EvaluationReview {
+  readonly record: Mesa1EvaluationRecord;
+  readonly evaluation: Mesa1SessionEvaluation;
+  readonly accreditation: AccreditationDecision;
+  readonly controller: Mesa1Controller;
+}
+
+function withoutPresentationSummary(decision: Mesa1EvaluationRecord['decisions'][number]): Mesa1EvaluationRecord['decisions'][number] {
+  const selectedValue = decision.selectedValue;
+  if (typeof selectedValue !== 'object' || selectedValue === null || Array.isArray(selectedValue)) return decision;
+  const { requestSummary: _presentationOnly, ...canonicalValue } = selectedValue as Readonly<Record<string, import('../../../domain/decisions').DecisionValue>>;
+  return createMesa1Decision({ ...decision, selectedValue: canonicalValue, submissionState: 'SUBMITTED' });
+}
+
+function reviewForRecord(record: Mesa1EvaluationRecord, controller: Mesa1Controller): Mesa1EvaluationReview {
+  const resultSession = advanceMesa1Session(advanceMesa1Session(record.session, 'VIEW_RESULTS'), 'COMPLETE');
+  const evaluation = evaluateMesa1Session({
+    snapshot: record.snapshot,
+    session: resultSession,
+    decisions: record.decisions,
+    bundle: record.bundle,
+    completedAt: record.submittedAt,
+  });
+  if (!evaluation) throw new Error('Completed Evaluation record did not produce a result');
+  if (controller.getSnapshot().attempt.session.attempts.at(-1)?.state === 'LOCKED') controller.completeEvaluationReview();
+  const accreditation = evaluateAccreditation({
+    globalScore: evaluation.globalScore,
+    competencyProfile: evaluation.competencyProfile,
+    findings: evaluation.findings,
+  }, MESA1_ACCREDITATION_POLICY);
+  return Object.freeze({ record, evaluation, accreditation, controller });
+}
+
+/** Locks the active attempt, records exactly what was submitted, and derives its result from the shared evaluator. */
+export function finalizeMesa1Evaluation(controller: Mesa1Controller, completedAt: string): Mesa1EvaluationReview {
+  if (!controller.canFinalizeEvaluation()) throw new Error('All four submitted Evaluation stages are required');
+  controller.submitEvaluation(completedAt);
+  const { attempt, decisions, auditTrail } = controller.getSnapshot();
+  const variant = attempt.roster[0];
+  if (attempt.mode !== 'EVALUATION' || !variant) throw new Error('A Mesa 1 Evaluation case is required');
+
+  const canonicalDecisions = Object.freeze(decisions.map(withoutPresentationSummary));
+  const snapshot = createMesa1CaseSnapshot({
+    caseDefinition: variant.caseDefinition,
+    knowledgeBundle: attempt.bundle,
+    seed: attempt.seed,
+    startedAt: attempt.startedAt,
+    syntheticValues: {},
+    decisionsSubmitted: canonicalDecisions.map(({ decisionId, selectedValue }) => ({ decisionId, value: selectedValue })),
+  });
+  const record = createMesa1EvaluationRecord({
+    session: attempt.session,
+    snapshot,
+    bundle: attempt.bundle,
+    decisions: canonicalDecisions,
+    auditTrail,
+    submittedAt: completedAt,
+  });
+  return reviewForRecord(record, controller);
+}
+
+/** Rebuilds a finished Golden attempt through normal stage submission and checkpoint validation. */
+export function restoreMesa1EvaluationReview(value: unknown): Mesa1EvaluationReview {
+  const record = validateMesa1EvaluationRecord(value);
+  const canonical = createGoldenEvaluationAttempt('SERVICIOS_CONTRATO_GOLDEN_V1', record.snapshot.seed, record.snapshot.startedAt);
+  if (canonical.attempt.session.sessionId !== record.session.sessionId ||
+      canonical.attempt.roster[0]?.caseDefinition.caseId !== record.snapshot.caseId ||
+      canonical.attempt.bundleFingerprint !== record.bundle.fingerprint ||
+      canonical.attempt.bundleFingerprint !== record.snapshot.bundleFingerprint) {
+    throw new Error('Stored Mesa 1 Evaluation does not match its frozen Golden content');
+  }
+
+  const activeController = createMesa1Controller(canonical.attempt);
+  for (const decision of record.decisions) {
+    activeController.submitDecision(createMesa1Decision({ ...decision, submissionState: 'ACTIVE' }), decision.timestamp);
+  }
+  const validated = restoreMesa1Controller(serializeMesa1Controller(activeController));
+  if (!validated.ok) throw new Error(`Stored Mesa 1 Evaluation decisions are invalid: ${validated.reason}`);
+  validated.controller.submitEvaluation(record.submittedAt);
+  if (validated.controller.getSnapshot().attempt.session.attempts.at(-1)?.state !== 'LOCKED') {
+    throw new Error('Stored Mesa 1 Evaluation could not be restored as a locked review');
+  }
+  return reviewForRecord(record, validated.controller);
+}

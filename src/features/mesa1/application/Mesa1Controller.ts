@@ -233,6 +233,19 @@ export class Mesa1Controller {
     });
   }
 
+  completeEvaluationReview(): void {
+    const { attempt } = this.snapshot;
+    if (attempt.mode !== 'EVALUATION' || attempt.session.attempts.at(-1)?.state !== 'LOCKED') {
+      throw new Error('Only a locked Evaluation can enter completed review');
+    }
+    const reviewOnly = advanceMesa1Session(attempt.session, 'VIEW_RESULTS');
+    const completed = advanceMesa1Session(reviewOnly, 'COMPLETE');
+    this.snapshot = Object.freeze({
+      ...this.snapshot,
+      attempt: Object.freeze({ ...attempt, session: completed }),
+    });
+  }
+
   requestEquivalentPracticeAttempt(seed: number, startedAt?: string): Mesa1Attempt {
     const { attempt } = this.snapshot;
     if (attempt.mode !== 'PRACTICE') throw new Error('Evaluation roster is immutable after the attempt starts');
