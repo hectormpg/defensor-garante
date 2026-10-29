@@ -129,14 +129,19 @@ export function evaluateRule(
   }
 
   let correct: boolean;
-  if (decision.decisionPointId === 'mesa1-request-triage' && isRuleDataObject(rule.outcome) &&
-    Object.keys(rule.outcome).length === 1 && isRuleDataArray(rule.outcome.requestedInformationIds) &&
-    isRuleDataObject(decision.selectedValue) && isRuleDataArray(decision.selectedValue.requestedInformationIds)) {
-    const selected = decision.selectedValue.requestedInformationIds;
-    const expected = rule.outcome.requestedInformationIds;
-    correct = selected.every((id) => typeof id === 'string') && expected.every((id) => typeof id === 'string') &&
-      new Set(selected).size === selected.length && new Set(expected).size === expected.length &&
-      selected.length === expected.length && selected.every((id) => expected.includes(id));
+  if (decision.decisionPointId === 'mesa1-request-triage' && isRuleDataObject(rule.outcome) && isRuleDataObject(decision.selectedValue)) {
+    const selected = decision.selectedValue;
+    const expected = rule.outcome;
+    const semanticKeys = ['requestedInformationIds', 'clarificationAssessment', 'competence', 'alreadyPublic', 'competenceAssessment', 'publicationAssessment'];
+    const keys = Object.keys(expected).filter((key) => key !== 'requestSummary');
+    correct = keys.length > 0 && keys.every((key) => {
+      if (!semanticKeys.includes(key) || !Object.hasOwn(selected, key)) return false;
+      if (key !== 'requestedInformationIds') return valuesEqual(selected[key], expected[key]);
+      const actualIds = selected[key];
+      const expectedIds = expected[key];
+      if (!isRuleDataArray(actualIds) || !isRuleDataArray(expectedIds) || !actualIds.every((id) => typeof id === 'string') || !expectedIds.every((id) => typeof id === 'string')) return false;
+      return new Set(actualIds).size === actualIds.length && new Set(expectedIds).size === expectedIds.length && actualIds.length === expectedIds.length && actualIds.every((id) => expectedIds.includes(id));
+    });
   } else {
     correct = valuesEqual(decision.selectedValue, rule.outcome);
   }
