@@ -1,6 +1,6 @@
 import type { SourceId } from '../domain/identifiers';
 
-export type LegalSourceKind = 'LAW' | 'REGULATION' | 'GUIDELINE' | 'CRITERION' | 'OTHER';
+export type LegalSourceKind = 'LAW' | 'REGULATION' | 'GUIDELINE' | 'CRITERION' | 'OTHER' | 'INSTITUTIONAL_PROCESS';
 export type LegalSourceStatus = 'IN_FORCE' | 'HISTORICAL' | 'REPEALED' | 'UNKNOWN';
 
 export interface TemporalScope {
