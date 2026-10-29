@@ -39,6 +39,8 @@ describe('golden normative eligibility', () => {
     const attempt = createMesa1Attempt({ ...input, caseVariants: [variant] });
     expect(attempt.roster[0].variantId).toBe(variant.variantId);
     expect(restoreMesa1Attempt(serializeMesa1Attempt(attempt)).roster).toEqual(attempt.roster);
+    const altered = Object.freeze({ ...variant, caseDefinition: Object.freeze({ ...variant.caseDefinition, narrative: 'Alterado' }) });
+    expect(() => createMesa1Attempt({ ...input, caseVariants: [altered] })).toThrow();
     const tampered = JSON.parse(serializeMesa1Attempt(attempt));
     tampered.caseCatalog[0].caseDefinition.narrative = 'Alterado';
     tampered.roster[0].caseDefinition.narrative = 'Alterado';

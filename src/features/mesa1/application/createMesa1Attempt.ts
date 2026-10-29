@@ -103,12 +103,15 @@ export function createMesa1Attempt(input: CreateMesa1AttemptInput): Mesa1Attempt
     }
   }
 
+  const needsStructuredGate = bundle.sources.some((source) => source.kind === 'INSTITUTIONAL_PROCESS' || source.kind === 'LAW');
+  const canonicalEvaluationCatalog = needsStructuredGate ? createMesa1CaseVariants(bundle) : [];
   const rosterRefs = input.mode === 'EVALUATION'
     ? buildEvaluationRoster(
       input.profile,
       input.seed,
       catalog.filter((variant) => validateEvaluationEligibility(variant, bundle).valid &&
-        (!(bundle.sources.some((source) => source.kind === 'INSTITUTIONAL_PROCESS' || source.kind === 'LAW') || 'expectedDecisions' in variant) || evaluateGoldenEligibility(variant, bundle, input.seed).eligible)),
+        (!(needsStructuredGate || 'expectedDecisions' in variant) || evaluateGoldenEligibility(variant, bundle, input.seed).eligible) &&
+        (!needsStructuredGate || canonicalEvaluationCatalog.some((canonical) => matchesVariant(canonical, variant) && JSON.stringify(canonical) === JSON.stringify(variant)))),
     )
     : buildPracticeRoster(
       input.profile,
