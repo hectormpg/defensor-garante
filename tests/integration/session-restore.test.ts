@@ -30,6 +30,14 @@ describe('immutable Evaluation restoration', () => {
     session = transitionSession(session, 'SUBMIT');
     session = transitionSession(session, 'LOCK');
     events = recordDecisionSubmitted(events, session.sessionId, decision, '2026-10-22T12:02:01.000Z');
+    const awardedResult = evaluateSession({
+      snapshot: fixture.snapshot,
+      session: transitionSession(transitionSession(session, 'VIEW_RESULTS'), 'COMPLETE'),
+      decisions: [decision],
+      bundle: fixture.bundle,
+      completedAt: '2026-10-22T12:02:01.000Z',
+    });
+    if (!awardedResult) throw new Error('Evaluation restore fixture did not produce an award');
     const record = createEvaluationRecord({
       session,
       snapshot: fixture.snapshot,
@@ -37,6 +45,8 @@ describe('immutable Evaluation restoration', () => {
       decisions: [decision],
       auditTrail: events,
       submittedAt: '2026-10-22T12:02:01.000Z',
+      evaluatorVersion: 'foundation-evaluator-v1',
+      awardedResult,
     });
     await firstStore.saveEvaluation(record);
 

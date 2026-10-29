@@ -8,9 +8,11 @@ import {
   type Mesa1EvaluationRecord,
   type Mesa1SessionEvaluation,
 } from '../foundationAdapter';
-import { evaluateAccreditation, MESA1_ACCREDITATION_POLICY, type AccreditationDecision } from '../domain/accreditation';
+import { evaluateAccreditation, MESA1_ACCREDITATION_POLICY, MESA1_ACCREDITATION_POLICY_VERSION, type AccreditationDecision } from '../domain/accreditation';
 import { createGoldenEvaluationAttempt } from './goldenEvaluation';
 import { createMesa1Controller, restoreMesa1Controller, serializeMesa1Controller, type Mesa1Controller } from './Mesa1Controller';
+
+export const MESA1_EVALUATOR_VERSION = 'mesa1-evaluator-v1' as const;
 
 export interface Mesa1EvaluationReview {
   readonly record: Mesa1EvaluationRecord;
@@ -27,21 +29,17 @@ function withoutPresentationSummary(decision: Mesa1EvaluationRecord['decisions']
 }
 
 function reviewForRecord(record: Mesa1EvaluationRecord, controller: Mesa1Controller): Mesa1EvaluationReview {
-  const resultSession = advanceMesa1Session(advanceMesa1Session(record.session, 'VIEW_RESULTS'), 'COMPLETE');
-  const evaluation = evaluateMesa1Session({
-    snapshot: record.snapshot,
-    session: resultSession,
-    decisions: record.decisions,
-    bundle: record.bundle,
-    completedAt: record.submittedAt,
+  const evaluation = record.awardedResult;
+  const savedAccreditation = record.accreditationAward;
+  if (!savedAccreditation) throw new Error('Mesa 1 Evaluation record is missing its awarded accreditation');
+  const accreditation: AccreditationDecision = Object.freeze({
+    accredited: savedAccreditation.accredited,
+    globalScore: savedAccreditation.globalScore,
+    globalMinimum: savedAccreditation.globalMinimum,
+    failedCompetencyIds: Object.freeze([...savedAccreditation.failedCompetencyIds]) as AccreditationDecision['failedCompetencyIds'],
+    blockingRuleIds: Object.freeze([...savedAccreditation.blockingRuleIds]) as AccreditationDecision['blockingRuleIds'],
   });
-  if (!evaluation) throw new Error('Completed Evaluation record did not produce a result');
   if (controller.getSnapshot().attempt.session.attempts.at(-1)?.state === 'LOCKED') controller.completeEvaluationReview();
-  const accreditation = evaluateAccreditation({
-    globalScore: evaluation.globalScore,
-    competencyProfile: evaluation.competencyProfile,
-    findings: evaluation.findings,
-  }, MESA1_ACCREDITATION_POLICY);
   return Object.freeze({ record, evaluation, accreditation, controller });
 }
 
@@ -62,6 +60,20 @@ export function finalizeMesa1Evaluation(controller: Mesa1Controller, completedAt
     syntheticValues: {},
     decisionsSubmitted: canonicalDecisions.map(({ decisionId, selectedValue }) => ({ decisionId, value: selectedValue })),
   });
+  const resultSession = advanceMesa1Session(advanceMesa1Session(attempt.session, 'VIEW_RESULTS'), 'COMPLETE');
+  const evaluation = evaluateMesa1Session({
+    snapshot,
+    session: resultSession,
+    decisions: canonicalDecisions,
+    bundle: attempt.bundle,
+    completedAt,
+  });
+  if (!evaluation) throw new Error('Completed Evaluation attempt did not produce a result');
+  const accreditation = evaluateAccreditation({
+    globalScore: evaluation.globalScore,
+    competencyProfile: evaluation.competencyProfile,
+    findings: evaluation.findings,
+  }, MESA1_ACCREDITATION_POLICY);
   const record = createMesa1EvaluationRecord({
     session: attempt.session,
     snapshot,
@@ -69,6 +81,12 @@ export function finalizeMesa1Evaluation(controller: Mesa1Controller, completedAt
     decisions: canonicalDecisions,
     auditTrail,
     submittedAt: completedAt,
+    evaluatorVersion: MESA1_EVALUATOR_VERSION,
+    awardedResult: evaluation,
+    accreditationAward: {
+      policyVersion: MESA1_ACCREDITATION_POLICY_VERSION,
+      ...accreditation,
+    },
   });
   return reviewForRecord(record, controller);
 }

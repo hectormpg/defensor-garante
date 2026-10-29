@@ -25,6 +25,9 @@ function record() {
   session = transitionSession(session, 'LOCK');
   const decision = fixture.decisions[1]!;
   const auditTrail = recordDecisionSubmitted([], session.sessionId, decision, '2026-10-22T12:02:01.000Z');
+  const completedSession = transitionSession(transitionSession(session, 'VIEW_RESULTS'), 'COMPLETE');
+  const awardedResult = evaluateSession({ snapshot: fixture.snapshot, session: completedSession, decisions: [decision], bundle: fixture.bundle, completedAt: '2026-10-22T12:02:01.000Z' });
+  if (!awardedResult) throw new Error('Evaluation test fixture did not produce an award');
   return createEvaluationRecord({
     session,
     snapshot: fixture.snapshot,
@@ -32,6 +35,8 @@ function record() {
     decisions: [decision],
     auditTrail,
     submittedAt: '2026-10-22T12:02:01.000Z',
+    evaluatorVersion: 'foundation-evaluator-v1',
+    awardedResult,
   });
 }
 
@@ -52,6 +57,13 @@ describe('atomic Evaluation record', () => {
     const value = JSON.parse(JSON.stringify(record())) as Record<string, unknown>;
     alter(value);
     expect(() => validateEvaluationRecord(value)).toThrow();
+  });
+
+  it('rejects legacy schema 1 records instead of presenting them as newly versioned awards', () => {
+    const value = JSON.parse(JSON.stringify(record())) as Record<string, unknown>;
+    value.schemaVersion = 1;
+
+    expect(() => validateEvaluationRecord(value)).toThrow(/unsupported evaluation record schema/i);
   });
 
   it('restores a locked session with its exact submitted decision', async () => {

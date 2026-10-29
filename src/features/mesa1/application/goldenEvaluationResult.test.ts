@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMesa1Decision } from '../foundationAdapter';
+import * as foundationAdapter from '../foundationAdapter';
 import { createGoldenEvaluationAttempt } from './goldenEvaluation';
 import { finalizeMesa1Evaluation, restoreMesa1EvaluationReview } from './goldenEvaluationResult';
 
 const COMPLETED_AT = '2026-10-29T16:00:00.000Z';
+
+afterEach(() => vi.restoreAllMocks());
 
 function completeGoldenAttempt(options: { readonly omitApplicantCustodian?: boolean } = {}) {
   const { attempt, controller } = createGoldenEvaluationAttempt('SERVICIOS_CONTRATO_GOLDEN_V1', 314159, '2026-10-29T15:00:00.000Z');
@@ -47,6 +50,9 @@ describe('Golden Mesa 1 final evaluation result', () => {
     expect(finalized.controller.getSnapshot().attempt.session.attempts.at(-1)?.state).toBe('COMPLETED');
     expect(finalized.evaluation.completedAt).toBe(COMPLETED_AT);
     expect(finalized.evaluation.globalScore).toBe(100);
+    expect((finalized.record as typeof finalized.record & { evaluatorVersion?: string }).evaluatorVersion).toBe('mesa1-evaluator-v1');
+    expect((finalized.record as typeof finalized.record & { awardedResult?: unknown }).awardedResult).toEqual(finalized.evaluation);
+    expect((finalized.record as typeof finalized.record & { accreditationAward?: { policyVersion?: string } }).accreditationAward?.policyVersion).toBe('mesa1-accreditation-v1');
     expect(finalized.accreditation.accredited).toBe(true);
     expect(controller.canFinalizeEvaluation()).toBe(false);
     expect(() => controller.submitEvaluation(COMPLETED_AT)).toThrow();
@@ -70,6 +76,20 @@ describe('Golden Mesa 1 final evaluation result', () => {
     expect(restored.controller.getSnapshot().decisions).toEqual(original.record.decisions);
     expect(restored.evaluation).toEqual(original.evaluation);
     expect(() => restored.controller.submitDecision(original.record.decisions[0], COMPLETED_AT)).toThrow();
+  });
+
+  it('restores the awarded historical result without calling the current evaluator again', () => {
+    const original = finalizeMesa1Evaluation(completeGoldenAttempt().controller, COMPLETED_AT);
+    const evaluator = vi.spyOn(foundationAdapter, 'evaluateMesa1Session').mockImplementation(() => {
+      throw new Error('current evaluator changed after the attempt was awarded');
+    });
+
+    const restored = restoreMesa1EvaluationReview(original.record);
+
+    expect(evaluator).not.toHaveBeenCalled();
+    expect(restored.evaluation).toEqual(original.evaluation);
+    expect(restored.accreditation).toEqual(original.accreditation);
+    evaluator.mockRestore();
   });
 
   it('provides rule and legal-source traces only from the frozen Golden Bundle', () => {

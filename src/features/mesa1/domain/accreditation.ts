@@ -34,6 +34,8 @@ export const MESA1_ACCREDITATION_POLICY: AccreditationPolicy = Object.freeze({
   blockingCriticalRuleIds: Object.freeze([]),
 });
 
+export const MESA1_ACCREDITATION_POLICY_VERSION = 'mesa1-accreditation-v1' as const;
+
 function assertScore(score: number, label: string): void {
   if (!Number.isFinite(score) || score < 0 || score > 100) {
     throw new RangeError(`${label} must be a finite score from 0 to 100`);

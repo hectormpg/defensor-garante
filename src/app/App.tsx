@@ -28,16 +28,7 @@ export default function App() {
         if (cancelled || !stored) return;
         setSession(stored.session);
         setMessage(`Sesión restaurada. Estado: ${stored.session.attempts.at(-1)?.state}.`);
-        if (stored.session.attempts.at(-1)?.state === 'LOCKED') {
-          const evaluated = evaluateSession({
-            snapshot: stored.snapshot,
-            session: transitionSession(transitionSession(stored.session, 'VIEW_RESULTS'), 'COMPLETE'),
-            decisions: stored.decisions,
-            bundle: stored.bundle,
-            completedAt: '2026-10-22T12:03:00.000Z',
-          });
-          if (!cancelled) setResult(evaluated?.globalScore ?? null);
-        }
+        if (stored.session.attempts.at(-1)?.state === 'LOCKED' && !cancelled) setResult(stored.awardedResult.globalScore);
       } catch (error) {
         if (!cancelled) setMessage(error instanceof Error ? error.message : 'No fue posible restaurar.');
       }
@@ -65,14 +56,6 @@ export default function App() {
         submissionState: 'SUBMITTED' as const,
       });
       const auditTrail = recordDecisionSubmitted([], next.sessionId, selectedDecision, '2026-10-22T12:03:00.000Z');
-      const record = createEvaluationRecord({
-        session: next,
-        snapshot: fixture.snapshot,
-        bundle: fixture.bundle,
-        decisions: [selectedDecision],
-        auditTrail,
-        submittedAt: '2026-10-22T12:03:00.000Z',
-      });
       const evaluated = evaluateSession({
         snapshot: fixture.snapshot,
         session: transitionSession(transitionSession(next, 'VIEW_RESULTS'), 'COMPLETE'),
@@ -80,7 +63,18 @@ export default function App() {
         bundle: fixture.bundle,
         completedAt: '2026-10-22T12:03:00.000Z',
       });
-      setResult(evaluated?.globalScore ?? null);
+      if (!evaluated) throw new Error('La evaluación Foundation no produjo un resultado.');
+      const record = createEvaluationRecord({
+        session: next,
+        snapshot: fixture.snapshot,
+        bundle: fixture.bundle,
+        decisions: [selectedDecision],
+        auditTrail,
+        submittedAt: '2026-10-22T12:03:00.000Z',
+        evaluatorVersion: 'foundation-evaluator-v1',
+        awardedResult: evaluated,
+      });
+      setResult(evaluated.globalScore);
       void createBrowserSessionStore().saveEvaluation(record).then(() => {
         globalThis.localStorage.setItem(storageKey, next.sessionId);
       }).catch((error: unknown) => {
