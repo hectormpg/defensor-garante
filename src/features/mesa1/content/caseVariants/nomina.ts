@@ -13,6 +13,11 @@ export function createNominaVariants(bundle: Mesa1KnowledgeBundle) {
       facts: { topic: 'remuneraciones', periodSpecified: true, requestedFormat: 'electronic' },
       documentTitle: 'Solicitud recibida',
       documentContent: 'Registro sintético de la solicitud con periodo y modalidad indicados.',
+      requestedInformationOptions: [
+        { id: 'montos-remuneraciones', label: 'Montos de remuneraciones pagadas', expected: true },
+        { id: 'periodo', label: 'Periodo solicitado' },
+        { id: 'formato-electronico', label: 'Formato electrónico' },
+      ],
       coverage: ['CLEAR_COMPETENCE_DIRECT_ROUTING'],
     }),
     createPracticeOnlyVariant(bundle, {
@@ -25,6 +30,11 @@ export function createNominaVariants(bundle: Mesa1KnowledgeBundle) {
       facts: { topic: 'remunerations-and-appointments', periodSpecified: false, requestedComponents: 2 },
       documentTitle: 'Alcance de la solicitud',
       documentContent: 'Descripción sintética de dos componentes documentales y sus periodos.',
+      requestedInformationOptions: [
+        { id: 'remuneraciones', label: 'Información sobre remuneraciones', expected: true },
+        { id: 'documentos-ingreso', label: 'Documentos de ingreso al servicio público', expected: true },
+        { id: 'periodos', label: 'Periodos de referencia' },
+      ],
       coverage: ['PARTIAL_COMPETENCE'],
     }),
     createPracticeOnlyVariant(bundle, {
@@ -37,6 +47,9 @@ export function createNominaVariants(bundle: Mesa1KnowledgeBundle) {
       facts: { topic: 'variable-payments', searchMethodRecorded: false, repositoriesRecorded: 0 },
       documentTitle: 'Respuesta sintética del área',
       documentContent: 'Se reporta que no hubo resultados; no se adjuntan detalles de búsqueda.',
+      requestedInformationOptions: [
+        { id: 'pagos-variables', label: 'Archivos de pagos variables', expected: true },
+      ],
       coverage: ['MULTIPLE_COMPETENT_AREAS', 'INSUFFICIENT_SEARCH_EVIDENCE'],
     }),
   ]);

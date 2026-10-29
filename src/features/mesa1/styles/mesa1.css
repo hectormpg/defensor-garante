@@ -708,7 +708,7 @@
   vertical-align: middle;
 }
 
-.mesa1-task__completion.is-complete { color: #24604b; }
+.mesa1-task__completion.is-answered { color: #344e5c; }
 .mesa1-task__completion.is-pending { color: #68777d; }
 
 .mesa1-task__form .mesa1-choice:focus-visible {

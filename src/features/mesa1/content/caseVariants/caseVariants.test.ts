@@ -65,4 +65,20 @@ describe('Mesa 1 synthetic case bank', () => {
       expect(learnerText).not.toMatch(/respuesta correcta|decisión correcta|la opción correcta/i);
     }
   });
+
+  it('declares requested information independently from search facts for every case variant', () => {
+    const searchCase = variants.find(({ variantId }) => variantId === 'SERVICIOS_BUSQUEDA_INSUFICIENTE_V1')!;
+    expect(searchCase.options.requestedInformation.map(({ label }) => label)).not.toContain('Sistemas consultados');
+    expect(searchCase.options.requestedInformation.map(({ id }) => id)).not.toContain('servicios_busqueda_insuficiente_v1:sistemas');
+    for (const variant of variants) {
+      expect(variant).toHaveProperty('requestedInformationOptions');
+      expect(variant.requestedInformationOptions.length).toBeGreaterThan(0);
+      expect(new Set(variant.requestedInformationOptions.map(({ id }) => id)).size).toBe(variant.requestedInformationOptions.length);
+    }
+  });
+
+  it('keeps requested option IDs stable when display order changes', () => {
+    const searchCase = variants.find(({ variantId }) => variantId === 'BECA_SOLICITUD_MULTIAREA_V1')!;
+    expect(searchCase.requestedInformationOptions.map(({ id }) => id).sort()).toEqual(searchCase.options.requestedInformation.map(({ id }) => id).sort());
+  });
 });

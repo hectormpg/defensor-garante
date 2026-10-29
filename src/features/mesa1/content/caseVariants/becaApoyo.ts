@@ -13,6 +13,10 @@ export function createBecaApoyoVariants(bundle: Mesa1KnowledgeBundle) {
       facts: { topic: 'scholarship-program', publicPageEvidence: true, sourceSpecified: false },
       documentTitle: 'Referencia de publicación',
       documentContent: 'Ficha sintética que indica que existe una página institucional del programa.',
+      requestedInformationOptions: [
+        { id: 'requisitos-programa', label: 'Requisitos del programa de becas', expected: true },
+        { id: 'calendario-programa', label: 'Calendario del programa de becas', expected: true },
+      ],
       coverage: ['INFORMATION_ALREADY_PUBLIC'],
     }),
     createPracticeOnlyVariant(bundle, {
@@ -25,6 +29,12 @@ export function createBecaApoyoVariants(bundle: Mesa1KnowledgeBundle) {
       facts: { topic: 'scholarship-awards', periodsRequested: 2, areaCount: 3 },
       documentTitle: 'Alcance documental',
       documentContent: 'Resumen sintético de convocatorias, registros de entrega y montos agregados solicitados.',
+      requestedInformationOptions: [
+        { id: 'convocatorias', label: 'Convocatorias', expected: true },
+        { id: 'registros-entrega', label: 'Registros de entrega', expected: true },
+        { id: 'montos-agregados', label: 'Montos agregados', expected: true },
+        { id: 'periodos', label: 'Periodos solicitados (2)' },
+      ],
       coverage: ['PARTIAL_COMPETENCE', 'MULTIPLE_COMPETENT_AREAS'],
     }),
     createPracticeOnlyVariant(bundle, {
@@ -37,6 +47,9 @@ export function createBecaApoyoVariants(bundle: Mesa1KnowledgeBundle) {
       facts: { topic: 'individual-scholarship-records', areaResponsesReceived: 2, substantiveAnalysisRequired: true },
       documentTitle: 'Archivos remitidos por las áreas',
       documentContent: 'Relación sintética de archivos remitidos para análisis posterior.',
+      requestedInformationOptions: [
+        { id: 'asignaciones-individuales', label: 'Registros de asignaciones individuales', expected: true },
+      ],
       coverage: ['CONTINUE_TO_MESA2'],
     }),
   ]);

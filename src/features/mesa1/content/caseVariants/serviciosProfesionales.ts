@@ -13,6 +13,10 @@ export function createServiciosProfesionalesVariants(bundle: Mesa1KnowledgeBundl
       facts: { topic: 'service-contract', yearSpecified: true, requestedFormat: 'electronic' },
       documentTitle: 'Solicitud de contrato',
       documentContent: 'Referencia sintética a un contrato identificado por ejercicio y área.',
+      requestedInformationOptions: [
+        { id: 'contrato-servicios', label: 'Contrato de servicios profesionales', expected: true },
+        { id: 'formato-electronico', label: 'Formato electrónico' },
+      ],
       coverage: ['CLEAR_COMPETENCE_DIRECT_ROUTING'],
     }),
     createPracticeOnlyVariant(bundle, {
@@ -25,6 +29,11 @@ export function createServiciosProfesionalesVariants(bundle: Mesa1KnowledgeBundl
       facts: { topic: 'contracts-deliverables-payments', requestedRecordGroups: 3, areaCount: 2 },
       documentTitle: 'Relación de documentos solicitados',
       documentContent: 'Listado sintético de contratos, entregables y pagos por unidad administrativa.',
+      requestedInformationOptions: [
+        { id: 'contratos', label: 'Contratos', expected: true },
+        { id: 'entregables', label: 'Entregables', expected: true },
+        { id: 'registros-pago', label: 'Registros de pago', expected: true },
+      ],
       coverage: ['PARTIAL_COMPETENCE', 'MULTIPLE_COMPETENT_AREAS'],
     }),
     createPracticeOnlyVariant(bundle, {
@@ -37,6 +46,9 @@ export function createServiciosProfesionalesVariants(bundle: Mesa1KnowledgeBundl
       facts: { topic: 'service-deliverables', systemsSpecified: 3, systemsVerified: 1 },
       documentTitle: 'Constancia de búsqueda',
       documentContent: 'Nota breve que comunica ausencia de resultados y enumera un repositorio consultado.',
+      requestedInformationOptions: [
+        { id: 'entregables-servicios', label: 'Entregables de servicios', expected: true },
+      ],
       coverage: ['INSUFFICIENT_SEARCH_EVIDENCE'],
     }),
   ]);

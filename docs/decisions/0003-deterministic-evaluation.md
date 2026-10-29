@@ -1,22 +1,24 @@
-# ADR 0003: Evaluaci√≥n determinista y trazable
+Ôªø# ADR 0003: Evaluacion determinista y trazable
 
 - Estado: Aceptada
 - Fecha: 2026-10-26
 
-## Decisi√≥n
+## Decision
 
-Evaluar snapshots ligados a un Knowledge Bundle exacto, usar un PRNG seedable, comparar valores estructurados y centralizar el scoring versionado. Cada resultado conserva referencias a reglas y fundamento; los eventos de sesi√≥n usan secuencias deterministas.
+Evaluar snapshots ligados a un Knowledge Bundle exacto, usar un PRNG seedable, comparar valores estructurados y centralizar el scoring versionado. Cada resultado conserva referencias a reglas y fundamento; los eventos de sesion usan secuencias deterministas.
 
 ## Motivo
 
-Una evaluaci√≥n debe poder reproducirse con el mismo snapshot, decisiones, bundle y entradas temporales expl√≠citas.
+Una evaluacion debe poder reproducirse con el mismo snapshot, decisiones, bundle y entradas temporales explicitas.
 
 ## Consecuencias
 
-Un cambio en reglas, bundle, seed o decisiones puede cambiar el resultado y queda identificable. El fingerprint no sustituye la validaci√≥n jur√≠dica de las fuentes. Las reglas no elegibles en Evaluation no punt√∫an y las sesiones bloqueadas conservan su estado al restaurarse.
+Un cambio en reglas, bundle, seed o decisiones puede cambiar el resultado y queda identificable. El fingerprint no sustituye la validacion juridica de las fuentes. Las reglas no elegibles en Evaluation no puntuan y las sesiones bloqueadas conservan su estado al restaurarse.
 
-## ResoluciÛn de producto: decisiones estructuradas en Mesa 1 v1
+## Resolucion de producto: decisiones estructuradas en Mesa 1 v1
 
-Ruling: Mesa 1 v1 abandona respuestas de texto libre y adopta decisiones estructuradas por caso. La evaluaciÛn determinista opera sobre IDs sem·nticos; cualquier string heredado se deriva y no se captura del usuario.
+Ruling: Mesa 1 v1 abandona respuestas de texto libre y adopta decisiones estructuradas por caso. La evaluacion determinista opera sobre IDs semanticos; cualquier string heredado se deriva y no se captura del usuario.
 
-Las opciones visibles pertenecen a cada variante del caso, usan IDs sem·nticos estables y pueden ordenarse con la seed sin alterar el resultado. Las reglas eval˙an IDs y valores estructurados, nunca labels de presentaciÛn.
+Las opciones visibles pertenecen a cada variante del caso, usan IDs semanticos estables y pueden ordenarse con la seed sin alterar el resultado. Las reglas evaluan IDs y valores estructurados, nunca labels de presentacion.
+
+Ruling: Cada decision de Mesa 1 utiliza un catalogo explicito de opciones del CaseVariant. Los hechos de una etapa no se reutilizan automaticamente como opciones de otra. Los indicadores de completitud expresan Respondido/Pendiente y nunca correccion previa al feedback.

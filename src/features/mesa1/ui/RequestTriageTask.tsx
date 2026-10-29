@@ -21,8 +21,8 @@ export function isRequestTriageDraftValid(draft: RequestTriageDraft): boolean {
   return draft.requestedInformationIds.length > 0 && draft.clarificationAssessment !== '' && draft.competence !== '' && draft.alreadyPublic !== '';
 }
 function canonical(ids: readonly string[]): readonly string[] { return Object.freeze([...new Set(ids)].sort()); }
-function CompletionStatus({ label, complete }: { readonly label: string; readonly complete: boolean }): React.JSX.Element {
-  return <span className={`mesa1-task__completion${complete ? ' is-complete' : ' is-pending'}`} aria-label={`${label}: ${complete ? 'listo' : 'pendiente'}`} aria-live="polite"><span aria-hidden="true">{complete ? '✓' : '○'}</span>{complete ? 'Listo' : 'Completa esta sección'}</span>;
+function CompletionStatus({ label, answered }: { readonly label: string; readonly answered: boolean }): React.JSX.Element {
+  return <span className={`mesa1-task__completion${answered ? ' is-answered' : ' is-pending'}`} aria-label={`${label}: ${answered ? 'respondido' : 'pendiente'}`} aria-live="polite"><span aria-hidden="true">{answered ? '✓' : '○'}</span>{answered ? 'Respondido' : 'Pendiente'}</span>;
 }
 function createTriageDecision({ variant, draft, now }: RequestTriageTaskProps): Mesa1Decision {
   const timestamp = (now ?? (() => new Date().toISOString()))();
@@ -31,7 +31,7 @@ function createTriageDecision({ variant, draft, now }: RequestTriageTaskProps): 
     decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION',
     selectedValue: {
       requestedInformationIds: canonical(draft.requestedInformationIds),
-      requestSummary: deriveRequestSummary(draft.requestedInformationIds, variant.options.requestedInformation),
+      requestSummary: deriveRequestSummary(draft.requestedInformationIds, variant.requestedInformationOptions),
       clarificationAssessment: draft.clarificationAssessment,
       clarificationNeeded: draft.clarificationAssessment === 'CLARIFICATION_NEEDED',
       competence: draft.competence, alreadyPublic: draft.alreadyPublic,
@@ -43,8 +43,8 @@ export function ChoiceGroup<Id extends string>({ label, options, value, multiple
   value: readonly Id[] | Id | ''; multiple?: boolean; disabled: boolean; onChange: (value: readonly Id[] | Id) => void;
 }): React.JSX.Element {
   const selected = Array.isArray(value) ? value : [value].filter(Boolean);
-  const complete = Array.isArray(value) ? value.length > 0 : value !== '';
-  return <fieldset className="mesa1-task__choices"><legend>{label}<CompletionStatus label={label} complete={complete} /></legend><div className="mesa1-choice-grid">
+  const answered = Array.isArray(value) ? value.length > 0 : value !== '';
+  return <fieldset className="mesa1-task__choices"><legend>{label}<CompletionStatus label={label} answered={answered} /></legend><div className="mesa1-choice-grid">
     {options.map((option) => {
       const pressed = selected.includes(option.id);
       return <button key={option.id} type="button" className={`mesa1-choice${pressed ? ' is-selected' : ''}`} aria-pressed={pressed} disabled={disabled} onClick={() => {
@@ -69,7 +69,7 @@ export function RequestTriageTask(props: RequestTriageTaskProps): React.JSX.Elem
   return <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" caseTitle={variant.caseDefinition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} draft={draft} onReturnToOffice={props.onReturnToOffice}>
     <article className="mesa1-task__case" aria-label="Solicitud y hechos del expediente"><h2>{variant.caseDefinition.title}</h2><p>{variant.caseDefinition.narrative}</p><CaseFacts facts={variant.caseDefinition.facts} />{variant.caseDefinition.documents.map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}</article>
     <form className="mesa1-task__form" onSubmit={submit}>
-      <ChoiceGroup label="¿Qué información se solicita?" options={orderMesa1CaseOptions(variant.options.requestedInformation, props.seed ?? 0, variant.caseDefinition.caseId, 'request')} value={draft.requestedInformationIds} multiple disabled={locked} onChange={(requestedInformationIds) => update({ requestedInformationIds: requestedInformationIds as readonly RequestedInformationId[] })} />
+      <ChoiceGroup label="¿Qué información se solicita?" options={orderMesa1CaseOptions(variant.requestedInformationOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'request')} value={draft.requestedInformationIds} multiple disabled={locked} onChange={(requestedInformationIds) => update({ requestedInformationIds: requestedInformationIds as readonly RequestedInformationId[] })} />
       <ChoiceGroup label="Valoración de aclaración" options={orderMesa1CaseOptions(variant.options.clarification, props.seed ?? 0, variant.caseDefinition.caseId, 'clarification')} value={draft.clarificationAssessment} disabled={locked} onChange={(clarificationAssessment) => update({ clarificationAssessment: clarificationAssessment as ClarificationAssessment })} />
       <ChoiceGroup label="Valoración de competencia" options={orderMesa1CaseOptions(competenceOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'competence')} value={draft.competence} disabled={locked} onChange={(competence) => update({ competence: competence as TriageCompetence })} />
       <ChoiceGroup label="¿La información ya está publicada?" options={orderMesa1CaseOptions(publicOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'publication')} value={draft.alreadyPublic} disabled={locked} onChange={(alreadyPublic) => update({ alreadyPublic: alreadyPublic as PublicInformationAssessment })} />
