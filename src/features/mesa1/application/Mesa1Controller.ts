@@ -103,7 +103,7 @@ function single(stageId: StructuredGameDecision['stageId'], groupId: string, sel
   );
 }
 
-function validEvaluationDecision(decision: Mesa1Decision, variant: Mesa1CaseVariant, expectedPoint: string): boolean {
+function validateStructuredEvaluationDecision(decision: Mesa1Decision, variant: Mesa1CaseVariant, expectedPoint: string): boolean {
   if (decision.caseId !== variant.caseDefinition.caseId || decision.decisionPointId !== expectedPoint || decision.submissionState !== 'SUBMITTED' || Number.isNaN(Date.parse(decision.timestamp)) || !isRecord(decision.selectedValue)) return false;
   const value = decision.selectedValue;
   const stage = EVALUATION_STAGES.find(({ decisionPointId }) => decisionPointId === expectedPoint)?.stageId;
@@ -122,7 +122,7 @@ function validEvaluationDecision(decision: Mesa1Decision, variant: Mesa1CaseVari
   }
   if (stage === 'SEARCH') {
     if (decision.decisionType !== 'CLASSIFICATION' || !hasExactKeys(value, ['assessment', 'searchGapIds', 'requestedAction']) || !Array.isArray(value.searchGapIds) || typeof value.requestedAction !== 'string') return false;
-    const assessmentValid = single('SEARCH', 'search-assessment', value.assessment, ['SUFFICIENT', 'INSUFFICIENT', 'UNCLEAR']);
+    const assessmentValid = single('SEARCH', 'search-assessment', value.assessment, variant.options.searchAssessments.map(({ id }) => id));
     const gapsValid = multi('SEARCH', 'search-gaps', value.searchGapIds, variant.options.searchGaps.map(({ id }) => id), value.assessment === 'SUFFICIENT');
     return assessmentValid && gapsValid &&
       (value.requestedAction === '' || value.requestedAction === 'REQUEST_ADDITIONAL_SEARCH' || value.requestedAction === 'CLARIFY_SEARCH_RECORD') &&
@@ -134,6 +134,20 @@ function validEvaluationDecision(decision: Mesa1Decision, variant: Mesa1CaseVari
       value.targetLevel === (value.outcome === 'CONTINUE_TO_MESA2' ? 'MESA2' : 'MESA1');
   }
   return false;
+}
+
+function structuredEvaluationDecisionsAreValid(attempt: Mesa1Attempt, decisions: readonly Mesa1Decision[]): boolean {
+  const structuredVariants = attempt.roster.filter((variant) => variant.expectedDecisions !== undefined);
+  if (structuredVariants.length === 0) return true;
+  if (decisions.length !== structuredVariants.length * EVALUATION_STAGES.length) return false;
+  return structuredVariants.every((variant) => {
+    const caseDecisions = decisions.filter(({ caseId }) => caseId === variant.caseDefinition.caseId);
+    return caseDecisions.length === EVALUATION_STAGES.length &&
+      caseDecisions.every((decision, index) => {
+        const expectedPoint = EVALUATION_STAGES[index]?.decisionPointId;
+        return expectedPoint !== undefined && validateStructuredEvaluationDecision(decision, variant, expectedPoint);
+      });
+  });
 }
 
 const STRUCTURED_EVALUATION_POINTS = Object.freeze([
@@ -175,10 +189,19 @@ export class Mesa1Controller {
     if (!attempt.roster.some((variant) => variant.caseDefinition.caseId === decision.caseId)) {
       throw new Error('Decision case is not part of the frozen Mesa 1 attempt roster');
     }
-    const structuredCase = attempt.mode === 'EVALUATION' && attempt.roster.find((variant) => variant.caseDefinition.caseId === decision.caseId)?.expectedDecisions;
+    const variant = attempt.roster.find((item) => item.caseDefinition.caseId === decision.caseId)!;
+    const structuredCase = attempt.mode === 'EVALUATION' && variant.expectedDecisions !== undefined;
+    let expectedPoint: string | undefined;
     if (structuredCase) {
       const submitted = decisions.filter((item) => item.caseId === decision.caseId);
-      if (decision.decisionPointId !== STRUCTURED_EVALUATION_POINTS[submitted.length]) {
+      if (!submitted.every((existing, index) => {
+        const point = EVALUATION_STAGES[index]?.decisionPointId;
+        return point !== undefined && validateStructuredEvaluationDecision(existing, variant, point);
+      })) {
+        throw new Error('Existing Evaluation decisions do not match the structured case catalog');
+      }
+      expectedPoint = EVALUATION_STAGES[submitted.length]?.decisionPointId;
+      if (decision.decisionPointId !== expectedPoint) {
         throw new Error('Evaluation stages must be submitted once in order');
       }
     }
@@ -186,7 +209,11 @@ export class Mesa1Controller {
       throw new Error(`Decision ${decision.decisionId} was already submitted`);
     }
 
-    const submitted = submitMesa1Decision(decision, submittedAt);
+    const rawSubmitted = submitMesa1Decision(decision, submittedAt);
+    const submitted = structuredCase ? canonicalDecisionForCheckpoint(rawSubmitted) : rawSubmitted;
+    if (structuredCase && (!expectedPoint || !validateStructuredEvaluationDecision(submitted, variant, expectedPoint))) {
+      throw new Error('Evaluation decision does not match the structured case catalog');
+    }
     this.snapshot = Object.freeze({
       attempt,
       decisions: Object.freeze([...decisions, submitted]),
@@ -208,6 +235,7 @@ export class Mesa1Controller {
   canFinalizeEvaluation(): boolean {
     const { attempt, decisions } = this.snapshot;
     return attempt.mode === 'EVALUATION' && isMesa1SubmissionEditable(attempt.session) && decisions.length > 0 &&
+      structuredEvaluationDecisionsAreValid(attempt, decisions) &&
       !attempt.roster.some((variant) => variant.expectedDecisions && STRUCTURED_EVALUATION_POINTS.some((point) => !decisions.some((decision) => decision.caseId === variant.caseDefinition.caseId && decision.decisionPointId === point)));
   }
 
@@ -274,7 +302,7 @@ export function serializeMesa1Controller(controller: Mesa1Controller): string {
   const normalizedDecisions = decisions.map(canonicalDecisionForCheckpoint);
   normalizedDecisions.forEach((decision, index) => {
     const expectedPoint = EVALUATION_STAGES[index]?.decisionPointId;
-    if (!expectedPoint || !validEvaluationDecision(decision, variant, expectedPoint)) throw new Error('Cannot checkpoint an invalid or out-of-order submitted decision');
+    if (!expectedPoint || !validateStructuredEvaluationDecision(decision, variant, expectedPoint)) throw new Error('Cannot checkpoint an invalid or out-of-order submitted decision');
   });
   const checkpoint: Mesa1ControllerCheckpoint = {
     schemaVersion: CHECKPOINT_SCHEMA_VERSION,
@@ -334,7 +362,7 @@ export function restoreMesa1Controller(serialized: string): Mesa1ControllerResto
     if (!expectedPoint || !isRecord(saved) || !hasExactKeys(saved, ['decisionId', 'caseId', 'decisionPointId', 'decisionType', 'selectedValue', 'timestamp', 'submissionState']) || saved.submissionState !== 'SUBMITTED' || typeof saved.timestamp !== 'string' || typeof saved.decisionId !== 'string' || decisionIds.has(saved.decisionId)) return { ok: false, reason: 'INVALID_PROGRESSION' };
     let decision: Mesa1Decision;
     try { decision = createMesa1Decision(saved as unknown as Parameters<typeof createMesa1Decision>[0]); } catch { return { ok: false, reason: 'INVALID_DECISION' }; }
-    if (!validEvaluationDecision(decision, variant, expectedPoint)) return { ok: false, reason: 'INVALID_DECISION' };
+    if (!validateStructuredEvaluationDecision(decision, variant, expectedPoint)) return { ok: false, reason: 'INVALID_DECISION' };
     decisionIds.add(decision.decisionId);
     try { controller.submitDecision(createMesa1Decision({ ...decision, submissionState: 'ACTIVE' }), decision.timestamp); }
     catch { return { ok: false, reason: 'INVALID_PROGRESSION' }; }

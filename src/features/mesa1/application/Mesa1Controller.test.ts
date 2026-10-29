@@ -21,6 +21,18 @@ describe('Mesa 1 controller', () => {
     return createMesa1Decision({ decisionId: 'saved-triage', caseId: variant.caseDefinition.caseId, decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION', selectedValue: { requestedInformationIds: variant.requestedInformationOptions.map(({ id }) => id), clarificationAssessment: 'REQUEST_SUFFICIENT', clarificationNeeded: false, competence: 'FULL', alreadyPublic: 'PARTIAL', requestSummary: 'derivado de labels' }, timestamp: '2026-10-29T12:01:00.000Z', submissionState: 'ACTIVE' });
   }
 
+  function stageDecision(variant: ReturnType<typeof createMesa1GoldenVariant>, stage: number, overrides: Record<string, unknown> = {}) {
+    const expected = variant.expectedDecisions!;
+    const values = [
+      { decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION', selectedValue: { requestedInformationIds: variant.requestedInformationOptions.map(({ id }) => id), clarificationAssessment: expected.clarification, clarificationNeeded: false, competence: expected.competence, alreadyPublic: expected.publication } },
+      { decisionPointId: 'mesa1-area-routing', decisionType: 'ROUTING', selectedValue: { selectedAreaIds: expected.routing } },
+      { decisionPointId: 'mesa1-search-assessment', decisionType: 'CLASSIFICATION', selectedValue: { assessment: expected.search, searchGapIds: [], requestedAction: '' } },
+      { decisionPointId: 'mesa1-response-outcome', decisionType: 'RESOLUTION', selectedValue: { outcome: expected.response, targetLevel: 'MESA2' } },
+    ] as const;
+    const value = values[stage]!;
+    return createMesa1Decision({ decisionId: `stage-${stage}`, caseId: variant.caseDefinition.caseId, ...value, ...overrides, timestamp: `2026-10-29T12:0${stage + 1}:00.000Z`, submissionState: 'ACTIVE' });
+  }
+
   it('restores submitted evaluation stages without making them editable', () => {
     const { controller, variant } = goldenEvaluationController();
     const triage = receptionDecision(variant);
@@ -38,7 +50,7 @@ describe('Mesa 1 controller', () => {
     expect(restored.getSnapshot().decisions[0].submissionState).toBe('SUBMITTED');
     expect((restored.getSnapshot().decisions[0].selectedValue as { requestSummary?: string }).requestSummary).toBeUndefined();
     expect(() => restored.submitDecision({ ...triage, decisionId: 'retry' as typeof triage.decisionId }, '2026-10-29T12:02:00.000Z')).toThrow();
-    const routing = createMesa1Decision({ ...triage, decisionId: 'next', decisionPointId: 'mesa1-area-routing' });
+    const routing = createMesa1Decision({ ...stageDecision(variant, 1), decisionId: 'next' });
     expect(() => restored.submitDecision(routing, '2026-10-29T12:03:00.000Z')).not.toThrow();
   });
 
@@ -56,6 +68,67 @@ describe('Mesa 1 controller', () => {
     const result = restoreMesa1Controller(JSON.stringify(checkpoint));
 
     expect(result).toMatchObject({ ok: false, reason: _label === 'impossible progression' ? 'INVALID_PROGRESSION' : 'INVALID_DECISION' });
+  });
+
+  it.each([
+    ['unknown requestedInformationId', (variant: ReturnType<typeof createMesa1GoldenVariant>) => stageDecision(variant, 0, { selectedValue: { ...(stageDecision(variant, 0).selectedValue as object), requestedInformationIds: ['UNKNOWN_REQUEST'] } })],
+    ['routing AreaId outside the case catalog', (variant: ReturnType<typeof createMesa1GoldenVariant>) => stageDecision(variant, 1, { selectedValue: { selectedAreaIds: [...variant.expectedDecisions!.routing!, 'UNKNOWN_AREA'] } })],
+    ['routing decision submitted as Reception', (variant: ReturnType<typeof createMesa1GoldenVariant>) => stageDecision(variant, 0, { decisionType: 'ROUTING', selectedValue: { selectedAreaIds: variant.expectedDecisions!.routing } })],
+    ['invalid multi-selection cardinality', (variant: ReturnType<typeof createMesa1GoldenVariant>) => stageDecision(variant, 1, { selectedValue: { selectedAreaIds: [] } })],
+    ['duplicate multi-selection ID', (variant: ReturnType<typeof createMesa1GoldenVariant>) => stageDecision(variant, 1, { selectedValue: { selectedAreaIds: ['DRH_CONTRATOS', 'DRH_CONTRATOS'] } })],
+  ])('rejects %s at the Evaluation submission boundary without changing state', (_label, createInvalid) => {
+    const { controller, variant } = goldenEvaluationController();
+    const invalid = createInvalid(variant);
+    if (invalid.decisionPointId === 'mesa1-area-routing') {
+      controller.submitDecision(stageDecision(variant, 0), '2026-10-29T12:01:00.000Z');
+    }
+    const before = controller.getSnapshot();
+
+    expect(() => controller.submitDecision(invalid, '2026-10-29T12:02:00.000Z')).toThrow();
+    expect(controller.getSnapshot()).toBe(before);
+  });
+
+  it('accepts a valid structured decision at the Evaluation submission boundary', () => {
+    const { controller, variant } = goldenEvaluationController();
+
+    expect(() => controller.submitDecision(stageDecision(variant, 0), '2026-10-29T12:02:00.000Z')).not.toThrow();
+    expect(controller.getSnapshot().decisions).toHaveLength(1);
+  });
+
+  it('does not finalize if an internally stored structured decision becomes invalid', () => {
+    const { controller, variant } = goldenEvaluationController();
+    for (let stage = 0; stage < 4; stage += 1) {
+      const decision = stageDecision(variant, stage);
+      controller.submitDecision(decision, decision.timestamp);
+    }
+    const snapshot = controller.getSnapshot();
+    const corrupted = { ...snapshot.decisions[0]!, selectedValue: { ...(snapshot.decisions[0]!.selectedValue as object), requestedInformationIds: ['UNKNOWN_REQUEST'] } };
+    (controller as unknown as { snapshot: typeof snapshot }).snapshot = Object.freeze({ ...snapshot, decisions: Object.freeze([corrupted, ...snapshot.decisions.slice(1)]) });
+
+    expect(controller.canFinalizeEvaluation()).toBe(false);
+    expect(() => controller.submitEvaluation('2026-10-29T12:05:00.000Z')).toThrow();
+  });
+
+  it('does not finalize if the internal Evaluation decision set contains an extra decision outside the frozen case stages', () => {
+    const { controller, variant } = goldenEvaluationController();
+    for (let stage = 0; stage < 4; stage += 1) {
+      const decision = stageDecision(variant, stage);
+      controller.submitDecision(decision, decision.timestamp);
+    }
+    const snapshot = controller.getSnapshot();
+    const extra = createMesa1Decision({
+      decisionId: 'foreign-case-decision',
+      caseId: 'FOREIGN_CASE' as typeof variant.caseDefinition.caseId,
+      decisionPointId: 'mesa1-area-routing',
+      decisionType: 'ROUTING',
+      selectedValue: { selectedAreaIds: ['DRH_CONTRATOS'] },
+      timestamp: '2026-10-29T12:05:00.000Z',
+      submissionState: 'SUBMITTED',
+    });
+    (controller as unknown as { snapshot: typeof snapshot }).snapshot = Object.freeze({ ...snapshot, decisions: Object.freeze([...snapshot.decisions, extra]) });
+
+    expect(controller.canFinalizeEvaluation()).toBe(false);
+    expect(() => controller.submitEvaluation('2026-10-29T12:06:00.000Z')).toThrow();
   });
 
   it('distinguishes an unknown case from a changed frozen-case fingerprint', () => {
@@ -84,16 +157,16 @@ describe('Mesa 1 controller', () => {
     const attempt = createMesa1Attempt({ mode: 'EVALUATION', levelId: 'UT_FOUNDATIONS', seed: 42, bundle, profile: { profileId: 'golden', caseCount: 1, slots: [{ familyId: variant.familyId, difficulty: variant.difficulty, competencyIds: variant.competencyIds }] }, caseVariants: [variant], startedAt: '2026-10-29T12:00:00.000Z' });
     const controller = createMesa1Controller(attempt);
     expect(controller.canFinalizeEvaluation()).toBe(false);
-    const decision = (point: string, id: string) => createMesa1Decision({ decisionId: id, caseId: variant.caseDefinition.caseId, decisionPointId: point, decisionType: 'CLASSIFICATION', selectedValue: 'choice', timestamp: '2026-10-29T12:01:00.000Z', submissionState: 'ACTIVE' });
-    expect(() => controller.submitDecision(decision('mesa1-area-routing', 'early'), '2026-10-29T12:01:01.000Z')).toThrow();
-    controller.submitDecision(decision('mesa1-request-triage', 'first'), '2026-10-29T12:01:01.000Z');
-    expect(() => controller.submitDecision(decision('mesa1-request-triage', 'again'), '2026-10-29T12:01:02.000Z')).toThrow();
+    const decision = (stage: number, id: string) => createMesa1Decision({ ...stageDecision(variant, stage), decisionId: id, timestamp: '2026-10-29T12:01:00.000Z' });
+    expect(() => controller.submitDecision(decision(1, 'early'), '2026-10-29T12:01:01.000Z')).toThrow();
+    controller.submitDecision(decision(0, 'first'), '2026-10-29T12:01:01.000Z');
+    expect(() => controller.submitDecision(decision(0, 'again'), '2026-10-29T12:01:02.000Z')).toThrow();
     expect(() => controller.submitEvaluation('2026-10-29T12:02:00.000Z')).toThrow();
-    for (const [point, id] of [['mesa1-area-routing', 'routing'], ['mesa1-search-assessment', 'search'], ['mesa1-response-outcome', 'response']]) controller.submitDecision(decision(point, id), '2026-10-29T12:02:01.000Z');
+    for (const stage of [1, 2, 3]) controller.submitDecision(decision(stage, ['routing', 'search', 'response'][stage - 1]!), '2026-10-29T12:02:01.000Z');
     expect(controller.canFinalizeEvaluation()).toBe(true);
     controller.submitEvaluation('2026-10-29T12:03:00.000Z');
     expect(controller.getSnapshot().attempt.session.attempts.at(-1)?.state).toBe('LOCKED');
-    expect(() => controller.submitDecision(decision('mesa1-request-triage', 'late'), '2026-10-29T12:04:00.000Z')).toThrow();
+    expect(() => controller.submitDecision(decision(0, 'late'), '2026-10-29T12:04:00.000Z')).toThrow();
   });
   it('delegates decision submission, audit recording and evaluation to Foundation', () => {
     const { bundle } = createFoundationGoldenCase();
