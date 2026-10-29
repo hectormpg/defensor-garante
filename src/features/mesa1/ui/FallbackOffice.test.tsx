@@ -33,6 +33,13 @@ describe('FallbackOffice', () => {
     expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
   });
 
+  it('disables office stations that are not available in the current Evaluation stage', () => {
+    const tree = elements(FallbackOffice({ activePoint: null, availablePoints: ['INBOX'], onSelectPoint: vi.fn() }));
+    const buttons = tree.filter(({ type }) => type === 'button');
+    expect(buttons.find(({ props }) => (props as { 'data-point-id'?: string })['data-point-id'] === 'INBOX')?.props).toMatchObject({ disabled: false });
+    expect(buttons.find(({ props }) => (props as { 'data-point-id'?: string })['data-point-id'] === 'AREA_DIRECTORY')?.props).toMatchObject({ disabled: true, 'aria-disabled': true });
+  });
+
   it('visually marks the selected station in the 2D fallback map', () => {
     const tree = elements(FallbackOffice({ activePoint: 'ARCHIVE', onSelectPoint: vi.fn() }));
     const selectedZone = tree.find(({ type, props }) =>

@@ -16,4 +16,11 @@ describe('SearchAssessmentTask', () => {
     const form = elements(tree).find(({ type }) => type === 'form'); (form?.props as { onSubmit: (event: { preventDefault(): void }) => void }).onSubmit({ preventDefault: vi.fn() });
     expect(onSubmitDecision.mock.calls[0][0]).toMatchObject({ selectedValue: { assessment: 'INSUFFICIENT', searchGapIds: [...ids].sort(), requestedAction: 'REQUEST_ADDITIONAL_SEARCH' } });
   });
+  it('shows a submitted Search decision read-only', () => {
+    const taskProps = props({ draft: { assessment: 'SUFFICIENT', searchGapIds: [], requestedAction: '' }, locked: true, submitted: true } as unknown as Partial<SearchAssessmentTaskProps>);
+    const markup = renderToStaticMarkup(SearchAssessmentTask(taskProps));
+    expect(markup).toContain('Respuesta registrada');
+    expect(markup).not.toContain('Registrar valoración');
+    expect(markup).toContain('Sistemas reportados como verificados');
+  });
 });

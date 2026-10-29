@@ -1,9 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { canOpenMesa1Response, chooseMesa1Presentation, normalizeMesa1PracticeSeed, selectMesa1PracticeCaseIndex } from './Mesa1Experience';
+import { Mesa1Experience } from './Mesa1Experience';
 import { createInteractionTransitionScheduler } from './InteractionOverlay';
+import { createGoldenEvaluationAttempt } from '../application/goldenEvaluation';
+import { persistActiveMesa1Attempt } from '../application/Mesa1AttemptPersistence';
+import { createMesa1Decision } from '../foundationAdapter';
+import type { DecisionValue } from '../../../domain/decisions';
+import { createMesa1AttemptStore } from '../../../persistence/mesa1-attempt-store';
+
+class MemoryStorage implements Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> {
+  private readonly values = new Map<string, string>();
+  getItem(key: string): string | null { return this.values.get(key) ?? null; }
+  setItem(key: string, value: string): void { this.values.set(key, value); }
+  removeItem(key: string): void { this.values.delete(key); }
+}
 
 vi.mock('./OfficeScene', () => ({ OfficeScene: () => null }));
-vi.mock('./FallbackOffice', () => ({ FallbackOffice: () => null }));
 
 describe('Mesa1Experience presentation parity', () => {
   it('requires triage, routing and search actions before opening response preparation', () => {
@@ -41,5 +55,78 @@ describe('Mesa1Experience presentation parity', () => {
 
   it('keeps 3D when requested and WebGL is available', () => {
     expect(chooseMesa1Presentation('3D', false, true)).toBe('3D');
+  });
+
+  it('presents Practice and Evaluation as explicit mode choices while keeping Practice immediately playable', () => {
+    const markup = renderToStaticMarkup(createElement(Mesa1Experience, { presentation: '2D', webglAvailable: false }));
+    expect(markup).toContain('aria-label="Seleccionar modo"');
+    expect(markup).toContain('>Práctica</button>');
+    expect(markup).toContain('>Evaluación</button>');
+    expect(markup).toContain('Iniciar Práctica');
+  });
+
+  it('restores a submitted Golden Reception as read-only with only Routing available', () => {
+    const store = createMesa1AttemptStore(new MemoryStorage(), 'test:experience:');
+    const { controller, attempt } = createGoldenEvaluationAttempt('SERVICIOS_CONTRATO_GOLDEN_V1', 42, '2026-10-29T12:00:00.000Z');
+    const variant = attempt.roster[0];
+    controller.submitDecision(createMesa1Decision({
+      decisionId: 'reception', caseId: variant.caseDefinition.caseId, decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION',
+      selectedValue: { requestedInformationIds: variant.requestedInformationOptions.map(({ id }) => id), requestSummary: 'resumen legible', clarificationAssessment: 'REQUEST_SUFFICIENT', clarificationNeeded: false, competence: 'FULL', alreadyPublic: 'PARTIAL' },
+      timestamp: '2026-10-29T12:01:00.000Z', submissionState: 'ACTIVE',
+    }), '2026-10-29T12:01:01.000Z');
+    persistActiveMesa1Attempt(controller, store);
+
+    const markup = renderToStaticMarkup(createElement(Mesa1Experience, { presentation: '2D', attemptStore: store }));
+    expect(markup).toContain('data-case-variant-id="SERVICIOS_CONTRATO_GOLDEN_V1"');
+    expect(markup).toContain('Evaluación');
+    expect(markup).toContain('Bandeja de solicitudes');
+    expect(markup).toContain('aria-label="Directorio y turnado" aria-pressed="false" aria-disabled="false"');
+    expect(markup).toContain('aria-label="Archivo" aria-pressed="false" aria-disabled="true" disabled=""');
+    expect(markup).toContain('data-testid="finalize-evaluation" disabled=""');
+    expect(markup).not.toContain('Solicitar pista');
+    expect(markup).not.toContain('Correcto');
+    expect(markup).not.toContain('Incorrecto');
+  });
+
+  it('restores a submitted Golden Routing with Search available and Response still locked', () => {
+    const store = createMesa1AttemptStore(new MemoryStorage(), 'test:experience:routing:');
+    const { controller, attempt } = createGoldenEvaluationAttempt('SERVICIOS_CONTRATO_GOLDEN_V1', 43, '2026-10-29T12:00:00.000Z');
+    const variant = attempt.roster[0];
+    controller.submitDecision(createMesa1Decision({
+      decisionId: 'reception', caseId: variant.caseDefinition.caseId, decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION',
+      selectedValue: { requestedInformationIds: variant.requestedInformationOptions.map(({ id }) => id), requestSummary: 'presentation only', clarificationAssessment: 'REQUEST_SUFFICIENT', clarificationNeeded: false, competence: 'FULL', alreadyPublic: 'PARTIAL' },
+      timestamp: '2026-10-29T12:01:00.000Z', submissionState: 'ACTIVE',
+    }), '2026-10-29T12:01:01.000Z');
+    controller.submitDecision(createMesa1Decision({
+      decisionId: 'routing', caseId: variant.caseDefinition.caseId, decisionPointId: 'mesa1-area-routing', decisionType: 'ROUTING',
+      selectedValue: { selectedAreaIds: variant.expectedDecisions?.routing ?? [] },
+      timestamp: '2026-10-29T12:02:00.000Z', submissionState: 'ACTIVE',
+    }), '2026-10-29T12:02:01.000Z');
+    persistActiveMesa1Attempt(controller, store);
+
+    const markup = renderToStaticMarkup(createElement(Mesa1Experience, { presentation: '2D', attemptStore: store }));
+    expect(markup).toContain('aria-label="Archivo" aria-pressed="false" aria-disabled="false"');
+    expect(markup).toContain('aria-label="Salida y notificación" aria-pressed="false" aria-disabled="true" disabled=""');
+    expect(markup).toContain('Turnado: respondida');
+    expect(markup).toContain('Búsqueda: disponible');
+  });
+
+  it('enables finalization only when the controller reports all four stages submitted', () => {
+    const store = createMesa1AttemptStore(new MemoryStorage(), 'test:experience:complete:');
+    const { controller, attempt } = createGoldenEvaluationAttempt('SERVICIOS_CONTRATO_GOLDEN_V1', 44, '2026-10-29T12:00:00.000Z');
+    const variant = attempt.roster[0];
+    const submit = (decisionPointId: string, decisionType: 'CLASSIFICATION' | 'ROUTING' | 'RESOLUTION', selectedValue: DecisionValue, decisionId: string, at: string) => controller.submitDecision(createMesa1Decision({
+      decisionId, caseId: variant.caseDefinition.caseId, decisionPointId, decisionType, selectedValue,
+      timestamp: at, submissionState: 'ACTIVE',
+    }), at);
+    submit('mesa1-request-triage', 'CLASSIFICATION', { requestedInformationIds: variant.requestedInformationOptions.map(({ id }) => id), clarificationAssessment: 'REQUEST_SUFFICIENT', clarificationNeeded: false, competence: 'FULL', alreadyPublic: 'PARTIAL' }, 'reception', '2026-10-29T12:01:00.000Z');
+    submit('mesa1-area-routing', 'ROUTING', { selectedAreaIds: variant.expectedDecisions?.routing ?? [] }, 'routing', '2026-10-29T12:02:00.000Z');
+    submit('mesa1-search-assessment', 'CLASSIFICATION', { assessment: 'SUFFICIENT', searchGapIds: [], requestedAction: '' }, 'search', '2026-10-29T12:03:00.000Z');
+    submit('mesa1-response-outcome', 'RESOLUTION', { outcome: 'CONTINUE_TO_MESA2', targetLevel: 'MESA2' }, 'response', '2026-10-29T12:04:00.000Z');
+    persistActiveMesa1Attempt(controller, store);
+
+    const markup = renderToStaticMarkup(createElement(Mesa1Experience, { presentation: '2D', attemptStore: store }));
+    expect(markup).toContain('data-testid="finalize-evaluation">Finalizar evaluación</button>');
+    expect(markup).not.toContain('data-testid="finalize-evaluation" disabled=""');
   });
 });

@@ -3,6 +3,8 @@ import { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-bundle';
 import { createMesa1CaseVariants } from '../content/caseVariants';
+import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
+import { createMesa1GoldenVariant } from '../content/caseVariants';
 import { RoutingTask, type RoutingTaskProps } from './RoutingTask';
 function elements(node: ReactNode): React.ReactElement[] { if (Array.isArray(node)) return node.flatMap(elements); if (!isValidElement(node)) return []; const element = node as React.ReactElement<{ children?: ReactNode }>; return [element, ...elements(element.props.children)]; }
 const variant = createMesa1CaseVariants(createFoundationBundle())[0];
@@ -22,5 +24,22 @@ describe('RoutingTask', () => {
     (areaButton.props as { onClick: () => void }).onClick();
     expect(onDraftChange.mock.calls[0][0].selectedAreaIds).toHaveLength(1);
     expect(variant.options.areas.some(({ id }) => onDraftChange.mock.calls[0][0].selectedAreaIds.includes(id))).toBe(true);
+  });
+  it('shows submitted Routing read-only without exposing stage evidence early', () => {
+    const golden = createMesa1GoldenVariant(createGoldenKnowledgeBundle());
+    const taskProps = { variant: golden, mode: 'EVALUATION' as const, draft: { selectedAreaIds: golden.options.areas.map(({ id }) => id) }, locked: true, submitted: true, showSearchEvidence: false, onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onReturnToOffice: vi.fn() } as unknown as RoutingTaskProps;
+    const markup = renderToStaticMarkup(RoutingTask(taskProps));
+    expect(markup).toContain('Respuesta registrada');
+    expect(markup).not.toContain('Registrar turnado');
+    expect(markup).not.toContain('Búsqueda: DRH_CONTRATOS');
+    expect(markup).not.toContain('Búsqueda: DEPENDENCIA_SOLICITANTE');
+  });
+  it('renders the Golden routing distractor from its case catalog', () => {
+    const golden = createMesa1GoldenVariant(createGoldenKnowledgeBundle());
+    const markup = renderToStaticMarkup(RoutingTask({ variant: golden, mode: 'EVALUATION', draft: { selectedAreaIds: [] }, locked: false, onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onReturnToOffice: vi.fn() }));
+    expect(markup).toContain('Otra área universitaria');
+    expect(markup).toContain('no la identifican como custodio');
+    expect(markup).toContain('Dirección de Recursos Humanos');
+    expect(markup).toContain('Dependencia solicitante del servicio');
   });
 });

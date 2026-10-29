@@ -50,4 +50,16 @@ describe('ResponseDecisionTask', () => {
     (form?.props as { onSubmit: (event: { preventDefault(): void }) => void }).onSubmit({ preventDefault: vi.fn() });
     expect(onSubmitDecision).not.toHaveBeenCalled();
   });
+
+  it('shows a submitted Response decision read-only', () => {
+    const taskProps = {
+      variant, mode: 'EVALUATION' as const, caseState: 'RESPONSE_READY' as const,
+      draft: { outcome: 'CONTINUE_TO_MESA2' as const }, locked: true, submitted: true,
+      onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onReturnToOffice: vi.fn(),
+    };
+    const tree = ResponseDecisionTask(taskProps as unknown as Parameters<typeof ResponseDecisionTask>[0]);
+    const markup = elements(tree).map(({ props: itemProps }) => String((itemProps as { children?: ReactNode }).children ?? '')).join(' ');
+    expect(markup).toContain('Respuesta registrada');
+    expect(markup).not.toContain('Registrar salida');
+  });
 });

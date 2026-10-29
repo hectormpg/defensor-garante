@@ -11,6 +11,7 @@ import '../styles/mesa1.css';
 
 export interface OfficeSceneProps {
   readonly activePoint: InteractionPointId | null;
+  readonly availablePoints?: readonly InteractionPointId[];
   readonly transition: boolean;
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
   readonly onTransitionChange?: (transitioning: boolean, targetPoint: InteractionPointId) => void;
@@ -27,9 +28,10 @@ const objectColors: Record<InteractionPointId, string> = {
   OUTPUT: '#687f91',
 };
 
-export function OfficePointObject({ pointId, activePoint, onSelectPoint }: {
+export function OfficePointObject({ pointId, activePoint, available = true, onSelectPoint }: {
   readonly pointId: InteractionPointId;
   readonly activePoint: InteractionPointId | null;
+  readonly available?: boolean;
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
 }): React.JSX.Element {
   const handleClick = (event: ThreeEvent<MouseEvent>): void => {
@@ -40,27 +42,28 @@ export function OfficePointObject({ pointId, activePoint, onSelectPoint }: {
   const position = getOfficeObjectPosition(pointId);
   const isStorage = pointId === 'ARCHIVE' || pointId === 'LEGAL_LIBRARY';
   const isActive = pointId === activePoint;
+  const color = available ? objectColors[pointId] : '#aaa69c';
   const markerPosition: [number, number, number] = [0, 0.018 - position[1], 0];
   const markerRadii: [number, number] = isDesk ? [0.9, 1.02] : isStorage ? [0.56, 0.66] : [0.6, 0.7];
   return (
-    <group position={position} onClick={handleClick}>
+    <group position={position} onClick={available ? handleClick : undefined}>
       {isDesk ? (
         <>
           <mesh position={[0, 0.92, 0]} castShadow receiveShadow>
             <boxGeometry args={[1.5, 0.12, 1]} />
-            <meshStandardMaterial color={objectColors[pointId]} roughness={0.78} />
+            <meshStandardMaterial color={color} roughness={0.78} />
           </mesh>
           {[-0.58, 0.58].flatMap((legX) => [-0.38, 0.38].map((legZ) => (
             <mesh key={`${legX}:${legZ}`} position={[legX, 0.44, legZ]} castShadow receiveShadow>
               <boxGeometry args={[0.12, 0.86, 0.12]} />
-              <meshStandardMaterial color={objectColors[pointId]} roughness={0.78} />
+              <meshStandardMaterial color={color} roughness={0.78} />
             </mesh>
           )))}
         </>
       ) : (
         <mesh castShadow receiveShadow>
           {isStorage ? <boxGeometry args={[0.85, 1.15, 0.42]} /> : <boxGeometry args={[0.9, 0.62, 0.7]} />}
-          <meshStandardMaterial color={objectColors[pointId]} roughness={0.78} />
+          <meshStandardMaterial color={color} roughness={0.78} />
         </mesh>
       )}
       {pointId === 'INBOX' && (
@@ -118,7 +121,7 @@ function AvatarRig({ targetPoint, appearance }: { readonly targetPoint: Interact
   return <group ref={rig}><StylizedAvatar appearance={appearance} activePoint={targetPoint} /></group>;
 }
 
-function OfficeRoom({ onSelectPoint, avatarAppearance, activePoint }: Pick<OfficeSceneProps, 'onSelectPoint' | 'avatarAppearance' | 'activePoint'>): React.JSX.Element {
+function OfficeRoom({ onSelectPoint, avatarAppearance, activePoint, availablePoints }: Pick<OfficeSceneProps, 'onSelectPoint' | 'avatarAppearance' | 'activePoint' | 'availablePoints'>): React.JSX.Element {
   return (
     <>
       <DirectedCamera targetPoint={activePoint} />
@@ -152,7 +155,7 @@ function OfficeRoom({ onSelectPoint, avatarAppearance, activePoint }: Pick<Offic
         </mesh>
       </group>
       {INTERACTION_POINT_IDS.map((pointId) => (
-        <OfficePointObject key={pointId} pointId={pointId} activePoint={activePoint} onSelectPoint={onSelectPoint} />
+        <OfficePointObject key={pointId} pointId={pointId} activePoint={activePoint} available={availablePoints === undefined || availablePoints.includes(pointId)} onSelectPoint={onSelectPoint} />
       ))}
       <AvatarRig targetPoint={activePoint} appearance={avatarAppearance} />
     </>
@@ -160,9 +163,10 @@ function OfficeRoom({ onSelectPoint, avatarAppearance, activePoint }: Pick<Offic
 }
 
 export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
-  const { activePoint, transition, onSelectPoint, onTransitionChange, avatarAppearance, reducedMotion } = props;
+  const { activePoint, availablePoints, transition, onSelectPoint, onTransitionChange, avatarAppearance, reducedMotion } = props;
   const scheduler = getInteractionTransitionScheduler(onSelectPoint, reducedMotion);
   const handleSelectPoint = (pointId: InteractionPointId): void => {
+    if (availablePoints !== undefined && !availablePoints.includes(pointId)) return;
     if (transition) return;
     if (pointId === activePoint) {
       onSelectPoint(pointId);
@@ -175,7 +179,7 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
     <section className="mesa1-office" aria-label="Oficina de la Unidad de Transparencia" aria-busy={transition}>
       <div className="mesa1-office__stage">
         <Canvas camera={{ position: getOfficeOverviewCameraPose().position, fov: 37 }} shadows dpr={[1, 1.5]}>
-          <OfficeRoom onSelectPoint={handleSelectPoint} avatarAppearance={avatarAppearance} activePoint={activePoint} />
+          <OfficeRoom onSelectPoint={handleSelectPoint} avatarAppearance={avatarAppearance} activePoint={activePoint} availablePoints={availablePoints} />
         </Canvas>
         <div className="mesa1-office__caption" aria-hidden="true">Unidad de Transparencia</div>
         <InteractionOverlay pointLabel={pointLabel} transitioning={transition} />
@@ -184,6 +188,7 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
         {INTERACTION_POINT_IDS.map((pointId) => {
           const point = INTERACTION_POINTS[pointId];
           const active = pointId === activePoint;
+          const available = availablePoints === undefined || availablePoints.includes(pointId);
           return (
             <button
               key={pointId}
@@ -191,7 +196,8 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
               className="mesa1-office__point"
               aria-label={point.label}
               aria-pressed={active}
-              disabled={transition || scheduler.isTransitioning()}
+              disabled={transition || scheduler.isTransitioning() || !available}
+              aria-disabled={!available}
               onClick={() => handleSelectPoint(pointId)}
               data-reduced-motion={reducedMotion}
             >

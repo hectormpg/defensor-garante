@@ -1,20 +1,21 @@
 import { createMesa1Decision, type Mesa1Decision, type Mesa1Mode } from '../foundationAdapter';
-import type { SearchGapId } from '../content/caseVariants/structuredOptions';
+import type { SearchActionId, SearchAssessmentId, SearchGapId } from '../content/caseVariants/structuredOptions';
 import { orderMesa1CaseOptions } from '../content/caseVariants/structuredOptions';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { CaseFacts } from './CaseFacts';
 import { TaskWorkspace } from './TaskWorkspace';
 
-export type SearchAssessment = '' | 'SUFFICIENT' | 'INSUFFICIENT' | 'UNCLEAR';
-export type SearchNextAction = '' | 'REQUEST_ADDITIONAL_SEARCH' | 'CLARIFY_SEARCH_RECORD';
+export type SearchAssessment = '' | SearchAssessmentId;
+export type SearchNextAction = '' | SearchActionId;
 export interface SearchAssessmentDraft { readonly assessment: SearchAssessment; readonly searchGapIds: readonly SearchGapId[]; readonly requestedAction: SearchNextAction; }
 export interface SearchAssessmentTaskProps {
   readonly variant: Mesa1CaseVariant; readonly mode: Mesa1Mode; readonly draft: SearchAssessmentDraft; readonly locked: boolean;
+  readonly submitted?: boolean;
   readonly onDraftChange: (draft: SearchAssessmentDraft) => void; readonly onSubmitDecision: (decision: Mesa1Decision) => void;
   readonly onReturnToOffice: () => void; readonly now?: () => string; readonly seed?: number;
 }
 export function isSearchAssessmentDraftValid(draft: SearchAssessmentDraft): boolean {
-  return draft.assessment !== '' && (draft.assessment === 'SUFFICIENT' || (draft.searchGapIds.length > 0 && draft.requestedAction !== ''));
+  return assessments.some(({ id }) => id === draft.assessment) && (draft.assessment === 'SUFFICIENT' || (draft.searchGapIds.length > 0 && actions.some(({ id }) => id === draft.requestedAction)));
 }
 const assessments = [
   { id: 'SUFFICIENT', label: 'La evidencia permite continuar' },
@@ -31,6 +32,8 @@ function ChoiceGroup<Id extends string>({ label, options, selected, disabled, on
 export function SearchAssessmentTask(props: SearchAssessmentTaskProps): React.JSX.Element {
   const { variant, draft, locked, onDraftChange, onSubmitDecision, onReturnToOffice, now } = props;
   const definition = variant.caseDefinition;
+  const assessmentOptions = variant.options.searchAssessments;
+  const actionOptions = variant.options.searchActions;
   const submit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault(); if (locked || !isSearchAssessmentDraftValid(draft)) return;
     const timestamp = (now ?? (() => new Date().toISOString()))();
@@ -39,13 +42,13 @@ export function SearchAssessmentTask(props: SearchAssessmentTaskProps): React.JS
   return <TaskWorkspace pointId="ARCHIVE" title="Valorar la búsqueda recibida" caseTitle={definition.title} caseContextLabel={props.mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={definition.caseId} draft={draft} onReturnToOffice={onReturnToOffice}>
     <article className="mesa1-task__case" aria-label="Respuesta del área y evidencia de búsqueda"><h2>{definition.title}</h2><p>{definition.narrative}</p>{definition.documents.map((document) => <section key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}<CaseFacts facts={definition.facts} /></article>
     <form className="mesa1-task__form" onSubmit={submit}>
-      <ChoiceGroup label="Valoración de la respuesta del área" options={assessments} selected={draft.assessment} disabled={locked} onSelect={(assessment) => onDraftChange({ ...draft, assessment, ...(assessment === 'SUFFICIENT' ? { searchGapIds: [], requestedAction: '' } : {}) })} />
+      <ChoiceGroup label="Valoración de la respuesta del área" options={assessmentOptions} selected={draft.assessment} disabled={locked} onSelect={(assessment) => onDraftChange({ ...draft, assessment, ...(assessment === 'SUFFICIENT' ? { searchGapIds: [], requestedAction: '' } : {}) })} />
       {draft.assessment !== '' && draft.assessment !== 'SUFFICIENT' && <fieldset className="mesa1-task__choices"><legend>¿Qué evidencia falta o necesita aclaración?</legend><div className="mesa1-choice-grid">{orderMesa1CaseOptions(variant.options.searchGaps, props.seed ?? 0, definition.caseId, 'search-gaps').map(({ id, label }) => {
         const pressed = draft.searchGapIds.includes(id);
         return <button key={id} type="button" className={`mesa1-choice${pressed ? ' is-selected' : ''}`} aria-pressed={pressed} disabled={locked} onClick={() => onDraftChange({ ...draft, searchGapIds: pressed ? draft.searchGapIds.filter((item) => item !== id) : [...draft.searchGapIds, id] })}><strong>{label}</strong></button>;
       })}</div></fieldset>}
-      {draft.assessment !== '' && draft.assessment !== 'SUFFICIENT' && <ChoiceGroup label="Próxima actuación" options={actions} selected={draft.requestedAction} disabled={locked} onSelect={(requestedAction) => onDraftChange({ ...draft, requestedAction })} />}
-      <button type="submit" disabled={locked || !isSearchAssessmentDraftValid(draft)}>Registrar valoración</button>
+      {draft.assessment !== '' && draft.assessment !== 'SUFFICIENT' && <ChoiceGroup label="Próxima actuación" options={actionOptions} selected={draft.requestedAction} disabled={locked} onSelect={(requestedAction) => onDraftChange({ ...draft, requestedAction })} />}
+      {props.submitted ? <p className="mesa1-task__note" role="status">Respuesta registrada</p> : <button type="submit" disabled={locked || !isSearchAssessmentDraftValid(draft)}>Registrar valoración</button>}
     </form>
   </TaskWorkspace>;
 }

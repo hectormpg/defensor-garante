@@ -1,11 +1,11 @@
 import { createMesa1Decision, type Mesa1Decision, type Mesa1Mode } from '../foundationAdapter';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
-import { deriveRequestSummary, orderMesa1CaseOptions, type ClarificationAssessment, type RequestedInformationId } from '../content/caseVariants/structuredOptions';
+import { deriveRequestSummary, orderMesa1CaseOptions, type ClarificationAssessment, type CompetenceAssessment, type PublicationAssessment, type RequestedInformationId } from '../content/caseVariants/structuredOptions';
 import { CaseFacts } from './CaseFacts';
 import { TaskWorkspace } from './TaskWorkspace';
 
-export type TriageCompetence = '' | 'FULL' | 'PARTIAL' | 'NONE' | 'UNDETERMINED';
-export type PublicInformationAssessment = '' | 'YES' | 'PARTIAL' | 'NO' | 'UNCERTAIN';
+export type TriageCompetence = '' | CompetenceAssessment;
+export type PublicInformationAssessment = '' | PublicationAssessment;
 export interface RequestTriageDraft {
   readonly requestedInformationIds: readonly RequestedInformationId[];
   readonly clarificationAssessment: ClarificationAssessment | '';
@@ -14,6 +14,7 @@ export interface RequestTriageDraft {
 }
 export interface RequestTriageTaskProps {
   readonly variant: Mesa1CaseVariant; readonly mode: Mesa1Mode; readonly draft: RequestTriageDraft; readonly locked: boolean;
+  readonly submitted?: boolean; readonly showSearchEvidence?: boolean;
   readonly onDraftChange: (draft: RequestTriageDraft) => void; readonly onSubmitDecision: (decision: Mesa1Decision) => void;
   readonly onRequestGuidance: () => void; readonly onReturnToOffice: () => void; readonly guidance?: string; readonly now?: () => string; readonly seed?: number;
 }
@@ -54,28 +55,19 @@ export function ChoiceGroup<Id extends string>({ label, options, value, multiple
     })}
   </div></fieldset>;
 }
-const competenceOptions = [
-  { id: 'FULL', label: 'Competencia completa' }, { id: 'PARTIAL', label: 'Competencia parcial' },
-  { id: 'NONE', label: 'Sin competencia' }, { id: 'UNDETERMINED', label: 'Aún no determinada' },
-] as const;
-const publicOptions = [
-  { id: 'YES', label: 'Toda la información ya está publicada' }, { id: 'PARTIAL', label: 'Parte de la información ya está publicada' },
-  { id: 'NO', label: 'La información no está publicada' }, { id: 'UNCERTAIN', label: 'Aún no puedo determinarlo' },
-] as const;
-
 export function RequestTriageTask(props: RequestTriageTaskProps): React.JSX.Element {
   const { variant, mode, draft, locked, onDraftChange, onSubmitDecision, onRequestGuidance, guidance } = props;
   const update = (changes: Partial<RequestTriageDraft>): void => onDraftChange({ ...draft, ...changes });
   const submit = (event: React.FormEvent<HTMLFormElement>): void => { event.preventDefault(); if (!locked && isRequestTriageDraftValid(draft)) onSubmitDecision(createTriageDecision(props)); };
   return <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" caseTitle={variant.caseDefinition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} draft={draft} onReturnToOffice={props.onReturnToOffice}>
-    <article className="mesa1-task__case" aria-label="Solicitud y hechos del expediente"><h2>{variant.caseDefinition.title}</h2><p>{variant.caseDefinition.narrative}</p><CaseFacts facts={variant.caseDefinition.facts} />{variant.caseDefinition.documents.map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}</article>
+    <article className="mesa1-task__case" aria-label="Solicitud y hechos del expediente"><h2>{variant.caseDefinition.title}</h2><p>{variant.caseDefinition.narrative}</p><CaseFacts facts={variant.caseDefinition.facts} />{variant.caseDefinition.documents.filter((document) => props.showSearchEvidence !== false || !document.documentId.startsWith('search-')).map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}</article>
     <form className="mesa1-task__form" onSubmit={submit}>
       <ChoiceGroup label="¿Qué información se solicita?" options={orderMesa1CaseOptions(variant.requestedInformationOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'request')} value={draft.requestedInformationIds} multiple disabled={locked} onChange={(requestedInformationIds) => update({ requestedInformationIds: requestedInformationIds as readonly RequestedInformationId[] })} />
       <ChoiceGroup label="Valoración de aclaración" options={orderMesa1CaseOptions(variant.options.clarification, props.seed ?? 0, variant.caseDefinition.caseId, 'clarification')} value={draft.clarificationAssessment} disabled={locked} onChange={(clarificationAssessment) => update({ clarificationAssessment: clarificationAssessment as ClarificationAssessment })} />
-      <ChoiceGroup label="Valoración de competencia" options={orderMesa1CaseOptions(competenceOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'competence')} value={draft.competence} disabled={locked} onChange={(competence) => update({ competence: competence as TriageCompetence })} />
-      <ChoiceGroup label="¿La información ya está publicada?" options={orderMesa1CaseOptions(publicOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'publication')} value={draft.alreadyPublic} disabled={locked} onChange={(alreadyPublic) => update({ alreadyPublic: alreadyPublic as PublicInformationAssessment })} />
+      <ChoiceGroup label="Valoración de competencia" options={orderMesa1CaseOptions(variant.options.competence, props.seed ?? 0, variant.caseDefinition.caseId, 'competence')} value={draft.competence} disabled={locked} onChange={(competence) => update({ competence: competence as TriageCompetence })} />
+      <ChoiceGroup label="¿La información ya está publicada?" options={orderMesa1CaseOptions(variant.options.publication, props.seed ?? 0, variant.caseDefinition.caseId, 'publication')} value={draft.alreadyPublic} disabled={locked} onChange={(alreadyPublic) => update({ alreadyPublic: alreadyPublic as PublicInformationAssessment })} />
       {mode === 'PRACTICE' && <div className="mesa1-task__guidance"><button type="button" disabled={locked} onClick={onRequestGuidance}>Solicitar pista</button>{guidance && <p role="status">{guidance}</p>}</div>}
-      <button type="submit" disabled={locked || !isRequestTriageDraftValid(draft)}>Registrar decisión</button>
+      {props.submitted ? <p className="mesa1-task__note" role="status">Respuesta registrada</p> : <button type="submit" disabled={locked || !isRequestTriageDraftValid(draft)}>Registrar decisión</button>}
     </form>
   </TaskWorkspace>;
 }

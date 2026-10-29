@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-bundle';
 import { createMesa1CaseVariants } from '../content/caseVariants';
+import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
+import { createMesa1GoldenVariant } from '../content/caseVariants';
 import { ChoiceGroup, RequestTriageTask, type RequestTriageTaskProps } from './RequestTriageTask';
 
 function elements(node: ReactNode): React.ReactElement[] { if (Array.isArray(node)) return node.flatMap(elements); if (!isValidElement(node)) return []; const element = node as React.ReactElement<{ children?: ReactNode }>; return [element, ...elements(element.props.children)]; }
@@ -78,5 +80,16 @@ describe('RequestTriageTask', () => {
     const onRequestGuidance = vi.fn(); const tree = RequestTriageTask(props({ mode: 'PRACTICE', onRequestGuidance }));
     const hint = elements(tree).find(({ type, props: itemProps }) => type === 'button' && (itemProps as { children?: ReactNode }).children === 'Solicitar pista');
     (hint?.props as { onClick: () => void }).onClick(); expect(onRequestGuidance).toHaveBeenCalledOnce();
+  });
+  it('shows submitted Reception read-only and hides Search evidence until its stage', () => {
+    const golden = createMesa1GoldenVariant(createGoldenKnowledgeBundle());
+    const lockedProps = { ...props({ variant: golden, locked: true }), submitted: true, showSearchEvidence: false } as unknown as RequestTriageTaskProps;
+    const markup = renderToStaticMarkup(RequestTriageTask(lockedProps));
+    expect(markup).toContain('Respuesta registrada');
+    expect(markup).not.toContain('Registrar decisión');
+    expect(markup).not.toContain('Búsqueda: DRH_CONTRATOS');
+    expect(markup).not.toContain('Búsqueda: DEPENDENCIA_SOLICITANTE');
+    expect(markup).not.toContain('Solicitar pista');
+    expect(markup).toContain('disabled=""');
   });
 });

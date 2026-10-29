@@ -8,6 +8,7 @@ export type ResponseOutcomeDraft = '' | Mesa1ResponseOutcome;
 export interface ResponseDecisionDraft { readonly outcome: ResponseOutcomeDraft; }
 export interface ResponseDecisionTaskProps {
   readonly variant: Mesa1CaseVariant; readonly mode: Mesa1Mode; readonly caseState: Mesa1CaseWorkflowState; readonly draft: ResponseDecisionDraft; readonly locked: boolean;
+  readonly submitted?: boolean;
   readonly onDraftChange: (draft: ResponseDecisionDraft) => void; readonly onSubmitDecision: (decision: Mesa1Decision) => void;
   readonly onReturnToOffice: () => void; readonly now?: () => string;
 }
@@ -17,18 +18,17 @@ export function getAvailableMesa1ResponseOutcomes(state: Mesa1CaseWorkflowState)
   return Object.freeze(['RESPOND_DIRECTLY', 'CONTINUE_TO_MESA2']);
 }
 export function isResponseDecisionDraftValid(draft: ResponseDecisionDraft, state: Mesa1CaseWorkflowState): boolean { return getAvailableMesa1ResponseOutcomes(state).includes(draft.outcome as Mesa1ResponseOutcome); }
-const labels: Readonly<Record<Mesa1ResponseOutcome, string>> = { RESPOND_DIRECTLY: 'Preparar respuesta directa', REQUEST_ADDITIONAL_SEARCH: 'Solicitar búsqueda adicional', CONTINUE_TO_MESA2: 'Continuar a análisis de Mesa 2' };
 export function ResponseDecisionTask(props: ResponseDecisionTaskProps): React.JSX.Element {
   const { variant, mode, caseState, draft, locked, onDraftChange, onSubmitDecision, onReturnToOffice, now } = props;
   const definition = variant.caseDefinition;
-  const availableOutcomes = getAvailableMesa1ResponseOutcomes(caseState);
+  const availableOutcomes = variant.options.responseOutcomes.filter(({ id }) => getAvailableMesa1ResponseOutcomes(caseState).includes(id));
   const submit = (event: React.FormEvent<HTMLFormElement>): void => {
-    event.preventDefault(); if (locked || !isResponseDecisionDraftValid(draft, caseState)) return;
+    event.preventDefault(); if (locked || !isResponseDecisionDraftValid(draft, caseState) || !availableOutcomes.some(({ id }) => id === draft.outcome)) return;
     const timestamp = (now ?? (() => new Date().toISOString()))();
     onSubmitDecision(createMesa1Decision({ decisionId: `${definition.caseId}:outcome:${Date.parse(timestamp)}`, caseId: definition.caseId, decisionPointId: 'mesa1-response-outcome', decisionType: 'RESOLUTION', selectedValue: { outcome: draft.outcome, targetLevel: draft.outcome === 'CONTINUE_TO_MESA2' ? 'MESA2' : 'MESA1' }, timestamp, submissionState: 'ACTIVE' }));
   };
   return <TaskWorkspace pointId="OUTPUT" title="Preparar la salida del expediente" caseTitle={definition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={definition.caseId} draft={draft} onReturnToOffice={onReturnToOffice}>
     <article className="mesa1-task__case" aria-label="Estado actual del expediente"><h2>{definition.title}</h2><p>{definition.narrative}</p><p>Estado del flujo: {caseState === 'RESPONSE_READY' ? 'listo para preparar respuesta' : caseState === 'SEARCH_IN_PROGRESS' ? 'búsqueda en curso' : 'requiere análisis sustantivo'}</p></article>
-    <form className="mesa1-task__form" onSubmit={submit}><fieldset className="mesa1-task__choices"><legend>Actuación de salida</legend><div className="mesa1-choice-grid">{availableOutcomes.map((outcome) => <button key={outcome} type="button" className={`mesa1-choice${draft.outcome === outcome ? ' is-selected' : ''}`} aria-pressed={draft.outcome === outcome} disabled={locked} onClick={() => onDraftChange({ outcome })}><strong>{labels[outcome]}</strong></button>)}</div></fieldset><button type="submit" disabled={locked || !isResponseDecisionDraftValid(draft, caseState)}>Registrar salida</button></form>
+    <form className="mesa1-task__form" onSubmit={submit}><fieldset className="mesa1-task__choices"><legend>Actuación de salida</legend><div className="mesa1-choice-grid">{availableOutcomes.map(({ id: outcome, label }) => <button key={outcome} type="button" className={`mesa1-choice${draft.outcome === outcome ? ' is-selected' : ''}`} aria-pressed={draft.outcome === outcome} disabled={locked} onClick={() => onDraftChange({ outcome })}><strong>{label}</strong></button>)}</div></fieldset>{props.submitted ? <p className="mesa1-task__note" role="status">Respuesta registrada</p> : <button type="submit" disabled={locked || !isResponseDecisionDraftValid(draft, caseState) || !availableOutcomes.some(({ id }) => id === draft.outcome)}>Registrar salida</button>}</form>
   </TaskWorkspace>;
 }

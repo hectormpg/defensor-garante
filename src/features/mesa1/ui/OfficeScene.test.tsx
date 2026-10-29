@@ -99,6 +99,14 @@ describe('OfficeScene', () => {
     expect(onSelectPoint).toHaveBeenCalledExactlyOnceWith('ARCHIVE');
   });
 
+  it('disables locked Evaluation stations in the menu and scene object', () => {
+    const tree = OfficeScene({ ...props(vi.fn()), availablePoints: ['INBOX'] });
+    const routingButton = findElements(tree).find(({ type, props: buttonProps }) => type === 'button' && (buttonProps as { 'aria-label'?: string })['aria-label'] === 'Directorio y turnado');
+    expect(routingButton?.props).toMatchObject({ disabled: true, 'aria-disabled': true });
+    const routingObject = findElements(OfficePointObject({ pointId: 'AREA_DIRECTORY', activePoint: null, available: false, onSelectPoint: vi.fn() })).find(({ type }) => type === 'group');
+    expect(routingObject?.props).toMatchObject({ onClick: undefined });
+  });
+
   it('does not render score or legal expected-answer data', () => {
     const tree = OfficeScene(props(vi.fn()));
     const text = findElements(tree).map(({ props: elementProps }) => String((elementProps as { children?: ReactNode }).children ?? '')).join(' ');

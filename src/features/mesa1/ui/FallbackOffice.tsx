@@ -4,6 +4,7 @@ import '../styles/mesa1.css';
 
 export interface FallbackOfficeProps {
   readonly activePoint: InteractionPointId | null;
+  readonly availablePoints?: readonly InteractionPointId[];
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
 }
 
@@ -16,7 +17,7 @@ const zones: Readonly<Record<InteractionPointId, string>> = Object.freeze({
   OUTPUT: 'mesa1-map__zone--output',
 });
 
-export function FallbackOffice({ activePoint, onSelectPoint }: FallbackOfficeProps): React.JSX.Element {
+export function FallbackOffice({ activePoint, availablePoints, onSelectPoint }: FallbackOfficeProps): React.JSX.Element {
   const active = activePoint ? INTERACTION_POINTS[activePoint] : null;
   return (
     <section className="mesa1-map" aria-label="Plano de la oficina">
@@ -32,6 +33,7 @@ export function FallbackOffice({ activePoint, onSelectPoint }: FallbackOfficePro
       <nav className="mesa1-office__points" aria-label="Puntos de interacción de la oficina">
         {INTERACTION_POINT_IDS.map((pointId) => {
           const point = INTERACTION_POINTS[pointId];
+          const available = availablePoints === undefined || availablePoints.includes(pointId);
           return (
             <button
               key={pointId}
@@ -40,7 +42,9 @@ export function FallbackOffice({ activePoint, onSelectPoint }: FallbackOfficePro
               data-point-id={pointId}
               aria-label={point.label}
               aria-pressed={activePoint === pointId}
-              onClick={() => onSelectPoint(pointId)}
+              aria-disabled={!available}
+              disabled={!available}
+              onClick={() => { if (available) onSelectPoint(pointId); }}
             >
               <span className="mesa1-office__point-dot" aria-hidden="true" />
               <span>{point.label}</span>
