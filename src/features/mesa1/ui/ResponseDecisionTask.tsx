@@ -5,91 +5,30 @@ import { TaskWorkspace } from './TaskWorkspace';
 export type Mesa1CaseWorkflowState = 'SEARCH_IN_PROGRESS' | 'RESPONSE_READY' | 'SUBSTANTIVE_ANALYSIS_REQUIRED';
 export type Mesa1ResponseOutcome = 'RESPOND_DIRECTLY' | 'REQUEST_ADDITIONAL_SEARCH' | 'CONTINUE_TO_MESA2';
 export type ResponseOutcomeDraft = '' | Mesa1ResponseOutcome;
-
-export interface ResponseDecisionDraft {
-  readonly outcome: ResponseOutcomeDraft;
-  readonly responseSummary: string;
-  readonly rationale: string;
-}
-
+export interface ResponseDecisionDraft { readonly outcome: ResponseOutcomeDraft; }
 export interface ResponseDecisionTaskProps {
-  readonly variant: Mesa1CaseVariant;
-  readonly mode: Mesa1Mode;
-  readonly caseState: Mesa1CaseWorkflowState;
-  readonly draft: ResponseDecisionDraft;
-  readonly locked: boolean;
-  readonly onDraftChange: (draft: ResponseDecisionDraft) => void;
-  readonly onSubmitDecision: (decision: Mesa1Decision) => void;
-  readonly onReturnToOffice: () => void;
-  readonly now?: () => string;
+  readonly variant: Mesa1CaseVariant; readonly mode: Mesa1Mode; readonly caseState: Mesa1CaseWorkflowState; readonly draft: ResponseDecisionDraft; readonly locked: boolean;
+  readonly onDraftChange: (draft: ResponseDecisionDraft) => void; readonly onSubmitDecision: (decision: Mesa1Decision) => void;
+  readonly onReturnToOffice: () => void; readonly now?: () => string;
 }
-
 export function getAvailableMesa1ResponseOutcomes(state: Mesa1CaseWorkflowState): readonly Mesa1ResponseOutcome[] {
   if (state === 'SUBSTANTIVE_ANALYSIS_REQUIRED') return Object.freeze(['CONTINUE_TO_MESA2']);
   if (state === 'SEARCH_IN_PROGRESS') return Object.freeze(['REQUEST_ADDITIONAL_SEARCH', 'CONTINUE_TO_MESA2']);
   return Object.freeze(['RESPOND_DIRECTLY', 'CONTINUE_TO_MESA2']);
 }
-
-export function isResponseDecisionDraftValid(draft: ResponseDecisionDraft, state: Mesa1CaseWorkflowState): boolean {
-  return getAvailableMesa1ResponseOutcomes(state).includes(draft.outcome as Mesa1ResponseOutcome) &&
-    (draft.outcome !== 'RESPOND_DIRECTLY' || draft.responseSummary.trim().length > 0);
-}
-
+export function isResponseDecisionDraftValid(draft: ResponseDecisionDraft, state: Mesa1CaseWorkflowState): boolean { return getAvailableMesa1ResponseOutcomes(state).includes(draft.outcome as Mesa1ResponseOutcome); }
+const labels: Readonly<Record<Mesa1ResponseOutcome, string>> = { RESPOND_DIRECTLY: 'Preparar respuesta directa', REQUEST_ADDITIONAL_SEARCH: 'Solicitar búsqueda adicional', CONTINUE_TO_MESA2: 'Continuar a análisis de Mesa 2' };
 export function ResponseDecisionTask(props: ResponseDecisionTaskProps): React.JSX.Element {
   const { variant, mode, caseState, draft, locked, onDraftChange, onSubmitDecision, onReturnToOffice, now } = props;
   const definition = variant.caseDefinition;
   const availableOutcomes = getAvailableMesa1ResponseOutcomes(caseState);
-  const update = (changes: Partial<ResponseDecisionDraft>): void => onDraftChange({ ...draft, ...changes });
   const submit = (event: React.FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    if (locked || !isResponseDecisionDraftValid(draft, caseState)) return;
+    event.preventDefault(); if (locked || !isResponseDecisionDraftValid(draft, caseState)) return;
     const timestamp = (now ?? (() => new Date().toISOString()))();
-    onSubmitDecision(createMesa1Decision({
-      decisionId: `${definition.caseId}:outcome:${Date.parse(timestamp)}`,
-      caseId: definition.caseId,
-      decisionPointId: 'mesa1-response-outcome',
-      decisionType: 'RESOLUTION',
-      selectedValue: {
-        outcome: draft.outcome,
-        targetLevel: draft.outcome === 'CONTINUE_TO_MESA2' ? 'MESA2' : 'MESA1',
-        responseSummary: draft.responseSummary.trim(),
-        rationale: draft.rationale.trim(),
-      },
-      timestamp,
-      submissionState: 'ACTIVE',
-    }));
+    onSubmitDecision(createMesa1Decision({ decisionId: `${definition.caseId}:outcome:${Date.parse(timestamp)}`, caseId: definition.caseId, decisionPointId: 'mesa1-response-outcome', decisionType: 'RESOLUTION', selectedValue: { outcome: draft.outcome, targetLevel: draft.outcome === 'CONTINUE_TO_MESA2' ? 'MESA2' : 'MESA1' }, timestamp, submissionState: 'ACTIVE' }));
   };
-  return (
-    <TaskWorkspace pointId="OUTPUT" title="Preparar la salida del expediente" draft={draft} onReturnToOffice={onReturnToOffice}>
-      <article className="mesa1-task__case" aria-label="Estado actual del expediente">
-        <h2>{definition.title}</h2><p>{definition.narrative}</p>
-        <p>Estado del flujo: {caseState === 'RESPONSE_READY' ? 'listo para preparar respuesta' : caseState === 'SEARCH_IN_PROGRESS' ? 'búsqueda en curso' : 'requiere análisis sustantivo'}</p>
-      </article>
-      <form className="mesa1-task__form" onSubmit={submit}>
-        <label>
-          Actuación de salida
-          <select value={draft.outcome} disabled={locked} onChange={(event) => update({ outcome: event.target.value as ResponseOutcomeDraft })}>
-            <option value="">Selecciona una actuación</option>
-            {availableOutcomes.map((outcome) => (
-              <option key={outcome} value={outcome}>
-                {outcome === 'RESPOND_DIRECTLY' ? 'Preparar respuesta directa' : outcome === 'REQUEST_ADDITIONAL_SEARCH' ? 'Solicitar búsqueda adicional' : 'Continuar a análisis de Mesa 2'}
-              </option>
-            ))}
-          </select>
-        </label>
-        {draft.outcome === 'RESPOND_DIRECTLY' && (
-          <label>
-            Síntesis de la respuesta que prepararías
-            <textarea value={draft.responseSummary} disabled={locked} onChange={(event) => update({ responseSummary: event.target.value })} />
-          </label>
-        )}
-        <label>
-          Motivo de la actuación
-          <textarea value={draft.rationale} disabled={locked} onChange={(event) => update({ rationale: event.target.value })} />
-        </label>
-        {mode === 'PRACTICE' && <p className="mesa1-task__note">La retroalimentación de Práctica permitirá revisar este borrador.</p>}
-        <button type="submit" disabled={locked || !isResponseDecisionDraftValid(draft, caseState)}>Registrar salida</button>
-      </form>
-    </TaskWorkspace>
-  );
+  return <TaskWorkspace pointId="OUTPUT" title="Preparar la salida del expediente" caseTitle={definition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={definition.caseId} draft={draft} onReturnToOffice={onReturnToOffice}>
+    <article className="mesa1-task__case" aria-label="Estado actual del expediente"><h2>{definition.title}</h2><p>{definition.narrative}</p><p>Estado del flujo: {caseState === 'RESPONSE_READY' ? 'listo para preparar respuesta' : caseState === 'SEARCH_IN_PROGRESS' ? 'búsqueda en curso' : 'requiere análisis sustantivo'}</p></article>
+    <form className="mesa1-task__form" onSubmit={submit}><fieldset className="mesa1-task__choices"><legend>Actuación de salida</legend><div className="mesa1-choice-grid">{availableOutcomes.map((outcome) => <button key={outcome} type="button" className={`mesa1-choice${draft.outcome === outcome ? ' is-selected' : ''}`} aria-pressed={draft.outcome === outcome} disabled={locked} onClick={() => onDraftChange({ outcome })}><strong>{labels[outcome]}</strong></button>)}</div></fieldset><button type="submit" disabled={locked || !isResponseDecisionDraftValid(draft, caseState)}>Registrar salida</button></form>
+  </TaskWorkspace>;
 }

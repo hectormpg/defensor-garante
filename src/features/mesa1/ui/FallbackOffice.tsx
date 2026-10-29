@@ -24,7 +24,7 @@ export function FallbackOffice({ activePoint, onSelectPoint }: FallbackOfficePro
         <div className="mesa1-map__window" />
         <div className="mesa1-map__table" />
         {INTERACTION_POINT_IDS.map((pointId) => (
-          <div key={pointId} className={`mesa1-map__zone ${zones[pointId]}`}>
+          <div key={pointId} className={`mesa1-map__zone ${zones[pointId]}${pointId === activePoint ? ' is-active' : ''}`}>
             <span>{INTERACTION_POINTS[pointId].label}</span>
           </div>
         ))}

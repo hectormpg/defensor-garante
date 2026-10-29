@@ -1,133 +1,76 @@
 import { createMesa1Decision, type Mesa1Decision, type Mesa1Mode } from '../foundationAdapter';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
+import { deriveRequestSummary, orderMesa1CaseOptions, type ClarificationAssessment, type RequestedInformationId } from '../content/caseVariants/structuredOptions';
+import { CaseFacts } from './CaseFacts';
 import { TaskWorkspace } from './TaskWorkspace';
 
 export type TriageCompetence = '' | 'FULL' | 'PARTIAL' | 'NONE' | 'UNDETERMINED';
 export type PublicInformationAssessment = '' | 'YES' | 'NO' | 'UNCERTAIN';
-
 export interface RequestTriageDraft {
-  readonly requestSummary: string;
-  readonly clarificationNeeded: boolean;
-  readonly clarificationQuestion: string;
+  readonly requestedInformationIds: readonly RequestedInformationId[];
+  readonly clarificationAssessment: ClarificationAssessment | '';
   readonly competence: TriageCompetence;
   readonly alreadyPublic: PublicInformationAssessment;
-  readonly rationale: string;
 }
-
 export interface RequestTriageTaskProps {
-  readonly variant: Mesa1CaseVariant;
-  readonly mode: Mesa1Mode;
-  readonly draft: RequestTriageDraft;
-  readonly locked: boolean;
-  readonly onDraftChange: (draft: RequestTriageDraft) => void;
-  readonly onSubmitDecision: (decision: Mesa1Decision) => void;
-  readonly onRequestGuidance: () => void;
-  readonly onReturnToOffice: () => void;
-  readonly guidance?: string;
-  readonly now?: () => string;
+  readonly variant: Mesa1CaseVariant; readonly mode: Mesa1Mode; readonly draft: RequestTriageDraft; readonly locked: boolean;
+  readonly onDraftChange: (draft: RequestTriageDraft) => void; readonly onSubmitDecision: (decision: Mesa1Decision) => void;
+  readonly onRequestGuidance: () => void; readonly onReturnToOffice: () => void; readonly guidance?: string; readonly now?: () => string; readonly seed?: number;
 }
-
 export function isRequestTriageDraftValid(draft: RequestTriageDraft): boolean {
-  return draft.requestSummary.trim().length > 0 &&
-    draft.competence !== '' &&
-    draft.alreadyPublic !== '' &&
-    (!draft.clarificationNeeded || draft.clarificationQuestion.trim().length > 0);
+  return draft.requestedInformationIds.length > 0 && draft.clarificationAssessment !== '' && draft.competence !== '' && draft.alreadyPublic !== '';
 }
-
-function createTriageDecision(props: RequestTriageTaskProps): Mesa1Decision {
-  const { variant, draft, now } = props;
+function canonical(ids: readonly string[]): readonly string[] { return Object.freeze([...new Set(ids)].sort()); }
+function createTriageDecision({ variant, draft, now }: RequestTriageTaskProps): Mesa1Decision {
   const timestamp = (now ?? (() => new Date().toISOString()))();
   return createMesa1Decision({
-    decisionId: `${variant.caseDefinition.caseId}:triage:${Date.parse(timestamp)}`,
-    caseId: variant.caseDefinition.caseId,
-    decisionPointId: 'mesa1-request-triage',
-    decisionType: 'CLASSIFICATION',
+    decisionId: `${variant.caseDefinition.caseId}:triage:${Date.parse(timestamp)}`, caseId: variant.caseDefinition.caseId,
+    decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION',
     selectedValue: {
-      requestSummary: draft.requestSummary.trim(),
-      clarificationNeeded: draft.clarificationNeeded,
-      clarificationQuestion: draft.clarificationQuestion.trim(),
-      competence: draft.competence,
-      alreadyPublic: draft.alreadyPublic,
-      rationale: draft.rationale.trim(),
-    },
-    timestamp,
-    submissionState: 'ACTIVE',
+      requestedInformationIds: canonical(draft.requestedInformationIds),
+      requestSummary: deriveRequestSummary(draft.requestedInformationIds, variant.options.requestedInformation),
+      clarificationAssessment: draft.clarificationAssessment,
+      clarificationNeeded: draft.clarificationAssessment === 'CLARIFICATION_NEEDED',
+      competence: draft.competence, alreadyPublic: draft.alreadyPublic,
+    }, timestamp, submissionState: 'ACTIVE',
   });
 }
+export function ChoiceGroup<Id extends string>({ label, options, value, multiple = false, disabled, onChange }: {
+  label: string; options: readonly { readonly id: Id; readonly label: string; readonly description?: string }[];
+  value: readonly Id[] | Id | ''; multiple?: boolean; disabled: boolean; onChange: (value: readonly Id[] | Id) => void;
+}): React.JSX.Element {
+  const selected = Array.isArray(value) ? value : [value].filter(Boolean);
+  return <fieldset className="mesa1-task__choices"><legend>{label}</legend><div className="mesa1-choice-grid">
+    {options.map((option) => {
+      const pressed = selected.includes(option.id);
+      return <button key={option.id} type="button" className={`mesa1-choice${pressed ? ' is-selected' : ''}`} aria-pressed={pressed} disabled={disabled} onClick={() => {
+        if (multiple) { const current = value as readonly Id[]; onChange(pressed ? current.filter((id) => id !== option.id) : [...current, option.id]); }
+        else onChange(option.id);
+      }}><strong>{option.label}</strong>{option.description && <span>{option.description}</span>}</button>;
+    })}
+  </div></fieldset>;
+}
+const competenceOptions = [
+  { id: 'FULL', label: 'Competencia completa' }, { id: 'PARTIAL', label: 'Competencia parcial' },
+  { id: 'NONE', label: 'Sin competencia' }, { id: 'UNDETERMINED', label: 'Aún no determinada' },
+] as const;
+const publicOptions = [
+  { id: 'YES', label: 'Sí' }, { id: 'NO', label: 'No' }, { id: 'UNCERTAIN', label: 'No puedo determinarlo todavía' },
+] as const;
 
 export function RequestTriageTask(props: RequestTriageTaskProps): React.JSX.Element {
   const { variant, mode, draft, locked, onDraftChange, onSubmitDecision, onRequestGuidance, guidance } = props;
-  const definition = variant.caseDefinition;
   const update = (changes: Partial<RequestTriageDraft>): void => onDraftChange({ ...draft, ...changes });
-  const submit = (event: React.FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    if (locked || !isRequestTriageDraftValid(draft)) return;
-    onSubmitDecision(createTriageDecision(props));
-  };
-
-  return (
-    <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" draft={draft} onReturnToOffice={props.onReturnToOffice}>
-      <article className="mesa1-task__case" aria-label="Solicitud y hechos del expediente">
-        <h2>{definition.title}</h2>
-        <p>{definition.narrative}</p>
-        <dl>
-          {Object.entries(definition.facts).map(([key, value]) => (
-            <div key={key}><dt>{key}</dt><dd>{String(value)}</dd></div>
-          ))}
-        </dl>
-        {definition.documents.map((document) => (
-          <section className="mesa1-task__document" key={document.documentId}>
-            <h3>{document.title}</h3><p>{document.content}</p>
-          </section>
-        ))}
-      </article>
-
-      <form className="mesa1-task__form" onSubmit={submit}>
-        <label>
-          ¿Qué información se solicita?
-          <textarea name="requestSummary" value={draft.requestSummary} disabled={locked} onChange={(event) => update({ requestSummary: event.target.value })} />
-        </label>
-        <label className="mesa1-task__check">
-          <input type="checkbox" checked={draft.clarificationNeeded} disabled={locked} onChange={(event) => update({ clarificationNeeded: event.target.checked })} />
-          Considero que hace falta una aclaración
-        </label>
-        {draft.clarificationNeeded && (
-          <label>
-            ¿Qué dato solicitarías aclarar?
-            <textarea value={draft.clarificationQuestion} disabled={locked} onChange={(event) => update({ clarificationQuestion: event.target.value })} />
-          </label>
-        )}
-        <label>
-          Valoración de competencia
-          <select value={draft.competence} disabled={locked} onChange={(event) => update({ competence: event.target.value as TriageCompetence })}>
-            <option value="">Selecciona una valoración</option>
-            <option value="FULL">Competencia completa</option>
-            <option value="PARTIAL">Competencia parcial</option>
-            <option value="NONE">Sin competencia</option>
-            <option value="UNDETERMINED">Aún no determinada</option>
-          </select>
-        </label>
-        <label>
-          ¿La información ya está publicada?
-          <select value={draft.alreadyPublic} disabled={locked} onChange={(event) => update({ alreadyPublic: event.target.value as PublicInformationAssessment })}>
-            <option value="">Selecciona una valoración</option>
-            <option value="YES">Sí</option>
-            <option value="NO">No</option>
-            <option value="UNCERTAIN">No puedo determinarlo todavía</option>
-          </select>
-        </label>
-        <label>
-          Notas para el expediente
-          <textarea value={draft.rationale} disabled={locked} onChange={(event) => update({ rationale: event.target.value })} />
-        </label>
-        {mode === 'PRACTICE' && (
-          <div className="mesa1-task__guidance">
-            <button type="button" disabled={locked} onClick={onRequestGuidance}>Solicitar pista</button>
-            {guidance && <p role="status">{guidance}</p>}
-          </div>
-        )}
-        <button type="submit" disabled={locked || !isRequestTriageDraftValid(draft)}>Registrar decisión</button>
-      </form>
-    </TaskWorkspace>
-  );
+  const submit = (event: React.FormEvent<HTMLFormElement>): void => { event.preventDefault(); if (!locked && isRequestTriageDraftValid(draft)) onSubmitDecision(createTriageDecision(props)); };
+  return <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" caseTitle={variant.caseDefinition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} draft={draft} onReturnToOffice={props.onReturnToOffice}>
+    <article className="mesa1-task__case" aria-label="Solicitud y hechos del expediente"><h2>{variant.caseDefinition.title}</h2><p>{variant.caseDefinition.narrative}</p><CaseFacts facts={variant.caseDefinition.facts} />{variant.caseDefinition.documents.map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}</article>
+    <form className="mesa1-task__form" onSubmit={submit}>
+      <ChoiceGroup label="¿Qué información se solicita?" options={orderMesa1CaseOptions(variant.options.requestedInformation, props.seed ?? 0, variant.caseDefinition.caseId, 'request')} value={draft.requestedInformationIds} multiple disabled={locked} onChange={(requestedInformationIds) => update({ requestedInformationIds: requestedInformationIds as readonly RequestedInformationId[] })} />
+      <ChoiceGroup label="Valoración de aclaración" options={orderMesa1CaseOptions(variant.options.clarification, props.seed ?? 0, variant.caseDefinition.caseId, 'clarification')} value={draft.clarificationAssessment} disabled={locked} onChange={(clarificationAssessment) => update({ clarificationAssessment: clarificationAssessment as ClarificationAssessment })} />
+      <ChoiceGroup label="Valoración de competencia" options={orderMesa1CaseOptions(competenceOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'competence')} value={draft.competence} disabled={locked} onChange={(competence) => update({ competence: competence as TriageCompetence })} />
+      <ChoiceGroup label="¿La información ya está publicada?" options={orderMesa1CaseOptions(publicOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'publication')} value={draft.alreadyPublic} disabled={locked} onChange={(alreadyPublic) => update({ alreadyPublic: alreadyPublic as PublicInformationAssessment })} />
+      {mode === 'PRACTICE' && <div className="mesa1-task__guidance"><button type="button" disabled={locked} onClick={onRequestGuidance}>Solicitar pista</button>{guidance && <p role="status">{guidance}</p>}</div>}
+      <button type="submit" disabled={locked || !isRequestTriageDraftValid(draft)}>Registrar decisión</button>
+    </form>
+  </TaskWorkspace>;
 }

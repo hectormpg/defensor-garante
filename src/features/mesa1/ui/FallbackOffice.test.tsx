@@ -32,4 +32,12 @@ describe('FallbackOffice', () => {
     (button?.props as { onClick: () => void }).onClick();
     expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
   });
+
+  it('visually marks the selected station in the 2D fallback map', () => {
+    const tree = elements(FallbackOffice({ activePoint: 'ARCHIVE', onSelectPoint: vi.fn() }));
+    const selectedZone = tree.find(({ type, props }) =>
+      type === 'div' && (props as { className?: string }).className?.includes('mesa1-map__zone--archive'),
+    );
+    expect((selectedZone?.props as { className?: string }).className).toContain('is-active');
+  });
 });

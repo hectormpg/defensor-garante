@@ -120,10 +120,12 @@ export default function App() {
 
   if (showMesa1) {
     return (
-      <main>
-        <button type="button" onClick={() => setShowMesa1(false)}>Volver a Foundation</button>
+      <div className="mesa1-shell">
+        <nav className="mesa1-shell__nav" aria-label="Navegación de Mesa 1">
+          <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setShowMesa1(false)}>Volver a Foundation</button>
+        </nav>
         <Mesa1Experience />
-      </main>
+      </div>
     );
   }
 

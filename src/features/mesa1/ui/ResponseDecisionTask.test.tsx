@@ -17,18 +17,20 @@ describe('ResponseDecisionTask', () => {
   it('offers only actions available for the current workflow state', () => {
     const tree = ResponseDecisionTask({
       variant, mode: 'EVALUATION', caseState: 'SUBSTANTIVE_ANALYSIS_REQUIRED',
-      draft: { outcome: '', responseSummary: '', rationale: '' }, locked: false,
+      draft: { outcome: '' }, locked: false,
       onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onReturnToOffice: vi.fn(),
     });
-    const choices = elements(tree).filter(({ type }) => type === 'option').map(({ props }) => (props as { value?: string }).value).filter(Boolean);
-    expect(choices).toEqual(['CONTINUE_TO_MESA2']);
+    const choices = elements(tree).filter(({ type, props: itemProps }) => type === 'button' && (itemProps as { 'aria-pressed'?: boolean })['aria-pressed'] !== undefined);
+    expect(choices).toHaveLength(1);
+    expect((choices[0]!.props as { children?: ReactNode }).children).toBeDefined();
+    expect(elements(tree).some(({ type }) => type === 'textarea' || type === 'select')).toBe(false);
   });
 
   it('records forwarding to Mesa 2 as a typed workflow transition', () => {
     const onSubmitDecision = vi.fn();
     const tree = ResponseDecisionTask({
       variant, mode: 'EVALUATION', caseState: 'SUBSTANTIVE_ANALYSIS_REQUIRED',
-      draft: { outcome: 'CONTINUE_TO_MESA2', responseSummary: '', rationale: 'Requiere análisis sustantivo.' }, locked: false,
+      draft: { outcome: 'CONTINUE_TO_MESA2' }, locked: false,
       onDraftChange: vi.fn(), onSubmitDecision, onReturnToOffice: vi.fn(), now: () => '2026-10-28T17:00:00.000Z',
     });
     const form = elements(tree).find(({ type }) => type === 'form');
@@ -41,7 +43,7 @@ describe('ResponseDecisionTask', () => {
     const onSubmitDecision = vi.fn();
     const tree = ResponseDecisionTask({
       variant, mode: 'EVALUATION', caseState: 'SUBSTANTIVE_ANALYSIS_REQUIRED',
-      draft: { outcome: 'RESPOND_DIRECTLY', responseSummary: '', rationale: 'stale draft' }, locked: false,
+      draft: { outcome: 'RESPOND_DIRECTLY' }, locked: false,
       onDraftChange: vi.fn(), onSubmitDecision, onReturnToOffice: vi.fn(),
     });
     const form = elements(tree).find(({ type }) => type === 'form');

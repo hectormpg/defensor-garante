@@ -5,6 +5,7 @@ import { Vector3, type Group } from 'three';
 import { INTERACTION_POINTS, INTERACTION_POINT_IDS } from '../content/interactionPoints';
 import type { InteractionPointId } from '../domain/interactionGraph';
 import { StylizedAvatar, type AvatarAppearance } from './StylizedAvatar';
+import { getOfficeAvatarPosition, getOfficeCameraPose, getOfficeObjectPosition, getOfficeOverviewCameraPose } from './officePresentation';
 import { getInteractionTransitionScheduler, InteractionOverlay } from './InteractionOverlay';
 import '../styles/mesa1.css';
 
@@ -26,24 +27,42 @@ const objectColors: Record<InteractionPointId, string> = {
   OUTPUT: '#687f91',
 };
 
-function PointObject({ pointId, onSelectPoint }: {
+export function OfficePointObject({ pointId, activePoint, onSelectPoint }: {
   readonly pointId: InteractionPointId;
+  readonly activePoint: InteractionPointId | null;
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
 }): React.JSX.Element {
-  const point = INTERACTION_POINTS[pointId];
   const handleClick = (event: ThreeEvent<MouseEvent>): void => {
     event.stopPropagation();
     onSelectPoint(pointId);
   };
-  const [x, , z] = point.avatarPosition;
-  const position: [number, number, number] = [x, 0.58, z];
+  const isDesk = pointId === 'DESK';
+  const position = getOfficeObjectPosition(pointId);
   const isStorage = pointId === 'ARCHIVE' || pointId === 'LEGAL_LIBRARY';
+  const isActive = pointId === activePoint;
+  const markerPosition: [number, number, number] = [0, 0.018 - position[1], 0];
+  const markerRadii: [number, number] = isDesk ? [0.9, 1.02] : isStorage ? [0.56, 0.66] : [0.6, 0.7];
   return (
     <group position={position} onClick={handleClick}>
-      <mesh castShadow receiveShadow>
-        {isStorage ? <boxGeometry args={[0.85, 1.15, 0.42]} /> : <boxGeometry args={[0.9, 0.62, 0.7]} />}
-        <meshStandardMaterial color={objectColors[pointId]} roughness={0.78} />
-      </mesh>
+      {isDesk ? (
+        <>
+          <mesh position={[0, 0.92, 0]} castShadow receiveShadow>
+            <boxGeometry args={[1.5, 0.12, 1]} />
+            <meshStandardMaterial color={objectColors[pointId]} roughness={0.78} />
+          </mesh>
+          {[-0.58, 0.58].flatMap((legX) => [-0.38, 0.38].map((legZ) => (
+            <mesh key={`${legX}:${legZ}`} position={[legX, 0.44, legZ]} castShadow receiveShadow>
+              <boxGeometry args={[0.12, 0.86, 0.12]} />
+              <meshStandardMaterial color={objectColors[pointId]} roughness={0.78} />
+            </mesh>
+          )))}
+        </>
+      ) : (
+        <mesh castShadow receiveShadow>
+          {isStorage ? <boxGeometry args={[0.85, 1.15, 0.42]} /> : <boxGeometry args={[0.9, 0.62, 0.7]} />}
+          <meshStandardMaterial color={objectColors[pointId]} roughness={0.78} />
+        </mesh>
+      )}
       {pointId === 'INBOX' && (
         <mesh position={[0, 0.38, 0]} rotation={[-0.12, 0, 0]} castShadow>
           <boxGeometry args={[0.48, 0.08, 0.32]} />
@@ -56,18 +75,29 @@ function PointObject({ pointId, onSelectPoint }: {
           <meshStandardMaterial color="#d4d7d5" roughness={0.62} />
         </mesh>
       )}
+      {isActive && (
+        <mesh
+          name="active-point-marker"
+          position={markerPosition}
+          rotation={[-Math.PI / 2, 0, 0]}
+          renderOrder={1}
+        >
+          <ringGeometry args={[...markerRadii, 48]} />
+          <meshBasicMaterial color="#b58a38" transparent opacity={0.72} depthWrite={false} />
+        </mesh>
+      )}
     </group>
   );
 }
 
 function DirectedCamera({ targetPoint }: { readonly targetPoint: InteractionPointId | null }): null {
   const target = useMemo(() => {
-    const point = targetPoint ? INTERACTION_POINTS[targetPoint] : null;
-    return new Vector3(...(point?.cameraPosition ?? [8, 7, 10]));
+    const camera = targetPoint ? getOfficeCameraPose(targetPoint) : null;
+    return new Vector3(...(camera?.position ?? getOfficeOverviewCameraPose().position));
   }, [targetPoint]);
   const lookAt = useMemo(() => {
-    const point = targetPoint ? INTERACTION_POINTS[targetPoint] : null;
-    return new Vector3(...(point?.cameraTarget ?? [0, 0, 0]));
+    const camera = targetPoint ? getOfficeCameraPose(targetPoint) : null;
+    return new Vector3(...(camera?.target ?? getOfficeOverviewCameraPose().target));
   }, [targetPoint]);
   useFrame(({ camera }, delta) => {
     camera.position.lerp(target, 1 - Math.exp(-delta * 5));
@@ -79,7 +109,7 @@ function DirectedCamera({ targetPoint }: { readonly targetPoint: InteractionPoin
 function AvatarRig({ targetPoint, appearance }: { readonly targetPoint: InteractionPointId | null; readonly appearance: AvatarAppearance }): React.JSX.Element {
   const rig = useRef<Group>(null);
   const target = useMemo(() => {
-    const position = targetPoint ? INTERACTION_POINTS[targetPoint].avatarPosition : [0, 0, 0];
+    const position = targetPoint ? getOfficeAvatarPosition(targetPoint) : [0, 0, 0];
     return new Vector3(position[0], position[1], position[2]);
   }, [targetPoint]);
   useFrame((_, delta) => {
@@ -122,7 +152,7 @@ function OfficeRoom({ onSelectPoint, avatarAppearance, activePoint }: Pick<Offic
         </mesh>
       </group>
       {INTERACTION_POINT_IDS.map((pointId) => (
-        <PointObject key={pointId} pointId={pointId} onSelectPoint={onSelectPoint} />
+        <OfficePointObject key={pointId} pointId={pointId} activePoint={activePoint} onSelectPoint={onSelectPoint} />
       ))}
       <AvatarRig targetPoint={activePoint} appearance={avatarAppearance} />
     </>
@@ -144,7 +174,7 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
   return (
     <section className="mesa1-office" aria-label="Oficina de la Unidad de Transparencia" aria-busy={transition}>
       <div className="mesa1-office__stage">
-        <Canvas camera={{ position: [8, 7, 10], fov: 37 }} shadows dpr={[1, 1.5]}>
+        <Canvas camera={{ position: getOfficeOverviewCameraPose().position, fov: 37 }} shadows dpr={[1, 1.5]}>
           <OfficeRoom onSelectPoint={handleSelectPoint} avatarAppearance={avatarAppearance} activePoint={activePoint} />
         </Canvas>
         <div className="mesa1-office__caption" aria-hidden="true">Unidad de Transparencia</div>

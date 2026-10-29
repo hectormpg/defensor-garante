@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
-import { OfficeScene, type OfficeSceneProps } from './OfficeScene';
+import { INTERACTION_POINTS } from '../content/interactionPoints';
+import { OfficePointObject, OfficeScene, type OfficeSceneProps } from './OfficeScene';
+import { getOfficeAvatarPosition, getOfficeObjectPosition, getOfficeOverviewCameraPose } from './officePresentation';
 
 vi.mock('@react-three/fiber', () => ({ Canvas: () => null }));
 afterEach(() => vi.useRealTimers());
@@ -23,6 +25,20 @@ function props(onSelectPoint: OfficeSceneProps['onSelectPoint'], activePoint: Of
 }
 
 describe('OfficeScene', () => {
+  it('frames the overview closer than the previous wide establishing view', () => {
+    const { position, target } = getOfficeOverviewCameraPose();
+    const distance = Math.hypot(position[0] - target[0], position[1] - target[1], position[2] - target[2]);
+    expect(distance).toBeLessThan(Math.hypot(8, 7, 10));
+  });
+
+  it('places the avatar beside the desk object instead of overlapping it', () => {
+    expect(INTERACTION_POINTS.DESK.avatarPosition).toEqual([-0.8, 0, 0.4]);
+    const [avatarX] = getOfficeAvatarPosition('DESK');
+    const [deskObjectX] = getOfficeObjectPosition('DESK');
+    const clearance = Math.abs(avatarX - deskObjectX) - (0.75 + 0.31);
+    expect(clearance).toBeGreaterThan(0.25);
+  });
+
   it('exposes all six configured interaction points as semantic controls', () => {
     const tree = OfficeScene(props(vi.fn()));
     const buttons = findElements(tree).filter(({ type }) => type === 'button');
@@ -34,6 +50,13 @@ describe('OfficeScene', () => {
       'Biblioteca normativa',
       'Salida y notificación',
     ]);
+  });
+
+  it('adds a ground accent only to the selected 3D station', () => {
+    const activeTree = findElements(OfficePointObject({ pointId: 'ARCHIVE', activePoint: 'ARCHIVE', onSelectPoint: vi.fn() }));
+    const inactiveTree = findElements(OfficePointObject({ pointId: 'INBOX', activePoint: 'ARCHIVE', onSelectPoint: vi.fn() }));
+    expect(activeTree.some(({ type, props: itemProps }) => type === 'mesh' && (itemProps as { name?: string }).name === 'active-point-marker')).toBe(true);
+    expect(inactiveTree.some(({ type, props: itemProps }) => type === 'mesh' && (itemProps as { name?: string }).name === 'active-point-marker')).toBe(false);
   });
 
   it('emits the selected interaction point ID', () => {

@@ -1,6 +1,7 @@
 import type { Mesa1CaseDefinition, Mesa1CompetencyId, Mesa1KnowledgeBundle } from '../../foundationAdapter';
 import { createMesa1CaseId, createMesa1CompetencyId, createMesa1SemanticVersion } from '../../foundationAdapter';
 import type { Mesa1CaseFamilyId, Mesa1CaseVariantRef, Mesa1Difficulty } from '../../domain/caseRoster';
+import type { Mesa1StructuredCaseOptions } from './structuredOptions';
 
 export type Mesa1CaseCoverage =
   | 'CLEAR_COMPETENCE_DIRECT_ROUTING'
@@ -15,6 +16,7 @@ export interface Mesa1CaseVariant extends Mesa1CaseVariantRef {
   readonly contentStatus: 'PRACTICE_ONLY' | 'APPROVED_FOR_EVALUATION';
   readonly coverage: readonly Mesa1CaseCoverage[];
   readonly eligibilityNote: string;
+  readonly options: Mesa1StructuredCaseOptions;
 }
 
 export interface Mesa1CaseVariantInput {
@@ -28,6 +30,22 @@ export interface Mesa1CaseVariantInput {
   readonly documentTitle: string;
   readonly documentContent: string;
   readonly coverage: readonly Mesa1CaseCoverage[];
+  readonly options?: Mesa1StructuredCaseOptions;
+}
+
+export function mesa1OptionsForCase(namespace: string): Mesa1StructuredCaseOptions {
+  const option = <Id extends string>(id: Id, label: string, expected = false) => Object.freeze({ id, label, expected });
+  return Object.freeze({
+    requestedInformation: Object.freeze([
+      option(`${namespace}:primary-records` as never, 'Documentos principales solicitados', true),
+      option(`${namespace}:period-scope` as never, 'Periodo y alcance de la información'),
+      option(`${namespace}:format` as never, 'Formato de entrega solicitado'),
+    ]),
+    clarification: Object.freeze([option('REQUEST_SUFFICIENT' as const, 'La solicitud permite continuar', true), option('CLARIFICATION_NEEDED' as const, 'Hace falta una aclaración')]),
+    areas: Object.freeze([option(`${namespace}:responsible-area` as never, 'Área responsable de la información', true), option(`${namespace}:archive-area` as never, 'Archivo institucional'), option(`${namespace}:finance-area` as never, 'Área de recursos financieros')]),
+    searchGaps: Object.freeze([option(`${namespace}:unverified-period` as never, 'Periodo solicitado no verificado', true), option(`${namespace}:unlisted-repository` as never, 'Repositorio consultado no identificado', true), option(`${namespace}:missing-method` as never, 'Metodología de búsqueda no documentada', true)]),
+    responseOutcomes: Object.freeze([option('RESPOND_DIRECTLY' as const, 'Preparar respuesta directa', true), option('REQUEST_ADDITIONAL_SEARCH' as const, 'Solicitar búsqueda adicional'), option('CONTINUE_TO_MESA2' as const, 'Continuar a análisis de Mesa 2')]),
+  });
 }
 
 const CASE_DIFFICULTY: Readonly<Record<Mesa1Difficulty, Mesa1CaseDefinition['difficulty']>> = Object.freeze({
@@ -35,14 +53,6 @@ const CASE_DIFFICULTY: Readonly<Record<Mesa1Difficulty, Mesa1CaseDefinition['dif
   2: 'INTERMEDIATE',
   3: 'ADVANCED',
 });
-
-const DECISION_OPTIONS = Object.freeze([
-  'ROUTE_REQUEST',
-  'SEEK_CLARIFICATION',
-  'CHECK_PUBLIC_SOURCE',
-  'REQUEST_ADDITIONAL_SEARCH',
-  'CONTINUE_TO_MESA2',
-]);
 
 export function createPracticeOnlyVariant(
   bundle: Mesa1KnowledgeBundle,
@@ -72,7 +82,7 @@ export function createPracticeOnlyVariant(
       Object.freeze({
         decisionId: 'mesa1-next-step',
         prompt: '¿Qué actuación corresponde registrar para continuar el expediente?',
-        allowedValues: DECISION_OPTIONS,
+        allowedValues: Object.freeze([]),
       }),
     ]),
     applicableRuleIds: Object.freeze([]),
@@ -92,5 +102,6 @@ export function createPracticeOnlyVariant(
     contentStatus: 'PRACTICE_ONLY',
     coverage: Object.freeze([...input.coverage]),
     eligibilityNote: 'Requires an approved Mesa 1 normative rule before this scenario can enter Evaluation.',
+    options: input.options ?? mesa1OptionsForCase(input.variantId.toLowerCase()),
   });
 }

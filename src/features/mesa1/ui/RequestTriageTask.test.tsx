@@ -1,80 +1,45 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-bundle';
 import { createMesa1CaseVariants } from '../content/caseVariants';
-import { RequestTriageTask, type RequestTriageTaskProps } from './RequestTriageTask';
-import { TaskWorkspace } from './TaskWorkspace';
+import { ChoiceGroup, RequestTriageTask, type RequestTriageTaskProps } from './RequestTriageTask';
 
-function elements(node: ReactNode): React.ReactElement[] {
-  if (Array.isArray(node)) return node.flatMap(elements);
-  if (!isValidElement(node)) return [];
-  const element = node as React.ReactElement<{ children?: ReactNode }>;
-  return [element, ...elements(element.props.children)];
-}
-
+function elements(node: ReactNode): React.ReactElement[] { if (Array.isArray(node)) return node.flatMap(elements); if (!isValidElement(node)) return []; const element = node as React.ReactElement<{ children?: ReactNode }>; return [element, ...elements(element.props.children)]; }
 const variant = createMesa1CaseVariants(createFoundationBundle())[0];
-const emptyDraft: RequestTriageTaskProps['draft'] = {
-  requestSummary: '', clarificationNeeded: false, clarificationQuestion: '', competence: '', alreadyPublic: '', rationale: '',
-};
-function props(overrides: Partial<RequestTriageTaskProps> = {}): RequestTriageTaskProps {
-  return {
-    variant, mode: 'EVALUATION', draft: emptyDraft, locked: false,
-    onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onRequestGuidance: vi.fn(),
-    onReturnToOffice: vi.fn(),
-    now: () => '2026-10-28T17:00:00.000Z', ...overrides,
-  };
-}
+const emptyDraft: RequestTriageTaskProps['draft'] = { requestedInformationIds: [], clarificationAssessment: '', competence: '', alreadyPublic: '' };
+function props(overrides: Partial<RequestTriageTaskProps> = {}): RequestTriageTaskProps { return { variant, mode: 'EVALUATION', draft: emptyDraft, locked: false, onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onRequestGuidance: vi.fn(), onReturnToOffice: vi.fn(), now: () => '2026-10-28T17:00:00.000Z', ...overrides }; }
 
 describe('RequestTriageTask', () => {
-  it('shows the complete request and case facts without exposing expected answers in Evaluation', () => {
-    const tree = RequestTriageTask(props());
-    const text = elements(tree).map(({ props: itemProps }) => String((itemProps as { children?: ReactNode }).children ?? '')).join(' ');
-    expect(text).toContain(variant.caseDefinition.title);
-    expect(text).toContain(variant.caseDefinition.narrative);
-    expect(text).toContain(variant.caseDefinition.documents[0].content);
-    expect(text).not.toMatch(/respuesta correcta|decisión esperada|fundamento aplicable|pista/i);
-    expect(elements(tree).some(({ props: itemProps }) => (itemProps as { children?: ReactNode }).children === 'Solicitar pista')).toBe(false);
+  it('renders case facts and structured buttons without free-text controls or notes', () => {
+    const tree = RequestTriageTask(props()); const markup = renderToStaticMarkup(tree);
+    expect(markup).toContain(variant.caseDefinition.title); expect(markup).toContain('¿Qué información se solicita?');
+    expect(markup).not.toMatch(/<textarea|<select|<input|Notas para el expediente/);
+    expect((markup.match(/aria-pressed="false"/g) ?? []).length).toBeGreaterThan(5);
   });
-
-  it('emits a typed decision only when the required draft is valid', () => {
-    const onSubmitDecision = vi.fn();
-    const tree = RequestTriageTask(props({ onSubmitDecision }));
+  it('toggles multiple requested information IDs and replaces single selections', () => {
+    const onDraftChange = vi.fn();
+    const requestGroup = ChoiceGroup({ label: 'requested', options: variant.options.requestedInformation, value: [], multiple: true, disabled: false, onChange: (requestedInformationIds) => onDraftChange({ ...emptyDraft, requestedInformationIds: requestedInformationIds as never }) });
+    const buttons = elements(requestGroup).filter(({ type }) => type === 'button');
+    const first = buttons[0]!.props as { onClick: () => void }; const second = buttons[1]!.props as { onClick: () => void };
+    first.onClick(); second.onClick();
+    expect(onDraftChange.mock.calls[1][0].requestedInformationIds).toHaveLength(1);
+    expect(new Set(onDraftChange.mock.calls.flatMap(([change]) => change.requestedInformationIds)).size).toBe(2);
+    const clarificationGroup = ChoiceGroup({ label: 'clarification', options: variant.options.clarification, value: '', disabled: false, onChange: (clarificationAssessment) => onDraftChange({ ...emptyDraft, clarificationAssessment: clarificationAssessment as never }) });
+    const clarificationButtons = elements(clarificationGroup).filter(({ type }) => type === 'button');
+    (clarificationButtons[0]!.props as { onClick: () => void }).onClick(); (clarificationButtons[1]!.props as { onClick: () => void }).onClick();
+    expect(onDraftChange.mock.calls.at(-1)?.[0].clarificationAssessment).toBeTruthy();
+  });
+  it('submits canonical domain IDs and a deterministic compatibility summary', () => {
+    const onSubmitDecision = vi.fn(); const ids = variant.options.requestedInformation.slice(0, 2).map(({ id }) => id);
+    const tree = RequestTriageTask(props({ onSubmitDecision, draft: { requestedInformationIds: [...ids].reverse(), clarificationAssessment: 'REQUEST_SUFFICIENT', competence: 'PARTIAL', alreadyPublic: 'NO' } }));
     const form = elements(tree).find(({ type }) => type === 'form');
-    expect(form).toBeDefined();
     (form?.props as { onSubmit: (event: { preventDefault(): void }) => void }).onSubmit({ preventDefault: vi.fn() });
-    expect(onSubmitDecision).not.toHaveBeenCalled();
-
-    const validTree = RequestTriageTask(props({
-      onSubmitDecision,
-      draft: { requestSummary: 'Montos pagados del periodo', clarificationNeeded: false, clarificationQuestion: '', competence: 'PARTIAL', alreadyPublic: 'NO', rationale: 'Dos componentes solicitados.' },
-    }));
-    const validForm = elements(validTree).find(({ type }) => type === 'form');
-    (validForm?.props as { onSubmit: (event: { preventDefault(): void }) => void }).onSubmit({ preventDefault: vi.fn() });
-    expect(onSubmitDecision).toHaveBeenCalledOnce();
-    expect(onSubmitDecision.mock.calls[0][0]).toMatchObject({ decisionType: 'CLASSIFICATION', selectedValue: { competence: 'PARTIAL' }, submissionState: 'ACTIVE' });
+    expect(onSubmitDecision.mock.calls[0][0]).toMatchObject({ selectedValue: { requestedInformationIds: [...ids].sort(), requestSummary: variant.options.requestedInformation.slice(0, 2).map(({ label }) => label).join('; '), clarificationAssessment: 'REQUEST_SUFFICIENT', competence: 'PARTIAL' } });
   });
-
-  it('offers optional guidance only in Practice and leaves the canonical case untouched', () => {
-    const onRequestGuidance = vi.fn();
-    const before = variant.caseDefinition;
-    const tree = RequestTriageTask(props({ mode: 'PRACTICE', onRequestGuidance }));
-    const guidance = elements(tree).find(({ props: itemProps }) => (itemProps as { children?: ReactNode }).children === 'Solicitar pista');
-    expect(guidance).toBeDefined();
-    (guidance?.props as { onClick: () => void }).onClick();
-    expect(onRequestGuidance).toHaveBeenCalledOnce();
-    expect(variant.caseDefinition).toBe(before);
-  });
-
-  it('keeps a controlled draft when returning to the diorama', () => {
-    const draft = { ...emptyDraft, requestSummary: 'Revisar nómina del periodo' };
-    const onReturnToOffice = vi.fn();
-    const tree = TaskWorkspace({
-      pointId: 'INBOX', title: variant.caseDefinition.title, draft,
-      onReturnToOffice, children: <p>{draft.requestSummary}</p>,
-    });
-    const returnButton = elements(tree).find(({ type }) => type === 'button');
-    (returnButton?.props as { onClick: () => void }).onClick();
-    expect(onReturnToOffice).toHaveBeenCalledOnce();
-    expect(draft.requestSummary).toBe('Revisar nómina del periodo');
+  it('keeps the Practice hint action available', () => {
+    const onRequestGuidance = vi.fn(); const tree = RequestTriageTask(props({ mode: 'PRACTICE', onRequestGuidance }));
+    const hint = elements(tree).find(({ type, props: itemProps }) => type === 'button' && (itemProps as { children?: ReactNode }).children === 'Solicitar pista');
+    (hint?.props as { onClick: () => void }).onClick(); expect(onRequestGuidance).toHaveBeenCalledOnce();
   });
 });

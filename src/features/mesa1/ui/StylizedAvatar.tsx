@@ -29,6 +29,12 @@ export function StylizedAvatar({ appearance }: StylizedAvatarProps): React.JSX.E
   const hairScale: [number, number, number] = appearance.hair === 'long' ? [0.38, 0.52, 0.36] : [0.34, 0.3, 0.34];
   return (
     <group position={[0, 0, 0]}>
+      {[-0.13, 0.13].map((x) => (
+        <mesh key={x} position={[x, 0.31, 0.02]} castShadow>
+          <capsuleGeometry args={[0.1, 0.42, 4, 8]} />
+          <meshStandardMaterial color={outfitColors[appearance.outfit]} roughness={0.86} />
+        </mesh>
+      ))}
       <mesh position={[0, 0.86, 0]} castShadow>
         <capsuleGeometry args={[0.31, 0.42, 5, 10]} />
         <meshStandardMaterial color={outfitColors[appearance.outfit]} roughness={0.86} />

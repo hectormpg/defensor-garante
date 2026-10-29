@@ -22,3 +22,14 @@ test('foundation evaluation remains locked and repeatable after reload', async (
   await expect(page.getByText('Resultado: 0')).toBeVisible();
   expect(restoredStatus).toContain('Sesión restaurada. Estado: LOCKED.');
 });
+
+test('Mesa 1 keeps a styled return path to the Foundation shell', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
+  const foundationNavigation = page.getByRole('navigation', { name: 'Navegación de Mesa 1' });
+  await expect(foundationNavigation).toBeVisible();
+  await expect(foundationNavigation.getByRole('button', { name: 'Volver a Foundation' })).toHaveClass(/mesa1-button/);
+  await foundationNavigation.getByRole('button', { name: 'Volver a Foundation' }).click();
+  await expect(page.getByRole('heading', { name: 'Defensor Garante' })).toBeVisible();
+  await expect(page.getByText('Caso golden abstracto de arquitectura')).toBeVisible();
+});

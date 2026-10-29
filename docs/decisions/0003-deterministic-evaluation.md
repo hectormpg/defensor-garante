@@ -14,3 +14,9 @@ Una evaluaciÃ³n debe poder reproducirse con el mismo snapshot, decisiones, bundl
 ## Consecuencias
 
 Un cambio en reglas, bundle, seed o decisiones puede cambiar el resultado y queda identificable. El fingerprint no sustituye la validaciÃ³n jurÃ­dica de las fuentes. Las reglas no elegibles en Evaluation no puntÃºan y las sesiones bloqueadas conservan su estado al restaurarse.
+
+## Resolución de producto: decisiones estructuradas en Mesa 1 v1
+
+Ruling: Mesa 1 v1 abandona respuestas de texto libre y adopta decisiones estructuradas por caso. La evaluación determinista opera sobre IDs semánticos; cualquier string heredado se deriva y no se captura del usuario.
+
+Las opciones visibles pertenecen a cada variante del caso, usan IDs semánticos estables y pueden ordenarse con la seed sin alterar el resultado. Las reglas evalúan IDs y valores estructurados, nunca labels de presentación.
