@@ -1,13 +1,21 @@
 import { expect, test } from '@playwright/test';
 
-test('Evaluation stays unavailable until Mesa 1 rules are approved', async ({ page }) => {
+test('Evaluation lista sólo casos elegibles y comienza el Golden en Recepción', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
 
-  await expect(page.getByRole('button', { name: /Evaluación/i })).toHaveCount(0);
-  await expect(page.getByText('Evaluación Actualmente no disponible')).toBeVisible();
-  await expect(page.getByText('Se habilitará cuando exista contenido Mesa 1 con reglas normativas verificadas.')).toBeHidden();
-  await page.locator('.mesa1-experience__evaluation summary').click();
-  await expect(page.getByText('Se habilitará cuando exista contenido Mesa 1 con reglas normativas verificadas.')).toBeVisible();
-  await expect(page.getByText(/decisión jurídicamente correcta|respuesta correcta/i)).toHaveCount(0);
+  await page.getByRole('button', { name: /^Evaluaci/i }).click();
+  await expect(page.getByRole('heading', { name: 'Selecciona un expediente' })).toBeVisible();
+  const goldenCard = page.getByRole('button', { name: /Solicitud de contrato de servicios profesionales/ });
+  await expect(goldenCard).toBeVisible();
+  await expect(page.locator('[data-case-variant-id="SERVICIOS_CONTRATO_V1"]')).toHaveCount(0);
+  await goldenCard.click();
+  await page.getByRole('button', { name: /Iniciar evaluaci/i }).click();
+
+  await expect(page.locator('.mesa1-experience__case-meta')).toHaveAttribute('data-case-variant-id', 'SERVICIOS_CONTRATO_GOLDEN_V1');
+  await expect(page.getByRole('button', { name: 'Bandeja de solicitudes' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Archivo' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Salida y notificación' })).toBeDisabled();
+  await expect(page.getByTestId('finalize-evaluation')).toBeDisabled();
 });
