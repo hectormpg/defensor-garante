@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
+import { createMesa1GoldenVariant } from '../content/caseVariants';
+import { createMesa1Decision } from '../foundationAdapter';
+import { createMesa1Attempt } from './createMesa1Attempt';
+import { createMesa1Controller } from './Mesa1Controller';
+import { createMesa1AttemptStore } from '../../../persistence/mesa1-attempt-store';
+import { persistActiveMesa1Attempt, restoreActiveMesa1Attempt } from './Mesa1AttemptPersistence';
+
+class MemoryStorage implements Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> {
+  private readonly values = new Map<string, string>();
+  getItem(key: string): string | null { return this.values.get(key) ?? null; }
+  setItem(key: string, value: string): void { this.values.set(key, value); }
+  removeItem(key: string): void { this.values.delete(key); }
+}
+
+function createGoldenController() {
+  const bundle = createGoldenKnowledgeBundle();
+  const variant = createMesa1GoldenVariant(bundle);
+  const attempt = createMesa1Attempt({
+    mode: 'EVALUATION', levelId: 'UT_FOUNDATIONS', seed: 42, bundle,
+    profile: { profileId: 'golden', caseCount: 1, slots: [{ familyId: variant.familyId, difficulty: variant.difficulty, competencyIds: variant.competencyIds }] },
+    caseVariants: [variant], startedAt: '2026-10-29T12:00:00.000Z',
+  });
+  const controller = createMesa1Controller(attempt);
+  const reception = createMesa1Decision({
+    decisionId: 'golden-reception', caseId: variant.caseDefinition.caseId, decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION',
+    selectedValue: { requestedInformationIds: variant.requestedInformationOptions.map(({ id }) => id), clarificationAssessment: 'REQUEST_SUFFICIENT', clarificationNeeded: false, competence: 'FULL', alreadyPublic: 'PARTIAL' },
+    timestamp: '2026-10-29T12:01:00.000Z', submissionState: 'ACTIVE',
+  });
+  return { controller, variant, reception };
+}
+
+describe('Mesa 1 active attempt persistence', () => {
+  it('saves, reloads and restores Reception as locked with Routing next', () => {
+    const storage = new MemoryStorage();
+    const store = createMesa1AttemptStore(storage, 'test:active:');
+    const { controller, variant, reception } = createGoldenController();
+    controller.submitDecision(reception, '2026-10-29T12:01:01.000Z');
+
+    persistActiveMesa1Attempt(controller, store);
+    const restoredResult = restoreActiveMesa1Attempt(store);
+
+    expect(restoredResult).toMatchObject({ ok: true });
+    if (!restoredResult.ok || !restoredResult.controller) return;
+    const snapshot = restoredResult.controller.getSnapshot();
+    expect(snapshot.attempt.mode).toBe('EVALUATION');
+    expect(snapshot.attempt.roster[0].caseDefinition.caseId).toBe(variant.caseDefinition.caseId);
+    expect(snapshot.attempt.seed).toBe(controller.getSnapshot().attempt.seed);
+    expect(snapshot.attempt.bundleFingerprint).toBe(controller.getSnapshot().attempt.bundleFingerprint);
+    expect(snapshot.decisions[0].decisionPointId).toBe('mesa1-request-triage');
+    expect(snapshot.decisions[0].submissionState).toBe('SUBMITTED');
+    expect(() => restoredResult.controller!.submitDecision({ ...reception, decisionId: 'resend' as typeof reception.decisionId }, '2026-10-29T12:02:00.000Z')).toThrow();
+
+    const routing = createMesa1Decision({ ...reception, decisionId: 'golden-routing', decisionPointId: 'mesa1-area-routing', decisionType: 'ROUTING', selectedValue: { selectedAreaIds: variant.options.areas.map(({ id }) => id) } });
+    expect(() => restoredResult.controller!.submitDecision(routing, '2026-10-29T12:03:00.000Z')).not.toThrow();
+    persistActiveMesa1Attempt(restoredResult.controller!, store);
+    const afterRouting = restoreActiveMesa1Attempt(store);
+    expect(afterRouting).toMatchObject({ ok: true });
+    if (!afterRouting.ok || !afterRouting.controller) return;
+    expect(afterRouting.controller.getSnapshot().decisions.map(({ decisionPointId }) => decisionPointId)).toEqual(['mesa1-request-triage', 'mesa1-area-routing']);
+    const search = createMesa1Decision({ ...reception, decisionId: 'golden-search', decisionPointId: 'mesa1-search-assessment', selectedValue: { assessment: 'SUFFICIENT', searchGapIds: [], requestedAction: '' } });
+    expect(() => afterRouting.controller!.submitDecision(search, '2026-10-29T12:04:00.000Z')).not.toThrow();
+  });
+
+  it('keeps the prior saved checkpoint when a new checkpoint is malformed', () => {
+    const storage = new MemoryStorage();
+    const store = createMesa1AttemptStore(storage, 'test:active:');
+    const { controller, reception } = createGoldenController();
+    controller.submitDecision(reception, '2026-10-29T12:01:01.000Z');
+    persistActiveMesa1Attempt(controller, store);
+    const before = store.loadActive();
+
+    expect(() => store.saveActive('{}')).toThrow();
+    expect(store.loadActive()).toBe(before);
+    expect(restoreActiveMesa1Attempt(store).ok).toBe(true);
+  });
+
+  it('supports replacing and clearing an active checkpoint', () => {
+    const store = createMesa1AttemptStore(new MemoryStorage(), 'test:active:');
+    const { controller, reception } = createGoldenController();
+    controller.submitDecision(reception, '2026-10-29T12:01:01.000Z');
+    persistActiveMesa1Attempt(controller, store);
+    const first = store.loadActive();
+    store.saveActive(first!);
+    expect(store.loadActive()).toBe(first);
+    store.clearActive();
+    expect(store.loadActive()).toBeNull();
+    expect(restoreActiveMesa1Attempt(store)).toMatchObject({ ok: true, controller: null });
+  });
+});
