@@ -1,64 +1,126 @@
-import type { AccreditationDecision } from '../domain/accreditation';
-import type { Mesa1DecisionEvaluation } from '../foundationAdapter';
+import type { DecisionValue } from '../../../domain/decisions';
+import type { Mesa1EvaluationReview } from '../application/goldenEvaluationResult';
+import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import '../styles/mesa1.css';
 
 export interface ResultReviewProps {
-  readonly submitted: boolean;
-  readonly result: Mesa1DecisionEvaluation | null;
-  readonly accreditation: AccreditationDecision | null;
+  readonly review: Mesa1EvaluationReview | null;
+  readonly onReviewStage?: (pointId: 'INBOX' | 'AREA_DIRECTORY' | 'ARCHIVE' | 'OUTPUT') => void;
 }
 
-export function ResultReview({ submitted, result, accreditation }: ResultReviewProps): React.JSX.Element {
-  if (!submitted || result === null || accreditation === null) {
+const STAGES = Object.freeze([
+  { decisionPointId: 'mesa1-request-triage', pointId: 'INBOX', label: 'Recepción' },
+  { decisionPointId: 'mesa1-area-routing', pointId: 'AREA_DIRECTORY', label: 'Turnado' },
+  { decisionPointId: 'mesa1-search-assessment', pointId: 'ARCHIVE', label: 'Búsqueda' },
+  { decisionPointId: 'mesa1-response-outcome', pointId: 'OUTPUT', label: 'Salida' },
+] as const);
+
+function optionLabel(variant: Mesa1CaseVariant, group: keyof Mesa1CaseVariant['options'], id: unknown): string {
+  const options = variant.options[group] as readonly { readonly id: string; readonly label: string }[];
+  return options.find((option) => option.id === id)?.label ?? String(id);
+}
+
+function labelsForValue(variant: Mesa1CaseVariant, decisionPointId: string, selectedValue: DecisionValue): readonly string[] {
+  if (typeof selectedValue !== 'object' || selectedValue === null || Array.isArray(selectedValue)) return [String(selectedValue)];
+  const values = selectedValue as Readonly<Record<string, DecisionValue>>;
+  if (decisionPointId === 'mesa1-request-triage') {
+    return [
+      ...((Array.isArray(values.requestedInformationIds) ? values.requestedInformationIds : []).map((id) =>
+        variant.requestedInformationOptions.find((option) => option.id === id)?.label ?? String(id))),
+      ...(typeof values.clarificationAssessment === 'string' ? [`Aclaración: ${optionLabel(variant, 'clarification', values.clarificationAssessment)}`] : []),
+      ...(typeof values.competence === 'string' ? [`Competencia: ${optionLabel(variant, 'competence', values.competence)}`] : []),
+      ...(typeof values.alreadyPublic === 'string' ? [`Publicación: ${optionLabel(variant, 'publication', values.alreadyPublic)}`] : []),
+    ];
+  }
+  if (decisionPointId === 'mesa1-area-routing') {
+    return (Array.isArray(values.selectedAreaIds) ? values.selectedAreaIds : []).map((id) => optionLabel(variant, 'areas', id));
+  }
+  if (decisionPointId === 'mesa1-search-assessment') {
+    return [
+      ...(typeof values.assessment === 'string' ? [optionLabel(variant, 'searchAssessments', values.assessment)] : []),
+      ...((Array.isArray(values.searchGapIds) ? values.searchGapIds : []).map((id) => optionLabel(variant, 'searchGaps', id))),
+      ...(typeof values.requestedAction === 'string' && values.requestedAction ? [optionLabel(variant, 'searchActions', values.requestedAction)] : []),
+    ];
+  }
+  if (typeof values.outcome === 'string') return [optionLabel(variant, 'responseOutcomes', values.outcome)];
+  return Object.entries(values).filter(([key]) => key !== 'requestSummary').map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+}
+
+function expectedLabels(variant: Mesa1CaseVariant, decisionPointId: string, expectedOutcome: unknown): readonly string[] {
+  if (typeof expectedOutcome !== 'object' || expectedOutcome === null || Array.isArray(expectedOutcome)) return [];
+  return labelsForValue(variant, decisionPointId, expectedOutcome as DecisionValue);
+}
+
+export function ResultReview({ review, onReviewStage }: ResultReviewProps): React.JSX.Element {
+  if (review === null) {
     return (
       <section className="mesa1-task" aria-label="Revisión de evaluación">
         <h1>Resultado de Evaluación</h1>
-        <p>La revisión y la retroalimentación estarán disponibles después de enviar la evaluación.</p>
+        <p>La retroalimentación estará disponible después de finalizar la evaluación.</p>
       </section>
     );
   }
 
+  const variant = review.controller.getSnapshot().attempt.roster[0];
+  const caseContext = variant.caseDefinition.documents.find((document) => document.documentId.endsWith('-document'));
+  const orderedDecisions = STAGES.flatMap((stage) => {
+    const decision = review.record.decisions.find((item) => item.decisionPointId === stage.decisionPointId);
+    return decision ? [{ stage, decision }] : [];
+  });
+
   return (
     <section className="mesa1-task" aria-label="Resultado de evaluación de solo lectura">
       <header className="mesa1-task__header">
-        <div><p className="mesa1-task__eyebrow">Evaluación enviada</p><h1>Revisión del desempeño</h1></div>
-        <strong className="mesa1-result__score">{result.score.globalScore}/100</strong>
+        <div><p className="mesa1-task__eyebrow">Evaluación finalizada</p><h1>Resultado</h1></div>
+        <strong className="mesa1-result__score">{review.evaluation.globalScore}/100</strong>
       </header>
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-accreditation">
         <h2 id="mesa1-result-accreditation">Acreditación</h2>
-        <p>{accreditation.accredited ? 'Nivel acreditado' : 'Nivel no acreditado'} · mínimo global {accreditation.globalMinimum}/100</p>
-        {accreditation.failedCompetencyIds.length > 0 && <p>Competencias críticas por reforzar: {accreditation.failedCompetencyIds.join(', ')}</p>}
-        {accreditation.blockingRuleIds.length > 0 && <p>Errores críticos bloqueantes: {accreditation.blockingRuleIds.join(', ')}</p>}
+        <p>{review.accreditation.accredited ? 'Nivel acreditado' : 'Nivel no acreditado'} · mínimo global {review.accreditation.globalMinimum}/100</p>
+        {review.accreditation.failedCompetencyIds.length > 0 && <p>Competencias por reforzar: {review.accreditation.failedCompetencyIds.join(', ')}</p>}
+        {review.accreditation.blockingRuleIds.length > 0 && <p>Errores críticos bloqueantes: {review.accreditation.blockingRuleIds.join(', ')}</p>}
+        <p>Intento {review.record.session.sessionId} · semilla {review.record.snapshot.seed} · {review.record.submittedAt}</p>
+      </section>
+      {caseContext && <section className="mesa1-task__case" aria-labelledby="mesa1-result-context"><h2 id="mesa1-result-context">Hechos del expediente</h2><p>{caseContext.content}</p></section>}
+      <section className="mesa1-task__case" aria-labelledby="mesa1-result-decisions">
+        <h2 id="mesa1-result-decisions">Decisiones y retroalimentación</h2>
+        {orderedDecisions.map(({ stage, decision }) => {
+          const ruleEvaluations = review.evaluation.ruleEvaluations.filter(({ trace }) => trace.decisionId === decision.decisionId);
+          const applicable = ruleEvaluations.filter(({ applicable }) => applicable);
+          const traceByRule = new Map(review.evaluation.trace.filter(({ decisionId }) => decisionId === decision.decisionId).map((trace) => [trace.ruleId, trace]));
+          return (
+            <article className="mesa1-task__document" key={decision.decisionId}>
+              <h3>{stage.label}</h3>
+              <p><strong>Tu decisión:</strong></p>
+              <ul>{labelsForValue(variant, decision.decisionPointId, decision.selectedValue).map((label) => <li key={label}>{label}</li>)}</ul>
+              {applicable.map((evaluation) => {
+                const trace = traceByRule.get(evaluation.trace.ruleId);
+                const references = trace?.references ?? [];
+                const expected = expectedLabels(variant, decision.decisionPointId, evaluation.expectedOutcome);
+                return (
+                  <section className="mesa1-task__case" key={`${decision.decisionId}:${evaluation.trace.ruleId}`}>
+                    <p><strong>Regla:</strong> {evaluation.trace.ruleId}</p>
+                    <p><strong>{evaluation.outcome === 'CORRECT' ? 'Decisión alineada' : 'Área por reforzar'}</strong> · severidad {evaluation.severity ?? 'sin severidad'}</p>
+                    {expected.length > 0 && <><p><strong>Decisión esperada:</strong></p><ul>{expected.map((label) => <li key={label}>{label}</li>)}</ul></>}
+                    {evaluation.affectedCompetencies.length > 0 && <p>Competencias: {evaluation.affectedCompetencies.join(', ')}</p>}
+                    {references.map((reference) => (
+                      <p key={`${reference.referenceId}:${reference.locator}`}>
+                        <strong>Fundamento:</strong> {reference.locator} · {reference.proposition}. {reference.source.title} ({reference.source.jurisdiction}). <a href={reference.source.officialLocator} target="_blank" rel="noreferrer">Fuente oficial</a>
+                      </p>
+                    ))}
+                  </section>
+                );
+              })}
+              {onReviewStage && <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => onReviewStage(stage.pointId)}>Revisar {stage.label.toLowerCase()}</button>}
+            </article>
+          );
+        })}
       </section>
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-competencies">
         <h2 id="mesa1-result-competencies">Perfil de competencias</h2>
-        <ul>{result.score.competencyProfile.filter(({ score }) => score !== null).map(({ competencyId, score }) => (
-          <li key={competencyId}>{competencyId}: {score}/100</li>
-        ))}</ul>
+        <ul>{review.evaluation.competencyProfile.filter(({ score }) => score !== null).map(({ competencyId, score }) => <li key={competencyId}>{competencyId}: {score}/100</li>)}</ul>
       </section>
-      <section className="mesa1-task__case" aria-labelledby="mesa1-result-findings">
-        <h2 id="mesa1-result-findings">Hallazgos</h2>
-        {result.findings.length === 0 ? <p>No se registraron hallazgos evaluables en este caso.</p> : (
-          <ul>{result.findings.map((finding) => (
-            <li key={`${finding.decisionId}:${finding.ruleId}`}>
-              Regla {finding.ruleId} · severidad {finding.severity} · competencias {finding.affectedCompetencies.join(', ') || 'sin asignación'}
-            </li>
-          ))}</ul>
-        )}
-      </section>
-      <section className="mesa1-task__case" aria-labelledby="mesa1-result-basis">
-        <h2 id="mesa1-result-basis">Fundamento y fuentes de apoyo</h2>
-        {result.trace.flatMap((trace) => trace.references.map((reference) => (
-          <article className="mesa1-task__document" key={`${trace.ruleId}:${reference.referenceId}`}>
-            <h3>{reference.source.title}</h3>
-            <p>{reference.proposition}</p>
-            <small>{reference.source.jurisdiction} · {reference.locator} · {reference.source.officialLocator}</small>
-          </article>
-        )))}
-        {result.trace.flatMap((trace) => trace.criteria.map((criterion) => (
-          <p key={`${trace.ruleId}:${criterion.criterionId}`}>Criterio: {criterion.title} · {criterion.historicalBasis}</p>
-        )))}
-      </section>
+      <p className="mesa1-task__note">El intento quedó bloqueado y esta revisión no permite cambiar decisiones.</p>
     </section>
   );
 }

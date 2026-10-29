@@ -1,37 +1,64 @@
 import { describe, expect, it } from 'vitest';
-import { isValidElement, type ReactNode } from 'react';
-import { createFoundationGoldenCase } from '../../../cases/fixtures/foundation-golden-case';
-import { evaluateMesa1Decision } from '../foundationAdapter';
-import { evaluateAccreditation, MESA1_ACCREDITATION_POLICY } from '../domain/accreditation';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createMesa1Decision } from '../foundationAdapter';
+import { createGoldenEvaluationAttempt } from '../application/goldenEvaluation';
+import { finalizeMesa1Evaluation } from '../application/goldenEvaluationResult';
 import { ResultReview } from './ResultReview';
 
-function elements(node: ReactNode): React.ReactElement[] {
-  if (Array.isArray(node)) return node.flatMap(elements);
-  if (!isValidElement(node)) return [];
-  const element = node as React.ReactElement<{ children?: ReactNode }>;
-  return [element, ...elements(element.props.children)];
+function createReview(omitApplicantCustodian = false) {
+  const { attempt, controller } = createGoldenEvaluationAttempt('SERVICIOS_CONTRATO_GOLDEN_V1', 717, '2026-10-29T15:00:00.000Z');
+  const variant = attempt.roster[0];
+  const submissions = [
+    ['mesa1-request-triage', 'CLASSIFICATION', { requestedInformationIds: variant.requestedInformationOptions.map(({ id }) => id), clarificationAssessment: 'REQUEST_SUFFICIENT', clarificationNeeded: false, competence: 'FULL', alreadyPublic: 'PARTIAL' }],
+    ['mesa1-area-routing', 'ROUTING', { selectedAreaIds: omitApplicantCustodian ? ['DRH_CONTRATOS'] : variant.expectedDecisions!.routing! }],
+    ['mesa1-search-assessment', 'CLASSIFICATION', { assessment: 'SUFFICIENT', searchGapIds: [], requestedAction: '' }],
+    ['mesa1-response-outcome', 'RESOLUTION', { outcome: 'CONTINUE_TO_MESA2', targetLevel: 'MESA2' }],
+  ] as const;
+  submissions.forEach(([decisionPointId, decisionType, selectedValue], index) => {
+    const timestamp = new Date(Date.parse('2026-10-29T15:01:00.000Z') + index * 60_000).toISOString();
+    controller.submitDecision(createMesa1Decision({
+      decisionId: `review-${index}`, caseId: variant.caseDefinition.caseId, decisionPointId, decisionType,
+      selectedValue, timestamp, submissionState: 'ACTIVE',
+    }), timestamp);
+  });
+  return finalizeMesa1Evaluation(controller, '2026-10-29T16:00:00.000Z');
 }
 
-const { bundle, snapshot, decisions } = createFoundationGoldenCase();
-const result = evaluateMesa1Decision(snapshot, decisions[1], bundle, 'EVALUATION');
-const accreditation = evaluateAccreditation({ globalScore: result.score.globalScore, competencyProfile: result.score.competencyProfile, findings: result.findings }, MESA1_ACCREDITATION_POLICY);
-
 describe('ResultReview', () => {
-  it('hides correctness, score and foundation feedback until Evaluation is submitted', () => {
-    const tree = ResultReview({ submitted: false, result, accreditation });
-    const text = elements(tree).map(({ props }) => String((props as { children?: ReactNode }).children ?? '')).join(' ');
-    expect(text).toMatch(/después de enviar/i);
-    expect(text).not.toContain(String(result.score.globalScore));
-    expect(elements(tree).some(({ type }) => type === 'button' || type === 'textarea' || type === 'input')).toBe(false);
+  it('reveals no score, correctness or legal feedback before a final result exists', () => {
+    const markup = renderToStaticMarkup(createElement(ResultReview, { review: null }));
+
+    expect(markup).toContain('La retroalimentación estará disponible después de finalizar la evaluación.');
+    expect(markup).not.toMatch(/\b(?:correcta|incorrecta|\d+\/100|decisión esperada|fundamento)\b/i);
   });
 
-  it('shows a read-only result, severity, competencies, source and accreditation after submission', () => {
-    const tree = ResultReview({ submitted: true, result, accreditation });
-    const text = elements(tree).map(({ props }) => String((props as { children?: ReactNode }).children ?? '')).join(' ');
-    expect(text).toContain(String(result.score.globalScore));
-    expect(text).toContain('CRITICAL');
-    expect(text).toContain('C2');
-    expect(text).toContain('Fuente jurídica sintética para fixture');
-    expect(elements(tree).some(({ type }) => type === 'button' || type === 'textarea' || type === 'input')).toBe(false);
+  it('shows the real score, accreditation, submitted decisions, expected values and normative traces after finalization', () => {
+    const review = createReview();
+    const markup = renderToStaticMarkup(createElement(ResultReview, { review }));
+
+    expect(review.evaluation.ruleEvaluations.map(({ trace }) => String(trace.ruleId))).toContain('golden-publication');
+    expect(markup).toContain(`${review.evaluation.globalScore}/100`);
+    expect(markup).toContain(review.accreditation.accredited ? 'Nivel acreditado' : 'Nivel no acreditado');
+    expect(markup).toContain('Parte de la información ya está publicada');
+    expect(markup).toContain('no toda la documentación de autorización y trámite');
+    expect(markup).toContain('golden-publication');
+    expect(markup).toContain('Decisión esperada');
+    expect(markup).toContain('Dirección de Recursos Humanos · Contratos');
+    expect(markup).toContain('Dependencia solicitante del servicio');
+    expect(markup).toContain('Artículo 126');
+    expect(markup).toContain('Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato');
+    expect(markup).not.toContain('Artículo 131');
+  });
+
+  it('identifies the omitted custodian through the evaluator finding after submission', () => {
+    const review = createReview(true);
+    const markup = renderToStaticMarkup(createElement(ResultReview, { review }));
+
+    expect(review.evaluation.globalScore).toBeLessThan(100);
+    expect(markup).toContain('Nivel no acreditado');
+    expect(markup).toContain('Turnado');
+    expect(markup).toContain('Decisión esperada');
+    expect(markup).toContain('Dependencia solicitante del servicio');
   });
 });

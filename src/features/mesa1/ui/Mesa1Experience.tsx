@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { createMesa1CaseSnapshot, createMesa1FoundationBundle } from '../foundationAdapter';
 import type { Mesa1Mode } from '../foundationAdapter';
 import type { InteractionPointId } from '../domain/interactionGraph';
@@ -20,6 +20,10 @@ import { SearchAssessmentTask } from './SearchAssessmentTask';
 import type { ResponseDecisionDraft } from './ResponseDecisionTask';
 import { ResponseDecisionTask } from './ResponseDecisionTask';
 import { PracticeFeedback } from './PracticeFeedback';
+import { ResultReview } from './ResultReview';
+import { finalizeMesa1Evaluation, restoreMesa1EvaluationReview, type Mesa1EvaluationReview } from '../application/goldenEvaluationResult';
+import { createBrowserSessionStore } from '../../../persistence/browser-session-store';
+import type { SessionStore } from '../../../persistence/session-store';
 import { FallbackOffice } from './FallbackOffice';
 import '../styles/mesa1.css';
 
@@ -111,19 +115,25 @@ export interface Mesa1ExperienceProps {
   readonly webglAvailable?: boolean;
   readonly reducedMotion?: boolean;
   readonly attemptStore?: ActiveMesa1AttemptStore;
+  readonly evaluationStore?: SessionStore;
 }
 
 function readReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 }
 
-export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reducedMotion = readReducedMotion(), attemptStore: suppliedAttemptStore }: Mesa1ExperienceProps): React.JSX.Element {
+export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reducedMotion = readReducedMotion(), attemptStore: suppliedAttemptStore, evaluationStore: suppliedEvaluationStore }: Mesa1ExperienceProps): React.JSX.Element {
   const bundle = useMemo(() => createMesa1FoundationBundle(), []);
   const variants = useMemo(() => createMesa1CaseVariants(bundle), [bundle]);
   const [attemptStore] = useState<ActiveMesa1AttemptStore | null>(() => {
     if (suppliedAttemptStore) return suppliedAttemptStore;
     if (typeof window === 'undefined') return null;
     try { return createBrowserMesa1AttemptStore(window.localStorage); } catch { return null; }
+  });
+  const [evaluationStore] = useState<SessionStore | null>(() => {
+    if (suppliedEvaluationStore) return suppliedEvaluationStore;
+    if (typeof window === 'undefined') return null;
+    try { return createBrowserSessionStore(window.localStorage); } catch { return null; }
   });
   const [initialRestore] = useState(() => {
     if (!attemptStore) return { controller: null as Mesa1Controller | null, failed: false };
@@ -140,6 +150,8 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   const [selectedMode, setSelectedMode] = useState<Mesa1Mode | null>('PRACTICE');
   const [selectedEvaluationCase, setSelectedEvaluationCase] = useState<string | null>(null);
   const [restoreFailed, setRestoreFailed] = useState(initialRestore.failed);
+  const [finalizedReview, setFinalizedReview] = useState<Mesa1EvaluationReview | null>(null);
+  const [pendingFinalization, setPendingFinalization] = useState<Mesa1EvaluationReview | null>(null);
   const [evaluationSeedValue] = useState(() => {
     const devSeed = import.meta.env.DEV && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('mesa1Seed') : null;
     const configuredSeed = import.meta.env.VITE_MESA1_E2E_SEED ?? devSeed;
@@ -157,6 +169,27 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   const [lastDecisionPointId, setLastDecisionPointId] = useState<string | null>(null);
   const [status, setStatus] = useState('');
   const submissionSequence = useRef(0);
+
+  useEffect(() => {
+    if (initialRestore.controller || !evaluationStore) return;
+    let cancelled = false;
+    const restoreFinalizedReview = async (): Promise<void> => {
+      try {
+        const goldenCaseId = getEligibleMesa1EvaluationCases(0).find(({ variantId }) => variantId === 'SERVICIOS_CONTRATO_GOLDEN_V1')?.caseDefinition.caseId;
+        if (!goldenCaseId) return;
+        const sessions = (await evaluationStore.list()).filter(({ mode }) => mode === 'EVALUATION');
+        const records = await Promise.all(sessions.map(({ sessionId }) => evaluationStore.loadEvaluation(sessionId)));
+        const record = records.filter((candidate) => candidate?.snapshot.caseId === goldenCaseId)
+          .sort((left, right) => left!.submittedAt.localeCompare(right!.submittedAt)).at(-1);
+        if (!record || cancelled) return;
+        setFinalizedReview(restoreMesa1EvaluationReview(record));
+      } catch {
+        if (!cancelled) setStatus('No fue posible cargar la revisión guardada.');
+      }
+    };
+    void restoreFinalizedReview();
+    return () => { cancelled = true; };
+  }, [evaluationStore, initialRestore.controller]);
 
   const selectedPresentation = chooseMesa1Presentation(
     presentation,
@@ -293,23 +326,49 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     }
   }, [activePoint, attempt, attemptStore, controller, currentVariant, mode]);
 
-  const finalizeEvaluation = (): void => {
-    if (!controller || mode !== 'EVALUATION' || !controller.canFinalizeEvaluation()) return;
-    let checkpointBeforeFinalization: string | null = null;
+  const saveFinalizedReview = async (review: Mesa1EvaluationReview): Promise<void> => {
+    if (!evaluationStore) {
+      setPendingFinalization(review);
+      setStatus('No fue posible guardar el resultado en este navegador.');
+      return;
+    }
     try {
-      checkpointBeforeFinalization = serializeMesa1Controller(controller);
-      controller.submitEvaluation(new Date().toISOString());
+      await evaluationStore.saveEvaluation(review.record);
       attemptStore?.clearActive();
+      setFinalizedReview(review);
+      setPendingFinalization(null);
       setStatus('Evaluación finalizada.');
       refreshController();
       setScreen('EVALUATION_COMPLETE');
     } catch {
-      if (checkpointBeforeFinalization) {
-        const restored = restoreMesa1Controller(checkpointBeforeFinalization);
-        if (restored.ok) setController(restored.controller);
-      }
+      setPendingFinalization(review);
+      setStatus('No fue posible guardar el resultado. Puedes reintentar.');
+    }
+  };
+
+  const finalizeEvaluation = (): void => {
+    if (!controller || mode !== 'EVALUATION' || !controller.canFinalizeEvaluation()) return;
+    try {
+      if (!evaluationStore) throw new Error('Evaluation result storage is unavailable');
+      const review = finalizeMesa1Evaluation(controller, new Date().toISOString());
+      setAttempt(review.controller.getSnapshot().attempt);
+      void saveFinalizedReview(review);
+    } catch {
       setStatus('No fue posible finalizar la evaluación.');
     }
+  };
+
+  const openFinalizedReview = (): void => {
+    if (!finalizedReview) return;
+    setAttempt(finalizedReview.controller.getSnapshot().attempt);
+    setController(finalizedReview.controller);
+    setSelectedCaseIndex(0);
+    setScreen('EVALUATION_COMPLETE');
+  };
+
+  const openReviewStage = (pointId: InteractionPointId): void => {
+    setActivePoint(pointId);
+    setScreen('TASK');
   };
 
   const retryEquivalent = (seed: number): void => {
@@ -343,6 +402,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
             <p>Comprende qué se solicita, organiza el turnado, revisa la búsqueda y prepara la salida del expediente.</p>
           </div>
           {restoreFailed && <section className="mesa1-experience__entry" role="alert"><div><h2>No se pudo restaurar el intento</h2><p>El intento guardado no está disponible. Puedes volver al inicio seguro de Mesa 1.</p></div><button type="button" className="mesa1-button mesa1-button--quiet" onClick={clearInvalidRestore}>Volver al inicio seguro</button></section>}
+          {finalizedReview && !activeEvaluation && <section className="mesa1-experience__entry" aria-label="Evaluación finalizada disponible"><div><p className="mesa1-task__eyebrow">Resultado guardado</p><h2>Evaluación finalizada</h2><p>El intento está bloqueado y puede revisarse.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={openFinalizedReview}>Revisar resultado</button></section>}
           {activeEvaluation && <section className="mesa1-experience__entry"><div><p className="mesa1-task__eyebrow">Evaluación activa</p><h2>{controller?.getSnapshot().attempt.roster[0]?.caseDefinition.title}</h2><p>Tu progreso está guardado y las decisiones registradas permanecen bloqueadas.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={resumeEvaluation}>Continuar evaluación <span aria-hidden="true">→</span></button></section>}
           {!activeEvaluation && !restoreFailed && <section className="mesa1-experience__entry" aria-label="Seleccionar modo">
             <div><p className="mesa1-task__eyebrow">Elige cómo jugar</p><h2>Modo de Mesa 1</h2><div className="mesa1-choice-grid">
@@ -404,6 +464,8 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
           )}
         </section>
         {mode === 'EVALUATION' ? <div className="mesa1-experience__attempt-actions"><p className="mesa1-task__note">Las respuestas registradas quedan bloqueadas durante la evaluación.</p><button type="button" className="mesa1-button mesa1-button--primary" data-testid="finalize-evaluation" disabled={!evaluationProgress?.canFinalize} onClick={finalizeEvaluation}>Finalizar evaluación</button></div> : <p className="mesa1-experience__attempt-note">Caso actual <strong>{selectedCaseIndex + 1} de {attempt.roster.length}</strong></p>}
+        {pendingFinalization && <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>Reintentar guardar resultado</button>}
+        {mode === 'EVALUATION' && controller.getSnapshot().attempt.session.attempts.at(-1)?.state !== 'ACTIVE' && <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('EVALUATION_COMPLETE')}>Ver resultado</button>}
         {status && <p role="status">{status}</p>}
         <p className="mesa1-task__note" hidden>{practiceHistory.length} intentos previos conservados.</p>
       </main>
@@ -420,7 +482,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   }
 
   if (screen === 'EVALUATION_COMPLETE') {
-    return <main className="mesa1-experience"><section className="mesa1-experience__entry" aria-label="Evaluación finalizada"><div><p className="mesa1-task__eyebrow">Mesa 1 · Evaluación</p><h1>Evaluación finalizada</h1><p>Las cuatro etapas quedaron registradas y el intento está bloqueado.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={() => setScreen('OFFICE')}>Revisar expediente</button></section></main>;
+    return <main className="mesa1-experience"><ResultReview review={finalizedReview} onReviewStage={openReviewStage} /><div className="mesa1-task__actions"><button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('OFFICE')}>Volver a la oficina</button></div>{pendingFinalization && <p role="alert">El resultado aún no pudo guardarse. <button type="button" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>Reintentar guardar resultado</button></p>}</main>;
   }
 
   if (screen === 'LIBRARY') {
