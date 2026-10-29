@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test';
+
+async function expectNoEarlyFeedback(page: import('@playwright/test').Page): Promise<void> {
+  await expect(page.getByText(/Decisión esperada|decisión alineada|área por reforzar|\bscore\b|Fundamento:/i)).toHaveCount(0);
+}
+
+test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y mantiene las decisiones bloqueadas', async ({ page }) => {
+  await page.goto('/?mesa1Seed=20261029');
+  await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
+  await page.getByRole('button', { name: /^Evaluación$/ }).click();
+  await page.getByRole('button', { name: /Solicitud de contrato de servicios profesionales/ }).click();
+  await page.getByRole('button', { name: /Iniciar evaluación/ }).click();
+
+  await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  for (const option of ['Copia del contrato', 'Vigencia', 'Monto', 'Objeto o actividades', 'Documentación de autorización y trámite']) {
+    await page.getByRole('button', { name: option }).click();
+  }
+  await page.getByRole('button', { name: 'La solicitud permite continuar' }).click();
+  await page.getByRole('button', { name: 'Competencia completa' }).click();
+  await page.getByRole('button', { name: 'Parte de la información ya está publicada' }).click();
+  await expectNoEarlyFeedback(page);
+  await page.getByRole('button', { name: 'Registrar decisión' }).click();
+  await expect(page.getByRole('status')).toContainText('Respuesta registrada');
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
+  await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  await expect(page.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Copia del contrato' })).toBeDisabled();
+  await expect(page.getByText('Respuesta registrada')).toBeVisible();
+  await page.getByRole('button', { name: 'Volver a la oficina' }).click();
+
+  await page.getByRole('button', { name: 'Directorio y turnado' }).click();
+  await page.getByRole('button', { name: 'Dirección de Recursos Humanos · Contratos' }).click();
+  await page.getByRole('button', { name: 'Dependencia solicitante del servicio' }).click();
+  await expectNoEarlyFeedback(page);
+  await page.getByRole('button', { name: 'Registrar turnado' }).click();
+  await page.getByRole('button', { name: 'Archivo' }).click();
+  await expect(page.getByText(/Módulo de contratos/)).toBeVisible();
+  await expect(page.getByText(/expediente administrativo sintético/)).toBeVisible();
+  await page.getByRole('button', { name: 'La evidencia permite continuar' }).click();
+  await expectNoEarlyFeedback(page);
+  await page.getByRole('button', { name: 'Registrar valoración' }).click();
+
+  await page.getByRole('button', { name: 'Salida y notificación' }).click();
+  await page.getByRole('button', { name: 'Continuar a análisis de Mesa 2' }).click();
+  await expectNoEarlyFeedback(page);
+  await page.getByRole('button', { name: 'Registrar salida' }).click();
+  await expect(page.getByTestId('finalize-evaluation')).toBeEnabled();
+  await page.getByTestId('finalize-evaluation').click();
+
+  await expect(page.getByRole('heading', { name: 'Resultado' })).toBeVisible();
+  await expect(page.getByText('Evaluación finalizada')).toBeVisible();
+  await expect(page.getByText(/\b100\/100\b/).first()).toBeVisible();
+  await expect(page.getByText('Decisiones y retroalimentación')).toBeVisible();
+  await expect(page.getByText('Decisión esperada').first()).toBeVisible();
+  await expect(page.getByText(/Artículo 126/).first()).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
+  await page.getByRole('button', { name: 'Revisar resultado' }).click();
+  await expect(page.getByRole('heading', { name: 'Resultado' })).toBeVisible();
+  await page.getByRole('button', { name: 'Revisar recepción' }).click();
+  await expect(page.getByRole('button', { name: 'Copia del contrato' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);
+  await expect(page.getByText('Respuesta registrada')).toBeVisible();
+});
