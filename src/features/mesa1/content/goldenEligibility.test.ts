@@ -60,6 +60,21 @@ describe('golden normative eligibility', () => {
     expect(evaluateRule(routing, { decisionPointId: 'mesa1-area-routing' }, decision([...both].reverse()), 'EVALUATION').outcome).toBe('CORRECT');
     expect(evaluateRule(routing, { decisionPointId: 'mesa1-area-routing' }, decision([both[0]]), 'EVALUATION').outcome).toBe('INCORRECT');
   });
+  it('traces Golden total competence through the obligated-subject definition and keeps Article 130 for incompetence handling', () => {
+    const rule = bundle.rules.find((item) => item.ruleId === 'golden-competence')!;
+    const references = rule.legalReferenceIds.map((id) => bundle.legalReferences.find((item) => item.referenceId === id)!);
+    const locators = references.map(({ locator }) => locator);
+
+    expect(variant.expectedDecisions?.competence).toBe('FULL');
+    expect(locators).toContain('Artículo 3');
+    expect(locators).toContain('Artículo 4');
+    expect(locators).toContain('Artículo 130');
+    expect(references.every(({ status, sourceId }) => status === 'CURRENT' && bundle.sources.find((source) => source.sourceId === sourceId)?.kind === 'LAW')).toBe(true);
+    expect(references.find(({ locator }) => locator === 'Artículo 3')?.proposition).toMatch(/sujetos obligados/i);
+    expect(references.find(({ locator }) => locator === 'Artículo 4')?.proposition).toMatch(/organismos autónomos|acceso a la información/i);
+    expect(references.find(({ locator }) => locator === 'Artículo 130')?.proposition).toMatch(/incompetencia|competencia parcial/i);
+    expect(rule.legalReferenceIds.some((id) => bundle.legalReferences.find(({ referenceId }) => referenceId === id)?.sourceId === 'ug-drh-contratos')).toBe(false);
+  });
   it('evaluates each golden rule using its stage decision and keeps publication separate from testado', () => {
     const selectedValues: Record<string, Record<string, unknown>> = {
       'mesa1-request-triage': { requestedInformationIds: variant.requestedInformationOptions.map(({ id }) => id), clarificationAssessment: variant.expectedDecisions.clarification, competence: variant.expectedDecisions.competence, alreadyPublic: variant.expectedDecisions.publication },
