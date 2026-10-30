@@ -1,9 +1,10 @@
 import type { Mesa1KnowledgeBundle } from '../foundationAdapter';
 import { createGoldenKnowledgeBundle } from './goldenKnowledgeBundle';
 import { createFoundationalScholarshipKnowledgeBundle } from './foundationalScholarshipKnowledgeBundle';
+import { createTriplexWorksKnowledgeBundle } from './triplexWorksKnowledgeBundle';
 
 function currentBundles(): readonly Mesa1KnowledgeBundle[] {
-  return Object.freeze([createGoldenKnowledgeBundle(), createFoundationalScholarshipKnowledgeBundle()]);
+  return Object.freeze([createGoldenKnowledgeBundle(), createFoundationalScholarshipKnowledgeBundle(), createTriplexWorksKnowledgeBundle()]);
 }
 
 function historicalBundles(): readonly Mesa1KnowledgeBundle[] {

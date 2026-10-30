@@ -35,11 +35,11 @@
 
 **Interfaces:** Keep Search as `ARCHIVE` / `SEARCH`; introduce a typed recovery decision-point ID and a derived Search-state projection. Initial Search remains `mesa1-search-assessment`; recovery is `mesa1-search-recovery`.
 
-- [ ] RED: assert insufficient assessment unlocks Recovery but not Response; sufficient assessment completes Search without Recovery; Recovery before assessment, after sufficient assessment, duplicate assessment and duplicate Recovery are rejected; initial decision remains unchanged.
-- [ ] Run focal Vitest; expected failure is existing one-decision-per-stage order validation and progress projection.
-- [ ] Implement the smallest capability-gated ordered-decision contract; non-recovery cases continue using the present four-decision sequence.
-- [ ] GREEN: rerun controller/progress tests and existing Golden/Foundational flow tests.
-- [ ] Commit: `feat(mesa1): model search recovery subdecision`.
+- [x] RED: assert insufficient assessment unlocks Recovery but not Response; sufficient assessment completes Search without Recovery; Recovery before assessment, after sufficient assessment, duplicate assessment and duplicate Recovery are rejected; initial decision remains unchanged.
+- [x] Run focal Vitest; expected failure is existing one-decision-per-stage order validation and progress projection.
+- [x] Implement the smallest capability-gated ordered-decision contract; non-recovery cases continue using the present four-decision sequence.
+- [x] GREEN: rerun controller/progress tests and existing Golden/Foundational flow tests.
+- [x] Commit: `feat(mesa1): model search recovery subdecision` (`0950e0f`).
 
 ### Task 2: Persist and restore Search substate
 
@@ -59,11 +59,11 @@
 
 **Interfaces:** Declare recovery capability and authored conditional-document reveal condition as stable option IDs. Golden/Foundational omit the capability and all current behavior remains default.
 
-- [ ] RED: assert ordinary cases do not gain Recovery, Triplex capability requires a Recovery catalog and valid conditional-document target, and changing labels/order does not affect reveal semantics.
-- [ ] Run focal domain/content tests; expected failure is the missing capability/conditional-content contract.
-- [ ] Implement minimal typed frozen metadata and include it in case/bundle fingerprint canonical data as appropriate; do not add case-ID branches.
-- [ ] GREEN: validate correct, missing, unknown and mismatched reveal IDs.
-- [ ] Commit: `feat(cases): declare search recovery capability`.
+- [x] RED: assert ordinary cases do not gain Recovery, Triplex capability requires a Recovery catalog and valid conditional-document target, and changing labels/order does not affect reveal semantics.
+- [x] Run focal domain/content tests; expected failure is the missing capability/conditional-content contract.
+- [x] Implement minimal typed frozen metadata and include it in case/bundle fingerprint canonical data as appropriate; do not add case-ID branches.
+- [x] GREEN: validate correct, missing, unknown and mismatched reveal IDs.
+- [x] Commit: `feat(cases): declare search recovery capability` (`c6bc0bf`).
 
 ### Task 4: Build Triplex canonical case and bundle
 
@@ -71,10 +71,10 @@
 
 **Interfaces:** Case ID `mesa1-triplex-obra-valle-encino`; display name `Rehabilitación del Centro Comunitario Valle del Encino`; purpose `TRIPLEX`; bundle `mesa1-triplex-obra-valle-encino` version `1.2.0`; synthetic content and deterministic seeded option order.
 
-- [ ] RED: assert catalog resolution, purpose, options, three initial custodians, plausible distractors, five initial documents, hidden conditional agreement, expected first assessment and recovery/response decisions; assert no real entities and no Golden/Foundational content mutation.
-- [ ] Run focal content/eligibility tests; expected failure is unregistered case and absent frozen bundle/content.
-- [ ] Implement one canonical authored content source and mapper; add only normative Rules/References actually required and validated.
-- [ ] GREEN: test freeze/fingerprint, traceability, seed repeatability, eligibility blockers and the correct path values from the approved case brief.
+- [x] RED: assert catalog resolution, purpose, options, three initial custodians, plausible distractors, five initial documents, hidden conditional agreement, expected first assessment and recovery/response decisions; assert no real entities and no Golden/Foundational content mutation.
+- [x] Run focal content/eligibility tests; expected failure is unregistered case and absent frozen bundle/content.
+- [x] Implement one canonical authored content source and mapper; add only normative Rules/References actually required and validated.
+- [x] GREEN: test freeze/fingerprint, traceability, deterministic catalog output, readiness blocker and correct path values from the approved case brief.
 - [ ] Commit: `feat(mesa1): add triplex works case and bundle`.
 
 ### Task 5: Reveal conditional evidence in Search UI

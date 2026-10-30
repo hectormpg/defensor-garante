@@ -18,7 +18,7 @@ export interface Mesa1ExpectedDecisions {
   readonly searchAction?: string; readonly searchRecoveryAction?: string; readonly response?: string;
 }
 
-export type Mesa1EvaluationReadinessRequirement = 'CROSS_STAGE_SEARCH_RESPONSE';
+export type Mesa1EvaluationReadinessRequirement = 'CROSS_STAGE_SEARCH_RESPONSE' | 'SEARCH_RECOVERY_CAUSALITY';
 
 export interface Mesa1CaseVariant extends Mesa1CaseVariantRef {
   readonly caseDefinition: Mesa1CaseDefinition;

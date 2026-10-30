@@ -18,6 +18,13 @@ export function evaluateMesa1CaseEvaluationEligibility(
     const readiness = evaluateFoundationalScholarshipEligibility(variant, bundle, seed);
     return Object.freeze({ eligible: readiness.evaluationReady, blockers: readiness.evaluationBlockers });
   }
+  if (variant.evaluationReadinessRequirements?.includes('SEARCH_RECOVERY_CAUSALITY')) {
+    const content = evaluateGoldenEligibility(variant, bundle, seed);
+    return Object.freeze({
+      eligible: false,
+      blockers: Object.freeze([...content.blockers, ...(content.eligible ? ['REQUIRES_SEARCH_RECOVERY_EVALUATOR'] : [])]),
+    });
+  }
   const readiness = evaluateGoldenEligibility(variant, bundle, seed);
   return Object.freeze({ eligible: readiness.eligible, blockers: readiness.blockers });
 }

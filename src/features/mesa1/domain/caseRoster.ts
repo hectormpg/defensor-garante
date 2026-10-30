@@ -1,9 +1,9 @@
 import type { Mesa1CompetencyId, Mesa1KnowledgeBundle, Mesa1RuleId } from '../foundationAdapter';
 import { createMesa1Random, validateMesa1KnowledgeBundle } from '../foundationAdapter';
 
-export type Mesa1CaseFamilyId = 'NOMINA' | 'SERVICIOS_PROFESIONALES' | 'BECA_APOYO';
+export type Mesa1CaseFamilyId = 'NOMINA' | 'SERVICIOS_PROFESIONALES' | 'BECA_APOYO' | 'OBRA_PUBLICA';
 export type Mesa1Difficulty = 1 | 2 | 3;
-export type CasePurpose = 'INTRODUCTORY' | 'FOUNDATIONAL' | 'APPLIED' | 'INTEGRATED';
+export type CasePurpose = 'INTRODUCTORY' | 'FOUNDATIONAL' | 'APPLIED' | 'INTEGRATED' | 'TRIPLEX';
 
 export interface Mesa1CaseVariantRef {
   readonly familyId: Mesa1CaseFamilyId;

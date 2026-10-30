@@ -22,4 +22,9 @@ export const MESA1_CASE_FAMILIES: readonly Mesa1CaseFamily[] = Object.freeze([
     label: 'Becas y apoyos',
     learningFocus: 'Orientación, información publicada y continuidad del expediente.',
   }),
+  Object.freeze({
+    id: 'OBRA_PUBLICA',
+    label: 'Obra pública',
+    learningFocus: 'Integración de contratación, ejecución, supervisión, pagos y modificaciones.',
+  }),
 ]);

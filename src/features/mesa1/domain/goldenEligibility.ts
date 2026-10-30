@@ -36,7 +36,7 @@ export function evaluateGoldenEligibility(variant: EvaluableVariant, bundle: Mes
   }
   if (expected && expected.clarification && expected.competence && expected.publication && expected.routing?.length && expected.search && expected.response) {
     const required = [
-      ['mesa1-request-triage', 'requestedInformationIds', variant.requestedInformationOptions.map((item) => item.id)],
+      ['mesa1-request-triage', 'requestedInformationIds', expected.requestedInformationIds ?? variant.requestedInformationOptions.map((item) => item.id)],
       ['mesa1-request-triage', 'clarificationAssessment', expected.clarification],
       ['mesa1-request-triage', 'competence', expected.competence],
       ['mesa1-request-triage', 'alreadyPublic', expected.publication],
