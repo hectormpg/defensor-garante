@@ -1,0 +1,144 @@
+# Mesa 1 Triplex Recovery Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
+
+**Goal:** Implement the approved Triplex recovery subdecision inside Search, reveal the authored agreement only after the correct recovery action, and score the full evidence-to-response path without changing Golden or Foundational behavior.
+
+**Architecture:** Add recovery as a second immutable semantic decision in the existing Search stage, capability-gated by frozen content. Derive substate and conditional-document visibility from the submitted decision sequence. Extend evaluator semantics only if focused tests prove v2 cannot score/deduplicate the recovery causal chain.
+
+**Tech Stack:** React, TypeScript, Vitest, Playwright, existing Mesa1 Attempt/controller, KnowledgeBundle and local persistence.
+
+**Spec:** `docs/specs/2026-10-30-mesa1-triplex-recovery-design.md` and approved Triplex case content in the preceding user brief.
+
+## Global Constraints
+
+- No fifth stage; Recovery is an immutable subdecision inside Search.
+- Golden and Foundational observable behavior remains unchanged.
+- Never branch on `caseId`, labels, visual option order or `CasePurpose` for recovery behavior.
+- Correct conditional evidence is revealed only after the correct submitted recovery ID.
+- Keep evaluator v2 unless tests demonstrate missing capability; if scoring semantics change, version the evaluator and preserve historical awarded results.
+- Freeze Triplex case and bundle content/version/fingerprints; seed remains reproducible.
+
+## Review Focus
+
+- Duplicate/out-of-order assessment or recovery must fail closed.
+- Partial/wrong recovery must not reveal the agreement or become a successful search.
+- Restore must derive exactly the same Search substate and evidence visibility.
+- Response cannot unlock before Search recovery is resolved/submitted.
+- Cross-stage causal grouping must suppress only explicitly related findings, never all findings in a competency.
+
+---
+
+### Task 1: Model Search recovery decisions
+
+**Files:** Modify `src/features/mesa1/application/Mesa1Controller.ts`; test `src/features/mesa1/application/Mesa1Controller.test.ts` (or the existing controller test file discovered by `rg --files src/features/mesa1/application`). Modify `src/features/mesa1/application/mesa1EvaluationProgress.ts`; test `src/features/mesa1/application/mesa1EvaluationProgress.test.ts`.
+
+**Interfaces:** Keep Search as `ARCHIVE` / `SEARCH`; introduce a typed recovery decision-point ID and a derived Search-state projection. Initial Search remains `mesa1-search-assessment`; recovery is `mesa1-search-recovery`.
+
+- [ ] RED: assert insufficient assessment unlocks Recovery but not Response; sufficient assessment completes Search without Recovery; Recovery before assessment, after sufficient assessment, duplicate assessment and duplicate Recovery are rejected; initial decision remains unchanged.
+- [ ] Run focal Vitest; expected failure is existing one-decision-per-stage order validation and progress projection.
+- [ ] Implement the smallest capability-gated ordered-decision contract; non-recovery cases continue using the present four-decision sequence.
+- [ ] GREEN: rerun controller/progress tests and existing Golden/Foundational flow tests.
+- [ ] Commit: `feat(mesa1): model search recovery subdecision`.
+
+### Task 2: Persist and restore Search substate
+
+**Files:** Modify `src/features/mesa1/application/Mesa1Controller.ts`; test `src/features/mesa1/application/Mesa1Controller.test.ts`; test `src/features/mesa1/application/Mesa1AttemptPersistence.test.ts`; use existing `src/features/mesa1/application/Mesa1AttemptPersistence.ts`.
+
+**Interfaces:** Derive `ASSESSMENT_OPEN`, `RECOVERY_REQUIRED`, `SEARCH_COMPLETE`, `RECOVERY_RESOLVED` and `RECOVERY_UNRESOLVED` from canonical submitted decisions/capability; persist no duplicate derived state. Keep schema 1 for legacy cases without Recovery; use schema 2 for Recovery-enabled content, and reject schema/capability mismatches.
+
+- [ ] RED: round-trip before assessment, after insufficient assessment, after wrong/partial Recovery, after correct Recovery, and in Response; assert assessment cannot be changed or duplicated.
+- [ ] Run focal persistence tests; expected failure is checkpoint validator's fixed four-decision count/next-stage-by-count logic.
+- [ ] Implement capability-specific checkpoint schema versioning and fail-closed ordered validation; continue restoring valid schema-1 checkpoints for cases without Recovery.
+- [ ] GREEN: verify each restore substate, seed/fingerprints and immutability; malformed duplicate/out-of-order checkpoints reject.
+- [ ] Commit: `feat(mesa1): persist search recovery state`.
+
+### Task 3: Add frozen content capability and conditional evidence schema
+
+**Files:** Modify `src/features/mesa1/content/caseVariants/types.ts`, `src/features/mesa1/content/caseVariants/structuredOptions.ts` only if a typed recovery option catalog belongs there, and `src/features/mesa1/content/evaluationBundles.ts`; test the new Triplex content/bundle files created in Task 4 plus `src/features/mesa1/content/goldenEligibility.test.ts`.
+
+**Interfaces:** Declare recovery capability and authored conditional-document reveal condition as stable option IDs. Golden/Foundational omit the capability and all current behavior remains default.
+
+- [ ] RED: assert ordinary cases do not gain Recovery, Triplex capability requires a Recovery catalog and valid conditional-document target, and changing labels/order does not affect reveal semantics.
+- [ ] Run focal domain/content tests; expected failure is the missing capability/conditional-content contract.
+- [ ] Implement minimal typed frozen metadata and include it in case/bundle fingerprint canonical data as appropriate; do not add case-ID branches.
+- [ ] GREEN: validate correct, missing, unknown and mismatched reveal IDs.
+- [ ] Commit: `feat(cases): declare search recovery capability`.
+
+### Task 4: Build Triplex canonical case and bundle
+
+**Files:** Create `src/features/mesa1/content/triplexWorksCase.ts`, `src/features/mesa1/content/triplexWorksKnowledgeBundle.ts`; modify `src/features/mesa1/content/caseVariants/index.ts`, `src/features/mesa1/content/evaluationBundles.ts`; test in `src/features/mesa1/content/triplexWorksCase.test.ts` and `src/features/mesa1/content/triplexWorksKnowledgeBundle.test.ts`.
+
+**Interfaces:** Case ID `mesa1-triplex-obra-valle-encino`; display name `Rehabilitación del Centro Comunitario Valle del Encino`; purpose `TRIPLEX`; bundle `mesa1-triplex-obra-valle-encino` version `1.2.0`; synthetic content and deterministic seeded option order.
+
+- [ ] RED: assert catalog resolution, purpose, options, three initial custodians, plausible distractors, five initial documents, hidden conditional agreement, expected first assessment and recovery/response decisions; assert no real entities and no Golden/Foundational content mutation.
+- [ ] Run focal content/eligibility tests; expected failure is unregistered case and absent frozen bundle/content.
+- [ ] Implement one canonical authored content source and mapper; add only normative Rules/References actually required and validated.
+- [ ] GREEN: test freeze/fingerprint, traceability, seed repeatability, eligibility blockers and the correct path values from the approved case brief.
+- [ ] Commit: `feat(mesa1): add triplex works case and bundle`.
+
+### Task 5: Reveal conditional evidence in Search UI
+
+**Files:** Modify `src/features/mesa1/ui/SearchAssessmentTask.tsx`, `src/features/mesa1/ui/Mesa1Experience.tsx`; test `src/features/mesa1/ui/SearchAssessmentTask.test.tsx` and the existing experience integration tests.
+
+**Interfaces:** Submit initial assessment once; if insufficient and capability enabled, show a Recovery decision group; submit recovery once; render conditional documents only when canonical submitted recovery ID matches the authored reveal condition. All controls use accessible buttons and semantic IDs.
+
+- [ ] RED: UI tests assert no agreement before assessment/recovery, correct recovery reveals it, wrong/partial recovery does not, and assessment controls remain read-only after submission.
+- [ ] Run focal UI tests; expected failure is no recovery decision or conditional reveal behavior.
+- [ ] Implement recovery inside existing Search task; preserve ordinary Search screen behavior and avoid adding a stage.
+- [ ] GREEN: verify Golden/Foundational snapshots/control sets remain unchanged and new Search state reflects controller projection.
+- [ ] Commit: `feat(mesa1): add in-search recovery interaction`.
+
+### Task 6: Prove evaluator-v2 capability or extend evaluator
+
+**Files:** Test first in `src/features/mesa1/application/crossStageEvaluation.test.ts`, `src/engine/cross-stage-evaluation.test.ts` (confirm actual path), and evaluator/session tests; modify `src/engine/cross-stage-evaluation.ts`, `src/engine/evaluate-session.ts`, and `src/features/mesa1/application/goldenEvaluationResult.ts` only if RED proves v2 insufficient.
+
+**Interfaces:** Keep raw/effective findings, causal resolution IDs and one effective penalty for one authored causal group; independently score wrong Recovery and independent Search/Response errors.
+
+- [ ] RED: matrix correct assessment/correct recovery/correct response; wrong assessment plus premature response (one effective cause); correct insufficient assessment plus wrong recovery (partial, not full failure); wrong recovery target; correct recovery plus complete response; independent errors remain independently scored.
+- [ ] Run focused evaluator tests. First attempt existing generic Rule model; record whether v2 can satisfy all cases without altering Golden/Foundational results.
+- [ ] If generic v2 passes, do not change evaluator version. If not, add the smallest authored predicate/relation capability and increment evaluator version; never recalculate historical records.
+- [ ] GREEN: assert scores/findings/raw causality and historical v1/v2 awarded-result stability.
+- [ ] Commit: `feat(evaluation): score triplex recovery causality` (only if evaluator changes); otherwise `test(evaluation): verify triplex recovery with evaluator v2`.
+
+### Task 7: Integrate Triplex eligibility and attempt lifecycle
+
+**Files:** Modify `src/features/mesa1/domain/evaluationCaseEligibility.ts`, `src/features/mesa1/application/goldenEvaluation.ts`, `src/features/mesa1/application/Mesa1Controller.ts`, `src/features/mesa1/application/mesa1EvaluationProgress.ts`, `src/features/mesa1/application/goldenEvaluationResult.ts`; test `src/features/mesa1/application/goldenEvaluationFlow.test.ts`, `src/features/mesa1/application/Mesa1Controller.test.ts`, and `src/features/mesa1/application/goldenEvaluationResult.test.ts`.
+
+**Interfaces:** Eligibility remains fail-closed and bundle-authored. Response becomes available only after Search is complete. Finalization requires exactly the required decision sequence for the attempt's authored capabilities.
+
+- [ ] RED: Triplex eligible only with frozen valid bundle/approved rules; Search recovery order/unlock and finalization count correct; Golden and Foundational retain existing four-stage behavior.
+- [ ] Run application tests; expected failures are fixed-stage assumptions and Triplex's absent registration.
+- [ ] Implement generic capability-based catalog/resolver and completion checks; preserve immutable records and fingerprints.
+- [ ] GREEN: active/completed restore with Triplex bundle and correct lifecycle.
+- [ ] Commit: `feat(mesa1): integrate triplex evaluation lifecycle`.
+
+### Task 8: Validate content reasoning and answer leakage
+
+**Files:** Create `src/features/mesa1/content/triplexWorksCase.test.ts`; extend `src/features/mesa1/domain/evaluationCaseEligibility.test.ts` or the existing eligibility test file.
+
+- [ ] RED: test four requested components are semantically distinct from the request copy; both wrong custodians remain plausible without explicit “not relevant” language; first evidence contains source facts but no answer labels; agreement is only conditional; economic amounts reconcile; labels never change scoring.
+- [ ] Run focal tests; expected failures pin authored content/reveal metadata.
+- [ ] Implement only necessary authoring corrections in the canonical Triplex case; no evaluator labels or React scoring rules.
+- [ ] GREEN: verify initial search and recovery expected decisions against bundle Rules.
+- [ ] Commit: `test(mesa1): verify triplex reasoning content`.
+
+### Task 9: Add Triplex Playwright paths
+
+**Files:** Create `tests/e2e/mesa1-triplex-evaluation.spec.ts`; change selector UI only as needed in `src/features/mesa1/ui/Mesa1Experience.tsx`.
+
+- [ ] RED: correct path; premature-close diagnostic path; partial-recovery path; reload before Search, after assessment, after Recovery, in Response, after finalization; review lock.
+- [ ] Run the new Playwright spec against the app; expected failure is no Triplex candidate/recovery flow.
+- [ ] Implement only selector presentation/copy integration if needed; do not reveal correction or conditional evidence early.
+- [ ] GREEN: all paths use the real UI and assert no early feedback, no duplicate submissions, correct evidence visibility and causal feedback.
+- [ ] Commit: `test(mesa1): cover triplex evaluation end to end`.
+
+### Task 10: Regression and full verification gate
+
+**Files:** No production changes unless a regression is found; existing Golden and Foundational tests/E2Es are the regression scope.
+
+- [ ] Run `npm test`; expect all unit tests green, including Golden, Foundational, Recovery and causal matrix.
+- [ ] Run `npm run typecheck` and `npm run build`; require clean success (known >500 KB OfficeScene warning may remain non-blocking).
+- [ ] Run `npm run test:e2e`; require Golden + Foundational + Triplex E2E green in WebGL and fallback configurations already used by the suite.
+- [ ] Run `git diff --check`; verify evaluator version/history, bundle fingerprints, active restore and completed review.
+- [ ] Commit: `test(mesa1): close triplex recovery gate` only if the verification gate adds a necessary test/doc change.

@@ -21,7 +21,7 @@ import { resolveMesa1EvaluationBundle } from '../content/evaluationBundles';
 import type { Mesa1LevelId } from '../domain/mesa1Types';
 import type { Mesa1EvaluationProfile } from '../domain/caseRoster';
 
-const CHECKPOINT_SCHEMA_VERSION = 1 as const;
+type CheckpointSchemaVersion = 1 | 2;
 const EVALUATION_STAGES = Object.freeze([
   { stageId: 'RECEPTION', decisionPointId: 'mesa1-request-triage' },
   { stageId: 'ROUTING', decisionPointId: 'mesa1-area-routing' },
@@ -36,7 +36,7 @@ export type Mesa1ControllerRestoreResult =
   | { readonly ok: false; readonly reason: Mesa1RestoreFailureReason };
 
 interface Mesa1ControllerCheckpoint {
-  readonly schemaVersion: typeof CHECKPOINT_SCHEMA_VERSION;
+  readonly schemaVersion: CheckpointSchemaVersion;
   readonly attemptId: string;
   readonly mode: 'EVALUATION';
   readonly caseId: string;
@@ -71,10 +71,6 @@ function caseFingerprint(variant: Mesa1CaseVariant): string {
     hash = (hash * 0x100000001b3n) & 0xffff_ffff_ffff_ffffn;
   }
   return `fnv1a64:${hash.toString(16).padStart(16, '0')}`;
-}
-
-function nextStage(decisionCount: number): Mesa1CheckpointStage {
-  return EVALUATION_STAGES[decisionCount]?.stageId ?? 'FINALIZE';
 }
 
 function canonicalDecisionForCheckpoint(decision: Mesa1Decision): Mesa1Decision {
@@ -151,6 +147,19 @@ function decisionPointsFor(variant: Mesa1CaseVariant, decisions: readonly Mesa1D
     ...(requiresRecovery ? ['mesa1-search-recovery'] : []),
     'mesa1-response-outcome',
   ]);
+}
+
+function checkpointSchemaVersion(variant: Mesa1CaseVariant): CheckpointSchemaVersion {
+  return (variant.searchRecoveryActionIds?.length ?? 0) > 0 ? 2 : 1;
+}
+
+function nextStageFor(variant: Mesa1CaseVariant, decisions: readonly Mesa1Decision[]): Mesa1CheckpointStage {
+  const point = decisionPointsFor(variant, decisions)[decisions.length];
+  if (point === 'mesa1-request-triage') return 'RECEPTION';
+  if (point === 'mesa1-area-routing') return 'ROUTING';
+  if (point === 'mesa1-search-assessment' || point === 'mesa1-search-recovery') return 'SEARCH';
+  if (point === 'mesa1-response-outcome') return 'RESPONSE';
+  return 'FINALIZE';
 }
 
 function structuredDecisionSequenceIsValid(variant: Mesa1CaseVariant, decisions: readonly Mesa1Decision[], requireComplete: boolean): boolean {
@@ -319,15 +328,12 @@ export function createMesa1Controller(attempt: Mesa1Attempt): Mesa1Controller {
 export function serializeMesa1Controller(controller: Mesa1Controller): string {
   const { attempt, decisions } = controller.getSnapshot();
   if (attempt.mode !== 'EVALUATION' || attempt.session.attempts.at(-1)?.state !== 'ACTIVE') throw new Error('Only active Evaluation attempts may be checkpointed');
-  if (attempt.roster.length !== 1 || decisions.length > EVALUATION_STAGES.length) throw new Error('Only one structured case can be checkpointed in this Mesa 1 Evaluation');
+  if (attempt.roster.length !== 1) throw new Error('Only one structured case can be checkpointed in this Mesa 1 Evaluation');
   const variant = attempt.roster[0];
   const normalizedDecisions = decisions.map(canonicalDecisionForCheckpoint);
-  normalizedDecisions.forEach((decision, index) => {
-    const expectedPoint = EVALUATION_STAGES[index]?.decisionPointId;
-    if (!expectedPoint || !validateStructuredEvaluationDecision(decision, variant, expectedPoint)) throw new Error('Cannot checkpoint an invalid or out-of-order submitted decision');
-  });
+  if (!structuredDecisionSequenceIsValid(variant, normalizedDecisions, false)) throw new Error('Cannot checkpoint an invalid or out-of-order submitted decision');
   const checkpoint: Mesa1ControllerCheckpoint = {
-    schemaVersion: CHECKPOINT_SCHEMA_VERSION,
+    schemaVersion: checkpointSchemaVersion(variant),
     attemptId: attempt.attemptId,
     mode: 'EVALUATION',
     caseId: variant.caseDefinition.caseId,
@@ -338,7 +344,7 @@ export function serializeMesa1Controller(controller: Mesa1Controller): string {
     bundleFingerprint: attempt.bundleFingerprint,
     seed: attempt.seed,
     lifecycle: attempt.session.attempts.at(-1)!.state,
-    unlockedStage: nextStage(normalizedDecisions.length),
+    unlockedStage: nextStageFor(variant, normalizedDecisions),
     levelId: attempt.levelId,
     startedAt: attempt.startedAt,
     profile: attempt.profile,
@@ -352,7 +358,7 @@ export function restoreMesa1Controller(serialized: string): Mesa1ControllerResto
   let value: unknown;
   try { value = JSON.parse(serialized); } catch { return { ok: false, reason: 'INTEGRITY_MISMATCH' }; }
   if (!isRecord(value)) return { ok: false, reason: 'INTEGRITY_MISMATCH' };
-  if (value.schemaVersion !== CHECKPOINT_SCHEMA_VERSION) return { ok: false, reason: 'UNSUPPORTED_SCHEMA' };
+  if (value.schemaVersion !== 1 && value.schemaVersion !== 2) return { ok: false, reason: 'UNSUPPORTED_SCHEMA' };
   if (!hasExactKeys(value, ['schemaVersion', 'attemptId', 'mode', 'caseId', 'caseVersion', 'caseFingerprint', 'bundleId', 'bundleVersion', 'bundleFingerprint', 'seed', 'lifecycle', 'unlockedStage', 'levelId', 'startedAt', 'profile', 'variantId', 'decisions']) ||
       !Array.isArray(value.decisions) || value.mode !== 'EVALUATION' || typeof value.caseId !== 'string' || typeof value.attemptId !== 'string' || typeof value.caseVersion !== 'string' || typeof value.caseFingerprint !== 'string' || typeof value.bundleId !== 'string' || typeof value.bundleVersion !== 'string' || typeof value.bundleFingerprint !== 'string' || !Number.isSafeInteger(value.seed) || value.lifecycle !== 'ACTIVE' || !['UT_FOUNDATIONS', 'UT_APPLICATION'].includes(String(value.levelId)) || typeof value.startedAt !== 'string' || typeof value.variantId !== 'string' || !isRecord(value.profile)) {
     return { ok: false, reason: 'INTEGRITY_MISMATCH' };
@@ -365,6 +371,7 @@ export function restoreMesa1Controller(serialized: string): Mesa1ControllerResto
   const variant = canonicalVariants.find(({ variantId, caseDefinition }) => variantId === value.variantId && caseDefinition.caseId === value.caseId);
   if (!variant) return { ok: false, reason: 'UNKNOWN_CASE' };
   if (semanticVersion(variant.caseDefinition.version) !== value.caseVersion || caseFingerprint(variant) !== value.caseFingerprint) return { ok: false, reason: 'INTEGRITY_MISMATCH' };
+  if (value.schemaVersion !== checkpointSchemaVersion(variant)) return { ok: false, reason: 'UNSUPPORTED_SCHEMA' };
   let attempt: Mesa1Attempt;
   try {
     attempt = createMesa1Attempt({
@@ -375,12 +382,13 @@ export function restoreMesa1Controller(serialized: string): Mesa1ControllerResto
   if (attempt.attemptId !== value.attemptId || attempt.roster.length !== 1 || attempt.roster[0].variantId !== variant.variantId || attempt.session.attempts.at(-1)?.state !== value.lifecycle) return { ok: false, reason: 'INTEGRITY_MISMATCH' };
   const eligibility = evaluateMesa1CaseEvaluationEligibility(variant, bundle, attempt.seed);
   if (!eligibility.eligible) return { ok: false, reason: 'EVALUATION_NOT_ELIGIBLE' };
-  if (value.decisions.length > EVALUATION_STAGES.length || value.unlockedStage !== nextStage(value.decisions.length)) return { ok: false, reason: 'INVALID_PROGRESSION' };
+  const expectedPoints = decisionPointsFor(variant, value.decisions as Mesa1Decision[]);
+  if (value.decisions.length > expectedPoints.length || value.unlockedStage !== nextStageFor(variant, value.decisions as Mesa1Decision[])) return { ok: false, reason: 'INVALID_PROGRESSION' };
 
   const controller = createMesa1Controller(attempt);
   const decisionIds = new Set<string>();
   for (const [index, saved] of value.decisions.entries()) {
-    const expectedPoint = EVALUATION_STAGES[index]?.decisionPointId;
+    const expectedPoint = expectedPoints[index];
     if (!expectedPoint || !isRecord(saved) || !hasExactKeys(saved, ['decisionId', 'caseId', 'decisionPointId', 'decisionType', 'selectedValue', 'timestamp', 'submissionState']) || saved.submissionState !== 'SUBMITTED' || typeof saved.timestamp !== 'string' || typeof saved.decisionId !== 'string' || decisionIds.has(saved.decisionId)) return { ok: false, reason: 'INVALID_PROGRESSION' };
     let decision: Mesa1Decision;
     try { decision = createMesa1Decision(saved as unknown as Parameters<typeof createMesa1Decision>[0]); } catch { return { ok: false, reason: 'INVALID_DECISION' }; }

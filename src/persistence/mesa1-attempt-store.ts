@@ -13,7 +13,7 @@ function validateCheckpointEnvelope(serializedCheckpoint: string): void {
   try { value = JSON.parse(serializedCheckpoint); } catch (cause) { throw new TypeError('Mesa 1 checkpoint is not valid JSON', { cause }); }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new TypeError('Mesa 1 checkpoint must be an object');
   const checkpoint = value as Record<string, unknown>;
-  if (checkpoint.schemaVersion !== 1 || typeof checkpoint.attemptId !== 'string' || checkpoint.mode !== 'EVALUATION' || typeof checkpoint.caseId !== 'string' || typeof checkpoint.bundleFingerprint !== 'string' || !Array.isArray(checkpoint.decisions)) {
+  if ((checkpoint.schemaVersion !== 1 && checkpoint.schemaVersion !== 2) || typeof checkpoint.attemptId !== 'string' || checkpoint.mode !== 'EVALUATION' || typeof checkpoint.caseId !== 'string' || typeof checkpoint.bundleFingerprint !== 'string' || !Array.isArray(checkpoint.decisions)) {
     throw new TypeError('Mesa 1 checkpoint has an unsupported or incomplete envelope');
   }
 }
