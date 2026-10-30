@@ -118,11 +118,11 @@
 
 **Files:** Create `src/features/mesa1/content/triplexWorksCase.test.ts`; extend `src/features/mesa1/domain/evaluationCaseEligibility.test.ts` or the existing eligibility test file.
 
-- [ ] RED: test four requested components are semantically distinct from the request copy; both wrong custodians remain plausible without explicit “not relevant” language; first evidence contains source facts but no answer labels; agreement is only conditional; economic amounts reconcile; labels never change scoring.
-- [ ] Run focal tests; expected failures pin authored content/reveal metadata.
-- [ ] Implement only necessary authoring corrections in the canonical Triplex case; no evaluator labels or React scoring rules.
-- [ ] GREEN: verify initial search and recovery expected decisions against bundle Rules.
-- [ ] Commit: `test(mesa1): verify triplex reasoning content`.
+- [x] RED: regression assertion failed because the pre-decision search-gap option explicitly named the missing formal instrument; the eligibility note also incorrectly said causal scoring remained unvalidated.
+- [x] Run focal tests; existing assertions confirmed request decomposition, plausible custodians, conditional evidence and reconciling amounts. The new authoring assertion exposed the explicit answer leak.
+- [x] Implemented the minimum canonical authoring correction: neutral gap copy and accurate eligibility note. Case version advanced from 1.1.0 to 1.2.0 because the frozen case fingerprint changes; evaluator semantics, semantic IDs and bundle 1.3.0 remain unchanged.
+- [x] GREEN: content, bundle, lifecycle, causal scoring and Reception/Routing/Search UI regressions pass.
+- [x] Commit: `fix(content): reduce triplex search answer leakage`.
 
 ### Task 9: Add Triplex Playwright paths
 

@@ -18,7 +18,7 @@ describe('Triplex synthetic public-works case', () => {
     expect(bundle.bundleId).toBe(TRIPLEX_WORKS_BUNDLE_ID);
     expect(bundle.version).toEqual({ major: 1, minor: 3, patch: 0 });
     expect(bundle.status).toBe('FROZEN');
-    expect(triplexWorksCase.version).toEqual({ major: 1, minor: 1, patch: 0 });
+    expect(triplexWorksCase.version).toEqual({ major: 1, minor: 2, patch: 0 });
     expect(variant.caseDefinition.version).toEqual(triplexWorksCase.version);
     expect(resolved).toEqual(variant);
     expect(repeated).toEqual(resolved);
@@ -43,6 +43,12 @@ describe('Triplex synthetic public-works case', () => {
     expect(reveal).toMatchObject({ revealOnActionId: 'LOCATE_FORMAL_MODIFICATION' });
     expect(variant.caseDefinition.documents.some(({ documentId }) => documentId === reveal?.documentId)).toBe(true);
     expect(bundle.searchRecovery?.actionIds).toContain(reveal?.revealOnActionId);
+  });
+
+  it('does not name the missing instrument in the pre-decision gap label and describes current eligibility accurately', () => {
+    const materialGap = variant.options.searchGaps.find(({ expected }) => expected)!;
+    expect(materialGap.label).not.toMatch(/no aparece|documento faltante|instrumento que formaliza/iu);
+    expect(variant.eligibilityNote).not.toMatch(/falta validar scoring causal/iu);
   });
 
   it('preserves the five initial evidence documents and reconciles the modification amounts', () => {

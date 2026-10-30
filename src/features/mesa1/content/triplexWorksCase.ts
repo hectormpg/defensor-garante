@@ -14,7 +14,7 @@ export const TRIPLEX_WORKS_RULE_IDS = Object.freeze([
 export const triplexWorksCase = Object.freeze({
   variantId: 'mesa1-triplex-obra-valle-encino',
   bundleId: TRIPLEX_WORKS_BUNDLE_ID,
-  version: Object.freeze({ major: 1, minor: 1, patch: 0 }),
+  version: Object.freeze({ major: 1, minor: 2, patch: 0 }),
   purpose: 'TRIPLEX' as const,
   synthetic: true,
   title: 'Rehabilitación del Centro Comunitario Valle del Encino',
@@ -46,7 +46,7 @@ export const triplexWorksCase = Object.freeze({
   recoveryEvidence: Object.freeze({ documentId: 'search-triplex-modifying-agreement', title: 'Convenio modificatorio CM-OP-CCVE-014-2025-01', content: 'Condiciones no visibles al inicio hicieron necesarios trabajos de refuerzo y mayores cantidades de impermeabilización. Monto original: $3,840,000.00. Incremento: $336,000.00. Monto modificado: $4,176,000.00. El expediente no registra incrementos posteriores.', originalAmount: 3_840_000, increase: 336_000, modifiedAmount: 4_176_000 }),
   paymentEvidence: Object.freeze({ accumulatedPaid: 4_176_000 }),
   searchGaps: Object.freeze([
-    Object.freeze({ id: 'UNLOCATED_FORMAL_MODIFICATION', label: 'No aparece el instrumento que formaliza los cambios', expected: true }),
+    Object.freeze({ id: 'UNLOCATED_FORMAL_MODIFICATION', label: 'Variación entre las condiciones iniciales y los registros posteriores', expected: true }),
     Object.freeze({ id: 'UNVERIFIED_EXECUTION_PERIOD', label: 'No se acredita el periodo de ejecución', expected: false }),
     Object.freeze({ id: 'UNRECONCILED_PAYMENT_TOTAL', label: 'No se confirma el total pagado', expected: false }),
   ]),
@@ -116,7 +116,7 @@ export function createMesa1TriplexWorksVariant(bundle: Mesa1KnowledgeBundle): Me
       searchRecoveryAction: expected.searchRecoveryAction, response: expected.response,
     },
     evaluationReadinessRequirements: Object.freeze(['SEARCH_RECOVERY_CAUSALITY'] as const),
-    eligibilityNote: 'Contenido y bundle normativo congelados; falta validar scoring causal de recuperación.',
+    eligibilityNote: 'Contenido y bundle congelados; evaluación habilitada con recuperación y relaciones causales validadas.',
   }) as Mesa1CaseVariant;
   return candidate;
 }
