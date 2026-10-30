@@ -2,6 +2,8 @@
 
 Date: 2026-10-30. Status: accepted for content authoring; formal Evaluation deferred.
 
+Gate 5B.2 update: the domain capability described below is implemented in ADR 0009 with scholarship bundle 1.1.0 and evaluator v2. Version 1.0.0 retains this historical boundary. Full domain readiness now passes; visible Evaluation remains deferred to Gate 5B.3.
+
 ## Context
 
 The introductory contract Golden demonstrates the four-stage Mesa 1 loop but exposes much of its answer through direct wording and positive search evidence. The existing scholarship Practice family offers a suitable theme, but its short scenarios are not promoted or used as a source of expected decisions.

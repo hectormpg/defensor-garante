@@ -4,6 +4,8 @@ Estado: especificación de diseño para una fase posterior de implementación. N
 
 ## Propósito
 
+Actualización Gate 5B.2: el Foundational mide la integración entre valorar la búsqueda y decidir la salida. Reconocer una brecha y mantener abierta su atención es la actuación esperada. Si una valoración equivocada conduce a un cierre prematuro, el diagnóstico conserva el error inicial y su consecuencia como una misma cadena profesional; si la persona recupera el criterio correcto en Salida, esa recuperación no recibe una penalización adicional por inconsistencia. Dos errores independientes siguen siendo evidencia distinta. La habilitación visible del caso corresponde a Gate 5B.3.
+
 Los casos de Defensor Garante enseñan y evalúan operaciones de trabajo de una Unidad de Transparencia: comprender lo solicitado, inferir quién puede tener los documentos, valorar evidencia y decidir qué actuación sigue. La progresión describe el propósito pedagógico; no sustituye severidad, score, acreditación ni el campo numérico de dificultad que usa hoy el roster.
 
 ## Decisiones de diseño y alternativas consideradas
