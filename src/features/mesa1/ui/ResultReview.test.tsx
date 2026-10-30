@@ -33,13 +33,15 @@ describe('ResultReview', () => {
     expect(markup).not.toMatch(/\b(?:correcta|incorrecta|\d+\/100|decisión esperada|fundamento)\b/i);
   });
 
-  it('shows the real score, accreditation, submitted decisions, expected values and normative traces after finalization', () => {
+  it('shows the introductory result and explains that it is not professional accreditation', () => {
     const review = createReview();
     const markup = renderToStaticMarkup(createElement(ResultReview, { review }));
 
     expect(review.evaluation.ruleEvaluations.map(({ trace }) => String(trace.ruleId))).toContain('golden-publication');
     expect(markup).toContain(`${review.evaluation.globalScore}/100`);
-    expect(markup).toContain(review.accreditation.accredited ? 'Nivel acreditado' : 'Nivel no acreditado');
+    expect(markup).toContain('Resultado formativo');
+    expect(markup).toContain('no acredita competencia profesional');
+    expect(markup).not.toContain('>Acreditación</h2>');
     expect(markup).toContain('Parte de la información ya está publicada');
     expect(markup).toContain('no toda la documentación de autorización y trámite');
     expect(markup).toContain('golden-publication');
@@ -56,7 +58,7 @@ describe('ResultReview', () => {
     const markup = renderToStaticMarkup(createElement(ResultReview, { review }));
 
     expect(review.evaluation.globalScore).toBeLessThan(100);
-    expect(markup).toContain('Nivel no acreditado');
+    expect(markup).toContain('Resultado formativo');
     expect(markup).toContain('Turnado');
     expect(markup).toContain('Decisión esperada');
     expect(markup).toContain('Dependencia solicitante del servicio');

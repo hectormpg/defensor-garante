@@ -11,12 +11,15 @@ import { Mesa1Experience } from '../features/mesa1/ui/Mesa1Experience';
 const fixture = createFoundationGoldenCase();
 const storageKey = 'defensor-garante:foundation-shell-session-id';
 
-export default function App() {
+export function shouldShowFoundationHarness(pathname: string, isDevelopment: boolean): boolean {
+  return isDevelopment && pathname === '/__dev/foundation';
+}
+
+function FoundationHarness({ onEnterMesa1 }: { readonly onEnterMesa1: () => void }): React.JSX.Element {
   const [session, setSession] = useState<Session | null>(null);
   const [message, setMessage] = useState('Fixture lista para iniciar.');
   const [selectedValue, setSelectedValue] = useState('ALLOW');
   const [result, setResult] = useState<number | null>(null);
-  const [showMesa1, setShowMesa1] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -111,50 +114,70 @@ export default function App() {
   };
 
   const state = session?.attempts.at(-1)?.state ?? 'NOT_STARTED';
-
-  if (showMesa1) {
-    return (
-      <div className="mesa1-shell">
-        <nav className="mesa1-shell__nav" aria-label="Navegación de Mesa 1">
-          <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setShowMesa1(false)}>Volver a Foundation</button>
-        </nav>
-        <Mesa1Experience />
-      </div>
-    );
-  }
-
   return (
     <main>
-      <h1>Defensor Garante</h1>
-      <button type="button" onClick={() => setShowMesa1(true)}>Abrir Mesa 1</button>
+      <h1>Defensor Garante · Herramienta de desarrollo</h1>
+      <button type="button" onClick={onEnterMesa1}>Entrar a Mesa 1</button>
       <section aria-labelledby="fixture-title">
         <h2 id="fixture-title">{fixture.caseDefinition.title}</h2>
         <p>{fixture.caseDefinition.narrative}</p>
         <p>Estado: {state}</p>
         <p role="status">{message}</p>
         {result !== null && <p>Resultado: {result}</p>}
-        <button type="button" onClick={start} disabled={state !== 'NOT_STARTED'}>
-          Iniciar evaluación
-        </button>
+        <button type="button" onClick={start} disabled={state !== 'NOT_STARTED'}>Iniciar evaluación</button>
         <label>
           Decisión artificial
-          <select
-            aria-label="Decisión artificial"
-            value={selectedValue}
-            onChange={(event) => setSelectedValue(event.currentTarget.value)}
-            disabled={state !== 'ACTIVE'}
-          >
+          <select aria-label="Decisión artificial" value={selectedValue} onChange={(event) => setSelectedValue(event.currentTarget.value)} disabled={state !== 'ACTIVE'}>
             <option value="ALLOW">Permitir acceso</option>
             <option value="DENY">Negar acceso</option>
           </select>
         </label>
-        <button type="button" onClick={submit} disabled={state !== 'ACTIVE'}>
-          Presentar decisión
-        </button>
-        <button type="button" onClick={() => void saveAndRestore()}>
-          Guardar y restaurar
-        </button>
+        <button type="button" onClick={submit} disabled={state !== 'ACTIVE'}>Presentar decisión</button>
+        <button type="button" onClick={() => void saveAndRestore()}>Guardar y restaurar</button>
       </section>
+    </main>
+  );
+}
+
+export default function App(): React.JSX.Element {
+  const [showMesa1, setShowMesa1] = useState(false);
+  const pathname = typeof window === 'undefined' ? '/' : window.location.pathname;
+  const foundationHarness = shouldShowFoundationHarness(pathname, import.meta.env.DEV);
+
+  if (showMesa1) {
+    return (
+      <div className="mesa1-shell">
+        <nav className="mesa1-shell__nav" aria-label="Navegación de Mesa 1">
+          <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setShowMesa1(false)}>
+            {foundationHarness ? 'Volver a Foundation' : 'Volver a Defensor Garante'}
+          </button>
+        </nav>
+        <Mesa1Experience />
+      </div>
+    );
+  }
+
+  if (foundationHarness) return <FoundationHarness onEnterMesa1={() => setShowMesa1(true)} />;
+
+  return (
+    <main className="mesa1-experience">
+      <header className="mesa1-experience__welcome">
+        <div className="mesa1-experience__welcome-copy">
+          <p className="mesa1-task__eyebrow">Juego didáctico profesional</p>
+          <h1>Defensor Garante</h1>
+          <p>Interpreta expedientes y toma decisiones de una Unidad de Transparencia.</p>
+        </div>
+        <section className="mesa1-experience__entry" aria-labelledby="product-entry-mesa1">
+          <div>
+            <p className="mesa1-task__eyebrow">Experiencia disponible</p>
+            <h2 id="product-entry-mesa1">Mesa 1 · Unidad de Transparencia</h2>
+            <p>Comprende la solicitud, organiza el turnado, revisa la búsqueda y prepara la salida del expediente.</p>
+          </div>
+          <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => setShowMesa1(true)}>
+            Entrar a Mesa 1 <span aria-hidden="true">→</span>
+          </button>
+        </section>
+      </header>
     </main>
   );
 }

@@ -6,9 +6,10 @@ async function expectNoEarlyFeedback(page: import('@playwright/test').Page): Pro
 
 test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y mantiene las decisiones bloqueadas', async ({ page }) => {
   await page.goto('/?mesa1Seed=20261029');
-  await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
+  await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: /^Evaluación$/ }).click();
   await page.getByRole('button', { name: /Solicitud de contrato de servicios profesionales/ }).click();
+  await expect(page.getByRole('button', { name: /Caso introductorio/ })).toContainText('Conoce la dinámica de evaluación y el recorrido de Mesa 1.');
   await page.getByRole('button', { name: /Iniciar evaluación/ }).click();
 
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
@@ -20,10 +21,10 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.getByRole('button', { name: 'Parte de la información ya está publicada' }).click();
   await expectNoEarlyFeedback(page);
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
-  await expect(page.getByRole('status')).toContainText('Respuesta registrada');
+  await expect(page.getByText('Respuesta registrada.', { exact: true })).toBeVisible();
 
   await page.reload();
-  await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
+  await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toBeEnabled();
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
   await expect(page.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);
@@ -50,7 +51,9 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await expect(page.getByTestId('finalize-evaluation')).toBeEnabled();
   await page.getByTestId('finalize-evaluation').click();
 
-  await expect(page.getByRole('heading', { name: 'Resultado' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resultado', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resultado formativo' })).toBeVisible();
+  await expect(page.getByText('Este caso ayuda a conocer la dinámica de Mesa 1 y no acredita competencia profesional.')).toBeVisible();
   await expect(page.getByText('Evaluación finalizada')).toBeVisible();
   await expect(page.getByText(/\b100\/100\b/).first()).toBeVisible();
   await expect(page.getByText('Decisiones y retroalimentación')).toBeVisible();
@@ -58,9 +61,9 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await expect(page.getByText(/Artículo 126/).first()).toBeVisible();
 
   await page.reload();
-  await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
+  await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: 'Revisar resultado' }).click();
-  await expect(page.getByRole('heading', { name: 'Resultado' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resultado', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Revisar recepción' }).click();
   await expect(page.getByRole('button', { name: 'Copia del contrato' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);

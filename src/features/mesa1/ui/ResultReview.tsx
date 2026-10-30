@@ -75,10 +75,7 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
         <strong className="mesa1-result__score">{review.evaluation.globalScore}/100</strong>
       </header>
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-accreditation">
-        <h2 id="mesa1-result-accreditation">Acreditación</h2>
-        <p>{review.accreditation.accredited ? 'Nivel acreditado' : 'Nivel no acreditado'} · mínimo global {review.accreditation.globalMinimum}/100</p>
-        {review.accreditation.failedCompetencyIds.length > 0 && <p>Competencias por reforzar: {review.accreditation.failedCompetencyIds.join(', ')}</p>}
-        {review.accreditation.blockingRuleIds.length > 0 && <p>Errores críticos bloqueantes: {review.accreditation.blockingRuleIds.join(', ')}</p>}
+        {variant.purpose === 'INTRODUCTORY' ? <><h2 id="mesa1-result-accreditation">Resultado formativo</h2><p>Este caso ayuda a conocer la dinámica de Mesa 1 y no acredita competencia profesional.</p></> : <><h2 id="mesa1-result-accreditation">Acreditación</h2><p>{review.accreditation.accredited ? 'Nivel acreditado' : 'Nivel no acreditado'} · mínimo global {review.accreditation.globalMinimum}/100</p>{review.accreditation.failedCompetencyIds.length > 0 && <p>Competencias por reforzar: {review.accreditation.failedCompetencyIds.join(', ')}</p>}{review.accreditation.blockingRuleIds.length > 0 && <p>Errores críticos bloqueantes: {review.accreditation.blockingRuleIds.join(', ')}</p>}</>}
         <p>Intento {review.record.session.sessionId} · semilla {review.record.snapshot.seed} · {review.record.submittedAt}</p>
       </section>
       {caseContext && <section className="mesa1-task__case" aria-labelledby="mesa1-result-context"><h2 id="mesa1-result-context">Hechos del expediente</h2><p>{caseContext.content}</p></section>}

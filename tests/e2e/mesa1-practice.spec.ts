@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function enterPractice(page: Page): Promise<void> {
   await page.goto('/?mesa1Seed=4242');
-  await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
+  await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
 }
 
@@ -125,7 +125,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
 
 test('Practice starts when no deterministic seed is configured', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Abrir Mesa 1' }).click();
+  await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
   await expect(page.locator('.mesa1-experience__case-meta')).toBeVisible();
   await expect(page.locator('.mesa1-experience__attempt-note')).toContainText(/Caso actual\s*\d+ de \d+/i);
