@@ -47,11 +47,11 @@
 
 **Interfaces:** Derive `ASSESSMENT_OPEN`, `RECOVERY_REQUIRED`, `SEARCH_COMPLETE`, `RECOVERY_RESOLVED` and `RECOVERY_UNRESOLVED` from canonical submitted decisions/capability; persist no duplicate derived state. Keep schema 1 for legacy cases without Recovery; use schema 2 for Recovery-enabled content, and reject schema/capability mismatches.
 
-- [ ] RED: round-trip before assessment, after insufficient assessment, after wrong/partial Recovery, after correct Recovery, and in Response; assert assessment cannot be changed or duplicated.
-- [ ] Run focal persistence tests; expected failure is checkpoint validator's fixed four-decision count/next-stage-by-count logic.
-- [ ] Implement capability-specific checkpoint schema versioning and fail-closed ordered validation; continue restoring valid schema-1 checkpoints for cases without Recovery.
-- [ ] GREEN: verify each restore substate, seed/fingerprints and immutability; malformed duplicate/out-of-order checkpoints reject.
-- [ ] Commit: `feat(mesa1): persist search recovery state`.
+- [x] RED: round-trip before assessment, after insufficient assessment, after wrong/partial Recovery, after correct Recovery, and in Response; assert assessment cannot be changed or duplicated (canonical Triplex round-trip coverage completed in Task 7; Task 2 introduced the schema and restore contract).
+- [x] Run focal persistence tests; expected failure was checkpoint validator's fixed four-decision count/next-stage-by-count logic.
+- [x] Implement capability-specific checkpoint schema versioning and fail-closed ordered validation; continue restoring valid schema-1 checkpoints for cases without Recovery.
+- [x] GREEN: verify each restore substate, seed/fingerprints and immutability; malformed duplicate/out-of-order checkpoints reject.
+- [x] Commit: `feat(mesa1): persist search recovery state` (`bd4732b`).
 
 ### Task 3: Add frozen content capability and conditional evidence schema
 
@@ -99,7 +99,7 @@
 - [x] Run focused evaluator tests. v2 failed the causal cases as expected: it returned only the Search/Recovery primary finding and no downstream Response finding or causal resolution.
 - [x] Extend the authored causal relation minimally for Recovery predicates and safe continuation; evaluator-v3 derives a downstream consequence while the default v2 path remains unchanged.
 - [x] GREEN: assert raw/effective findings, causal relation IDs, one effective penalty per causal chain, v2 Foundational behavior and Golden v2 awarded results.
-- [ ] Commit: `feat(evaluation): score triplex recovery causality`.
+- [x] Commit: `feat(evaluation): score triplex recovery causality` (`576ac40`).
 
 **Versioning ruling:** adding causal relationships creates frozen bundle successor `1.3.0`; historical `1.2.0` remains registered without Evaluation eligibility. Hiding financial evidence before Search changes the authored case facts/documents, so the case version is now `1.1.0`.
 
@@ -109,11 +109,10 @@
 
 **Interfaces:** Eligibility remains fail-closed and bundle-authored. Response becomes available only after Search is complete. Finalization requires exactly the required decision sequence for the attempt's authored capabilities.
 
-- [ ] RED: Triplex eligible only with frozen valid bundle/approved rules; Search recovery order/unlock and finalization count correct; Golden and Foundational retain existing four-stage behavior.
-- [ ] Run application tests; expected failures are fixed-stage assumptions and Triplex's absent registration.
-- [ ] Implement generic capability-based catalog/resolver and completion checks; preserve immutable records and fingerprints.
-- [ ] GREEN: active/completed restore with Triplex bundle and correct lifecycle.
-- [ ] Commit: `feat(mesa1): integrate triplex evaluation lifecycle`.
+- [x] Characterization: Triplex eligibility requires a frozen valid bundle/approved rules; Search recovery order/unlock and finalization count are correct; Golden and Foundational retain existing four-stage behavior. The implementation was already delivered in Tasks 1–6, so no artificial RED was introduced.
+- [x] Run application tests; registration and lifecycle behavior are green.
+- [x] Verify capability-based resolution, immutable records/fingerprints, active/completed restore using the canonical Triplex case and bundle.
+- [x] Commit: `test(mesa1): verify triplex evaluation lifecycle` (this task adds focused integration coverage; production behavior was delivered in Tasks 1–6).
 
 ### Task 8: Validate content reasoning and answer leakage
 
