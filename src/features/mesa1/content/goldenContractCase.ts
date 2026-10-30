@@ -1,6 +1,7 @@
 /** Synthetic case content. It is not an evaluation-eligible CaseVariant until bound to a validated bundle. */
 export const goldenContractCase = Object.freeze({
   variantId: 'SERVICIOS_CONTRATO_GOLDEN_V1',
+  purpose: 'INTRODUCTORY' as const,
   version: Object.freeze({ major: 1, minor: 0, patch: 0 }),
   title: 'Solicitud de contrato de servicios profesionales',
   request: 'Solicito copia electrónica del contrato de prestación de servicios profesionales celebrado durante 2026 por una dependencia universitaria con la persona prestadora identificada en el expediente, incluyendo vigencia, monto, objeto o actividades y documentación relacionada con su autorización y trámite.',

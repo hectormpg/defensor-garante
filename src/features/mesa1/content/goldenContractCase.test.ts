@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { goldenContractCase } from './goldenContractCase';
 import { createMesa1GoldenVariant } from './caseVariants';
+import { createPracticeOnlyVariant } from './caseVariants/types';
 import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-bundle';
 
 describe('golden contract content', () => {
   it('registers the content as a case variant without changing its semantic IDs', () => {
     const variant = createMesa1GoldenVariant(createFoundationBundle());
     expect(variant.variantId).toBe(goldenContractCase.variantId);
+    expect(variant.purpose).toBe('INTRODUCTORY');
     expect(variant.requestedInformationOptions.map(({ id }) => id)).toEqual(goldenContractCase.requestedInformation.map(({ id }) => id));
     expect(variant.options.areas.map(({ id }) => id)).toEqual([...goldenContractCase.custodians, ...goldenContractCase.routingDistractors].map(({ id }) => id));
     expect(variant.options.competence.map(({ id }) => id)).toEqual(['FULL', 'PARTIAL', 'NONE', 'UNDETERMINED']);
@@ -27,6 +29,17 @@ describe('golden contract content', () => {
     expect(goldenContractCase.expected.publication).toBe('PARTIAL');
     expect(goldenContractCase.expected.clarification).toBe('REQUEST_SUFFICIENT');
     expect(goldenContractCase.expected.competence).toBe('FULL');
+  });
+
+  it('keeps pedagogical purpose explicit on Golden content without classifying Practice variants', () => {
+    expect(goldenContractCase.purpose).toBe('INTRODUCTORY');
+    const practice = createPracticeOnlyVariant(createFoundationBundle(), {
+      familyId: 'SERVICIOS_PROFESIONALES', variantId: 'SERVICES_UNCLASSIFIED_TEST', difficulty: 1,
+      competencies: ['C1'], title: 'Práctica sin propósito', narrative: 'Caso sintético.', facts: {},
+      documentTitle: 'Documento', documentContent: 'Contenido', coverage: ['CLEAR_COMPETENCE_DIRECT_ROUTING'],
+      requestedInformationOptions: [{ id: 'record', label: 'Registro' }],
+    });
+    expect(practice.purpose).toBeUndefined();
   });
 
   it('declares an explicit synthetic routing distractor without changing expected custodians', () => {

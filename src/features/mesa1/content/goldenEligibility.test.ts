@@ -5,6 +5,7 @@ import { evaluateGoldenEligibility } from '../domain/goldenEligibility';
 import { createMesa1Attempt, restoreMesa1Attempt, serializeMesa1Attempt } from '../application/createMesa1Attempt';
 import { evaluateRule } from '../../../engine/rule-evaluator';
 import { createDecision } from '../../../domain/decisions';
+import { createMesa1CaseSnapshot, evaluateMesa1Decision } from '../foundationAdapter';
 
 describe('golden normative eligibility', () => {
   const bundle = createGoldenKnowledgeBundle();
@@ -21,6 +22,28 @@ describe('golden normative eligibility', () => {
       expect(rule.legalReferenceIds.length).toBeGreaterThan(0);
       for (const id of rule.legalReferenceIds) expect(bundle.legalReferences.some((ref) => ref.referenceId === id && ref.status === 'CURRENT')).toBe(true);
     }
+  });
+  it('keeps CasePurpose independent from eligibility, scoring, and Rule approval', () => {
+    const introductory = Object.freeze({ ...variant, purpose: 'INTRODUCTORY' as const });
+    const unclassified = Object.freeze({ ...variant, purpose: undefined });
+
+    expect(evaluateGoldenEligibility(introductory, bundle, 42).eligible).toBe(true);
+    expect(evaluateGoldenEligibility(unclassified, bundle, 42).eligible).toBe(true);
+    expect(bundle.rules.every(({ status }) => status === 'APPROVED_FOR_EVALUATION')).toBe(true);
+
+    const routingRule = bundle.rules.find(({ ruleId }) => ruleId === 'golden-routing')!;
+    const route = createDecision({ decisionId: 'purpose-independent-route', caseId: variant.caseDefinition.caseId, decisionPointId: 'mesa1-area-routing', decisionType: 'ROUTING', selectedValue: { selectedAreaIds: [...variant.expectedDecisions!.routing!] }, timestamp: '2026-10-29T12:00:00.000Z', submissionState: 'SUBMITTED' });
+    const ruleEvaluation = evaluateRule(routingRule, { decisionPointId: 'mesa1-area-routing' }, route, 'EVALUATION');
+    expect(ruleEvaluation.outcome).toBe('CORRECT');
+    const scoreFor = (candidate: Pick<typeof variant, 'caseDefinition'>) => evaluateMesa1Decision(createMesa1CaseSnapshot({
+      caseDefinition: candidate.caseDefinition,
+      knowledgeBundle: bundle,
+      seed: 42,
+      startedAt: '2026-10-29T12:00:00.000Z',
+      syntheticValues: {},
+      decisionsSubmitted: [],
+    }), route, bundle, 'EVALUATION').score;
+    expect(scoreFor(introductory)).toEqual(scoreFor(unclassified));
   });
   it('fails closed for invalid lifecycle, references, sources, expected decisions and seed', () => {
     expect(evaluateGoldenEligibility({ ...variant, caseDefinition: { ...variant.caseDefinition } }, bundle, 42).eligible).toBe(false);

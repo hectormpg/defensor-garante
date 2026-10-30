@@ -3,6 +3,7 @@ import { createMesa1Random, validateMesa1KnowledgeBundle } from '../foundationAd
 
 export type Mesa1CaseFamilyId = 'NOMINA' | 'SERVICIOS_PROFESIONALES' | 'BECA_APOYO';
 export type Mesa1Difficulty = 1 | 2 | 3;
+export type CasePurpose = 'INTRODUCTORY' | 'FOUNDATIONAL' | 'APPLIED' | 'INTEGRATED';
 
 export interface Mesa1CaseVariantRef {
   readonly familyId: Mesa1CaseFamilyId;
@@ -11,6 +12,7 @@ export interface Mesa1CaseVariantRef {
   readonly competencyIds: readonly Mesa1CompetencyId[];
   readonly evaluationEligible: boolean;
   readonly ruleIds: readonly Mesa1RuleId[];
+  readonly purpose?: CasePurpose;
 }
 
 export interface Mesa1RosterSlot {

@@ -31,6 +31,7 @@ export function createMesa1GoldenVariant(bundle: Mesa1KnowledgeBundle) {
   let approved = bundle.status === 'FROZEN' && ruleIds.every((id) => bundle.rules.some((rule) => rule.ruleId === id && rule.status === 'APPROVED_FOR_EVALUATION'));
   try { validateMesa1KnowledgeBundle(bundle); } catch { approved = false; }
   const candidate = Object.freeze({ ...base, evaluationEligible: approved, ruleIds: approved ? ruleIds : Object.freeze([]), contentStatus: approved ? 'APPROVED_FOR_EVALUATION' as const : 'CANDIDATE_FOR_EVALUATION' as const,
+    purpose: source.purpose,
     caseDefinition: Object.freeze({ ...base.caseDefinition, evaluationEligibility: approved, applicableRuleIds: approved ? ruleIds : Object.freeze([]), practiceEligibility: false, documents }),
     options: Object.freeze({ ...base.options, requestedInformation, areas }),
     requestedInformationOptions: requestedInformation, expectedDecisions: source.expected,

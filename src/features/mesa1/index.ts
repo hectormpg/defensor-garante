@@ -32,3 +32,4 @@ export type {
   Mesa1ValidatedKnowledgeBundle,
 } from './foundationAdapter';
 export type { Mesa1LevelId } from './domain/mesa1Types';
+export type { CasePurpose } from './domain/caseRoster';
