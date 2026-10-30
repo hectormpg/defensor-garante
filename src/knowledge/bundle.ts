@@ -8,8 +8,15 @@ import type { CrossStageEvaluationRule } from './cross-stage-rules';
 
 export type KnowledgeBundleStatus = 'DRAFT' | 'FROZEN' | 'PUBLISHED';
 
+export interface SearchRecoveryCapability {
+  readonly decisionPointId: 'mesa1-search-recovery';
+  readonly actionIds: readonly string[];
+  readonly conditionalEvidence: readonly { readonly documentId: string; readonly revealOnActionId: string }[];
+}
+
 export interface KnowledgeBundleInput {
   readonly crossStageRules?: readonly CrossStageEvaluationRule[];
+  readonly searchRecovery?: SearchRecoveryCapability;
   readonly bundleId: KnowledgeBundleId;
   readonly version: SemanticVersion;
   readonly sources: readonly LegalSource[];
@@ -44,6 +51,7 @@ function canonicalContent(bundle: KnowledgeBundleInput | KnowledgeBundle): strin
     criteria: [...bundle.criteria].sort((left, right) => left.criterionId.localeCompare(right.criterionId)),
     rules: [...bundle.rules].sort((left, right) => left.ruleId.localeCompare(right.ruleId)),
     ...(bundle.crossStageRules === undefined ? {} : { crossStageRules: [...bundle.crossStageRules].sort((a, b) => a.relationId.localeCompare(b.relationId)) }),
+    ...(bundle.searchRecovery === undefined ? {} : { searchRecovery: bundle.searchRecovery }),
   };
   return JSON.stringify(canonicalize(content));
 }
@@ -69,6 +77,11 @@ export function createKnowledgeBundle(input: KnowledgeBundleInput): KnowledgeBun
     criteria: Object.freeze([...input.criteria]),
     rules: Object.freeze([...input.rules]),
     ...(input.crossStageRules === undefined ? {} : { crossStageRules: Object.freeze(input.crossStageRules.map((relation) => Object.freeze({ ...relation, sourceCondition: Object.freeze({ ...relation.sourceCondition }), targetCondition: Object.freeze({ outcomes: Object.freeze([...relation.targetCondition.outcomes]) }) }))) }),
+    ...(input.searchRecovery === undefined ? {} : { searchRecovery: Object.freeze({
+      decisionPointId: input.searchRecovery.decisionPointId,
+      actionIds: Object.freeze([...input.searchRecovery.actionIds]),
+      conditionalEvidence: Object.freeze(input.searchRecovery.conditionalEvidence.map((evidence) => Object.freeze({ ...evidence }))),
+    }) }),
   });
   return Object.freeze({ ...normalized, fingerprint: calculateBundleFingerprint(normalized) });
 }

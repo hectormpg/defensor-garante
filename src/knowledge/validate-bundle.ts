@@ -8,6 +8,10 @@ export interface BundleValidationResult {
   readonly errors: readonly string[];
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function duplicateValues(values: readonly string[]): string[] {
   const seen = new Set<string>();
   const duplicates = new Set<string>();
@@ -39,6 +43,25 @@ export function validateKnowledgeBundle(bundle: KnowledgeBundle): BundleValidati
   }
   for (const ruleId of duplicateValues(bundle.rules.map((rule) => rule.ruleId))) {
     errors.push(`Duplicate ruleId ${ruleId}`);
+  }
+
+  if (bundle.searchRecovery) {
+    const recovery: unknown = bundle.searchRecovery;
+    if (!isRecord(recovery) || recovery.decisionPointId !== 'mesa1-search-recovery' || !Array.isArray(recovery.actionIds) ||
+        recovery.actionIds.length === 0 || recovery.actionIds.some((id) => typeof id !== 'string' || !id.trim()) || !Array.isArray(recovery.conditionalEvidence)) {
+      errors.push('Invalid Search Recovery decision capability');
+    } else {
+      const actionIds = recovery.actionIds as string[];
+      const conditionalEvidence = recovery.conditionalEvidence;
+      for (const id of duplicateValues(actionIds)) errors.push(`Duplicate Search Recovery actionId ${id}`);
+      const documentIds = conditionalEvidence.filter(isRecord).map(({ documentId }) => documentId).filter((id): id is string => typeof id === 'string');
+      for (const id of duplicateValues(documentIds)) errors.push(`Duplicate conditional evidence documentId ${id}`);
+      for (const item of conditionalEvidence) {
+        if (!isRecord(item) || typeof item.documentId !== 'string' || !item.documentId.trim() || typeof item.revealOnActionId !== 'string' || !actionIds.includes(item.revealOnActionId)) {
+          errors.push('Invalid conditional evidence reveal action');
+        }
+      }
+    }
   }
 
   for (const reference of bundle.legalReferences) {

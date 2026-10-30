@@ -62,6 +62,29 @@ function matchesVariant(left: Mesa1CaseVariantRef, right: Mesa1CaseVariantRef): 
   return left.familyId === right.familyId && left.variantId === right.variantId;
 }
 
+function assertSearchRecoveryContentMatchesBundle(variant: Mesa1CaseVariant, bundle: Mesa1ValidatedKnowledgeBundle): void {
+  const authoredActions = variant.options.searchRecoveryActions;
+  const recovery = bundle.searchRecovery;
+  const evaluationCandidate = variant.evaluationEligible && variant.expectedDecisions !== undefined;
+  if (authoredActions?.length && !recovery) throw new TypeError(`Mesa 1 variant ${variant.variantId} declares Recovery actions without bundle capability`);
+  if (evaluationCandidate && recovery && !authoredActions?.length) throw new TypeError(`Mesa 1 variant ${variant.variantId} is missing its bundle Recovery action catalog`);
+  if (!authoredActions?.length || !recovery) return;
+
+  const actionIds = authoredActions.map(({ id }) => id);
+  if (new Set(actionIds).size !== actionIds.length || actionIds.length !== recovery.actionIds.length ||
+      recovery.actionIds.some((id) => !actionIds.includes(id))) {
+    throw new TypeError(`Mesa 1 variant ${variant.variantId} Recovery action catalog does not match its frozen bundle`);
+  }
+  if (variant.expectedDecisions?.searchRecoveryAction && !actionIds.includes(variant.expectedDecisions.searchRecoveryAction)) {
+    throw new TypeError(`Mesa 1 variant ${variant.variantId} expected Recovery action is not in its catalog`);
+  }
+  for (const { documentId } of recovery.conditionalEvidence) {
+    if (!variant.caseDefinition.documents.some((document) => document.documentId === documentId)) {
+      throw new TypeError(`Mesa 1 variant ${variant.variantId} conditional evidence document ${documentId} is not in its case`);
+    }
+  }
+}
+
 function variantForRef(ref: Mesa1CaseVariantRef, catalog: readonly Mesa1CaseVariant[]): Mesa1CaseVariant {
   const variant = catalog.find((candidate) => matchesVariant(candidate, ref));
   if (!variant) throw new Error(`Selected variant ${ref.variantId} disappeared from the case catalog`);
@@ -101,6 +124,7 @@ export function createMesa1Attempt(input: CreateMesa1AttemptInput): Mesa1Attempt
       variant.caseDefinition.applicableRuleIds.some((ruleId, index) => ruleId !== variant.ruleIds[index])) {
       throw new TypeError(`Mesa 1 variant ${variant.variantId} rule IDs do not match its CaseDefinition`);
     }
+    assertSearchRecoveryContentMatchesBundle(variant, bundle);
   }
 
   const needsStructuredGate = bundle.sources.some((source) => source.kind === 'INSTITUTIONAL_PROCESS' || source.kind === 'LAW');

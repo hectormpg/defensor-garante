@@ -103,7 +103,7 @@ function validateStructuredEvaluationDecision(decision: Mesa1Decision, variant: 
   if (decision.caseId !== variant.caseDefinition.caseId || decision.decisionPointId !== expectedPoint || decision.submissionState !== 'SUBMITTED' || Number.isNaN(Date.parse(decision.timestamp)) || !isRecord(decision.selectedValue)) return false;
   const value = decision.selectedValue;
   if (expectedPoint === 'mesa1-search-recovery') {
-    const allowedActionIds = variant.searchRecoveryActionIds;
+    const allowedActionIds = variant.options.searchRecoveryActions?.map(({ id }) => id);
     return decision.decisionType === 'CLASSIFICATION' && hasExactKeys(value, ['actionId']) &&
       typeof value.actionId === 'string' && Array.isArray(allowedActionIds) && allowedActionIds.length > 0 &&
       allowedActionIds.includes(value.actionId);
@@ -141,7 +141,7 @@ function validateStructuredEvaluationDecision(decision: Mesa1Decision, variant: 
 function decisionPointsFor(variant: Mesa1CaseVariant, decisions: readonly Mesa1Decision[]): readonly string[] {
   const search = decisions.find(({ decisionPointId }) => decisionPointId === 'mesa1-search-assessment');
   const searchValue = search && isRecord(search.selectedValue) ? search.selectedValue : undefined;
-  const requiresRecovery = (variant.searchRecoveryActionIds?.length ?? 0) > 0 && searchValue?.assessment === 'INSUFFICIENT';
+  const requiresRecovery = (variant.options.searchRecoveryActions?.length ?? 0) > 0 && searchValue?.assessment === 'INSUFFICIENT';
   return Object.freeze([
     'mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment',
     ...(requiresRecovery ? ['mesa1-search-recovery'] : []),
@@ -150,7 +150,7 @@ function decisionPointsFor(variant: Mesa1CaseVariant, decisions: readonly Mesa1D
 }
 
 function checkpointSchemaVersion(variant: Mesa1CaseVariant): CheckpointSchemaVersion {
-  return (variant.searchRecoveryActionIds?.length ?? 0) > 0 ? 2 : 1;
+  return (variant.options.searchRecoveryActions?.length ?? 0) > 0 ? 2 : 1;
 }
 
 function nextStageFor(variant: Mesa1CaseVariant, decisions: readonly Mesa1Decision[]): Mesa1CheckpointStage {

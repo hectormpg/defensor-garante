@@ -30,7 +30,8 @@ export function projectMesa1EvaluationProgress(controller: Mesa1Controller): Mes
     ? (searchAssessment.selectedValue as Record<string, unknown>).assessment
     : undefined;
   const recovery = caseDecisions.find(({ decisionPointId }) => decisionPointId === 'mesa1-search-recovery');
-  const recoveryRequired = (attempt.roster[0]?.searchRecoveryActionIds?.length ?? 0) > 0 && assessment === 'INSUFFICIENT';
+  const recoveryOptions = attempt.roster[0]?.options.searchRecoveryActions;
+  const recoveryRequired = (recoveryOptions?.length ?? 0) > 0 && assessment === 'INSUFFICIENT';
   const searchComplete = searchAssessment !== undefined && (!recoveryRequired || recovery !== undefined);
   const completedStageCount = (caseDecisions.some(({ decisionPointId }) => decisionPointId === 'mesa1-request-triage') ? 1 : 0) +
     (caseDecisions.some(({ decisionPointId }) => decisionPointId === 'mesa1-area-routing') ? 1 : 0) +

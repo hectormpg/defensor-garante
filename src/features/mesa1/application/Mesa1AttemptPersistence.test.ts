@@ -39,7 +39,7 @@ describe('Mesa 1 active attempt persistence', () => {
     const { controller: baseController, variant } = createGoldenController();
     const recoveryVariant = {
       ...variant,
-      searchRecoveryActionIds: ['LOCATE_FORMAL_MODIFICATION'],
+      options: { ...variant.options, searchRecoveryActions: [{ id: 'LOCATE_FORMAL_MODIFICATION', label: 'Buscar formalización' }] },
       expectedDecisions: { ...variant.expectedDecisions, searchRecoveryAction: 'LOCATE_FORMAL_MODIFICATION' },
     };
     const attempt = { ...baseController.getSnapshot().attempt, roster: [recoveryVariant], caseCatalog: [recoveryVariant] };

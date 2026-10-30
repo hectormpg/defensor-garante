@@ -24,6 +24,7 @@ export interface Mesa1StructuredCaseOptions {
   readonly publication: readonly CaseOption<PublicationAssessment>[];
   readonly searchAssessments: readonly CaseOption<SearchAssessmentId>[];
   readonly searchActions: readonly CaseOption<SearchActionId>[];
+  readonly searchRecoveryActions?: readonly CaseOption<string>[];
   readonly areas: readonly CaseOption<AreaId>[];
   readonly searchGaps: readonly CaseOption<SearchGapId>[];
   readonly responseOutcomes: readonly CaseOption<'RESPOND_DIRECTLY' | 'REQUEST_ADDITIONAL_SEARCH' | 'CONTINUE_TO_MESA2'>[];

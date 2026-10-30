@@ -101,7 +101,7 @@ describe('Mesa 1 controller', () => {
     const baseAttempt = baseController.getSnapshot().attempt;
     const recoveryVariant = {
       ...variant,
-      searchRecoveryActionIds: ['LOCATE_FORMAL_MODIFICATION'],
+      options: { ...variant.options, searchRecoveryActions: [{ id: 'LOCATE_FORMAL_MODIFICATION', label: 'Buscar formalización' }] },
       expectedDecisions: { ...variant.expectedDecisions, searchRecoveryAction: 'LOCATE_FORMAL_MODIFICATION' },
     } satisfies Mesa1CaseVariant;
     const attempt = { ...baseAttempt, roster: [recoveryVariant], caseCatalog: [recoveryVariant] };
@@ -146,7 +146,7 @@ describe('Mesa 1 controller', () => {
     const { controller: baseController, variant } = goldenEvaluationController();
     const recoveryVariant = {
       ...variant,
-      searchRecoveryActionIds: ['LOCATE_FORMAL_MODIFICATION'],
+      options: { ...variant.options, searchRecoveryActions: [{ id: 'LOCATE_FORMAL_MODIFICATION', label: 'Buscar formalización' }] },
       expectedDecisions: { ...variant.expectedDecisions, searchRecoveryAction: 'LOCATE_FORMAL_MODIFICATION' },
     } satisfies Mesa1CaseVariant;
     const attempt = { ...baseController.getSnapshot().attempt, roster: [recoveryVariant], caseCatalog: [recoveryVariant] };

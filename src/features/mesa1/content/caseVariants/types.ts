@@ -28,8 +28,6 @@ export interface Mesa1CaseVariant extends Mesa1CaseVariantRef {
   readonly options: Mesa1StructuredCaseOptions;
   readonly requestedInformationOptions: Mesa1StructuredCaseOptions['requestedInformation'];
   readonly expectedDecisions?: Mesa1ExpectedDecisions;
-  /** Enables one immutable follow-up decision inside Search after an insufficient assessment. */
-  readonly searchRecoveryActionIds?: readonly string[];
   /** Authored capability gates; separate from content/normative eligibility. */
   readonly evaluationReadinessRequirements?: readonly Mesa1EvaluationReadinessRequirement[];
 }
