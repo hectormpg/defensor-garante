@@ -6,7 +6,7 @@ import type { CrossStageEvaluationRule } from '../../../knowledge/cross-stage-ru
 import { createGoldenKnowledgeBundle } from './goldenKnowledgeBundle';
 import { triplexWorksCase, TRIPLEX_WORKS_BUNDLE_ID, TRIPLEX_WORKS_RULE_IDS } from './triplexWorksCase';
 
-export function createTriplexWorksKnowledgeBundle(version: '1.2.0' | '1.3.0' = '1.3.0') {
+export function createTriplexWorksKnowledgeBundle(version: '1.2.0' | '1.3.0' | '1.4.0' = '1.4.0') {
   const base = createGoldenKnowledgeBundle();
   const articles = new Set(['3', '4', '118', '124', '125', '126', '130']);
   const legalReferences = base.legalReferences.filter(({ locator }) => articles.has(locator.replace('Artículo ', '')));
@@ -26,11 +26,15 @@ export function createTriplexWorksKnowledgeBundle(version: '1.2.0' | '1.3.0' = '
     { id: TRIPLEX_WORKS_RULE_IDS[7], articles: ['124', '126'], point: 'mesa1-response-outcome', competencies: ['C1', 'C3', 'C4'], outcome: { outcome: expected.response, targetLevel: 'MESA1' } },
   ] as const;
   const rules = definitions.map(({ id, articles: articleSet, point, competencies, outcome }) => createRule({
-    ruleId: createRuleId(id), version: createSemanticVersion(1, 0, 0), status: 'APPROVED_FOR_EVALUATION',
+    ruleId: createRuleId(id), version: createSemanticVersion(1, id === TRIPLEX_WORKS_RULE_IDS[6] || id === TRIPLEX_WORKS_RULE_IDS[7] ? (version === '1.4.0' ? 1 : 0) : 0, 0), status: 'APPROVED_FOR_EVALUATION',
     legalReferenceIds: articleSet.map(ref), criterionIds: [], competencyIds: competencies.map(createCompetencyId),
     severity: 'SIGNIFICANT', conditions: { decisionPointId: point }, outcome,
+    ...(version === '1.4.0' && id === TRIPLEX_WORKS_RULE_IDS[6] ? { feedback: {
+      correct: 'La revisión conjunta del contrato, la supervisión, las estimaciones y los pagos permitió detectar que la ejecución ya no coincidía completamente con las condiciones originales. La búsqueda adicional localizó el documento que explica el cambio.',
+      incorrect: 'Reconociste que la búsqueda inicial aún no era suficiente, pero la nueva búsqueda no atendió la causa de la diferencia observada. Era necesario localizar documentación que explicara los cambios en el alcance y el monto.',
+    } } : {}),
   }));
-  const crossStageRules: readonly CrossStageEvaluationRule[] | undefined = version === '1.3.0' ? Object.freeze([
+  const crossStageRules: readonly CrossStageEvaluationRule[] | undefined = version !== '1.2.0' ? Object.freeze([
     Object.freeze({
       relationId: 'TRIPLEX_UNRESOLVED_SEARCH_TO_RESPONSE', sourceStage: 'SEARCH', targetStage: 'RESPONSE',
       sourceDecisionPointId: 'mesa1-search-assessment', primaryRuleId: createRuleId(TRIPLEX_WORKS_RULE_IDS[5]),
@@ -46,6 +50,7 @@ export function createTriplexWorksKnowledgeBundle(version: '1.2.0' | '1.3.0' = '
       sourceCondition: Object.freeze({ actionIdNot: expected.searchRecoveryAction }),
       targetCondition: Object.freeze({ outcomes: Object.freeze(['RESPOND_DIRECTLY'] as const) }),
       safeTargetCondition: Object.freeze({ outcomes: Object.freeze(['REQUEST_ADDITIONAL_SEARCH'] as const) }),
+      ...(version === '1.4.0' ? { safeTargetFeedback: 'Como la recuperación aún no aclaraba la diferencia, mantener abierta la búsqueda evita cerrar el expediente antes de localizar la documentación pertinente.' } : {}),
     }),
   ]) : undefined;
   return createKnowledgeBundle({

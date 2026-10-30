@@ -9,9 +9,9 @@ describe('Triplex frozen Knowledge Bundle', () => {
   const bundle = createTriplexWorksKnowledgeBundle();
   const variant = createMesa1CaseVariants(bundle).find(({ variantId }) => variantId === 'mesa1-triplex-obra-valle-encino')!;
 
-  it('freezes successor version 1.3.0 with fingerprinted Recovery causality', () => {
+  it('freezes successor version 1.4.0 with fingerprinted Recovery feedback and causality', () => {
     expect(bundle.bundleId).toBe(TRIPLEX_WORKS_BUNDLE_ID);
-    expect(bundle.version).toEqual({ major: 1, minor: 3, patch: 0 });
+    expect(bundle.version).toEqual({ major: 1, minor: 4, patch: 0 });
     expect(bundle.status).toBe('FROZEN');
     expect(bundle.fingerprint).toBe(calculateBundleFingerprint(bundle));
     expect(bundle.searchRecovery?.decisionPointId).toBe('mesa1-search-recovery');
@@ -51,6 +51,8 @@ describe('Triplex frozen Knowledge Bundle', () => {
       ['TRIPLEX_UNRESOLVED_SEARCH_TO_RESPONSE', 'mesa1-search-assessment'],
       ['TRIPLEX_RECOVERY_TO_RESPONSE', 'mesa1-search-recovery'],
     ]);
+    expect(recovery.feedback?.incorrect).toContain('la nueva búsqueda no atendió la causa de la diferencia observada');
+    expect(bundle.crossStageRules?.find(({ relationId }) => relationId === 'TRIPLEX_RECOVERY_TO_RESPONSE')?.safeTargetFeedback).toContain('mantener abierta la búsqueda');
     expect(evaluateMesa1CaseEvaluationEligibility(variant, bundle, 104729)).toMatchObject({ eligible: true, blockers: [] });
     const historical = createTriplexWorksKnowledgeBundle('1.2.0');
     const historicalVariant = createMesa1CaseVariants(historical).find(({ variantId }) => variantId === 'mesa1-triplex-obra-valle-encino')!;
@@ -63,6 +65,14 @@ describe('Triplex frozen Knowledge Bundle', () => {
     const historical = createTriplexWorksKnowledgeBundle('1.2.0');
     expect(historical.status).toBe('FROZEN');
     expect(historical.crossStageRules).toBeUndefined();
+    expect(historical.fingerprint).not.toBe(bundle.fingerprint);
+  });
+
+  it('preserves frozen 1.3.0 causality without adding successor feedback', () => {
+    const historical = createTriplexWorksKnowledgeBundle('1.3.0');
+    expect(historical.crossStageRules).toHaveLength(2);
+    expect(historical.rules.find(({ ruleId }) => ruleId === 'triplex-recovery')?.feedback).toBeUndefined();
+    expect(historical.crossStageRules?.find(({ relationId }) => relationId === 'TRIPLEX_RECOVERY_TO_RESPONSE')?.safeTargetFeedback).toBeUndefined();
     expect(historical.fingerprint).not.toBe(bundle.fingerprint);
   });
 });

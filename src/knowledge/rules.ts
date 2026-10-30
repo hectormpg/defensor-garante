@@ -28,6 +28,7 @@ export interface RuleInput {
   readonly criterionIds: readonly CriterionId[];
   readonly competencyIds: readonly CompetencyId[];
   readonly severity: RuleSeverity;
+  readonly feedback?: { readonly correct?: string; readonly incorrect?: string };
   readonly conditions: { readonly [key: string]: RuleData };
   readonly outcome: RuleData;
 }
@@ -49,6 +50,7 @@ function freezeRuleData(value: RuleData): RuleData {
 export function createRule(input: RuleInput): Rule {
   return Object.freeze({
     ...input,
+    ...(input.feedback === undefined ? {} : { feedback: Object.freeze({ ...input.feedback }) }),
     legalReferenceIds: Object.freeze([...input.legalReferenceIds]),
     criterionIds: Object.freeze([...input.criterionIds]),
     competencyIds: Object.freeze([...input.competencyIds]),

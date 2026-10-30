@@ -128,11 +128,11 @@
 
 **Files:** Create `tests/e2e/mesa1-triplex-evaluation.spec.ts`; change selector UI only as needed in `src/features/mesa1/ui/Mesa1Experience.tsx`.
 
-- [ ] RED: correct path; premature-close diagnostic path; partial-recovery path; reload before Search, after assessment, after Recovery, in Response, after finalization; review lock.
-- [ ] Run the new Playwright spec against the app; expected failure is no Triplex candidate/recovery flow.
-- [ ] Implement only selector presentation/copy integration if needed; do not reveal correction or conditional evidence early.
-- [ ] GREEN: all paths use the real UI and assert no early feedback, no duplicate submissions, correct evidence visibility and causal feedback.
-- [ ] Commit: `test(mesa1): cover triplex evaluation end to end`.
+- [x] RED: the new browser flow exposed that the Recovery draft disappeared when the submitted assessment was re-rendered, the response task hid the authored “keep searching” outcome, and the final review omitted the Recovery subdecision's feedback.
+- [x] Run the Playwright spec through the product UI. The competent and premature-close paths characterized existing behavior; the partial-recovery path failed because authored feedback was absent from the final review.
+- [x] Implemented bundle-authored feedback in a frozen 1.4.0 successor, kept 1.3.0 available, projected Recovery draft from its submitted decision, exposed bundle-authorized response choices, and grouped Recovery review under Search. No expected answers or conditional evidence appear before their authorized point.
+- [x] GREEN: all three Triplex Playwright paths pass, including reload before Search, after assessment, after Recovery, and after finalization; no early feedback; conditional agreement visibility; and review lock.
+- [x] Commit: `test(mesa1): cover triplex evaluation end to end`.
 
 ### Task 10: Regression and full verification gate
 

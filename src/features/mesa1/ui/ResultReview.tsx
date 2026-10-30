@@ -42,6 +42,9 @@ function labelsForValue(variant: Mesa1CaseVariant, decisionPointId: string, sele
       ...(typeof values.requestedAction === 'string' && values.requestedAction ? [optionLabel(variant, 'searchActions', values.requestedAction)] : []),
     ];
   }
+  if (decisionPointId === 'mesa1-search-recovery') {
+    return [optionLabel(variant, 'searchRecoveryActions', values.actionId)];
+  }
   if (typeof values.outcome === 'string') return [optionLabel(variant, 'responseOutcomes', values.outcome)];
   return Object.entries(values).filter(([key]) => key !== 'requestSummary').map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
 }
@@ -75,7 +78,11 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
   const caseContext = variant.caseDefinition.documents.find((document) => document.documentId.endsWith('-document'));
   const orderedDecisions = STAGES.flatMap((stage) => {
     const decision = review.record.decisions.find((item) => item.decisionPointId === stage.decisionPointId);
-    return decision ? [{ stage, decision }] : [];
+    if (!decision) return [];
+    const relatedDecisions = stage.pointId === 'ARCHIVE'
+      ? review.record.decisions.filter((item) => item.decisionPointId === 'mesa1-search-recovery')
+      : [];
+    return [{ stage, decisions: [decision, ...relatedDecisions] }];
   });
   const resultSummary = resultPurposeSummary(variant, review.accreditation);
 
@@ -92,40 +99,47 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
       {caseContext && <section className="mesa1-task__case" aria-labelledby="mesa1-result-context"><h2 id="mesa1-result-context">Hechos del expediente</h2><p>{caseContext.content}</p></section>}
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-decisions">
         <h2 id="mesa1-result-decisions">Decisiones y retroalimentación</h2>
-        {orderedDecisions.map(({ stage, decision }) => {
-          const ruleEvaluations = review.evaluation.ruleEvaluations.filter(({ trace }) => trace.decisionId === decision.decisionId);
-          const applicable = ruleEvaluations.filter(({ applicable }) => applicable);
-          const primaryResolution = review.evaluation.causalResolutions?.find(({ primaryDecisionId }) => primaryDecisionId === decision.decisionId);
-          const propagatedResolution = review.evaluation.causalResolutions?.find(({ propagatedDecisionId }) => propagatedDecisionId === decision.decisionId);
-          const traceByRule = new Map(review.evaluation.trace.filter(({ decisionId }) => decisionId === decision.decisionId).map((trace) => [trace.ruleId, trace]));
-          return (
-            <article className="mesa1-task__document" key={decision.decisionId}>
-              <h3>{stage.label}</h3>
-              <p><strong>Tu decisión:</strong></p>
-              <ul>{labelsForValue(variant, decision.decisionPointId, decision.selectedValue).map((label) => <li key={label}>{label}</li>)}</ul>
-              {applicable.map((evaluation) => {
-                const trace = traceByRule.get(evaluation.trace.ruleId);
-                const references = trace?.references ?? [];
-                const expected = expectedLabels(variant, decision.decisionPointId, evaluation.expectedOutcome);
-                return (
-                  <section className="mesa1-task__case" key={`${decision.decisionId}:${evaluation.trace.ruleId}`}>
-                    <p><strong>Regla:</strong> {evaluation.trace.ruleId}</p>
-                    <p><strong>{propagatedResolution ? 'Consecuencia relacionada' : primaryResolution && evaluation.outcome !== 'CORRECT' ? 'Error principal' : evaluation.outcome === 'CORRECT' ? 'Decisión alineada' : 'Área por reforzar'}</strong> · severidad {evaluation.severity ?? 'sin severidad'}</p>
-                    {propagatedResolution && <p>Tu decisión final deriva de haber considerado suficiente una búsqueda que aún presentaba una brecha material.</p>}
-                    {expected.length > 0 && <><p><strong>Decisión esperada:</strong></p><ul>{expected.map((label) => <li key={label}>{label}</li>)}</ul></>}
-                    {evaluation.affectedCompetencies.length > 0 && <p>Competencias: {evaluation.affectedCompetencies.join(', ')}</p>}
-                    {references.map((reference) => (
-                      <p key={`${reference.referenceId}:${reference.locator}`}>
-                        <strong>Fundamento:</strong> {reference.locator} · {reference.proposition}. {reference.source.title} ({reference.source.jurisdiction}). <a href={reference.source.officialLocator} target="_blank" rel="noreferrer">Fuente oficial</a>
-                      </p>
-                    ))}
-                  </section>
-                );
-              })}
-              {onReviewStage && <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => onReviewStage(stage.pointId)}>Revisar {stage.label.toLowerCase()}</button>}
-            </article>
-          );
-        })}
+        {orderedDecisions.map(({ stage, decisions }) => (
+          <article className="mesa1-task__document" key={stage.pointId}>
+            <h3>{stage.label}</h3>
+            {decisions.map((decision) => {
+              const isRecovery = decision.decisionPointId === 'mesa1-search-recovery';
+              const ruleEvaluations = review.evaluation.ruleEvaluations.filter(({ trace }) => trace.decisionId === decision.decisionId);
+              const applicable = ruleEvaluations.filter(({ applicable }) => applicable);
+              const primaryResolution = review.evaluation.causalResolutions?.find(({ primaryDecisionId }) => primaryDecisionId === decision.decisionId);
+              const propagatedResolution = review.evaluation.causalResolutions?.find(({ propagatedDecisionId }) => propagatedDecisionId === decision.decisionId);
+              const traceByRule = new Map(review.evaluation.trace.filter(({ decisionId }) => decisionId === decision.decisionId).map((trace) => [trace.ruleId, trace]));
+              return (
+                <section className="mesa1-task__case" key={decision.decisionId}>
+                  {isRecovery && <h4>Recuperación de búsqueda</h4>}
+                  <p><strong>Tu decisión:</strong></p>
+                  <ul>{labelsForValue(variant, decision.decisionPointId, decision.selectedValue).map((label) => <li key={label}>{label}</li>)}</ul>
+                  {applicable.map((evaluation) => {
+                    const trace = traceByRule.get(evaluation.trace.ruleId);
+                    const references = trace?.references ?? [];
+                    const expected = expectedLabels(variant, decision.decisionPointId, evaluation.expectedOutcome);
+                    return (
+                      <section className="mesa1-task__case" key={`${decision.decisionId}:${evaluation.trace.ruleId}`}>
+                        <p><strong>Regla:</strong> {evaluation.trace.ruleId}</p>
+                        <p><strong>{propagatedResolution ? 'Consecuencia relacionada' : primaryResolution && evaluation.outcome !== 'CORRECT' ? 'Error principal' : evaluation.outcome === 'CORRECT' ? 'Decisión alineada' : 'Área por reforzar'}</strong> · severidad {evaluation.severity ?? 'sin severidad'}</p>
+                        {evaluation.feedback && <p>{evaluation.feedback}</p>}
+                        {propagatedResolution && <p>Tu decisión final deriva de haber considerado suficiente una búsqueda que aún presentaba una brecha material.</p>}
+                        {expected.length > 0 && <><p><strong>Decisión esperada:</strong></p><ul>{expected.map((label) => <li key={label}>{label}</li>)}</ul></>}
+                        {evaluation.affectedCompetencies.length > 0 && <p>Competencias: {evaluation.affectedCompetencies.join(', ')}</p>}
+                        {references.map((reference) => (
+                          <p key={`${reference.referenceId}:${reference.locator}`}>
+                            <strong>Fundamento:</strong> {reference.locator} · {reference.proposition}. {reference.source.title} ({reference.source.jurisdiction}). <a href={reference.source.officialLocator} target="_blank" rel="noreferrer">Fuente oficial</a>
+                          </p>
+                        ))}
+                      </section>
+                    );
+                  })}
+                </section>
+              );
+            })}
+            {onReviewStage && <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => onReviewStage(stage.pointId)}>Revisar {stage.label.toLowerCase()}</button>}
+          </article>
+        ))}
       </section>
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-competencies">
         <h2 id="mesa1-result-competencies">Perfil de competencias</h2>

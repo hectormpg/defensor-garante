@@ -147,6 +147,7 @@ export function validateKnowledgeBundle(bundle: KnowledgeBundle): BundleValidati
       (recoverySource !== hasRecoveryCondition) || !relation.targetCondition?.outcomes.length ||
       relation.targetCondition.outcomes.some((value) => !['RESPOND_DIRECTLY', 'CONTINUE_TO_MESA2'].includes(value)) ||
       relation.safeTargetCondition?.outcomes.some((value) => value !== 'REQUEST_ADDITIONAL_SEARCH') ||
+      (relation.safeTargetFeedback !== undefined && (typeof relation.safeTargetFeedback !== 'string' || !relation.safeTargetFeedback.trim())) ||
       primary?.conditions.decisionPointId !== sourceDecisionPointId || propagated?.conditions.decisionPointId !== 'mesa1-response-outcome' ||
       primary?.status !== 'APPROVED_FOR_EVALUATION' || propagated?.status !== 'APPROVED_FOR_EVALUATION' ||
       !primary.legalReferenceIds.length || !propagated.legalReferenceIds.length || primary.severity !== propagated.severity) errors.push(`Invalid cross-stage relation ${relation.relationId}`);

@@ -5,7 +5,7 @@ import { createMesa1CaseVariants } from '../content/caseVariants';
 import { evaluateMesa1CaseEvaluationEligibility } from '../domain/evaluationCaseEligibility';
 import { createMesa1Decision } from '../foundationAdapter';
 import { createMesa1AttemptStore } from '../../../persistence/mesa1-attempt-store';
-import { createMesa1EvaluationAttempt } from './goldenEvaluation';
+import { createMesa1EvaluationAttempt, createMesa1EvaluationAttemptForBundle } from './goldenEvaluation';
 import { finalizeMesa1Evaluation, restoreMesa1EvaluationReview } from './goldenEvaluationResult';
 import { restoreActiveMesa1Attempt, persistActiveMesa1Attempt } from './Mesa1AttemptPersistence';
 import { restoreMesa1Controller, serializeMesa1Controller } from './Mesa1Controller';
@@ -112,7 +112,7 @@ describe('Triplex Evaluation lifecycle', () => {
     const restoredSnapshot = restored.controller.getSnapshot();
     expect(restoredSnapshot.attempt.mode).toBe('EVALUATION');
     expect(restoredSnapshot.attempt.roster[0]?.caseDefinition.caseId).toBe('mesa1-triplex-obra-valle-encino');
-    expect(restoredSnapshot.attempt.bundle.version).toEqual({ major: 1, minor: 3, patch: 0 });
+    expect(restoredSnapshot.attempt.bundle.version).toEqual({ major: 1, minor: 4, patch: 0 });
     expect(restoredSnapshot.attempt.seed).toBe(SEED);
     const afterRestore = JSON.parse(serializeMesa1Controller(restored.controller));
     expect(afterRestore.caseFingerprint).toBe(beforeRestore.caseFingerprint);
@@ -143,7 +143,7 @@ describe('Triplex Evaluation lifecycle', () => {
     const finalized = finalizeMesa1Evaluation(controller, '2026-10-30T12:10:00.000Z');
 
     expect(finalized.record.evaluatorVersion).toBe('mesa1-evaluator-v3');
-    expect(finalized.record.bundle.version).toEqual({ major: 1, minor: 3, patch: 0 });
+    expect(finalized.record.bundle.version).toEqual({ major: 1, minor: 4, patch: 0 });
     expect(finalized.evaluation.globalScore).toBe(100);
     expect(finalized.record.decisions.map(({ decisionPointId }) => decisionPointId)).toEqual([
       'mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment', 'mesa1-search-recovery', 'mesa1-response-outcome',
@@ -168,5 +168,21 @@ describe('Triplex Evaluation lifecycle', () => {
     expect(finalized.evaluation.rawFindings?.map(({ ruleId }) => ruleId)).toEqual(expect.arrayContaining(['triplex-recovery', 'triplex-response']));
     expect(finalized.evaluation.effectiveFindings?.map(({ ruleId }) => ruleId)).toEqual(['triplex-recovery']);
     expect(finalized.evaluation.causalResolutions?.map(({ relationId }) => relationId)).toEqual(['TRIPLEX_RECOVERY_TO_RESPONSE']);
+  });
+
+  it('restores a completed 1.3.0 Triplex review against its historical bundle after 1.4.0 becomes current', () => {
+    const historicalBundle = createTriplexWorksKnowledgeBundle('1.3.0');
+    const historicalVariant = createMesa1CaseVariants(historicalBundle).find(({ variantId }) => variantId === 'mesa1-triplex-obra-valle-encino')!;
+    const { controller } = createMesa1EvaluationAttemptForBundle(historicalVariant.variantId, historicalBundle, SEED, STARTED_AT);
+    submitBeforeSearch(controller, historicalVariant);
+    submitSearchAssessment(controller, historicalVariant);
+    submitRecovery(controller, historicalVariant);
+    submitResponse(controller, historicalVariant);
+    const original = finalizeMesa1Evaluation(controller, '2026-10-30T12:10:00.000Z');
+    const restored = restoreMesa1EvaluationReview(JSON.parse(JSON.stringify(original.record)));
+
+    expect(original.record.bundle.version).toEqual({ major: 1, minor: 3, patch: 0 });
+    expect(restored.record.bundle.fingerprint).toBe(original.record.bundle.fingerprint);
+    expect(restored.evaluation).toEqual(original.evaluation);
   });
 });

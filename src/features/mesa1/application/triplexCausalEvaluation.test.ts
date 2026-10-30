@@ -89,6 +89,12 @@ describe('Triplex Recovery → Response evaluation', () => {
     const result = evaluatePath({ recoveryAction: 'REQUEST_ASSET_INVENTORY', response: 'REQUEST_ADDITIONAL_SEARCH' });
     expect(result.rawFindings?.map(({ ruleId }) => ruleId)).toEqual(['triplex-recovery']);
     expect(result.effectiveFindings?.map(({ ruleId }) => ruleId)).toEqual(['triplex-recovery']);
+    const recoveryEvaluation = result.ruleEvaluations.find(({ trace, applicable }) => trace.ruleId === 'triplex-recovery' && applicable);
+    const responseEvaluation = result.ruleEvaluations.find(({ trace, applicable }) => trace.ruleId === 'triplex-response' && applicable);
+    expect(recoveryEvaluation).toMatchObject({ applicable: true, outcome: 'INCORRECT' });
+    expect(recoveryEvaluation?.feedback).toContain('la nueva búsqueda no atendió la causa de la diferencia observada');
+    expect(responseEvaluation).toMatchObject({ outcome: 'CORRECT', expectedOutcome: { outcome: 'REQUEST_ADDITIONAL_SEARCH', targetLevel: 'MESA1' } });
+    expect(responseEvaluation?.feedback).toContain('mantener abierta la búsqueda');
     expect(result.scoreEffects.filter(({ penalty }) => penalty > 0)).toHaveLength(1);
   });
 

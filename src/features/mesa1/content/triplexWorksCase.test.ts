@@ -16,7 +16,7 @@ describe('Triplex synthetic public-works case', () => {
     const repeated = repeatedCatalog.find(({ caseDefinition }) => caseDefinition.caseId === 'mesa1-triplex-obra-valle-encino');
 
     expect(bundle.bundleId).toBe(TRIPLEX_WORKS_BUNDLE_ID);
-    expect(bundle.version).toEqual({ major: 1, minor: 3, patch: 0 });
+    expect(bundle.version).toEqual({ major: 1, minor: 4, patch: 0 });
     expect(bundle.status).toBe('FROZEN');
     expect(triplexWorksCase.version).toEqual({ major: 1, minor: 2, patch: 0 });
     expect(variant.caseDefinition.version).toEqual(triplexWorksCase.version);

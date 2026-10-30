@@ -9,7 +9,9 @@ import {
   type Mesa1SessionEvaluation,
 } from '../foundationAdapter';
 import { evaluateAccreditation, MESA1_ACCREDITATION_POLICY, MESA1_ACCREDITATION_POLICY_VERSION, type AccreditationDecision } from '../domain/accreditation';
-import { createMesa1EvaluationAttempt, getEligibleMesa1EvaluationCases } from './goldenEvaluation';
+import { createMesa1EvaluationAttemptForBundle } from './goldenEvaluation';
+import { createMesa1CaseVariants } from '../content/caseVariants';
+import { resolveMesa1EvaluationBundle } from '../content/evaluationBundles';
 import { createMesa1Controller, restoreMesa1Controller, serializeMesa1Controller, type Mesa1Controller } from './Mesa1Controller';
 
 export const MESA1_EVALUATOR_V2_VERSION = 'mesa1-evaluator-v2' as const;
@@ -99,10 +101,13 @@ export function finalizeMesa1Evaluation(controller: Mesa1Controller, completedAt
 /** Rebuilds a finished Golden attempt through normal stage submission and checkpoint validation. */
 export function restoreMesa1EvaluationReview(value: unknown): Mesa1EvaluationReview {
   const record = validateMesa1EvaluationRecord(value);
-  const canonicalVariant = getEligibleMesa1EvaluationCases(record.snapshot.seed)
+  const bundleVersion = `${record.bundle.version.major}.${record.bundle.version.minor}.${record.bundle.version.patch}`;
+  const canonicalBundle = resolveMesa1EvaluationBundle(record.bundle.bundleId, bundleVersion);
+  if (!canonicalBundle || canonicalBundle.fingerprint !== record.bundle.fingerprint) throw new Error('Stored Mesa 1 Evaluation bundle version is no longer available for review');
+  const canonicalVariant = createMesa1CaseVariants(canonicalBundle)
     .find(({ caseDefinition }) => caseDefinition.caseId === record.snapshot.caseId);
   if (!canonicalVariant) throw new Error('Stored Mesa 1 Evaluation case is no longer eligible for review');
-  const canonical = createMesa1EvaluationAttempt(canonicalVariant.variantId, record.snapshot.seed, record.snapshot.startedAt);
+  const canonical = createMesa1EvaluationAttemptForBundle(canonicalVariant.variantId, canonicalBundle, record.snapshot.seed, record.snapshot.startedAt);
   if (canonical.attempt.session.sessionId !== record.session.sessionId ||
       canonical.attempt.roster[0]?.caseDefinition.caseId !== record.snapshot.caseId ||
       canonical.attempt.bundleFingerprint !== record.bundle.fingerprint ||

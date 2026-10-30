@@ -9,6 +9,7 @@ export interface ResponseDecisionDraft { readonly outcome: ResponseOutcomeDraft;
 export interface ResponseDecisionTaskProps {
   readonly variant: Mesa1CaseVariant; readonly mode: Mesa1Mode; readonly caseState: Mesa1CaseWorkflowState; readonly draft: ResponseDecisionDraft; readonly locked: boolean;
   readonly submitted?: boolean;
+  readonly searchRecoveryEnabled?: boolean;
   readonly onDraftChange: (draft: ResponseDecisionDraft) => void; readonly onSubmitDecision: (decision: Mesa1Decision) => void;
   readonly onReturnToOffice: () => void; readonly now?: () => string;
 }
@@ -21,7 +22,7 @@ export function isResponseDecisionDraftValid(draft: ResponseDecisionDraft, state
 export function ResponseDecisionTask(props: ResponseDecisionTaskProps): React.JSX.Element {
   const { variant, mode, caseState, draft, locked, onDraftChange, onSubmitDecision, onReturnToOffice, now } = props;
   const definition = variant.caseDefinition;
-  const supportsCrossStageOutcomeRecovery = variant.evaluationReadinessRequirements?.includes('CROSS_STAGE_SEARCH_RESPONSE') ?? false;
+  const supportsCrossStageOutcomeRecovery = props.searchRecoveryEnabled === true || (variant.evaluationReadinessRequirements?.includes('CROSS_STAGE_SEARCH_RESPONSE') ?? false);
   const availableOutcomes = mode === 'EVALUATION' && supportsCrossStageOutcomeRecovery
     ? variant.options.responseOutcomes
     : variant.options.responseOutcomes.filter(({ id }) => getAvailableMesa1ResponseOutcomes(caseState).includes(id));

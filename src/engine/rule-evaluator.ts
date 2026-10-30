@@ -20,6 +20,7 @@ export interface RuleEvaluation {
   readonly affectedCompetencies: Rule['competencyIds'];
   readonly severity: RuleSeverity | null;
   readonly scoreImpact: LogicalScoreImpact;
+  readonly feedback?: string;
   readonly trace: RuleEvaluationTrace;
 }
 
@@ -151,6 +152,7 @@ export function evaluateRule(
   } else {
     correct = valuesEqual(decision.selectedValue, rule.outcome);
   }
+  const authoredFeedback = correct ? rule.feedback?.correct : rule.feedback?.incorrect;
   return result(
     rule,
     decision,
@@ -162,6 +164,7 @@ export function evaluateRule(
       affectedCompetencies: rule.competencyIds,
       severity: rule.severity,
       scoreImpact: correct ? 1 : -1,
+      ...(authoredFeedback === undefined ? {} : { feedback: authoredFeedback }),
     },
     correct ? 'Decision matches the expected outcome' : 'Decision differs from the expected outcome',
   );

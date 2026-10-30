@@ -5,6 +5,8 @@ import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-b
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
 import { createFoundationalScholarshipKnowledgeBundle } from '../content/foundationalScholarshipKnowledgeBundle';
+import { createTriplexWorksKnowledgeBundle } from '../content/triplexWorksKnowledgeBundle';
+import { createMesa1TriplexWorksVariant } from '../content/triplexWorksCase';
 import { ResponseDecisionTask } from './ResponseDecisionTask';
 
 function elements(node: ReactNode): React.ReactElement[] {
@@ -92,5 +94,16 @@ describe('ResponseDecisionTask', () => {
 
     expect(markup).toContain('Continuar a análisis de Mesa 2');
     expect(markup).not.toContain('Solicitar búsqueda adicional');
+  });
+
+  it('offers the authored continuation when the frozen case bundle supports Recovery', () => {
+    const triplex = createMesa1TriplexWorksVariant(createTriplexWorksKnowledgeBundle());
+    const tree = ResponseDecisionTask({
+      variant: triplex, mode: 'EVALUATION', caseState: 'RESPONSE_READY',
+      searchRecoveryEnabled: true, draft: { outcome: '' }, locked: false,
+      onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onReturnToOffice: vi.fn(),
+    });
+
+    expect(renderToStaticMarkup(tree)).toContain('Mantener abierta la búsqueda de información material');
   });
 });

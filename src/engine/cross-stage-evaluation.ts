@@ -80,6 +80,10 @@ export function applyCrossStageEvaluationV3(
       result[targetIndex] = Object.freeze({
         ...prior,
         outcome: isSafeContinuation ? 'CORRECT' : 'INCORRECT',
+        ...(isSafeContinuation ? {
+          expectedOutcome: target.selectedValue as import('../knowledge/rules').RuleData,
+          ...(relation.safeTargetFeedback ? { feedback: relation.safeTargetFeedback } : {}),
+        } : {}),
         scoreImpact: isSafeContinuation ? 1 : -1,
         trace: Object.freeze({
           ...prior.trace,

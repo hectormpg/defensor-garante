@@ -13,6 +13,7 @@ export interface CrossStageEvaluationRule {
   readonly targetCondition: { readonly outcomes: readonly ('RESPOND_DIRECTLY' | 'CONTINUE_TO_MESA2')[] };
   /** A prudent continuation when the primary search decision has a material error. */
   readonly safeTargetCondition?: { readonly outcomes: readonly 'REQUEST_ADDITIONAL_SEARCH'[] };
+  readonly safeTargetFeedback?: string;
 }
 
 export const CROSS_STAGE_SEARCH_RESPONSE_CAPABILITY = 'cross-stage-search-response-v1';
