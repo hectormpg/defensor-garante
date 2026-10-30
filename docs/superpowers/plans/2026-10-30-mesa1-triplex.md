@@ -138,8 +138,8 @@
 
 **Files:** No production changes unless a regression is found; existing Golden and Foundational tests/E2Es are the regression scope.
 
-- [ ] Run `npm test`; expect all unit tests green, including Golden, Foundational, Recovery and causal matrix.
-- [ ] Run `npm run typecheck` and `npm run build`; require clean success (known >500 KB OfficeScene warning may remain non-blocking).
-- [ ] Run `npm run test:e2e`; require Golden + Foundational + Triplex E2E green in WebGL and fallback configurations already used by the suite.
-- [ ] Run `git diff --check`; verify evaluator version/history, bundle fingerprints, active restore and completed review.
-- [ ] Commit: `test(mesa1): close triplex recovery gate` only if the verification gate adds a necessary test/doc change.
+- [x] `npm test`: 332 tests passed across 60 files, including Golden, Foundational, Recovery and causal matrix.
+- [x] `npm run typecheck` and `npm run build`: passed. The existing OfficeScene chunk-size and Three.js deprecation warnings remain non-blocking.
+- [x] `npm run test:e2e -- --workers=4`: 15/15 passed, including Golden, Foundational, all three Triplex paths, WebGL and reduced-motion 2D fallback coverage.
+- [x] `git diff --check` passed; targeted tests cover evaluator v3/history, frozen bundle fingerprints, active restore and completed review-only.
+- [x] Verification ledger committed as `test(mesa1): close triplex recovery gate`.
