@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-bundle';
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
+import { createFoundationalScholarshipKnowledgeBundle } from '../content/foundationalScholarshipKnowledgeBundle';
 import { createMesa1GoldenVariant } from '../content/caseVariants';
 import { ChoiceGroup, RequestTriageTask, type RequestTriageTaskProps } from './RequestTriageTask';
 
@@ -91,5 +92,15 @@ describe('RequestTriageTask', () => {
     expect(markup).not.toContain('Búsqueda: DEPENDENCIA_SOLICITANTE');
     expect(markup).not.toContain('Solicitar pista');
     expect(markup).toContain('disabled=""');
+  });
+
+  it('keeps Foundational Search evidence out of Reception even when authored document IDs have a case prefix', () => {
+    const foundational = createMesa1CaseVariants(createFoundationalScholarshipKnowledgeBundle())
+      .find(({ variantId }) => variantId === 'BECA_APOYO_FOUNDATIONAL_V1')!;
+    const markup = renderToStaticMarkup(RequestTriageTask(props({ variant: foundational, showSearchEvidence: false })));
+
+    expect(markup).not.toContain('El equipo reportó que consultó la vista electrónica sintética');
+    expect(markup).not.toContain('La unidad consultó las conciliaciones sintéticas');
+    expect(markup).toContain('Referencia pública sintética del programa');
   });
 });

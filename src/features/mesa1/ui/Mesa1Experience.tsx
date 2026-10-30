@@ -7,7 +7,7 @@ import { createMesa1CaseVariants } from '../content/caseVariants';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { createMesa1Attempt, type Mesa1Attempt } from '../application/createMesa1Attempt';
 import { createMesa1Controller, restoreMesa1Controller, serializeMesa1Controller, type Mesa1Controller, type Mesa1ControllerSnapshot } from '../application/Mesa1Controller';
-import { getEligibleMesa1EvaluationCases, createGoldenEvaluationAttempt } from '../application/goldenEvaluation';
+import { getEligibleMesa1EvaluationCases, createMesa1EvaluationAttempt } from '../application/goldenEvaluation';
 import { projectMesa1EvaluationProgress } from '../application/mesa1EvaluationProgress';
 import { persistActiveMesa1Attempt, restoreActiveMesa1Attempt } from '../application/Mesa1AttemptPersistence';
 import { createBrowserMesa1AttemptStore, type ActiveMesa1AttemptStore } from '../../../persistence/mesa1-attempt-store';
@@ -175,11 +175,11 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     let cancelled = false;
     const restoreFinalizedReview = async (): Promise<void> => {
       try {
-        const goldenCaseId = getEligibleMesa1EvaluationCases(0).find(({ variantId }) => variantId === 'SERVICIOS_CONTRATO_GOLDEN_V1')?.caseDefinition.caseId;
-        if (!goldenCaseId) return;
+        const eligibleCaseIds = new Set(getEligibleMesa1EvaluationCases(0).map(({ caseDefinition }) => caseDefinition.caseId));
+        if (eligibleCaseIds.size === 0) return;
         const sessions = (await evaluationStore.list()).filter(({ mode }) => mode === 'EVALUATION');
         const records = await Promise.all(sessions.map(({ sessionId }) => evaluationStore.loadEvaluation(sessionId)));
-        const record = records.filter((candidate) => candidate?.snapshot.caseId === goldenCaseId)
+        const record = records.filter((candidate) => candidate && eligibleCaseIds.has(candidate.snapshot.caseId))
           .sort((left, right) => left!.submittedAt.localeCompare(right!.submittedAt)).at(-1);
         if (!record || cancelled) return;
         setFinalizedReview(restoreMesa1EvaluationReview(record));
@@ -238,7 +238,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       return;
     }
     try {
-      const started = createGoldenEvaluationAttempt(selectedEvaluationCase, evaluationSeedValue, new Date().toISOString());
+      const started = createMesa1EvaluationAttempt(selectedEvaluationCase, evaluationSeedValue, new Date().toISOString());
       persistActiveMesa1Attempt(started.controller, attemptStore);
       setAttempt(started.attempt);
       setController(started.controller);
@@ -411,7 +411,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
             </div></div>
           </section>}
           {!activeEvaluation && selectedMode === 'PRACTICE' && <section className="mesa1-experience__entry"><div><p className="mesa1-task__eyebrow">Práctica guiada</p><h2>Casos para aprender</h2><p>Trabaja con casos sintéticos, solicita pistas, revisa retroalimentación y vuelve a intentarlo.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={startPractice}>Iniciar Práctica <span aria-hidden="true">→</span></button></section>}
-          {!activeEvaluation && selectedMode === 'EVALUATION' && <section className="mesa1-experience__entry" aria-label="Evaluaciones disponibles"><div><p className="mesa1-task__eyebrow">Evaluación</p><h2>Selecciona un expediente</h2>{evaluationCases.length === 0 ? <p>No hay evaluaciones disponibles en este momento.</p> : <div className="mesa1-choice-grid">{evaluationCases.map((candidate) => <button key={candidate.variantId} type="button" className={`mesa1-choice${selectedEvaluationCase === candidate.variantId ? ' is-selected' : ''}`} aria-pressed={selectedEvaluationCase === candidate.variantId} onClick={() => setSelectedEvaluationCase(candidate.variantId)}><strong>{candidate.caseDefinition.title}</strong><span>{candidate.purpose === 'INTRODUCTORY' ? 'Caso introductorio · Conoce la dinámica de evaluación y el recorrido de Mesa 1.' : 'Expediente sintético · evaluación de cuatro etapas'}</span></button>)}</div>}</div><button type="button" className="mesa1-button mesa1-button--primary" disabled={!selectedEvaluationCase || !attemptStore || activeEvaluation} onClick={startEvaluation}>Iniciar evaluación <span aria-hidden="true">→</span></button></section>}
+          {!activeEvaluation && selectedMode === 'EVALUATION' && <section className="mesa1-experience__entry" aria-label="Evaluaciones disponibles"><div><p className="mesa1-task__eyebrow">Evaluación</p><h2>Selecciona un expediente</h2>{evaluationCases.length === 0 ? <p>No hay evaluaciones disponibles en este momento.</p> : <div className="mesa1-choice-grid">{evaluationCases.map((candidate) => <button key={candidate.variantId} type="button" className={`mesa1-choice${selectedEvaluationCase === candidate.variantId ? ' is-selected' : ''}`} aria-pressed={selectedEvaluationCase === candidate.variantId} onClick={() => setSelectedEvaluationCase(candidate.variantId)}><strong>{candidate.caseDefinition.title}</strong><span>{candidate.purpose === 'INTRODUCTORY' ? 'Caso introductorio · Conoce la dinámica de evaluación y el recorrido de Mesa 1.' : candidate.purpose === 'FOUNDATIONAL' ? 'Caso fundacional · Aplica criterios profesionales para interpretar, turnar, valorar una búsqueda y decidir la salida.' : 'Expediente sintético · evaluación de cuatro etapas'}</span></button>)}</div>}</div><button type="button" className="mesa1-button mesa1-button--primary" disabled={!selectedEvaluationCase || !attemptStore || activeEvaluation} onClick={startEvaluation}>Iniciar evaluación <span aria-hidden="true">→</span></button></section>}
           {status && <p role="status">{status}</p>}
         </header>
       </main>

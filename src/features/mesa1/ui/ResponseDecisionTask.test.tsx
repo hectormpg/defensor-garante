@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-bundle';
 import { createMesa1CaseVariants } from '../content/caseVariants';
+import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
+import { createFoundationalScholarshipKnowledgeBundle } from '../content/foundationalScholarshipKnowledgeBundle';
 import { ResponseDecisionTask } from './ResponseDecisionTask';
 
 function elements(node: ReactNode): React.ReactElement[] {
@@ -14,9 +17,9 @@ function elements(node: ReactNode): React.ReactElement[] {
 const variant = createMesa1CaseVariants(createFoundationBundle())[0];
 
 describe('ResponseDecisionTask', () => {
-  it('offers only actions available for the current workflow state', () => {
+  it('keeps Practice actions limited by the current workflow state', () => {
     const tree = ResponseDecisionTask({
-      variant, mode: 'EVALUATION', caseState: 'SUBSTANTIVE_ANALYSIS_REQUIRED',
+      variant, mode: 'PRACTICE', caseState: 'SUBSTANTIVE_ANALYSIS_REQUIRED',
       draft: { outcome: '' }, locked: false,
       onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onReturnToOffice: vi.fn(),
     });
@@ -42,7 +45,7 @@ describe('ResponseDecisionTask', () => {
   it('does not submit a stale action that is unavailable in the current state', () => {
     const onSubmitDecision = vi.fn();
     const tree = ResponseDecisionTask({
-      variant, mode: 'EVALUATION', caseState: 'SUBSTANTIVE_ANALYSIS_REQUIRED',
+      variant, mode: 'PRACTICE', caseState: 'SUBSTANTIVE_ANALYSIS_REQUIRED',
       draft: { outcome: 'RESPOND_DIRECTLY' }, locked: false,
       onDraftChange: vi.fn(), onSubmitDecision, onReturnToOffice: vi.fn(),
     });
@@ -61,5 +64,33 @@ describe('ResponseDecisionTask', () => {
     const markup = elements(tree).map(({ props: itemProps }) => String((itemProps as { children?: ReactNode }).children ?? '')).join(' ');
     expect(markup).toContain('Respuesta registrada');
     expect(markup).not.toContain('Registrar salida');
+  });
+
+  it('keeps the Foundational case-authored follow-up choice available during Evaluation', () => {
+    const foundational = createMesa1CaseVariants(createFoundationalScholarshipKnowledgeBundle())
+      .find(({ variantId }) => variantId === 'BECA_APOYO_FOUNDATIONAL_V1')!;
+    const tree = ResponseDecisionTask({
+      variant: foundational, mode: 'EVALUATION', caseState: 'RESPONSE_READY',
+      draft: { outcome: '' }, locked: false,
+      onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onReturnToOffice: vi.fn(),
+    });
+    const markup = renderToStaticMarkup(tree);
+
+    expect(markup).toContain('Mantener abierto el expediente y solicitar búsqueda adicional');
+    expect(markup).toContain('Continuar con análisis documental');
+  });
+
+  it('preserves the Golden introductory response choices during Evaluation', () => {
+    const golden = createMesa1CaseVariants(createGoldenKnowledgeBundle())
+      .find(({ variantId }) => variantId === 'SERVICIOS_CONTRATO_GOLDEN_V1')!;
+    const tree = ResponseDecisionTask({
+      variant: golden, mode: 'EVALUATION', caseState: 'RESPONSE_READY',
+      draft: { outcome: '' }, locked: false,
+      onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onReturnToOffice: vi.fn(),
+    });
+    const markup = renderToStaticMarkup(tree);
+
+    expect(markup).toContain('Continuar a análisis de Mesa 2');
+    expect(markup).not.toContain('Solicitar búsqueda adicional');
   });
 });

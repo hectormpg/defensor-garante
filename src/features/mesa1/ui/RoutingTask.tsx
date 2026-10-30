@@ -3,6 +3,7 @@ import type { AreaId } from '../content/caseVariants/structuredOptions';
 import { orderMesa1CaseOptions } from '../content/caseVariants/structuredOptions';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { TaskWorkspace } from './TaskWorkspace';
+import { isSearchEvidenceDocument } from './isSearchEvidenceDocument';
 
 export interface RoutingDraft { readonly selectedAreaIds: readonly AreaId[]; }
 export interface RoutingTaskProps {
@@ -24,7 +25,7 @@ export function RoutingTask(props: RoutingTaskProps): React.JSX.Element {
     }));
   };
   return <TaskWorkspace pointId="AREA_DIRECTORY" title="Identificar áreas para turnado" caseTitle={variant.caseDefinition.title} caseContextLabel={props.mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} draft={draft} onReturnToOffice={props.onReturnToOffice}>
-    <article className="mesa1-task__case" aria-label="Hechos para valorar el turnado"><h2>{variant.caseDefinition.title}</h2><p>{variant.caseDefinition.narrative}</p>{variant.caseDefinition.documents.filter((document) => props.showSearchEvidence !== false || !document.documentId.startsWith('search-')).map((document) => <p key={document.documentId}>{document.title}: {document.content}</p>)}</article>
+    <article className="mesa1-task__case" aria-label="Hechos para valorar el turnado"><h2>{variant.caseDefinition.title}</h2><p>{variant.caseDefinition.narrative}</p>{variant.caseDefinition.documents.filter((document) => props.showSearchEvidence !== false || !isSearchEvidenceDocument(document.documentId)).map((document) => <p key={document.documentId}>{document.title}: {document.content}</p>)}</article>
     <form className="mesa1-task__form" onSubmit={submit}><fieldset className="mesa1-task__choices"><legend>Áreas a las que turnarías la solicitud</legend><div className="mesa1-choice-grid">{orderMesa1CaseOptions(variant.options.areas, props.seed ?? 0, variant.caseDefinition.caseId, 'areas').map(({ id, label, description }) => {
       const selected = draft.selectedAreaIds.includes(id);
       return <button key={id} type="button" className={`mesa1-choice${selected ? ' is-selected' : ''}`} aria-pressed={selected} disabled={locked} onClick={() => onDraftChange({ selectedAreaIds: selected ? draft.selectedAreaIds.filter((item) => item !== id) : [...draft.selectedAreaIds, id] })}><strong>{label}</strong>{description && <span>{description}</span>}</button>;

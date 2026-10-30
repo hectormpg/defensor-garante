@@ -3,6 +3,7 @@ import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { deriveRequestSummary, orderMesa1CaseOptions, type ClarificationAssessment, type CompetenceAssessment, type PublicationAssessment, type RequestedInformationId } from '../content/caseVariants/structuredOptions';
 import { CaseFacts } from './CaseFacts';
 import { TaskWorkspace } from './TaskWorkspace';
+import { isSearchEvidenceDocument } from './isSearchEvidenceDocument';
 
 export type TriageCompetence = '' | CompetenceAssessment;
 export type PublicInformationAssessment = '' | PublicationAssessment;
@@ -60,7 +61,7 @@ export function RequestTriageTask(props: RequestTriageTaskProps): React.JSX.Elem
   const update = (changes: Partial<RequestTriageDraft>): void => onDraftChange({ ...draft, ...changes });
   const submit = (event: React.FormEvent<HTMLFormElement>): void => { event.preventDefault(); if (!locked && isRequestTriageDraftValid(draft)) onSubmitDecision(createTriageDecision(props)); };
   return <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" caseTitle={variant.caseDefinition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} draft={draft} onReturnToOffice={props.onReturnToOffice}>
-    <article className="mesa1-task__case" aria-label="Solicitud y hechos del expediente"><h2>{variant.caseDefinition.title}</h2><p>{variant.caseDefinition.narrative}</p><CaseFacts facts={variant.caseDefinition.facts} />{variant.caseDefinition.documents.filter((document) => props.showSearchEvidence !== false || !document.documentId.startsWith('search-')).map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}</article>
+    <article className="mesa1-task__case" aria-label="Solicitud y hechos del expediente"><h2>{variant.caseDefinition.title}</h2><p>{variant.caseDefinition.narrative}</p><CaseFacts facts={variant.caseDefinition.facts} />{variant.caseDefinition.documents.filter((document) => props.showSearchEvidence !== false || !isSearchEvidenceDocument(document.documentId)).map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}</article>
     <form className="mesa1-task__form" onSubmit={submit}>
       <ChoiceGroup label="¿Qué información se solicita?" options={orderMesa1CaseOptions(variant.requestedInformationOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'request')} value={draft.requestedInformationIds} multiple disabled={locked} onChange={(requestedInformationIds) => update({ requestedInformationIds: requestedInformationIds as readonly RequestedInformationId[] })} />
       <ChoiceGroup label="Valoración de aclaración" options={orderMesa1CaseOptions(variant.options.clarification, props.seed ?? 0, variant.caseDefinition.caseId, 'clarification')} value={draft.clarificationAssessment} disabled={locked} onChange={(clarificationAssessment) => update({ clarificationAssessment: clarificationAssessment as ClarificationAssessment })} />

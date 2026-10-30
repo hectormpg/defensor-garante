@@ -51,6 +51,16 @@ function expectedLabels(variant: Mesa1CaseVariant, decisionPointId: string, expe
   return labelsForValue(variant, decisionPointId, expectedOutcome as DecisionValue);
 }
 
+function resultPurposeSummary(variant: Mesa1CaseVariant, accreditation: Mesa1EvaluationReview['accreditation']): React.JSX.Element {
+  if (variant.purpose === 'INTRODUCTORY') {
+    return <div><h2 id="mesa1-result-accreditation">Resultado formativo</h2><p>Este caso ayuda a conocer la dinámica de Mesa 1 y no acredita competencia profesional.</p></div>;
+  }
+  if (variant.purpose === 'FOUNDATIONAL') {
+    return <div><h2 id="mesa1-result-accreditation">Resultado del caso</h2><p>{accreditation.accredited ? 'Umbral de este caso alcanzado' : 'Umbral de este caso no alcanzado'} · mínimo global {accreditation.globalMinimum}/100</p><p>Este resultado refleja únicamente este caso y no acredita por sí solo el dominio integral del programa.</p>{accreditation.failedCompetencyIds.length > 0 && <p>Competencias por reforzar: {accreditation.failedCompetencyIds.join(', ')}</p>}{accreditation.blockingRuleIds.length > 0 && <p>Errores críticos bloqueantes: {accreditation.blockingRuleIds.join(', ')}</p>}</div>;
+  }
+  return <div><h2 id="mesa1-result-accreditation">Acreditación</h2><p>{accreditation.accredited ? 'Nivel acreditado' : 'Nivel no acreditado'} · mínimo global {accreditation.globalMinimum}/100</p>{accreditation.failedCompetencyIds.length > 0 && <p>Competencias por reforzar: {accreditation.failedCompetencyIds.join(', ')}</p>}{accreditation.blockingRuleIds.length > 0 && <p>Errores críticos bloqueantes: {accreditation.blockingRuleIds.join(', ')}</p>}</div>;
+}
+
 export function ResultReview({ review, onReviewStage }: ResultReviewProps): React.JSX.Element {
   if (review === null) {
     return (
@@ -67,6 +77,7 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
     const decision = review.record.decisions.find((item) => item.decisionPointId === stage.decisionPointId);
     return decision ? [{ stage, decision }] : [];
   });
+  const resultSummary = resultPurposeSummary(variant, review.accreditation);
 
   return (
     <section className="mesa1-task" aria-label="Resultado de evaluación de solo lectura">
@@ -75,7 +86,7 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
         <strong className="mesa1-result__score">{review.evaluation.globalScore}/100</strong>
       </header>
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-accreditation">
-        {variant.purpose === 'INTRODUCTORY' ? <><h2 id="mesa1-result-accreditation">Resultado formativo</h2><p>Este caso ayuda a conocer la dinámica de Mesa 1 y no acredita competencia profesional.</p></> : <><h2 id="mesa1-result-accreditation">Acreditación</h2><p>{review.accreditation.accredited ? 'Nivel acreditado' : 'Nivel no acreditado'} · mínimo global {review.accreditation.globalMinimum}/100</p>{review.accreditation.failedCompetencyIds.length > 0 && <p>Competencias por reforzar: {review.accreditation.failedCompetencyIds.join(', ')}</p>}{review.accreditation.blockingRuleIds.length > 0 && <p>Errores críticos bloqueantes: {review.accreditation.blockingRuleIds.join(', ')}</p>}</>}
+        {resultSummary}
         <p>Intento {review.record.session.sessionId} · semilla {review.record.snapshot.seed} · {review.record.submittedAt}</p>
       </section>
       {caseContext && <section className="mesa1-task__case" aria-labelledby="mesa1-result-context"><h2 id="mesa1-result-context">Hechos del expediente</h2><p>{caseContext.content}</p></section>}
@@ -84,6 +95,8 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
         {orderedDecisions.map(({ stage, decision }) => {
           const ruleEvaluations = review.evaluation.ruleEvaluations.filter(({ trace }) => trace.decisionId === decision.decisionId);
           const applicable = ruleEvaluations.filter(({ applicable }) => applicable);
+          const primaryResolution = review.evaluation.causalResolutions?.find(({ primaryDecisionId }) => primaryDecisionId === decision.decisionId);
+          const propagatedResolution = review.evaluation.causalResolutions?.find(({ propagatedDecisionId }) => propagatedDecisionId === decision.decisionId);
           const traceByRule = new Map(review.evaluation.trace.filter(({ decisionId }) => decisionId === decision.decisionId).map((trace) => [trace.ruleId, trace]));
           return (
             <article className="mesa1-task__document" key={decision.decisionId}>
@@ -97,7 +110,8 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
                 return (
                   <section className="mesa1-task__case" key={`${decision.decisionId}:${evaluation.trace.ruleId}`}>
                     <p><strong>Regla:</strong> {evaluation.trace.ruleId}</p>
-                    <p><strong>{evaluation.outcome === 'CORRECT' ? 'Decisión alineada' : 'Área por reforzar'}</strong> · severidad {evaluation.severity ?? 'sin severidad'}</p>
+                    <p><strong>{propagatedResolution ? 'Consecuencia relacionada' : primaryResolution && evaluation.outcome !== 'CORRECT' ? 'Error principal' : evaluation.outcome === 'CORRECT' ? 'Decisión alineada' : 'Área por reforzar'}</strong> · severidad {evaluation.severity ?? 'sin severidad'}</p>
+                    {propagatedResolution && <p>Tu decisión final deriva de haber considerado suficiente una búsqueda que aún presentaba una brecha material.</p>}
                     {expected.length > 0 && <><p><strong>Decisión esperada:</strong></p><ul>{expected.map((label) => <li key={label}>{label}</li>)}</ul></>}
                     {evaluation.affectedCompetencies.length > 0 && <p>Competencias: {evaluation.affectedCompetencies.join(', ')}</p>}
                     {references.map((reference) => (
