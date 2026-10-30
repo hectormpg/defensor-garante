@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMesa1Decision } from '../foundationAdapter';
+import type { DecisionValue } from '../../../domain/decisions';
 import * as foundationAdapter from '../foundationAdapter';
-import { createGoldenEvaluationAttempt } from './goldenEvaluation';
+import { createGoldenEvaluationAttempt, createMesa1EvaluationAttempt } from './goldenEvaluation';
 import { finalizeMesa1Evaluation, restoreMesa1EvaluationReview } from './goldenEvaluationResult';
 import { createEvaluationRecord } from '../../../persistence/evaluation-record';
 
@@ -32,6 +33,23 @@ function completeGoldenAttempt(options: { readonly omitApplicantCustodian?: bool
       decisionId: `golden-${index + 1}`, caseId: variant.caseDefinition.caseId, decisionPointId,
       decisionType, selectedValue, timestamp, submissionState: 'ACTIVE',
     }), timestamp);
+  });
+  return { attempt, controller, variant };
+}
+
+function completeFoundationalAttempt() {
+  const { attempt, controller } = createMesa1EvaluationAttempt('BECA_APOYO_FOUNDATIONAL_V1', 381, '2026-10-30T12:00:00.000Z');
+  const variant = attempt.roster[0]!;
+  const expected = variant.expectedDecisions!;
+  const submissions = [
+    ['mesa1-request-triage', 'CLASSIFICATION', { requestedInformationIds: expected.requestedInformationIds!, clarificationAssessment: expected.clarification!, clarificationNeeded: false, competence: expected.competence!, alreadyPublic: expected.publication! }],
+    ['mesa1-area-routing', 'ROUTING', { selectedAreaIds: expected.routing! }],
+    ['mesa1-search-assessment', 'CLASSIFICATION', { assessment: expected.search!, searchGapIds: expected.searchGaps!, requestedAction: expected.searchAction! }],
+    ['mesa1-response-outcome', 'RESOLUTION', { outcome: expected.response!, targetLevel: 'MESA1' }],
+  ] as const;
+  submissions.forEach(([decisionPointId, decisionType, selectedValue], index) => {
+    const timestamp = new Date(Date.parse('2026-10-30T12:01:00.000Z') + index * 60_000).toISOString();
+    controller.submitDecision(createMesa1Decision({ decisionId: `foundational-${index + 1}`, caseId: variant.caseDefinition.caseId, decisionPointId, decisionType, selectedValue: selectedValue as DecisionValue, timestamp, submissionState: 'ACTIVE' }), timestamp);
   });
   return { attempt, controller, variant };
 }
@@ -77,6 +95,25 @@ describe('Golden Mesa 1 final evaluation result', () => {
     expect(restored.controller.getSnapshot().decisions).toEqual(original.record.decisions);
     expect(restored.evaluation).toEqual(original.evaluation);
     expect(() => restored.controller.submitDecision(original.record.decisions[0], COMPLETED_AT)).toThrow();
+  });
+
+  it('finalizes and restores Foundational with bundle 1.1.0, evaluator v2 and immutable cross-stage review', () => {
+    const { attempt, controller, variant } = completeFoundationalAttempt();
+    const original = finalizeMesa1Evaluation(controller, '2026-10-30T13:00:00.000Z');
+
+    expect(original.record.snapshot.caseId).toBe(variant.caseDefinition.caseId);
+    expect(original.record.bundle.version).toEqual({ major: 1, minor: 1, patch: 0 });
+    expect(original.record.evaluatorVersion).toBe('mesa1-evaluator-v2');
+    expect(original.evaluation.globalScore).toBe(100);
+    expect(original.evaluation.causalResolutions).toEqual([]);
+
+    const restored = restoreMesa1EvaluationReview(JSON.parse(JSON.stringify(original.record)));
+    expect(restored.record.recordFingerprint).toBe(original.record.recordFingerprint);
+    expect(restored.record.snapshot.caseId).toBe(attempt.roster[0]?.caseDefinition.caseId);
+    expect(restored.record.bundle.fingerprint).toBe(original.record.bundle.fingerprint);
+    expect(restored.evaluation).toEqual(original.evaluation);
+    expect(restored.controller.getSnapshot().attempt.session.attempts.at(-1)?.state).toBe('COMPLETED');
+    expect(() => restored.controller.submitDecision(original.record.decisions[0], original.record.submittedAt)).toThrow();
   });
 
   it('restores the awarded historical result without calling the current evaluator again', () => {

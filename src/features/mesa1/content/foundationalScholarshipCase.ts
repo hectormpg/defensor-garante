@@ -3,6 +3,7 @@ import { createMesa1RuleId, validateMesa1KnowledgeBundle } from '../foundationAd
 import type { AreaId, RequestedInformationId, SearchGapId } from './caseVariants/structuredOptions';
 import { createCaseOption } from './caseVariants/structuredOptions';
 import { createPracticeOnlyVariant, type Mesa1CaseVariant } from './caseVariants/types';
+import { evaluateFoundationalScholarshipEligibility } from '../domain/foundationalScholarshipEligibility';
 
 /** All actors, program identifiers, records, and search results below are synthetic case facts. */
 export const foundationalScholarshipCase = Object.freeze({
@@ -135,7 +136,7 @@ export function createMesa1FoundationalScholarshipVariant(bundle: Mesa1Knowledge
     ...base.caseDefinition.documents,
     ...source.searchEvidence.map(({ documentId, title, description }) => Object.freeze({ documentId, title, content: description })),
   ]);
-  return Object.freeze({
+  const candidate: Mesa1CaseVariant = Object.freeze({
     ...base,
     purpose: source.purpose,
     evaluationEligible: false,
@@ -164,5 +165,14 @@ export function createMesa1FoundationalScholarshipVariant(bundle: Mesa1Knowledge
       evaluationEligibility: false,
       applicableRuleIds: approvedRules ? ruleIds : Object.freeze([]),
     }),
+  });
+  const readiness = evaluateFoundationalScholarshipEligibility(candidate, bundle, 0);
+  if (!readiness.evaluationReady) return candidate;
+  return Object.freeze({
+    ...candidate,
+    evaluationEligible: true,
+    contentStatus: 'APPROVED_FOR_EVALUATION',
+    eligibilityNote: 'Frozen Foundational content and Search-to-Response evaluation are approved for Evaluation.',
+    caseDefinition: Object.freeze({ ...candidate.caseDefinition, evaluationEligibility: true }),
   });
 }

@@ -9,7 +9,7 @@ import {
   type Mesa1SessionEvaluation,
 } from '../foundationAdapter';
 import { evaluateAccreditation, MESA1_ACCREDITATION_POLICY, MESA1_ACCREDITATION_POLICY_VERSION, type AccreditationDecision } from '../domain/accreditation';
-import { createGoldenEvaluationAttempt } from './goldenEvaluation';
+import { createMesa1EvaluationAttempt, getEligibleMesa1EvaluationCases } from './goldenEvaluation';
 import { createMesa1Controller, restoreMesa1Controller, serializeMesa1Controller, type Mesa1Controller } from './Mesa1Controller';
 
 export const MESA1_EVALUATOR_VERSION = 'mesa1-evaluator-v2' as const;
@@ -94,7 +94,10 @@ export function finalizeMesa1Evaluation(controller: Mesa1Controller, completedAt
 /** Rebuilds a finished Golden attempt through normal stage submission and checkpoint validation. */
 export function restoreMesa1EvaluationReview(value: unknown): Mesa1EvaluationReview {
   const record = validateMesa1EvaluationRecord(value);
-  const canonical = createGoldenEvaluationAttempt('SERVICIOS_CONTRATO_GOLDEN_V1', record.snapshot.seed, record.snapshot.startedAt);
+  const canonicalVariant = getEligibleMesa1EvaluationCases(record.snapshot.seed)
+    .find(({ caseDefinition }) => caseDefinition.caseId === record.snapshot.caseId);
+  if (!canonicalVariant) throw new Error('Stored Mesa 1 Evaluation case is no longer eligible for review');
+  const canonical = createMesa1EvaluationAttempt(canonicalVariant.variantId, record.snapshot.seed, record.snapshot.startedAt);
   if (canonical.attempt.session.sessionId !== record.session.sessionId ||
       canonical.attempt.roster[0]?.caseDefinition.caseId !== record.snapshot.caseId ||
       canonical.attempt.bundleFingerprint !== record.bundle.fingerprint ||

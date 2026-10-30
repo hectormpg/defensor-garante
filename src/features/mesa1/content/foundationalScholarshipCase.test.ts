@@ -140,7 +140,7 @@ describe('BECA_APOYO_FOUNDATIONAL_V1', () => {
     expect(evaluate(publicationRule, 'mesa1-request-triage', { alreadyPublic: 'YES' })).toBe('INCORRECT');
   });
 
-  it('does not expose the case to Evaluation or alter the Golden and Practice catalog', () => {
+  it('registers Foundational only with its ready successor bundle and preserves the legacy Practice catalog', () => {
     const goldenBundle = createGoldenKnowledgeBundle();
     const golden = createMesa1GoldenVariant(goldenBundle);
     const original = createMesa1CaseVariants(goldenBundle);
@@ -152,6 +152,13 @@ describe('BECA_APOYO_FOUNDATIONAL_V1', () => {
     expect(variant.purpose).toBe('FOUNDATIONAL');
     expect(variant.evaluationEligible).toBe(false);
     expect(validateEvaluationEligibility(variant, bundle).valid).toBe(false);
+    const currentBundle = createFoundationalScholarshipKnowledgeBundle();
+    const currentCatalog = createMesa1CaseVariants(currentBundle);
+    expect(currentCatalog.filter(({ contentStatus }) => contentStatus === 'PRACTICE_ONLY')).toHaveLength(9);
+    expect(currentCatalog.find(({ variantId }) => variantId === variant.variantId)).toMatchObject({
+      purpose: 'FOUNDATIONAL', evaluationEligible: true, contentStatus: 'APPROVED_FOR_EVALUATION',
+    });
+    expect(createMesa1CaseVariants(bundle).find(({ variantId }) => variantId === variant.variantId)?.evaluationEligible).toBe(false);
   });
 
   it('keeps purpose independent from content eligibility and leaves rule scoring/status unchanged', () => {
@@ -166,5 +173,19 @@ describe('BECA_APOYO_FOUNDATIONAL_V1', () => {
     expect(rule.status).toBe('APPROVED_FOR_EVALUATION');
     expect(unclassified.contentEligible).toBe(classified.contentEligible);
     expect(unclassified.evaluationBlockers).toEqual(classified.evaluationBlockers);
+  });
+
+  it('marks the successor Foundational candidate eligible only when the authored cross-stage bundle is ready', async () => {
+    const currentBundle = createFoundationalScholarshipKnowledgeBundle();
+    const currentVariant = createMesa1FoundationalScholarshipVariant(currentBundle);
+    const historicalBundle = createFoundationalScholarshipKnowledgeBundle('1.0.0');
+    const historicalVariant = createMesa1FoundationalScholarshipVariant(historicalBundle);
+
+    expect(evaluateFoundationalScholarshipEligibility(currentVariant, currentBundle, 381).evaluationReady).toBe(true);
+    expect(currentVariant.evaluationEligible).toBe(true);
+    expect(currentVariant.contentStatus).toBe('APPROVED_FOR_EVALUATION');
+    expect(currentVariant.caseDefinition.evaluationEligibility).toBe(true);
+    expect(historicalVariant.evaluationEligible).toBe(false);
+    expect(historicalVariant.contentStatus).toBe('CANDIDATE_FOR_EVALUATION');
   });
 });

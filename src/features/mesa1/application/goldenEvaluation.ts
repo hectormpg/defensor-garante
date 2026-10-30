@@ -1,19 +1,32 @@
-import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
+import { getCurrentMesa1EvaluationBundles } from '../content/evaluationBundles';
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
-import { evaluateGoldenEligibility } from '../domain/goldenEligibility';
+import type { Mesa1KnowledgeBundle } from '../foundationAdapter';
+import { evaluateMesa1CaseEvaluationEligibility } from '../domain/evaluationCaseEligibility';
 import { createMesa1Controller } from './Mesa1Controller';
 import { createMesa1Attempt } from './createMesa1Attempt';
 
-export function getEligibleMesa1EvaluationCases(seed: number): readonly Mesa1CaseVariant[] {
-  const bundle = createGoldenKnowledgeBundle();
-  return Object.freeze(createMesa1CaseVariants(bundle).filter((variant) => evaluateGoldenEligibility(variant, bundle, seed).eligible));
+export interface Mesa1EvaluationCaseCandidate {
+  readonly variant: Mesa1CaseVariant;
+  readonly bundle: Mesa1KnowledgeBundle;
 }
 
-export function createGoldenEvaluationAttempt(variantId: string, seed: number, startedAt = new Date().toISOString()) {
-  const bundle = createGoldenKnowledgeBundle();
-  const variant = getEligibleMesa1EvaluationCases(seed).find((candidate) => candidate.variantId === variantId);
-  if (!variant) throw new Error('The selected Mesa 1 case is not currently eligible for Evaluation');
+export function getEligibleMesa1EvaluationCandidates(seed: number): readonly Mesa1EvaluationCaseCandidate[] {
+  return Object.freeze(getCurrentMesa1EvaluationBundles().flatMap((bundle) =>
+    createMesa1CaseVariants(bundle)
+      .filter((variant) => evaluateMesa1CaseEvaluationEligibility(variant, bundle, seed).eligible)
+      .map((variant) => Object.freeze({ variant, bundle })),
+  ));
+}
+
+export function getEligibleMesa1EvaluationCases(seed: number): readonly Mesa1CaseVariant[] {
+  return Object.freeze(getEligibleMesa1EvaluationCandidates(seed).map(({ variant }) => variant));
+}
+
+export function createMesa1EvaluationAttempt(variantId: string, seed: number, startedAt = new Date().toISOString()) {
+  const candidate = getEligibleMesa1EvaluationCandidates(seed).find(({ variant }) => variant.variantId === variantId);
+  if (!candidate) throw new Error('The selected Mesa 1 case is not currently eligible for Evaluation');
+  const { variant, bundle } = candidate;
   const attempt = createMesa1Attempt({
     mode: 'EVALUATION',
     levelId: 'UT_FOUNDATIONS',
@@ -30,3 +43,6 @@ export function createGoldenEvaluationAttempt(variantId: string, seed: number, s
   if (attempt.roster.length !== 1 || attempt.roster[0].variantId !== variantId) throw new Error('The selected Mesa 1 case could not be resolved into the evaluation roster');
   return Object.freeze({ attempt, controller: createMesa1Controller(attempt) });
 }
+
+/** @deprecated Use createMesa1EvaluationAttempt for all eligible Mesa 1 cases. */
+export const createGoldenEvaluationAttempt = createMesa1EvaluationAttempt;

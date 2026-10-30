@@ -65,7 +65,7 @@ describe('authored Search → Response causal evaluation', () => {
     expect(readiness.contentEligible).toBe(true);
     expect(readiness.evaluationReady).toBe(true);
     expect(readiness.evaluationBlockers).toEqual([]);
-    expect(createMesa1FoundationalScholarshipVariant(bundle).evaluationEligible).toBe(false);
+    expect(createMesa1FoundationalScholarshipVariant(bundle).evaluationEligible).toBe(true);
     const historical = createFoundationalScholarshipKnowledgeBundle('1.0.0');
     expect(historical.crossStageRules).toBeUndefined();
     expect(historical.fingerprint).not.toBe(bundle.fingerprint);

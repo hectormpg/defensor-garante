@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
+import { createMesa1EvaluationAttempt } from './goldenEvaluation';
 import { createMesa1GoldenVariant } from '../content/caseVariants';
 import { createMesa1Decision } from '../foundationAdapter';
 import { createMesa1Attempt } from './createMesa1Attempt';
@@ -74,6 +75,31 @@ describe('Mesa 1 active attempt persistence', () => {
     expect(() => store.saveActive('{}')).toThrow();
     expect(store.loadActive()).toBe(before);
     expect(restoreActiveMesa1Attempt(store).ok).toBe(true);
+  });
+
+  it('restores Foundational with its 1.1.0 bundle and the next stage still unlocked', () => {
+    const store = createMesa1AttemptStore(new MemoryStorage(), 'test:foundational-active:');
+    const { attempt, controller } = createMesa1EvaluationAttempt('BECA_APOYO_FOUNDATIONAL_V1', 381, '2026-10-30T12:00:00.000Z');
+    const variant = attempt.roster[0]!;
+    const expected = variant.expectedDecisions!;
+    const reception = createMesa1Decision({
+      decisionId: 'foundational-reception', caseId: variant.caseDefinition.caseId, decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION',
+      selectedValue: { requestedInformationIds: expected.requestedInformationIds!, clarificationAssessment: expected.clarification!, clarificationNeeded: false, competence: expected.competence!, alreadyPublic: expected.publication! },
+      timestamp: '2026-10-30T12:01:00.000Z', submissionState: 'ACTIVE',
+    });
+    controller.submitDecision(reception, '2026-10-30T12:01:01.000Z');
+    persistActiveMesa1Attempt(controller, store);
+
+    const restored = restoreActiveMesa1Attempt(store);
+
+    expect(restored).toMatchObject({ ok: true });
+    if (!restored.ok || !restored.controller) return;
+    const snapshot = restored.controller.getSnapshot();
+    expect(snapshot.attempt.roster[0]?.variantId).toBe('BECA_APOYO_FOUNDATIONAL_V1');
+    expect(snapshot.attempt.mode).toBe('EVALUATION');
+    expect(snapshot.attempt.bundle.version).toEqual({ major: 1, minor: 1, patch: 0 });
+    expect(snapshot.decisions[0]?.submissionState).toBe('SUBMITTED');
+    expect(() => restored.controller!.submitDecision(reception, '2026-10-30T12:02:00.000Z')).toThrow();
   });
 
   it('supports replacing and clearing an active checkpoint', () => {

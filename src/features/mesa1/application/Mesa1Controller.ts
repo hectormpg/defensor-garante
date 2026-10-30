@@ -15,7 +15,7 @@ import type { Mesa1Attempt } from './createMesa1Attempt';
 import { createMesa1Attempt } from './createMesa1Attempt';
 import { isDecisionSelectionValid, type DecisionCatalog, type StructuredGameDecision } from '../domain/gameInteraction';
 import { createMesa1CaseVariants } from '../content/caseVariants';
-import { evaluateGoldenEligibility } from '../domain/goldenEligibility';
+import { evaluateMesa1CaseEvaluationEligibility } from '../domain/evaluationCaseEligibility';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { resolveMesa1EvaluationBundle } from '../content/evaluationBundles';
 import type { Mesa1LevelId } from '../domain/mesa1Types';
@@ -351,7 +351,7 @@ export function restoreMesa1Controller(serialized: string): Mesa1ControllerResto
     });
   } catch { return { ok: false, reason: 'EVALUATION_NOT_ELIGIBLE' }; }
   if (attempt.attemptId !== value.attemptId || attempt.roster.length !== 1 || attempt.roster[0].variantId !== variant.variantId || attempt.session.attempts.at(-1)?.state !== value.lifecycle) return { ok: false, reason: 'INTEGRITY_MISMATCH' };
-  const eligibility = evaluateGoldenEligibility(variant, bundle, attempt.seed);
+  const eligibility = evaluateMesa1CaseEvaluationEligibility(variant, bundle, attempt.seed);
   if (!eligibility.eligible) return { ok: false, reason: 'EVALUATION_NOT_ELIGIBLE' };
   if (value.decisions.length > EVALUATION_STAGES.length || value.unlockedStage !== nextStage(value.decisions.length)) return { ok: false, reason: 'INVALID_PROGRESSION' };
 

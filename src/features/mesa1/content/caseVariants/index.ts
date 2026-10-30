@@ -9,6 +9,7 @@ import type { AreaId, RequestedInformationId } from './structuredOptions';
 import { GOLDEN_RULE_IDS } from '../goldenKnowledgeBundle';
 import { createMesa1RuleId, validateMesa1KnowledgeBundle } from '../../foundationAdapter';
 import { evaluateGoldenEligibility } from '../../domain/goldenEligibility';
+import { createMesa1FoundationalScholarshipVariant, FOUNDATIONAL_SCHOLARSHIP_BUNDLE_ID } from '../foundationalScholarshipCase';
 
 /** A separate candidate; eligibility stays closed until a validated bundle supplies approved rules. */
 export function createMesa1GoldenVariant(bundle: Mesa1KnowledgeBundle) {
@@ -43,10 +44,14 @@ export function createMesa1GoldenVariant(bundle: Mesa1KnowledgeBundle) {
 
 export function createMesa1CaseVariants(bundle: Mesa1KnowledgeBundle): readonly Mesa1CaseVariant[] {
   const golden = createMesa1GoldenVariant(bundle);
+  const foundational = bundle.bundleId === FOUNDATIONAL_SCHOLARSHIP_BUNDLE_ID
+    ? createMesa1FoundationalScholarshipVariant(bundle)
+    : null;
   return Object.freeze([
     ...createNominaVariants(bundle),
     ...createServiciosProfesionalesVariants(bundle),
     ...createBecaApoyoVariants(bundle),
     ...(golden.evaluationEligible ? [golden] : []),
+    ...(foundational ? [foundational] : []),
   ]);
 }

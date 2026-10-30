@@ -17,7 +17,7 @@ import type { Mesa1EvaluationProfile, Mesa1CaseVariantRef } from '../domain/case
 import type { Mesa1LevelId } from '../domain/mesa1Types';
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
-import { evaluateGoldenEligibility } from '../domain/goldenEligibility';
+import { evaluateMesa1CaseEvaluationEligibility } from '../domain/evaluationCaseEligibility';
 
 export interface Mesa1CaseVersion {
   readonly variantId: string;
@@ -110,7 +110,7 @@ export function createMesa1Attempt(input: CreateMesa1AttemptInput): Mesa1Attempt
       input.profile,
       input.seed,
       catalog.filter((variant) => validateEvaluationEligibility(variant, bundle).valid &&
-        (!(needsStructuredGate || 'expectedDecisions' in variant) || evaluateGoldenEligibility(variant, bundle, input.seed).eligible) &&
+        (!(needsStructuredGate || 'expectedDecisions' in variant) || evaluateMesa1CaseEvaluationEligibility(variant, bundle, input.seed).eligible) &&
         (!needsStructuredGate || canonicalEvaluationCatalog.some((canonical) => matchesVariant(canonical, variant) && JSON.stringify(canonical) === JSON.stringify(variant)))),
     )
     : buildPracticeRoster(

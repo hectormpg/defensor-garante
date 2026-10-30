@@ -9,7 +9,10 @@ import { projectMesa1EvaluationProgress } from './mesa1EvaluationProgress';
 describe('Golden Evaluation application flow', () => {
   it('lists only eligible cases and keeps the nine Practice variants out of Evaluation', () => {
     const cases = getEligibleMesa1EvaluationCases(42);
-    expect(cases.map(({ variantId }) => variantId)).toEqual(['SERVICIOS_CONTRATO_GOLDEN_V1']);
+    expect(cases.map(({ variantId }) => variantId)).toEqual([
+      'SERVICIOS_CONTRATO_GOLDEN_V1',
+      'BECA_APOYO_FOUNDATIONAL_V1',
+    ]);
     expect(createMesa1CaseVariants(createGoldenKnowledgeBundle()).filter(({ contentStatus }) => contentStatus === 'PRACTICE_ONLY')).toHaveLength(9);
   });
 
@@ -19,6 +22,20 @@ describe('Golden Evaluation application flow', () => {
     expect(attempt.roster[0]?.variantId).toBe('SERVICIOS_CONTRATO_GOLDEN_V1');
     expect(controller.getSnapshot().attempt.attemptId).toBe(attempt.attemptId);
     expect(attempt.seed).toBe(42);
+  });
+
+  it('starts Foundational against its own frozen 1.1.0 bundle and canonical decisions', () => {
+    const { attempt, controller } = createGoldenEvaluationAttempt('BECA_APOYO_FOUNDATIONAL_V1', 381, '2026-10-30T12:00:00.000Z');
+    const variant = attempt.roster[0];
+
+    expect(attempt.mode).toBe('EVALUATION');
+    expect(variant?.purpose).toBe('FOUNDATIONAL');
+    expect(variant?.variantId).toBe('BECA_APOYO_FOUNDATIONAL_V1');
+    expect(attempt.bundle.bundleId).toBe('foundational-mesa1-scholarships-v1');
+    expect(attempt.bundle.version).toEqual({ major: 1, minor: 1, patch: 0 });
+    expect(attempt.bundle.crossStageRules?.[0]?.relationId).toBe('UNRESOLVED_SEARCH_GAP_TO_PREMATURE_RESPONSE');
+    expect(attempt.seed).toBe(381);
+    expect(controller.getSnapshot().decisions).toEqual([]);
   });
 
   it('projects unlocked, submitted and finalization state from controller decisions', () => {
