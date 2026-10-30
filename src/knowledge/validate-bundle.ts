@@ -110,5 +110,22 @@ export function validateKnowledgeBundle(bundle: KnowledgeBundle): BundleValidati
     errors.push('Bundle fingerprint does not match its content');
   }
 
+  const relations = bundle.crossStageRules ?? [];
+  for (const id of duplicateValues(relations.map(({ relationId }) => relationId))) errors.push(`Duplicate cross-stage relation ${id}`);
+  for (const relation of relations) {
+    const primary = bundle.rules.find(({ ruleId }) => ruleId === relation.primaryRuleId);
+    const propagated = bundle.rules.find(({ ruleId }) => ruleId === relation.propagatedRuleId);
+    if (!relation.relationId || !relation.penaltyGroupId || relation.sourceStage !== 'SEARCH' || relation.targetStage !== 'RESPONSE' ||
+      relation.sourceCondition?.assessment !== 'SUFFICIENT' || !relation.targetCondition?.outcomes.length ||
+      relation.targetCondition.outcomes.some((value) => !['RESPOND_DIRECTLY', 'CONTINUE_TO_MESA2'].includes(value)) ||
+      primary?.conditions.decisionPointId !== 'mesa1-search-assessment' || propagated?.conditions.decisionPointId !== 'mesa1-response-outcome' ||
+      primary?.status !== 'APPROVED_FOR_EVALUATION' || propagated?.status !== 'APPROVED_FOR_EVALUATION' ||
+      !primary.legalReferenceIds.length || !propagated.legalReferenceIds.length || primary.severity !== propagated.severity) errors.push(`Invalid cross-stage relation ${relation.relationId}`);
+    const primaryOutcome = primary?.outcome;
+    if (typeof primaryOutcome !== 'object' || primaryOutcome === null || Array.isArray(primaryOutcome) || !('assessment' in primaryOutcome) || primaryOutcome.assessment !== 'INSUFFICIENT') errors.push(`Cross-stage relation ${relation.relationId} requires material search insufficiency`);
+    const propagatedOutcome = propagated?.outcome;
+    if (typeof propagatedOutcome !== 'object' || propagatedOutcome === null || Array.isArray(propagatedOutcome) || !('outcome' in propagatedOutcome) || propagatedOutcome.outcome !== 'REQUEST_ADDITIONAL_SEARCH') errors.push(`Cross-stage relation ${relation.relationId} requires continuing search`);
+  }
+
   return Object.freeze({ valid: errors.length === 0, errors: Object.freeze(errors) });
 }

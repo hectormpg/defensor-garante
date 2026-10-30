@@ -6,7 +6,7 @@ import { foundationalScholarshipCase as content, FOUNDATIONAL_SCHOLARSHIP_BUNDLE
 import { createMesa1TransparencyLaw2026 } from './transparencyLaw2026';
 
 /** A scholarship-specific bundle sharing only the current 2026 transparency source/references. */
-export function createFoundationalScholarshipKnowledgeBundle() {
+export function createFoundationalScholarshipKnowledgeBundle(version: '1.0.0' | '1.1.0' = '1.1.0') {
   const { law, legalReferences: currentReferences } = createMesa1TransparencyLaw2026();
   const requiredArticles = new Set(['3', '4', '118', '124', '125', '126', '130']);
   const legalReferences = currentReferences.filter(({ locator }) => requiredArticles.has(locator.replace('Artículo ', '')));
@@ -36,7 +36,19 @@ export function createFoundationalScholarshipKnowledgeBundle() {
   }));
   return createKnowledgeBundle({
     bundleId: createKnowledgeBundleId(FOUNDATIONAL_SCHOLARSHIP_BUNDLE_ID),
-    version: createSemanticVersion(1, 0, 0),
+    version: createSemanticVersion(1, version === '1.1.0' ? 1 : 0, 0),
+    ...(version === '1.0.0' ? {} : { crossStageRules: [
+      {
+        relationId: 'UNRESOLVED_SEARCH_GAP_TO_PREMATURE_RESPONSE',
+        sourceStage: 'SEARCH' as const,
+        targetStage: 'RESPONSE' as const,
+        primaryRuleId: createRuleId('scholarship-search'),
+        propagatedRuleId: createRuleId('scholarship-response'),
+        penaltyGroupId: 'FOUNDATIONAL_SEARCH_COMPLETENESS',
+        sourceCondition: { assessment: 'SUFFICIENT' as const },
+        targetCondition: { outcomes: ['RESPOND_DIRECTLY', 'CONTINUE_TO_MESA2'] as const },
+      },
+    ] }),
     sources: [source],
     legalReferences,
     criteria: [],

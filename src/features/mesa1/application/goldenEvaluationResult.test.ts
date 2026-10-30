@@ -3,6 +3,7 @@ import { createMesa1Decision } from '../foundationAdapter';
 import * as foundationAdapter from '../foundationAdapter';
 import { createGoldenEvaluationAttempt } from './goldenEvaluation';
 import { finalizeMesa1Evaluation, restoreMesa1EvaluationReview } from './goldenEvaluationResult';
+import { createEvaluationRecord } from '../../../persistence/evaluation-record';
 
 const COMPLETED_AT = '2026-10-29T16:00:00.000Z';
 
@@ -50,7 +51,7 @@ describe('Golden Mesa 1 final evaluation result', () => {
     expect(finalized.controller.getSnapshot().attempt.session.attempts.at(-1)?.state).toBe('COMPLETED');
     expect(finalized.evaluation.completedAt).toBe(COMPLETED_AT);
     expect(finalized.evaluation.globalScore).toBe(100);
-    expect((finalized.record as typeof finalized.record & { evaluatorVersion?: string }).evaluatorVersion).toBe('mesa1-evaluator-v1');
+    expect((finalized.record as typeof finalized.record & { evaluatorVersion?: string }).evaluatorVersion).toBe('mesa1-evaluator-v2');
     expect((finalized.record as typeof finalized.record & { awardedResult?: unknown }).awardedResult).toEqual(finalized.evaluation);
     expect((finalized.record as typeof finalized.record & { accreditationAward?: { policyVersion?: string } }).accreditationAward?.policyVersion).toBe('mesa1-accreditation-v1');
     expect(finalized.accreditation.accredited).toBe(true);
@@ -80,14 +81,17 @@ describe('Golden Mesa 1 final evaluation result', () => {
 
   it('restores the awarded historical result without calling the current evaluator again', () => {
     const original = finalizeMesa1Evaluation(completeGoldenAttempt().controller, COMPLETED_AT);
+    const { rawFindings: _raw, effectiveFindings: _effective, causalResolutions: _causal, rawCompetencyProfile: _rawProfile, ...legacyResult } = original.evaluation;
+    const legacyRecord = createEvaluationRecord({ ...original.record, evaluatorVersion: 'mesa1-evaluator-v1', awardedResult: legacyResult });
     const evaluator = vi.spyOn(foundationAdapter, 'evaluateMesa1Session').mockImplementation(() => {
       throw new Error('current evaluator changed after the attempt was awarded');
     });
 
-    const restored = restoreMesa1EvaluationReview(original.record);
+    const restored = restoreMesa1EvaluationReview(legacyRecord);
 
     expect(evaluator).not.toHaveBeenCalled();
-    expect(restored.evaluation).toEqual(original.evaluation);
+    expect(restored.record.evaluatorVersion).toBe('mesa1-evaluator-v1');
+    expect(restored.evaluation).toEqual(legacyResult);
     expect(restored.accreditation).toEqual(original.accreditation);
     evaluator.mockRestore();
   });

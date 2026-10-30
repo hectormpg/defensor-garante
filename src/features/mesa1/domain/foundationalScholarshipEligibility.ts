@@ -3,6 +3,7 @@ import { evaluateRule } from '../../../engine/rule-evaluator';
 import type { Mesa1KnowledgeBundle } from '../foundationAdapter';
 import { validateMesa1CaseDefinition, validateMesa1KnowledgeBundle } from '../foundationAdapter';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
+import { supportsCrossStageSearchResponse } from '../../../engine/cross-stage-evaluation';
 
 export type FoundationalContentBlocker =
   | 'CASE_NOT_FROZEN'
@@ -128,9 +129,10 @@ export function evaluateFoundationalScholarshipEligibility(
 
   const uniqueBlockers = Object.freeze([...new Set(blockers)]);
   const contentEligible = uniqueBlockers.length === 0;
+  const hasSupportedRelation = contentEligible && supportsCrossStageSearchResponse(bundle, variant.ruleIds);
   const evaluationBlockers = Object.freeze([
     ...uniqueBlockers,
-    ...(contentEligible ? variant.evaluationReadinessRequirements?.map((requirement) => requirement === 'CROSS_STAGE_SEARCH_RESPONSE' ? 'REQUIRES_CROSS_STAGE_SEARCH_RESPONSE' : 'UNSUPPORTED_EVALUATION_REQUIREMENT') ?? ['READINESS_REQUIREMENT_MISSING'] : []),
+    ...(contentEligible ? variant.evaluationReadinessRequirements?.flatMap((requirement) => requirement === 'CROSS_STAGE_SEARCH_RESPONSE' ? hasSupportedRelation ? [] : ['REQUIRES_CROSS_STAGE_SEARCH_RESPONSE'] : ['UNSUPPORTED_EVALUATION_REQUIREMENT']) ?? ['READINESS_REQUIREMENT_MISSING'] : []),
   ]);
   return Object.freeze({
     contentEligible,

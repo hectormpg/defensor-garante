@@ -10,6 +10,7 @@ import type { DecisionScoreEffect, ScoreResult } from './scoring';
 import { calculateScore } from './scoring';
 import type { DecisionTrace } from '../audit/trace-decision';
 import { isValidatedKnowledgeBundle, validateAndFreezeKnowledgeBundle } from '../knowledge/validated-bundle';
+import { resolveCrossStageFindings, type CausalResolution } from './cross-stage-evaluation';
 
 export interface EvaluateSessionInput {
   readonly snapshot: CaseSnapshot;
@@ -20,6 +21,11 @@ export interface EvaluateSessionInput {
 }
 
 export interface SessionEvaluation {
+  /** Optional only for historical v1 records. New evaluations always populate these fields. */
+  readonly rawFindings?: readonly DecisionFinding[];
+  readonly effectiveFindings?: readonly DecisionFinding[];
+  readonly causalResolutions?: readonly CausalResolution[];
+  readonly rawCompetencyProfile?: ScoreResult['competencyProfile'];
   readonly globalScore: number;
   readonly competencyProfile: ScoreResult['competencyProfile'];
   readonly findings: readonly DecisionFinding[];
@@ -50,14 +56,19 @@ export function evaluateSession(input: EvaluateSessionInput): SessionEvaluation 
     evaluateDecision(input.snapshot, decision, bundle, input.session.mode),
   );
   const ruleEvaluations = decisionEvaluations.flatMap((result) => result.ruleEvaluations);
-  const score = calculateScore(ruleEvaluations);
   const findings = decisionEvaluations.flatMap((result) => result.findings);
+  const resolved = resolveCrossStageFindings(bundle, input.decisions, findings, ruleEvaluations);
+  const score = calculateScore(resolved.effectiveEvaluations);
   const trace = decisionEvaluations.flatMap((result) => result.trace);
 
   return Object.freeze({
     globalScore: score.globalScore,
     competencyProfile: score.competencyProfile,
-    findings: Object.freeze(findings),
+    findings: resolved.effectiveFindings,
+    rawFindings: Object.freeze(findings),
+    effectiveFindings: resolved.effectiveFindings,
+    causalResolutions: resolved.causalResolutions,
+    rawCompetencyProfile: calculateScore(ruleEvaluations).competencyProfile,
     trace: Object.freeze(trace),
     ruleEvaluations: Object.freeze(ruleEvaluations),
     scoreEffects: score.decisionEffects,

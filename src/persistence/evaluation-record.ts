@@ -81,6 +81,9 @@ function assertRecord(input: EvaluationRecordInput): void {
   if (Number.isNaN(Date.parse(input.submittedAt))) throw new TypeError('submittedAt must be valid');
   if (typeof input.evaluatorVersion !== 'string' || input.evaluatorVersion.length === 0) throw new TypeError('Evaluation record must include its evaluator version');
   const awarded = input.awardedResult;
+  if (input.evaluatorVersion === 'mesa1-evaluator-v2' && (!Array.isArray(awarded?.rawFindings) || !Array.isArray(awarded?.effectiveFindings) || !Array.isArray(awarded?.causalResolutions) || !Array.isArray(awarded?.rawCompetencyProfile))) {
+    throw new TypeError('Evaluator v2 records require raw/effective findings and causal audit data');
+  }
   if (!awarded || !Number.isFinite(awarded.globalScore) || awarded.globalScore < 0 || awarded.globalScore > 100 ||
     awarded.caseId !== input.snapshot.caseId || awarded.seed !== input.snapshot.seed ||
     awarded.bundleFingerprint !== input.bundle.fingerprint ||

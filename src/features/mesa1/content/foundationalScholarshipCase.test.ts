@@ -11,7 +11,7 @@ import { orderMesa1CaseOptions } from './caseVariants/structuredOptions';
 import { createKnowledgeBundle } from '../../../knowledge/bundle';
 
 describe('BECA_APOYO_FOUNDATIONAL_V1', () => {
-  const bundle = createFoundationalScholarshipKnowledgeBundle();
+  const bundle = createFoundationalScholarshipKnowledgeBundle('1.0.0');
   const variant = createMesa1FoundationalScholarshipVariant(bundle);
 
   it('materializes the approved synthetic content as a frozen, structured CaseVariant', () => {

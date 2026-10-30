@@ -4,10 +4,12 @@ import type { InterpretiveCriterion } from './criteria';
 import type { LegalReference } from './legal-references';
 import type { Rule } from './rules';
 import type { LegalSource } from './sources';
+import type { CrossStageEvaluationRule } from './cross-stage-rules';
 
 export type KnowledgeBundleStatus = 'DRAFT' | 'FROZEN' | 'PUBLISHED';
 
 export interface KnowledgeBundleInput {
+  readonly crossStageRules?: readonly CrossStageEvaluationRule[];
   readonly bundleId: KnowledgeBundleId;
   readonly version: SemanticVersion;
   readonly sources: readonly LegalSource[];
@@ -41,6 +43,7 @@ function canonicalContent(bundle: KnowledgeBundleInput | KnowledgeBundle): strin
     legalReferences: [...bundle.legalReferences].sort((left, right) => left.referenceId.localeCompare(right.referenceId)),
     criteria: [...bundle.criteria].sort((left, right) => left.criterionId.localeCompare(right.criterionId)),
     rules: [...bundle.rules].sort((left, right) => left.ruleId.localeCompare(right.ruleId)),
+    ...(bundle.crossStageRules === undefined ? {} : { crossStageRules: [...bundle.crossStageRules].sort((a, b) => a.relationId.localeCompare(b.relationId)) }),
   };
   return JSON.stringify(canonicalize(content));
 }
@@ -65,6 +68,7 @@ export function createKnowledgeBundle(input: KnowledgeBundleInput): KnowledgeBun
     legalReferences: Object.freeze([...input.legalReferences]),
     criteria: Object.freeze([...input.criteria]),
     rules: Object.freeze([...input.rules]),
+    ...(input.crossStageRules === undefined ? {} : { crossStageRules: Object.freeze(input.crossStageRules.map((relation) => Object.freeze({ ...relation, sourceCondition: Object.freeze({ ...relation.sourceCondition }), targetCondition: Object.freeze({ outcomes: Object.freeze([...relation.targetCondition.outcomes]) }) }))) }),
   });
   return Object.freeze({ ...normalized, fingerprint: calculateBundleFingerprint(normalized) });
 }

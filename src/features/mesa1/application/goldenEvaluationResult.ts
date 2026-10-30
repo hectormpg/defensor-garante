@@ -12,7 +12,7 @@ import { evaluateAccreditation, MESA1_ACCREDITATION_POLICY, MESA1_ACCREDITATION_
 import { createGoldenEvaluationAttempt } from './goldenEvaluation';
 import { createMesa1Controller, restoreMesa1Controller, serializeMesa1Controller, type Mesa1Controller } from './Mesa1Controller';
 
-export const MESA1_EVALUATOR_VERSION = 'mesa1-evaluator-v1' as const;
+export const MESA1_EVALUATOR_VERSION = 'mesa1-evaluator-v2' as const;
 
 export interface Mesa1EvaluationReview {
   readonly record: Mesa1EvaluationRecord;
