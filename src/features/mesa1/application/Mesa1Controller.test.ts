@@ -8,6 +8,7 @@ import { createMesa1Attempt } from './createMesa1Attempt';
 import { createMesa1Controller, restoreMesa1Controller, serializeMesa1Controller } from './Mesa1Controller';
 import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
 import { createMesa1GoldenVariant } from '../content/caseVariants';
+import { projectMesa1EvaluationProgress } from './mesa1EvaluationProgress';
 
 describe('Mesa 1 controller', () => {
   function goldenEvaluationController(seed = 42) {
@@ -93,6 +94,78 @@ describe('Mesa 1 controller', () => {
 
     expect(() => controller.submitDecision(stageDecision(variant, 0), '2026-10-29T12:02:00.000Z')).not.toThrow();
     expect(controller.getSnapshot().decisions).toHaveLength(1);
+  });
+
+  it('keeps Search active for one immutable recovery subdecision after an insufficient assessment', () => {
+    const { controller: baseController, variant } = goldenEvaluationController();
+    const baseAttempt = baseController.getSnapshot().attempt;
+    const recoveryVariant = {
+      ...variant,
+      searchRecoveryActionIds: ['LOCATE_FORMAL_MODIFICATION'],
+      expectedDecisions: { ...variant.expectedDecisions, searchRecoveryAction: 'LOCATE_FORMAL_MODIFICATION' },
+    } satisfies Mesa1CaseVariant;
+    const attempt = { ...baseAttempt, roster: [recoveryVariant], caseCatalog: [recoveryVariant] };
+    const controller = createMesa1Controller(attempt);
+    controller.submitDecision(stageDecision(recoveryVariant, 0), '2026-10-29T12:01:00.000Z');
+    controller.submitDecision(stageDecision(recoveryVariant, 1), '2026-10-29T12:02:00.000Z');
+    const insufficientSearch = createMesa1Decision({
+      decisionId: 'search-assessment',
+      caseId: recoveryVariant.caseDefinition.caseId,
+      decisionPointId: 'mesa1-search-assessment',
+      decisionType: 'CLASSIFICATION',
+      selectedValue: { assessment: 'INSUFFICIENT', searchGapIds: [recoveryVariant.options.searchGaps[0]!.id], requestedAction: 'REQUEST_ADDITIONAL_SEARCH' },
+      timestamp: '2026-10-29T12:03:00.000Z',
+      submissionState: 'ACTIVE',
+    });
+    controller.submitDecision(insufficientSearch, insufficientSearch.timestamp);
+    expect(projectMesa1EvaluationProgress(controller)).toMatchObject({ nextStage: 'SEARCH', availablePoints: ['INBOX', 'AREA_DIRECTORY', 'ARCHIVE'] });
+    expect(() => controller.submitDecision(createMesa1Decision({ ...stageDecision(recoveryVariant, 3), decisionId: 'early-response' }), '2026-10-29T12:03:30.000Z')).toThrow();
+    expect(() => controller.submitDecision(createMesa1Decision({ ...insufficientSearch, decisionId: 'duplicate-search' }), '2026-10-29T12:03:45.000Z')).toThrow();
+
+    const recovery = createMesa1Decision({
+      decisionId: 'search-recovery',
+      caseId: recoveryVariant.caseDefinition.caseId,
+      decisionPointId: 'mesa1-search-recovery',
+      decisionType: 'CLASSIFICATION',
+      selectedValue: { actionId: 'LOCATE_FORMAL_MODIFICATION' },
+      timestamp: '2026-10-29T12:04:00.000Z',
+      submissionState: 'ACTIVE',
+    });
+    expect(() => controller.submitDecision(recovery, recovery.timestamp)).not.toThrow();
+    expect(controller.getSnapshot().decisions.map(({ decisionPointId }) => decisionPointId)).toEqual([
+      'mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment', 'mesa1-search-recovery',
+    ]);
+    expect(() => controller.submitDecision(createMesa1Decision({ ...recovery, decisionId: 'duplicate-recovery' }), '2026-10-29T12:04:30.000Z')).toThrow();
+    expect(controller.getSnapshot().decisions[2]).toMatchObject({ selectedValue: insufficientSearch.selectedValue });
+    expect(projectMesa1EvaluationProgress(controller)).toMatchObject({ nextStage: 'RESPONSE', availablePoints: ['INBOX', 'AREA_DIRECTORY', 'ARCHIVE', 'OUTPUT'] });
+    controller.submitDecision(stageDecision(recoveryVariant, 3), '2026-10-29T12:05:00.000Z');
+    expect(controller.canFinalizeEvaluation()).toBe(true);
+  });
+
+  it('does not allow Recovery before Search or after a sufficient assessment', () => {
+    const { controller: baseController, variant } = goldenEvaluationController();
+    const recoveryVariant = {
+      ...variant,
+      searchRecoveryActionIds: ['LOCATE_FORMAL_MODIFICATION'],
+      expectedDecisions: { ...variant.expectedDecisions, searchRecoveryAction: 'LOCATE_FORMAL_MODIFICATION' },
+    } satisfies Mesa1CaseVariant;
+    const attempt = { ...baseController.getSnapshot().attempt, roster: [recoveryVariant], caseCatalog: [recoveryVariant] };
+    const beforeSearch = createMesa1Controller(attempt);
+    const recovery = createMesa1Decision({
+      decisionId: 'recovery-too-early', caseId: recoveryVariant.caseDefinition.caseId,
+      decisionPointId: 'mesa1-search-recovery', decisionType: 'CLASSIFICATION',
+      selectedValue: { actionId: 'LOCATE_FORMAL_MODIFICATION' }, timestamp: '2026-10-29T12:03:00.000Z', submissionState: 'ACTIVE',
+    });
+    beforeSearch.submitDecision(stageDecision(recoveryVariant, 0), '2026-10-29T12:01:00.000Z');
+    beforeSearch.submitDecision(stageDecision(recoveryVariant, 1), '2026-10-29T12:02:00.000Z');
+    expect(() => beforeSearch.submitDecision(recovery, recovery.timestamp)).toThrow();
+
+    const afterSufficient = createMesa1Controller(attempt);
+    afterSufficient.submitDecision(stageDecision(recoveryVariant, 0), '2026-10-29T12:01:00.000Z');
+    afterSufficient.submitDecision(stageDecision(recoveryVariant, 1), '2026-10-29T12:02:00.000Z');
+    afterSufficient.submitDecision(stageDecision(recoveryVariant, 2), '2026-10-29T12:03:00.000Z');
+    expect(() => afterSufficient.submitDecision(recovery, recovery.timestamp)).toThrow();
+    expect(() => afterSufficient.submitDecision(stageDecision(recoveryVariant, 3), '2026-10-29T12:04:00.000Z')).not.toThrow();
   });
 
   it('does not finalize if an internally stored structured decision becomes invalid', () => {

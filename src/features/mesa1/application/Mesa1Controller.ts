@@ -106,6 +106,12 @@ function single(stageId: StructuredGameDecision['stageId'], groupId: string, sel
 function validateStructuredEvaluationDecision(decision: Mesa1Decision, variant: Mesa1CaseVariant, expectedPoint: string): boolean {
   if (decision.caseId !== variant.caseDefinition.caseId || decision.decisionPointId !== expectedPoint || decision.submissionState !== 'SUBMITTED' || Number.isNaN(Date.parse(decision.timestamp)) || !isRecord(decision.selectedValue)) return false;
   const value = decision.selectedValue;
+  if (expectedPoint === 'mesa1-search-recovery') {
+    const allowedActionIds = variant.searchRecoveryActionIds;
+    return decision.decisionType === 'CLASSIFICATION' && hasExactKeys(value, ['actionId']) &&
+      typeof value.actionId === 'string' && Array.isArray(allowedActionIds) && allowedActionIds.length > 0 &&
+      allowedActionIds.includes(value.actionId);
+  }
   const stage = EVALUATION_STAGES.find(({ decisionPointId }) => decisionPointId === expectedPoint)?.stageId;
   if (stage === 'RECEPTION') {
     if (decision.decisionType !== 'CLASSIFICATION' || !hasExactKeys(value, ['requestedInformationIds', 'clarificationAssessment', 'clarificationNeeded', 'competence', 'alreadyPublic'])) return false;
@@ -136,23 +142,35 @@ function validateStructuredEvaluationDecision(decision: Mesa1Decision, variant: 
   return false;
 }
 
-function structuredEvaluationDecisionsAreValid(attempt: Mesa1Attempt, decisions: readonly Mesa1Decision[]): boolean {
-  const structuredVariants = attempt.roster.filter((variant) => variant.expectedDecisions !== undefined);
-  if (structuredVariants.length === 0) return true;
-  if (decisions.length !== structuredVariants.length * EVALUATION_STAGES.length) return false;
-  return structuredVariants.every((variant) => {
-    const caseDecisions = decisions.filter(({ caseId }) => caseId === variant.caseDefinition.caseId);
-    return caseDecisions.length === EVALUATION_STAGES.length &&
-      caseDecisions.every((decision, index) => {
-        const expectedPoint = EVALUATION_STAGES[index]?.decisionPointId;
-        return expectedPoint !== undefined && validateStructuredEvaluationDecision(decision, variant, expectedPoint);
-      });
+function decisionPointsFor(variant: Mesa1CaseVariant, decisions: readonly Mesa1Decision[]): readonly string[] {
+  const search = decisions.find(({ decisionPointId }) => decisionPointId === 'mesa1-search-assessment');
+  const searchValue = search && isRecord(search.selectedValue) ? search.selectedValue : undefined;
+  const requiresRecovery = (variant.searchRecoveryActionIds?.length ?? 0) > 0 && searchValue?.assessment === 'INSUFFICIENT';
+  return Object.freeze([
+    'mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment',
+    ...(requiresRecovery ? ['mesa1-search-recovery'] : []),
+    'mesa1-response-outcome',
+  ]);
+}
+
+function structuredDecisionSequenceIsValid(variant: Mesa1CaseVariant, decisions: readonly Mesa1Decision[], requireComplete: boolean): boolean {
+  const points = decisionPointsFor(variant, decisions);
+  if (decisions.length > points.length || (requireComplete && decisions.length !== points.length)) return false;
+  return decisions.every((decision, index) => {
+    const expectedPoint = points[index];
+    return expectedPoint !== undefined && validateStructuredEvaluationDecision(decision, variant, expectedPoint);
   });
 }
 
-const STRUCTURED_EVALUATION_POINTS = Object.freeze([
-  'mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment', 'mesa1-response-outcome',
-]);
+function structuredEvaluationDecisionsAreValid(attempt: Mesa1Attempt, decisions: readonly Mesa1Decision[]): boolean {
+  const structuredVariants = attempt.roster.filter((variant) => variant.expectedDecisions !== undefined);
+  if (structuredVariants.length === 0) return true;
+  if (decisions.some(({ caseId }) => !structuredVariants.some((variant) => variant.caseDefinition.caseId === caseId))) return false;
+  return structuredVariants.every((variant) => {
+    const caseDecisions = decisions.filter(({ caseId }) => caseId === variant.caseDefinition.caseId);
+    return structuredDecisionSequenceIsValid(variant, caseDecisions, true);
+  });
+}
 
 export interface Mesa1ControllerSnapshot {
   readonly attempt: Mesa1Attempt;
@@ -194,13 +212,17 @@ export class Mesa1Controller {
     let expectedPoint: string | undefined;
     if (structuredCase) {
       const submitted = decisions.filter((item) => item.caseId === decision.caseId);
+      if (!structuredDecisionSequenceIsValid(variant, submitted, false)) {
+        throw new Error('Existing Evaluation decisions do not match the structured case catalog');
+      }
+      const expectedPoints = decisionPointsFor(variant, submitted);
       if (!submitted.every((existing, index) => {
-        const point = EVALUATION_STAGES[index]?.decisionPointId;
+        const point = expectedPoints[index];
         return point !== undefined && validateStructuredEvaluationDecision(existing, variant, point);
       })) {
         throw new Error('Existing Evaluation decisions do not match the structured case catalog');
       }
-      expectedPoint = EVALUATION_STAGES[submitted.length]?.decisionPointId;
+      expectedPoint = expectedPoints[submitted.length];
       if (decision.decisionPointId !== expectedPoint) {
         throw new Error('Evaluation stages must be submitted once in order');
       }
@@ -236,7 +258,7 @@ export class Mesa1Controller {
     const { attempt, decisions } = this.snapshot;
     return attempt.mode === 'EVALUATION' && isMesa1SubmissionEditable(attempt.session) && decisions.length > 0 &&
       structuredEvaluationDecisionsAreValid(attempt, decisions) &&
-      !attempt.roster.some((variant) => variant.expectedDecisions && STRUCTURED_EVALUATION_POINTS.some((point) => !decisions.some((decision) => decision.caseId === variant.caseDefinition.caseId && decision.decisionPointId === point)));
+      !attempt.roster.some((variant) => variant.expectedDecisions && decisionPointsFor(variant, decisions.filter(({ caseId }) => caseId === variant.caseDefinition.caseId)).some((point) => !decisions.some((decision) => decision.caseId === variant.caseDefinition.caseId && decision.decisionPointId === point)));
   }
 
   submitEvaluation(submittedAt: string): void {
