@@ -12,9 +12,13 @@ export type Mesa1CaseCoverage =
   | 'CONTINUE_TO_MESA2';
 
 export interface Mesa1ExpectedDecisions {
+  readonly requestedInformationIds?: readonly string[];
   readonly clarification?: string; readonly competence?: string; readonly publication?: string;
-  readonly routing?: readonly string[]; readonly search?: string; readonly response?: string;
+  readonly routing?: readonly string[]; readonly search?: string; readonly searchGaps?: readonly string[];
+  readonly searchAction?: string; readonly response?: string;
 }
+
+export type Mesa1EvaluationReadinessRequirement = 'CROSS_STAGE_SEARCH_RESPONSE';
 
 export interface Mesa1CaseVariant extends Mesa1CaseVariantRef {
   readonly caseDefinition: Mesa1CaseDefinition;
@@ -24,6 +28,8 @@ export interface Mesa1CaseVariant extends Mesa1CaseVariantRef {
   readonly options: Mesa1StructuredCaseOptions;
   readonly requestedInformationOptions: Mesa1StructuredCaseOptions['requestedInformation'];
   readonly expectedDecisions?: Mesa1ExpectedDecisions;
+  /** Authored capability gates; separate from content/normative eligibility. */
+  readonly evaluationReadinessRequirements?: readonly Mesa1EvaluationReadinessRequirement[];
 }
 
 export interface Mesa1CaseVariantInput {

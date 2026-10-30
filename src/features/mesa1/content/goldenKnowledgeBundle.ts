@@ -2,25 +2,16 @@ import { createCompetencyId, createKnowledgeBundleId, createRuleId, createSource
 import { createSemanticVersion } from '../../../domain/version';
 import { createKnowledgeBundle } from '../../../knowledge/bundle';
 import { createLegalSource } from '../../../knowledge/sources';
-import { createLegalReference } from '../../../knowledge/legal-references';
 import { createRule } from '../../../knowledge/rules';
 import { goldenContractCase } from './goldenContractCase';
+import { createMesa1TransparencyLaw2026 } from './transparencyLaw2026';
 
 export const GOLDEN_RULE_IDS = Object.freeze(['golden-request', 'golden-clarification', 'golden-competence', 'golden-publication', 'golden-routing', 'golden-search', 'golden-response']);
 
 export function createGoldenKnowledgeBundle() {
-  const law = createLegalSource({ sourceId: createSourceId('guanajuato-transparencia-2026'), title: 'Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026)', jurisdiction: 'Guanajuato', issuer: 'Congreso del Estado de Guanajuato', kind: 'LAW', status: 'IN_FORCE', publicationDate: '2026-04-08', officialLocator: 'https://transparencia.guanajuato.gob.mx/bibliotecadigital/anexos/Ley_de_Transparencia_Acceso_Informacion_Publica_Guanajuato.pdf', alerts: [], temporalScope: {} });
+  const { law, legalReferences: references } = createMesa1TransparencyLaw2026();
   const institutional = createLegalSource({ sourceId: createSourceId('ug-drh-contratos'), title: 'DRH UG: trámite de contratos de servicios profesionales', jurisdiction: 'Universidad de Guanajuato', issuer: 'Dirección de Recursos Humanos', kind: 'INSTITUTIONAL_PROCESS', status: 'IN_FORCE', officialLocator: 'https://drh.ugto.mx/contratos.html', alerts: ['Contexto institucional, no fundamento normativo de transparencia.'], temporalScope: {} });
   const sources = [law, institutional];
-  const references = [
-    ['3', 'Definición legal de sujetos obligados, incluidos entes, entidades, instituciones y organismos comprendidos por la Ley'],
-    ['4', 'Reconoce el acceso a la información que generen o posean, entre otros, los organismos autónomos'],
-    ['118', 'Requerimiento cuando los detalles son insuficientes, incompletos o erróneos'],
-    ['124', 'Acceso a documentos existentes o que deban documentarse'],
-    ['125', 'Información disponible al público y forma de consulta'],
-    ['126', 'Turno a todas las áreas competentes y búsqueda exhaustiva y razonable'],
-    ['130', 'Tratamiento de incompetencia y competencia parcial'],
-  ].map(([article, proposition]) => createLegalReference({ referenceId: `gto-2026-${article}`, sourceId: law.sourceId, locator: `Artículo ${article}`, proposition, status: 'CURRENT' }, sources));
   const ref = (article: string) => references.find((item) => item.locator === `Artículo ${article}`)!.referenceId;
   const expected = goldenContractCase.expected;
   const definitions = [
