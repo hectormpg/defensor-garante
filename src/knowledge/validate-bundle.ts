@@ -138,16 +138,24 @@ export function validateKnowledgeBundle(bundle: KnowledgeBundle): BundleValidati
   for (const relation of relations) {
     const primary = bundle.rules.find(({ ruleId }) => ruleId === relation.primaryRuleId);
     const propagated = bundle.rules.find(({ ruleId }) => ruleId === relation.propagatedRuleId);
+    const sourceDecisionPointId = relation.sourceDecisionPointId ?? 'mesa1-search-assessment';
+    const recoverySource = sourceDecisionPointId === 'mesa1-search-recovery';
+    const hasAssessmentCondition = Object.hasOwn(relation.sourceCondition ?? {}, 'assessment');
+    const hasRecoveryCondition = Object.hasOwn(relation.sourceCondition ?? {}, 'actionIdNot');
     if (!relation.relationId || !relation.penaltyGroupId || relation.sourceStage !== 'SEARCH' || relation.targetStage !== 'RESPONSE' ||
-      relation.sourceCondition?.assessment !== 'SUFFICIENT' || !relation.targetCondition?.outcomes.length ||
+      (!hasAssessmentCondition && !hasRecoveryCondition) || (hasAssessmentCondition && hasRecoveryCondition) ||
+      (recoverySource !== hasRecoveryCondition) || !relation.targetCondition?.outcomes.length ||
       relation.targetCondition.outcomes.some((value) => !['RESPOND_DIRECTLY', 'CONTINUE_TO_MESA2'].includes(value)) ||
-      primary?.conditions.decisionPointId !== 'mesa1-search-assessment' || propagated?.conditions.decisionPointId !== 'mesa1-response-outcome' ||
+      relation.safeTargetCondition?.outcomes.some((value) => value !== 'REQUEST_ADDITIONAL_SEARCH') ||
+      primary?.conditions.decisionPointId !== sourceDecisionPointId || propagated?.conditions.decisionPointId !== 'mesa1-response-outcome' ||
       primary?.status !== 'APPROVED_FOR_EVALUATION' || propagated?.status !== 'APPROVED_FOR_EVALUATION' ||
       !primary.legalReferenceIds.length || !propagated.legalReferenceIds.length || primary.severity !== propagated.severity) errors.push(`Invalid cross-stage relation ${relation.relationId}`);
     const primaryOutcome = primary?.outcome;
-    if (typeof primaryOutcome !== 'object' || primaryOutcome === null || Array.isArray(primaryOutcome) || !('assessment' in primaryOutcome) || primaryOutcome.assessment !== 'INSUFFICIENT') errors.push(`Cross-stage relation ${relation.relationId} requires material search insufficiency`);
-    const propagatedOutcome = propagated?.outcome;
-    if (typeof propagatedOutcome !== 'object' || propagatedOutcome === null || Array.isArray(propagatedOutcome) || !('outcome' in propagatedOutcome) || propagatedOutcome.outcome !== 'REQUEST_ADDITIONAL_SEARCH') errors.push(`Cross-stage relation ${relation.relationId} requires continuing search`);
+    if (typeof primaryOutcome !== 'object' || primaryOutcome === null || Array.isArray(primaryOutcome) ||
+      (hasAssessmentCondition && (!('assessment' in primaryOutcome) || primaryOutcome.assessment !== 'INSUFFICIENT')) ||
+      (hasRecoveryCondition && (!('actionId' in primaryOutcome) || primaryOutcome.actionId !== (relation.sourceCondition as { readonly actionIdNot: string }).actionIdNot))) {
+      errors.push(`Cross-stage relation ${relation.relationId} requires a canonical primary decision outcome`);
+    }
   }
 
   return Object.freeze({ valid: errors.length === 0, errors: Object.freeze(errors) });

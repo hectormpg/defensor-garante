@@ -87,7 +87,7 @@
 - [x] Run focal UI tests; expected failure was early Triplex evidence exposure in Reception/Routing and the missing Recovery interaction/conditional reveal.
 - [x] Implement recovery inside existing Search task; preserve ordinary Search screen behavior and avoid adding a stage.
 - [x] GREEN: verify Golden/Foundational controls remain unchanged and Recovery state projects from controller-submitted decisions.
-- [ ] Commit: `feat(mesa1): add in-search recovery interaction`.
+- [x] Commit: `feat(mesa1): add in-search recovery interaction` (`e225154`).
 
 ### Task 6: Prove evaluator-v2 capability or extend evaluator
 
@@ -95,11 +95,13 @@
 
 **Interfaces:** Keep raw/effective findings, causal resolution IDs and one effective penalty for one authored causal group; independently score wrong Recovery and independent Search/Response errors.
 
-- [ ] RED: matrix correct assessment/correct recovery/correct response; wrong assessment plus premature response (one effective cause); correct insufficient assessment plus wrong recovery (partial, not full failure); wrong recovery target; correct recovery plus complete response; independent errors remain independently scored.
-- [ ] Run focused evaluator tests. First attempt existing generic Rule model; record whether v2 can satisfy all cases without altering Golden/Foundational results.
-- [ ] If generic v2 passes, do not change evaluator version. If not, add the smallest authored predicate/relation capability and increment evaluator version; never recalculate historical records.
-- [ ] GREEN: assert scores/findings/raw causality and historical v1/v2 awarded-result stability.
-- [ ] Commit: `feat(evaluation): score triplex recovery causality` (only if evaluator changes); otherwise `test(evaluation): verify triplex recovery with evaluator v2`.
+- [x] RED: matrix tests cover correct path, insufficient assessment followed by a premature close, incorrect Recovery followed by close, safe continuation after error, independent errors, and explicit v2 behavior.
+- [x] Run focused evaluator tests. v2 failed the causal cases as expected: it returned only the Search/Recovery primary finding and no downstream Response finding or causal resolution.
+- [x] Extend the authored causal relation minimally for Recovery predicates and safe continuation; evaluator-v3 derives a downstream consequence while the default v2 path remains unchanged.
+- [x] GREEN: assert raw/effective findings, causal relation IDs, one effective penalty per causal chain, v2 Foundational behavior and Golden v2 awarded results.
+- [ ] Commit: `feat(evaluation): score triplex recovery causality`.
+
+**Versioning ruling:** adding causal relationships creates frozen bundle successor `1.3.0`; historical `1.2.0` remains registered without Evaluation eligibility. Hiding financial evidence before Search changes the authored case facts/documents, so the case version is now `1.1.0`.
 
 ### Task 7: Integrate Triplex eligibility and attempt lifecycle
 

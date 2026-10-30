@@ -76,7 +76,7 @@ export function createKnowledgeBundle(input: KnowledgeBundleInput): KnowledgeBun
     legalReferences: Object.freeze([...input.legalReferences]),
     criteria: Object.freeze([...input.criteria]),
     rules: Object.freeze([...input.rules]),
-    ...(input.crossStageRules === undefined ? {} : { crossStageRules: Object.freeze(input.crossStageRules.map((relation) => Object.freeze({ ...relation, sourceCondition: Object.freeze({ ...relation.sourceCondition }), targetCondition: Object.freeze({ outcomes: Object.freeze([...relation.targetCondition.outcomes]) }) }))) }),
+    ...(input.crossStageRules === undefined ? {} : { crossStageRules: Object.freeze(input.crossStageRules.map((relation) => Object.freeze({ ...relation, sourceCondition: Object.freeze({ ...relation.sourceCondition }), targetCondition: Object.freeze({ outcomes: Object.freeze([...relation.targetCondition.outcomes]) }), ...(relation.safeTargetCondition === undefined ? {} : { safeTargetCondition: Object.freeze({ outcomes: Object.freeze([...relation.safeTargetCondition.outcomes]) }) }) }))) }),
     ...(input.searchRecovery === undefined ? {} : { searchRecovery: Object.freeze({
       decisionPointId: input.searchRecovery.decisionPointId,
       actionIds: Object.freeze([...input.searchRecovery.actionIds]),

@@ -16,8 +16,9 @@ describe('Triplex synthetic public-works case', () => {
     const repeated = repeatedCatalog.find(({ caseDefinition }) => caseDefinition.caseId === 'mesa1-triplex-obra-valle-encino');
 
     expect(bundle.bundleId).toBe(TRIPLEX_WORKS_BUNDLE_ID);
-    expect(bundle.version).toEqual({ major: 1, minor: 2, patch: 0 });
+    expect(bundle.version).toEqual({ major: 1, minor: 3, patch: 0 });
     expect(bundle.status).toBe('FROZEN');
+    expect(triplexWorksCase.version).toEqual({ major: 1, minor: 1, patch: 0 });
     expect(variant.caseDefinition.version).toEqual(triplexWorksCase.version);
     expect(resolved).toEqual(variant);
     expect(repeated).toEqual(resolved);
@@ -61,7 +62,7 @@ describe('Triplex synthetic public-works case', () => {
       searchRecoveryAction: 'LOCATE_FORMAL_MODIFICATION', response: 'RESPOND_DIRECTLY',
     });
     expect(bundle.rules.find(({ ruleId }) => ruleId === 'triplex-request')?.outcome).toEqual({ requestedInformationIds: variant.requestedInformationOptions.filter(({ expected }) => expected).map(({ id }) => id).sort() });
-    expect(evaluateMesa1CaseEvaluationEligibility(variant, bundle, 104729).blockers).toEqual(['REQUIRES_SEARCH_RECOVERY_EVALUATOR']);
-    expect(evaluateMesa1CaseEvaluationEligibility(variant, bundle, 104729).eligible).toBe(false);
+    expect(evaluateMesa1CaseEvaluationEligibility(variant, bundle, 104729).blockers).toEqual([]);
+    expect(evaluateMesa1CaseEvaluationEligibility(variant, bundle, 104729).eligible).toBe(true);
   });
 });

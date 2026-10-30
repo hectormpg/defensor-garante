@@ -20,10 +20,14 @@ export function evaluateMesa1CaseEvaluationEligibility(
   }
   if (variant.evaluationReadinessRequirements?.includes('SEARCH_RECOVERY_CAUSALITY')) {
     const content = evaluateGoldenEligibility(variant, bundle, seed);
-    return Object.freeze({
-      eligible: false,
-      blockers: Object.freeze([...content.blockers, ...(content.eligible ? ['REQUIRES_SEARCH_RECOVERY_EVALUATOR'] : [])]),
-    });
+    const relations = bundle.crossStageRules ?? [];
+    const hasAssessmentRelation = relations.some(({ sourceDecisionPointId, primaryRuleId, propagatedRuleId }) =>
+      (sourceDecisionPointId ?? 'mesa1-search-assessment') === 'mesa1-search-assessment' && variant.ruleIds.includes(primaryRuleId) && variant.ruleIds.includes(propagatedRuleId));
+    const hasRecoveryRelation = relations.some(({ sourceDecisionPointId, primaryRuleId, propagatedRuleId }) =>
+      sourceDecisionPointId === 'mesa1-search-recovery' && variant.ruleIds.includes(primaryRuleId) && variant.ruleIds.includes(propagatedRuleId));
+    const blockers = [...content.blockers];
+    if (!hasAssessmentRelation || !hasRecoveryRelation) blockers.push('REQUIRES_SEARCH_RECOVERY_EVALUATOR');
+    return Object.freeze({ eligible: blockers.length === 0, blockers: Object.freeze(blockers) });
   }
   const readiness = evaluateGoldenEligibility(variant, bundle, seed);
   return Object.freeze({ eligible: readiness.eligible, blockers: readiness.blockers });

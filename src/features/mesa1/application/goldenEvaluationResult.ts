@@ -12,7 +12,10 @@ import { evaluateAccreditation, MESA1_ACCREDITATION_POLICY, MESA1_ACCREDITATION_
 import { createMesa1EvaluationAttempt, getEligibleMesa1EvaluationCases } from './goldenEvaluation';
 import { createMesa1Controller, restoreMesa1Controller, serializeMesa1Controller, type Mesa1Controller } from './Mesa1Controller';
 
-export const MESA1_EVALUATOR_VERSION = 'mesa1-evaluator-v2' as const;
+export const MESA1_EVALUATOR_V2_VERSION = 'mesa1-evaluator-v2' as const;
+export const MESA1_EVALUATOR_V3_VERSION = 'mesa1-evaluator-v3' as const;
+/** Existing callers keep the v2 identifier; version selection is based on the frozen Recovery capability. */
+export const MESA1_EVALUATOR_VERSION = MESA1_EVALUATOR_V2_VERSION;
 
 export interface Mesa1EvaluationReview {
   readonly record: Mesa1EvaluationRecord;
@@ -52,6 +55,7 @@ export function finalizeMesa1Evaluation(controller: Mesa1Controller, completedAt
   if (attempt.mode !== 'EVALUATION' || !variant) throw new Error('A Mesa 1 Evaluation case is required');
 
   const canonicalDecisions = Object.freeze(decisions.map(withoutPresentationSummary));
+  const evaluatorVersion = attempt.bundle.searchRecovery ? MESA1_EVALUATOR_V3_VERSION : MESA1_EVALUATOR_V2_VERSION;
   const snapshot = createMesa1CaseSnapshot({
     caseDefinition: variant.caseDefinition,
     knowledgeBundle: attempt.bundle,
@@ -67,6 +71,7 @@ export function finalizeMesa1Evaluation(controller: Mesa1Controller, completedAt
     decisions: canonicalDecisions,
     bundle: attempt.bundle,
     completedAt,
+    evaluatorVersion,
   });
   if (!evaluation) throw new Error('Completed Evaluation attempt did not produce a result');
   const accreditation = evaluateAccreditation({
@@ -81,7 +86,7 @@ export function finalizeMesa1Evaluation(controller: Mesa1Controller, completedAt
     decisions: canonicalDecisions,
     auditTrail,
     submittedAt: completedAt,
-    evaluatorVersion: MESA1_EVALUATOR_VERSION,
+    evaluatorVersion,
     awardedResult: evaluation,
     accreditationAward: {
       policyVersion: MESA1_ACCREDITATION_POLICY_VERSION,

@@ -9,9 +9,9 @@ describe('Triplex frozen Knowledge Bundle', () => {
   const bundle = createTriplexWorksKnowledgeBundle();
   const variant = createMesa1CaseVariants(bundle).find(({ variantId }) => variantId === 'mesa1-triplex-obra-valle-encino')!;
 
-  it('freezes version 1.2.0 with fingerprinted Search Recovery content', () => {
+  it('freezes successor version 1.3.0 with fingerprinted Recovery causality', () => {
     expect(bundle.bundleId).toBe(TRIPLEX_WORKS_BUNDLE_ID);
-    expect(bundle.version).toEqual({ major: 1, minor: 2, patch: 0 });
+    expect(bundle.version).toEqual({ major: 1, minor: 3, patch: 0 });
     expect(bundle.status).toBe('FROZEN');
     expect(bundle.fingerprint).toBe(calculateBundleFingerprint(bundle));
     expect(bundle.searchRecovery?.decisionPointId).toBe('mesa1-search-recovery');
@@ -37,7 +37,7 @@ describe('Triplex frozen Knowledge Bundle', () => {
     ].sort());
   });
 
-  it('keeps semantic search/recovery/response outcomes linked without exposing Evaluation before evaluator support', () => {
+  it('keeps semantic search/recovery/response outcomes linked and permits Evaluation only with both authored causal relations', () => {
     const search = bundle.rules.find(({ ruleId }) => ruleId === 'triplex-search')!;
     const recovery = bundle.rules.find(({ ruleId }) => ruleId === 'triplex-recovery')!;
     const response = bundle.rules.find(({ ruleId }) => ruleId === 'triplex-response')!;
@@ -47,6 +47,22 @@ describe('Triplex frozen Knowledge Bundle', () => {
     expect(recovery.outcome).toEqual({ actionId: 'LOCATE_FORMAL_MODIFICATION' });
     expect(response.conditions.decisionPointId).toBe('mesa1-response-outcome');
     expect(response.outcome).toMatchObject({ outcome: 'RESPOND_DIRECTLY' });
-    expect(evaluateMesa1CaseEvaluationEligibility(variant, bundle, 104729)).toMatchObject({ eligible: false, blockers: ['REQUIRES_SEARCH_RECOVERY_EVALUATOR'] });
+    expect(bundle.crossStageRules?.map(({ relationId, sourceDecisionPointId }) => [relationId, sourceDecisionPointId])).toEqual([
+      ['TRIPLEX_UNRESOLVED_SEARCH_TO_RESPONSE', 'mesa1-search-assessment'],
+      ['TRIPLEX_RECOVERY_TO_RESPONSE', 'mesa1-search-recovery'],
+    ]);
+    expect(evaluateMesa1CaseEvaluationEligibility(variant, bundle, 104729)).toMatchObject({ eligible: true, blockers: [] });
+    const historical = createTriplexWorksKnowledgeBundle('1.2.0');
+    const historicalVariant = createMesa1CaseVariants(historical).find(({ variantId }) => variantId === 'mesa1-triplex-obra-valle-encino')!;
+    const historicalEligibility = evaluateMesa1CaseEvaluationEligibility(historicalVariant, historical, 104729);
+    expect(historicalEligibility.eligible).toBe(false);
+    expect(historicalEligibility.blockers).toContain('REQUIRES_SEARCH_RECOVERY_EVALUATOR');
+  });
+
+  it('keeps frozen bundle 1.2.0 as a historical, pre-causality version', () => {
+    const historical = createTriplexWorksKnowledgeBundle('1.2.0');
+    expect(historical.status).toBe('FROZEN');
+    expect(historical.crossStageRules).toBeUndefined();
+    expect(historical.fingerprint).not.toBe(bundle.fingerprint);
   });
 });

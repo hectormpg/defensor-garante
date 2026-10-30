@@ -14,7 +14,7 @@ export const TRIPLEX_WORKS_RULE_IDS = Object.freeze([
 export const triplexWorksCase = Object.freeze({
   variantId: 'mesa1-triplex-obra-valle-encino',
   bundleId: TRIPLEX_WORKS_BUNDLE_ID,
-  version: Object.freeze({ major: 1, minor: 0, patch: 0 }),
+  version: Object.freeze({ major: 1, minor: 1, patch: 0 }),
   purpose: 'TRIPLEX' as const,
   synthetic: true,
   title: 'Rehabilitación del Centro Comunitario Valle del Encino',
@@ -96,7 +96,7 @@ export function createMesa1TriplexWorksVariant(bundle: Mesa1KnowledgeBundle): Me
     responseOutcomes: [createCaseOption('RESPOND_DIRECTLY' as const, 'Preparar la respuesta con el expediente integrado', true), createCaseOption('REQUEST_ADDITIONAL_SEARCH' as const, 'Mantener abierta la búsqueda de información material'), createCaseOption('CONTINUE_TO_MESA2' as const, 'Continuar a análisis documental')],
   });
   const ruleIds = Object.freeze(TRIPLEX_WORKS_RULE_IDS.map(createMesa1RuleId));
-  let bundleValid = bundle.bundleId === TRIPLEX_WORKS_BUNDLE_ID && bundle.status === 'FROZEN' && bundle.version.major === 1 && bundle.version.minor === 2 && bundle.version.patch === 0;
+  let bundleValid = bundle.bundleId === TRIPLEX_WORKS_BUNDLE_ID && bundle.status === 'FROZEN' && bundle.version.major === 1 && bundle.version.minor === 3 && bundle.version.patch === 0;
   try { validateMesa1KnowledgeBundle(bundle); } catch { bundleValid = false; }
   const rulesApproved = bundleValid && ruleIds.every((id) => bundle.rules.some(({ ruleId, status }) => ruleId === id && status === 'APPROVED_FOR_EVALUATION'));
   const documents = Object.freeze([

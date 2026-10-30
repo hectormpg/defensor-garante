@@ -2,10 +2,11 @@ import { createCompetencyId, createKnowledgeBundleId, createRuleId } from '../..
 import { createSemanticVersion } from '../../../domain/version';
 import { createKnowledgeBundle } from '../../../knowledge/bundle';
 import { createRule } from '../../../knowledge/rules';
+import type { CrossStageEvaluationRule } from '../../../knowledge/cross-stage-rules';
 import { createGoldenKnowledgeBundle } from './goldenKnowledgeBundle';
 import { triplexWorksCase, TRIPLEX_WORKS_BUNDLE_ID, TRIPLEX_WORKS_RULE_IDS } from './triplexWorksCase';
 
-export function createTriplexWorksKnowledgeBundle() {
+export function createTriplexWorksKnowledgeBundle(version: '1.2.0' | '1.3.0' = '1.3.0') {
   const base = createGoldenKnowledgeBundle();
   const articles = new Set(['3', '4', '118', '124', '125', '126', '130']);
   const legalReferences = base.legalReferences.filter(({ locator }) => articles.has(locator.replace('Artículo ', '')));
@@ -29,12 +30,30 @@ export function createTriplexWorksKnowledgeBundle() {
     legalReferenceIds: articleSet.map(ref), criterionIds: [], competencyIds: competencies.map(createCompetencyId),
     severity: 'SIGNIFICANT', conditions: { decisionPointId: point }, outcome,
   }));
+  const crossStageRules: readonly CrossStageEvaluationRule[] | undefined = version === '1.3.0' ? Object.freeze([
+    Object.freeze({
+      relationId: 'TRIPLEX_UNRESOLVED_SEARCH_TO_RESPONSE', sourceStage: 'SEARCH', targetStage: 'RESPONSE',
+      sourceDecisionPointId: 'mesa1-search-assessment', primaryRuleId: createRuleId(TRIPLEX_WORKS_RULE_IDS[5]),
+      propagatedRuleId: createRuleId(TRIPLEX_WORKS_RULE_IDS[7]), penaltyGroupId: 'TRIPLEX_SEARCH_COMPLETENESS',
+      sourceCondition: Object.freeze({ assessment: 'SUFFICIENT' }),
+      targetCondition: Object.freeze({ outcomes: Object.freeze(['RESPOND_DIRECTLY'] as const) }),
+      safeTargetCondition: Object.freeze({ outcomes: Object.freeze(['REQUEST_ADDITIONAL_SEARCH'] as const) }),
+    }),
+    Object.freeze({
+      relationId: 'TRIPLEX_RECOVERY_TO_RESPONSE', sourceStage: 'SEARCH', targetStage: 'RESPONSE',
+      sourceDecisionPointId: 'mesa1-search-recovery', primaryRuleId: createRuleId(TRIPLEX_WORKS_RULE_IDS[6]),
+      propagatedRuleId: createRuleId(TRIPLEX_WORKS_RULE_IDS[7]), penaltyGroupId: 'TRIPLEX_RECOVERY_COMPLETENESS',
+      sourceCondition: Object.freeze({ actionIdNot: expected.searchRecoveryAction }),
+      targetCondition: Object.freeze({ outcomes: Object.freeze(['RESPOND_DIRECTLY'] as const) }),
+      safeTargetCondition: Object.freeze({ outcomes: Object.freeze(['REQUEST_ADDITIONAL_SEARCH'] as const) }),
+    }),
+  ]) : undefined;
   return createKnowledgeBundle({
-    bundleId: createKnowledgeBundleId(TRIPLEX_WORKS_BUNDLE_ID), version: createSemanticVersion(1, 2, 0),
+    bundleId: createKnowledgeBundleId(TRIPLEX_WORKS_BUNDLE_ID), version: createSemanticVersion(1, Number(version.split('.')[1]), 0),
     searchRecovery: {
       decisionPointId: 'mesa1-search-recovery', actionIds: triplexWorksCase.recoveryActions.map(({ id }) => id),
       conditionalEvidence: [{ documentId: triplexWorksCase.recoveryEvidence.documentId, revealOnActionId: expected.searchRecoveryAction }],
     },
-    sources: [law], legalReferences, criteria: [], rules, status: 'FROZEN',
+    sources: [law], legalReferences, criteria: [], rules, ...(crossStageRules === undefined ? {} : { crossStageRules }), status: 'FROZEN',
   });
 }

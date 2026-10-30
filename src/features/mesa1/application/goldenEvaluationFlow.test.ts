@@ -12,7 +12,9 @@ describe('Golden Evaluation application flow', () => {
     expect(cases.map(({ variantId }) => variantId)).toEqual([
       'SERVICIOS_CONTRATO_GOLDEN_V1',
       'BECA_APOYO_FOUNDATIONAL_V1',
+      'mesa1-triplex-obra-valle-encino',
     ]);
+    expect(cases.map(({ purpose }) => purpose)).toEqual(['INTRODUCTORY', 'FOUNDATIONAL', 'TRIPLEX']);
     expect(createMesa1CaseVariants(createGoldenKnowledgeBundle()).filter(({ contentStatus }) => contentStatus === 'PRACTICE_ONLY')).toHaveLength(9);
   });
 

@@ -8,7 +8,7 @@ function currentBundles(): readonly Mesa1KnowledgeBundle[] {
 }
 
 function historicalBundles(): readonly Mesa1KnowledgeBundle[] {
-  return Object.freeze([createFoundationalScholarshipKnowledgeBundle('1.0.0')]);
+  return Object.freeze([createFoundationalScholarshipKnowledgeBundle('1.0.0'), createTriplexWorksKnowledgeBundle('1.2.0')]);
 }
 
 export function getCurrentMesa1EvaluationBundles(): readonly Mesa1KnowledgeBundle[] {
