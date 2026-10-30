@@ -7,6 +7,8 @@ import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-b
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
 import { createFoundationalScholarshipKnowledgeBundle } from '../content/foundationalScholarshipKnowledgeBundle';
+import { createTriplexWorksKnowledgeBundle } from '../content/triplexWorksKnowledgeBundle';
+import { createMesa1TriplexWorksVariant } from '../content/triplexWorksCase';
 import { createMesa1GoldenVariant } from '../content/caseVariants';
 import { ChoiceGroup, RequestTriageTask, type RequestTriageTaskProps } from './RequestTriageTask';
 
@@ -102,5 +104,14 @@ describe('RequestTriageTask', () => {
     expect(markup).not.toContain('El equipo reportó que consultó la vista electrónica sintética');
     expect(markup).not.toContain('La unidad consultó las conciliaciones sintéticas');
     expect(markup).toContain('Referencia pública sintética del programa');
+  });
+
+  it('keeps Triplex search documents out of Reception before the Search stage', () => {
+    const triplex = createMesa1TriplexWorksVariant(createTriplexWorksKnowledgeBundle());
+    const markup = renderToStaticMarkup(RequestTriageTask(props({ variant: triplex, showSearchEvidence: false })));
+    expect(markup).not.toContain('Contrato de obra OP-CCVE-014-2025');
+    expect(markup).not.toContain('CM-OP-CCVE-014-2025-01');
+    expect(markup).not.toContain('3840000');
+    expect(markup).not.toContain('4176000');
   });
 });

@@ -75,7 +75,7 @@
 - [x] Run focal content/eligibility tests; expected failure is unregistered case and absent frozen bundle/content.
 - [x] Implement one canonical authored content source and mapper; add only normative Rules/References actually required and validated.
 - [x] GREEN: test freeze/fingerprint, traceability, deterministic catalog output, readiness blocker and correct path values from the approved case brief.
-- [ ] Commit: `feat(mesa1): add triplex works case and bundle`.
+- [x] Commit: `feat(mesa1): add triplex works case and bundle` (`4968659`).
 
 ### Task 5: Reveal conditional evidence in Search UI
 
@@ -83,10 +83,10 @@
 
 **Interfaces:** Submit initial assessment once; if insufficient and capability enabled, show a Recovery decision group; submit recovery once; render conditional documents only when canonical submitted recovery ID matches the authored reveal condition. All controls use accessible buttons and semantic IDs.
 
-- [ ] RED: UI tests assert no agreement before assessment/recovery, correct recovery reveals it, wrong/partial recovery does not, and assessment controls remain read-only after submission.
-- [ ] Run focal UI tests; expected failure is no recovery decision or conditional reveal behavior.
-- [ ] Implement recovery inside existing Search task; preserve ordinary Search screen behavior and avoid adding a stage.
-- [ ] GREEN: verify Golden/Foundational snapshots/control sets remain unchanged and new Search state reflects controller projection.
+- [x] RED: UI tests assert no agreement before assessment/recovery, correct recovery reveals it, wrong/partial recovery does not, and assessment controls remain read-only after submission.
+- [x] Run focal UI tests; expected failure was early Triplex evidence exposure in Reception/Routing and the missing Recovery interaction/conditional reveal.
+- [x] Implement recovery inside existing Search task; preserve ordinary Search screen behavior and avoid adding a stage.
+- [x] GREEN: verify Golden/Foundational controls remain unchanged and Recovery state projects from controller-submitted decisions.
 - [ ] Commit: `feat(mesa1): add in-search recovery interaction`.
 
 ### Task 6: Prove evaluator-v2 capability or extend evaluator

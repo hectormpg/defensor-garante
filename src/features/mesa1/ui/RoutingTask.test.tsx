@@ -5,6 +5,8 @@ import { createFoundationBundle } from '../../../knowledge/fixtures/foundation-b
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import { createGoldenKnowledgeBundle } from '../content/goldenKnowledgeBundle';
 import { createMesa1GoldenVariant } from '../content/caseVariants';
+import { createTriplexWorksKnowledgeBundle } from '../content/triplexWorksKnowledgeBundle';
+import { createMesa1TriplexWorksVariant } from '../content/triplexWorksCase';
 import { RoutingTask, type RoutingTaskProps } from './RoutingTask';
 function elements(node: ReactNode): React.ReactElement[] { if (Array.isArray(node)) return node.flatMap(elements); if (!isValidElement(node)) return []; const element = node as React.ReactElement<{ children?: ReactNode }>; return [element, ...elements(element.props.children)]; }
 const variant = createMesa1CaseVariants(createFoundationBundle())[0];
@@ -41,5 +43,12 @@ describe('RoutingTask', () => {
     expect(markup).toContain('no la identifican como custodio');
     expect(markup).toContain('Dirección de Recursos Humanos');
     expect(markup).toContain('Dependencia solicitante del servicio');
+  });
+
+  it('keeps Triplex search documents out of Routing before the Search stage', () => {
+    const triplex = createMesa1TriplexWorksVariant(createTriplexWorksKnowledgeBundle());
+    const markup = renderToStaticMarkup(RoutingTask({ variant: triplex, mode: 'EVALUATION', draft: { selectedAreaIds: [] }, locked: false, showSearchEvidence: false, onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onReturnToOffice: vi.fn() }));
+    expect(markup).not.toContain('Contrato de obra OP-CCVE-014-2025');
+    expect(markup).not.toContain('CM-OP-CCVE-014-2025-01');
   });
 });

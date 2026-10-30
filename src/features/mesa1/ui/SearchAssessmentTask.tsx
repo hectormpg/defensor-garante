@@ -1,4 +1,5 @@
 import { createMesa1Decision, type Mesa1Decision, type Mesa1Mode } from '../foundationAdapter';
+import type { SearchRecoveryCapability } from '../../../knowledge/bundle';
 import type { SearchActionId, SearchAssessmentId, SearchGapId } from '../content/caseVariants/structuredOptions';
 import { orderMesa1CaseOptions } from '../content/caseVariants/structuredOptions';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
@@ -7,10 +8,18 @@ import { TaskWorkspace } from './TaskWorkspace';
 
 export type SearchAssessment = '' | SearchAssessmentId;
 export type SearchNextAction = '' | SearchActionId;
-export interface SearchAssessmentDraft { readonly assessment: SearchAssessment; readonly searchGapIds: readonly SearchGapId[]; readonly requestedAction: SearchNextAction; }
+export interface SearchAssessmentDraft {
+  readonly assessment: SearchAssessment;
+  readonly searchGapIds: readonly SearchGapId[];
+  readonly requestedAction: SearchNextAction;
+  readonly recoveryActionId?: string;
+}
 export interface SearchAssessmentTaskProps {
   readonly variant: Mesa1CaseVariant; readonly mode: Mesa1Mode; readonly draft: SearchAssessmentDraft; readonly locked: boolean;
   readonly submitted?: boolean;
+  readonly searchRecovery?: SearchRecoveryCapability;
+  readonly recoverySubmitted?: boolean;
+  readonly submittedRecoveryActionId?: string;
   readonly onDraftChange: (draft: SearchAssessmentDraft) => void; readonly onSubmitDecision: (decision: Mesa1Decision) => void;
   readonly onReturnToOffice: () => void; readonly now?: () => string; readonly seed?: number;
 }
@@ -34,21 +43,40 @@ export function SearchAssessmentTask(props: SearchAssessmentTaskProps): React.JS
   const definition = variant.caseDefinition;
   const assessmentOptions = variant.options.searchAssessments;
   const actionOptions = variant.options.searchActions;
-  const submit = (event: React.FormEvent<HTMLFormElement>): void => {
-    event.preventDefault(); if (locked || !isSearchAssessmentDraftValid(draft)) return;
+  const recoveryCapability = props.searchRecovery;
+  const recoveryOptions = (variant.options.searchRecoveryActions ?? []).filter(({ id }) => recoveryCapability?.actionIds.includes(id));
+  const recoveryIsRequired = props.submitted === true && draft.assessment === 'INSUFFICIENT' && recoveryCapability !== undefined;
+  const recoveryActionSubmitted = props.recoverySubmitted === true;
+  const recoveryIsValid = recoveryOptions.some(({ id }) => id === draft.recoveryActionId);
+  const revealOnActionIds = new Map((recoveryCapability?.conditionalEvidence ?? []).map(({ documentId, revealOnActionId }) => [documentId, revealOnActionId]));
+  const documents = definition.documents.filter((document) => {
+    const requiredActionId = revealOnActionIds.get(document.documentId);
+    return requiredActionId === undefined || (recoveryActionSubmitted && props.submittedRecoveryActionId === requiredActionId);
+  });
+  const submitAssessment = (event: React.FormEvent<HTMLFormElement>): void => {
+    event.preventDefault(); if (locked || props.submitted || !isSearchAssessmentDraftValid(draft)) return;
     const timestamp = (now ?? (() => new Date().toISOString()))();
     onSubmitDecision(createMesa1Decision({ decisionId: `${definition.caseId}:search:${Date.parse(timestamp)}`, caseId: definition.caseId, decisionPointId: 'mesa1-search-assessment', decisionType: 'CLASSIFICATION', selectedValue: { assessment: draft.assessment, searchGapIds: [...new Set(draft.searchGapIds)].sort(), requestedAction: draft.requestedAction }, timestamp, submissionState: 'ACTIVE' }));
   };
+  const submitRecovery = (event: React.FormEvent<HTMLFormElement>): void => {
+    event.preventDefault(); if (locked || !recoveryIsRequired || recoveryActionSubmitted || !recoveryIsValid || !recoveryCapability) return;
+    const timestamp = (now ?? (() => new Date().toISOString()))();
+    onSubmitDecision(createMesa1Decision({ decisionId: `${definition.caseId}:search-recovery:${Date.parse(timestamp)}`, caseId: definition.caseId, decisionPointId: recoveryCapability.decisionPointId, decisionType: 'CLASSIFICATION', selectedValue: { actionId: draft.recoveryActionId! }, timestamp, submissionState: 'ACTIVE' }));
+  };
   return <TaskWorkspace pointId="ARCHIVE" title="Valorar la búsqueda recibida" caseTitle={definition.title} caseContextLabel={props.mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={definition.caseId} draft={draft} onReturnToOffice={onReturnToOffice}>
-    <article className="mesa1-task__case" aria-label="Respuesta del área y evidencia de búsqueda"><h2>{definition.title}</h2><p>{definition.narrative}</p>{definition.documents.map((document) => <section key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}<CaseFacts facts={definition.facts} /></article>
-    <form className="mesa1-task__form" onSubmit={submit}>
-      <ChoiceGroup label="Valoración de la respuesta del área" options={assessmentOptions} selected={draft.assessment} disabled={locked} onSelect={(assessment) => onDraftChange({ ...draft, assessment, ...(assessment === 'SUFFICIENT' ? { searchGapIds: [], requestedAction: '' } : {}) })} />
+    <article className="mesa1-task__case" aria-label="Respuesta del área y evidencia de búsqueda"><h2>{definition.title}</h2><p>{definition.narrative}</p>{documents.map((document) => <section key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}<CaseFacts facts={definition.facts} /></article>
+    <form className="mesa1-task__form" onSubmit={submitAssessment}>
+      <ChoiceGroup label="Valoración de la respuesta del área" options={assessmentOptions} selected={draft.assessment} disabled={locked || props.submitted === true} onSelect={(assessment) => onDraftChange({ ...draft, assessment, ...(assessment === 'SUFFICIENT' ? { searchGapIds: [], requestedAction: '' } : {}) })} />
       {draft.assessment !== '' && draft.assessment !== 'SUFFICIENT' && <fieldset className="mesa1-task__choices"><legend>¿Qué evidencia falta o necesita aclaración?</legend><div className="mesa1-choice-grid">{orderMesa1CaseOptions(variant.options.searchGaps, props.seed ?? 0, definition.caseId, 'search-gaps').map(({ id, label }) => {
         const pressed = draft.searchGapIds.includes(id);
-        return <button key={id} type="button" className={`mesa1-choice${pressed ? ' is-selected' : ''}`} aria-pressed={pressed} disabled={locked} onClick={() => onDraftChange({ ...draft, searchGapIds: pressed ? draft.searchGapIds.filter((item) => item !== id) : [...draft.searchGapIds, id] })}><strong>{label}</strong></button>;
+        return <button key={id} type="button" className={`mesa1-choice${pressed ? ' is-selected' : ''}`} aria-pressed={pressed} disabled={locked || props.submitted === true} onClick={() => onDraftChange({ ...draft, searchGapIds: pressed ? draft.searchGapIds.filter((item) => item !== id) : [...draft.searchGapIds, id] })}><strong>{label}</strong></button>;
       })}</div></fieldset>}
-      {draft.assessment !== '' && draft.assessment !== 'SUFFICIENT' && <ChoiceGroup label="Próxima actuación" options={actionOptions} selected={draft.requestedAction} disabled={locked} onSelect={(requestedAction) => onDraftChange({ ...draft, requestedAction })} />}
+      {draft.assessment !== '' && draft.assessment !== 'SUFFICIENT' && <ChoiceGroup label="Próxima actuación" options={actionOptions} selected={draft.requestedAction} disabled={locked || props.submitted === true} onSelect={(requestedAction) => onDraftChange({ ...draft, requestedAction })} />}
       {props.submitted ? <p className="mesa1-task__note" role="status">Respuesta registrada</p> : <button type="submit" disabled={locked || !isSearchAssessmentDraftValid(draft)}>Registrar valoración</button>}
     </form>
+    {recoveryIsRequired && <form className="mesa1-task__form" onSubmit={submitRecovery}>
+      <fieldset className="mesa1-task__choices"><legend>Recuperación de la búsqueda</legend><div className="mesa1-choice-grid">{orderMesa1CaseOptions(recoveryOptions, props.seed ?? 0, definition.caseId, 'search-recovery').map(({ id, label }) => <button key={id} type="button" className={`mesa1-choice${draft.recoveryActionId === id ? ' is-selected' : ''}`} aria-pressed={draft.recoveryActionId === id} disabled={locked || recoveryActionSubmitted} onClick={() => onDraftChange({ ...draft, recoveryActionId: id })}><strong>{label}</strong></button>)}</div></fieldset>
+      {recoveryActionSubmitted ? <p className="mesa1-task__note" role="status">Recuperación registrada</p> : <button type="submit" disabled={locked || !recoveryIsValid}>Registrar recuperación</button>}
+    </form>}
   </TaskWorkspace>;
 }

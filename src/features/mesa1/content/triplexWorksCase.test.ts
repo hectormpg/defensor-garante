@@ -38,7 +38,7 @@ describe('Triplex synthetic public-works case', () => {
   });
 
   it('keeps the modifying agreement conditional on the authored semantic Recovery action', () => {
-    const reveal = bundle.searchRecovery?.conditionalEvidence.find(({ documentId }) => documentId === 'triplex-modifying-agreement');
+    const reveal = bundle.searchRecovery?.conditionalEvidence.find(({ documentId }) => documentId === 'search-triplex-modifying-agreement');
     expect(reveal).toMatchObject({ revealOnActionId: 'LOCATE_FORMAL_MODIFICATION' });
     expect(variant.caseDefinition.documents.some(({ documentId }) => documentId === reveal?.documentId)).toBe(true);
     expect(bundle.searchRecovery?.actionIds).toContain(reveal?.revealOnActionId);
