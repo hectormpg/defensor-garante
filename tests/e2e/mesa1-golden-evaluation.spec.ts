@@ -9,7 +9,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: /^Evaluación$/ }).click();
   await page.getByRole('button', { name: /Solicitud de contrato de servicios profesionales/ }).click();
-  await expect(page.getByRole('button', { name: /Caso introductorio/ })).toContainText('Conoce la dinámica de evaluación y el recorrido de Mesa 1.');
+  await expect(page.getByRole('button', { name: /Caso introductorio/ })).toContainText('Conoce la dinámica de Mesa 1 y el flujo de evaluación.');
   await page.getByRole('button', { name: /Iniciar evaluación/ }).click();
 
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
