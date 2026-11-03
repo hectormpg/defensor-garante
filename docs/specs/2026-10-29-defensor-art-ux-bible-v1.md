@@ -10,6 +10,8 @@ Azul UG #0A263D, amarillo UG #FFD300 y oro #8C6E39; complementar con papel cáli
 
 ## Oficina y cámara
 
+La referencia visual canónica de la oficina aprobada es [`docs/art/reference/defensor-garante-office-v1.png`](../art/reference/defensor-garante-office-v1.png), ID `DG-OFFICE-ART-LOCK-001`, SHA-256 `6efe92971fa86b03811d653a30bd6ef7025d42a54a07869242905878cbcb2d3d`. Está congelada: no modificarla, regenerarla ni sustituirla. Su contrato visual está en [`docs/specs/2026-11-03-defensor-art-lock-office-v1.md`](2026-11-03-defensor-art-lock-office-v1.md). Los emblemas ilustrativos de la referencia no son activos institucionales autorizados.
+
 Habitación compacta, elegante y funcional, inventada; no reproducir edificios reales UG. Cinco o seis puntos interactivos y poco espacio muerto. Cámara prefijada/asistida, movimientos cortos y transiciones dirigidas; sin cámara libre, WASD, orbit controls ni character controller.
 
 Objeto seleccionado → respuesta visual sutil → transición breve → tarea. Sin halos constantes, iconos flotantes por toda la escena ni toolbar permanente. Respetar reduced motion y fallback 2D funcionalmente equivalente. En esta fase conservar OfficeScene y las animaciones actuales.

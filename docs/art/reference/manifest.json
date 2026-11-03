@@ -1,0 +1,13 @@
+{
+  "id": "DG-OFFICE-ART-LOCK-001",
+  "status": "APPROVED_FROZEN",
+  "approved_on": "2026-11-03",
+  "relative_path": "docs/art/reference/defensor-garante-office-v1.png",
+  "sha256": "6efe92971fa86b03811d653a30bd6ef7025d42a54a07869242905878cbcb2d3d",
+  "width_px": 1448,
+  "height_px": 1086,
+  "format": "PNG",
+  "source": "Imagen aprobada expresamente por el usuario en el chat de Defensor Garante",
+  "preservation_policy": "No modificar, recortar, reemplazar, regenerar ni reestilizar esta referencia. Los cambios de ejecución 3D van en nuevos archivos, nunca en la imagen maestra.",
+  "note": "Los escudos institucionales dibujados sintéticamente en la referencia NO son activos oficiales. En el producto 3D utilizar sólo escudos y logotipos originales autorizados."
+}

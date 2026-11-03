@@ -45,6 +45,8 @@ Defensor Garante no busca replicar la estética de estos productos. Su aparienci
 
 La experiencia principal se define como un **diorama profesional interactivo 2.5D/3D**. La oficina será compacta, elegante y densa en interacciones, con realismo estilizado en lugar de fotorealismo. El avatar y el entorno compartirán el mismo lenguaje visual.
 
+La imagen maestra aprobada para la oficina es [`docs/art/reference/defensor-garante-office-v1.png`](../art/reference/defensor-garante-office-v1.png) (ID `DG-OFFICE-ART-LOCK-001`, SHA-256 `6efe92971fa86b03811d653a30bd6ef7025d42a54a07869242905878cbcb2d3d`). Su contrato visual congelado se documenta en [`2026-11-03-defensor-art-lock-office-v1.md`](2026-11-03-defensor-art-lock-office-v1.md); la imagen no debe alterarse y los escudos dibujados allí no son oficiales.
+
 - Paleta institucional: azul `#0A263D`, amarillo `#FFD300` y oro/café `#8C6E39`, complementados con neutros cálidos.
 - Uso de escudos y marcas oficiales únicamente a partir de archivos institucionales originales; no se generarán ni redibujarán aproximaciones de los escudos.
 - Oficina inventada y funcional, sin intentar reproducir un edificio real de la Universidad.
