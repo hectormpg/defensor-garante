@@ -9,6 +9,12 @@ test('Evaluation lista sólo casos elegibles y comienza el Golden en Recepción'
   const goldenCard = page.getByRole('button', { name: /Solicitud de contrato de servicios profesionales/ });
   await expect(goldenCard).toBeVisible();
   await expect(goldenCard).toContainText('Caso introductorio');
+  await expect(goldenCard).toContainText('Conoce la dinámica de Mesa 1 y el flujo de evaluación.');
+  const foundationalCard = page.getByRole('button', { name: /Apoyos estudiantiles en dos ciclos/ });
+  await expect(foundationalCard).toBeVisible();
+  await expect(foundationalCard).toContainText('Caso fundacional');
+  await expect(foundationalCard).toContainText('Aplica criterios profesionales para interpretar, turnar, valorar una búsqueda y decidir la salida.');
+  await expect(page.getByRole('button', { name: /Solicitud sobre apoyos y transferencias/ })).toHaveCount(0);
   await expect(page.locator('[data-case-variant-id="SERVICIOS_CONTRATO_V1"]')).toHaveCount(0);
   await goldenCard.click();
   await page.getByRole('button', { name: /Iniciar evaluaci/i }).click();
