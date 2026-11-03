@@ -95,14 +95,16 @@ describe('OfficeScene', () => {
     expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
   });
 
-  it('keeps a 3D hotspot callback tied to its stable ID', () => {
-    const onSelectPoint = vi.fn();
-    const hotspot = findElements(OfficeHotspots({ activePoint: null, onSelectPoint })).find(({ type, props: groupProps }) =>
-      type === 'group' && (groupProps as { name?: string }).name === 'ARCHIVE',
-    );
-    expect(hotspot?.props).toMatchObject({ position: getOfficeObjectPosition('ARCHIVE') });
-    (hotspot?.props as { onClick: (event: { stopPropagation: () => void }) => void }).onClick({ stopPropagation: vi.fn() });
-    expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
+  it('keeps every 3D hotspot callback tied to its stable ID after visual relocation', () => {
+    for (const pointId of INTERACTION_POINT_IDS) {
+      const onSelectPoint = vi.fn();
+      const hotspot = findElements(OfficeHotspots({ activePoint: null, onSelectPoint })).find(({ type, props: groupProps }) =>
+        type === 'group' && (groupProps as { name?: string }).name === pointId,
+      );
+      expect(hotspot?.props).toMatchObject({ position: getOfficeObjectPosition(pointId) });
+      (hotspot?.props as { onClick: (event: { stopPropagation: () => void }) => void }).onClick({ stopPropagation: vi.fn() });
+      expect(onSelectPoint).toHaveBeenCalledExactlyOnceWith(pointId);
+    }
   });
 
   it('begins the directed transition before opening the task', () => {
