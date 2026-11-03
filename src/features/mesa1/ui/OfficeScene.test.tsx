@@ -32,9 +32,9 @@ describe('OfficeScene', () => {
     expect(distance).toBeLessThan(Math.hypot(8, 7, 10));
   });
 
-  it('keeps shadows enabled on the scene canvas', () => {
+  it('uses the supported percentage shadow mode', () => {
     const canvas = findElements(OfficeScene(props(vi.fn()))).find(({ type }) => type === Canvas);
-    expect(canvas?.props).toMatchObject({ shadows: true });
+    expect(canvas?.props).toMatchObject({ shadows: 'percentage' });
   });
 
   it('places the avatar beside the desk object instead of overlapping it', () => {

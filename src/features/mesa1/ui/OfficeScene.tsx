@@ -35,7 +35,7 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
   return (
     <section className="mesa1-office" aria-label="Oficina de la Unidad de Transparencia" aria-busy={transition}>
       <div className="mesa1-office__stage">
-        <Canvas camera={{ position: getOfficeOverviewCameraPose().position, fov: 37 }} shadows dpr={[1, 1.5]}>
+        <Canvas camera={{ position: getOfficeOverviewCameraPose().position, fov: 37 }} shadows="percentage" dpr={[1, 1.5]}>
           <OfficeSceneContent
             activePoint={activePoint}
             availablePoints={availablePoints}
