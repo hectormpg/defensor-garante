@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
-import { INTERACTION_POINTS } from '../content/interactionPoints';
+import { Canvas } from '@react-three/fiber';
 import { OfficePointObject, OfficeScene, type OfficeSceneProps } from './OfficeScene';
+import { OfficeHotspots } from './OfficeHotspots';
 import { getOfficeAvatarPosition, getOfficeObjectPosition, getOfficeOverviewCameraPose } from './officePresentation';
 
 vi.mock('@react-three/fiber', () => ({ Canvas: () => null }));
@@ -31,8 +32,14 @@ describe('OfficeScene', () => {
     expect(distance).toBeLessThan(Math.hypot(8, 7, 10));
   });
 
+  it('keeps shadows enabled on the scene canvas', () => {
+    const canvas = findElements(OfficeScene(props(vi.fn()))).find(({ type }) => type === Canvas);
+    expect(canvas?.props).toMatchObject({ shadows: true });
+  });
+
   it('places the avatar beside the desk object instead of overlapping it', () => {
-    expect(INTERACTION_POINTS.DESK.avatarPosition).toEqual([-0.8, 0, 0.4]);
+    expect(getOfficeAvatarPosition('INBOX')).toEqual([-2.8, 0, 1.8]);
+    expect(getOfficeAvatarPosition('DESK')).toEqual([1.2, 0, 0.4]);
     const [avatarX] = getOfficeAvatarPosition('DESK');
     const [deskObjectX] = getOfficeObjectPosition('DESK');
     const clearance = Math.abs(avatarX - deskObjectX) - (0.75 + 0.31);
@@ -53,8 +60,8 @@ describe('OfficeScene', () => {
   });
 
   it('adds a ground accent only to the selected 3D station', () => {
-    const activeTree = findElements(OfficePointObject({ pointId: 'ARCHIVE', activePoint: 'ARCHIVE', onSelectPoint: vi.fn() }));
-    const inactiveTree = findElements(OfficePointObject({ pointId: 'INBOX', activePoint: 'ARCHIVE', onSelectPoint: vi.fn() }));
+    const activeTree = findElements(OfficePointObject({ pointId: 'ARCHIVE', activePoint: 'ARCHIVE' }));
+    const inactiveTree = findElements(OfficePointObject({ pointId: 'INBOX', activePoint: 'ARCHIVE' }));
     expect(activeTree.some(({ type, props: itemProps }) => type === 'mesh' && (itemProps as { name?: string }).name === 'active-point-marker')).toBe(true);
     expect(inactiveTree.some(({ type, props: itemProps }) => type === 'mesh' && (itemProps as { name?: string }).name === 'active-point-marker')).toBe(false);
   });
@@ -69,6 +76,15 @@ describe('OfficeScene', () => {
     expect(button).toBeDefined();
     (button?.props as { onClick: () => void } | undefined)?.onClick();
     vi.advanceTimersByTime(520);
+    expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
+  });
+
+  it('keeps a 3D hotspot callback tied to its stable ID', () => {
+    const onSelectPoint = vi.fn();
+    const hotspot = findElements(OfficeHotspots({ activePoint: null, onSelectPoint })).find(({ type, props: groupProps }) =>
+      type === 'group' && JSON.stringify((groupProps as { position?: unknown }).position) === JSON.stringify(getOfficeObjectPosition('ARCHIVE')),
+    );
+    (hotspot?.props as { onClick: (event: { stopPropagation: () => void }) => void }).onClick({ stopPropagation: vi.fn() });
     expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
   });
 
@@ -103,8 +119,10 @@ describe('OfficeScene', () => {
     const tree = OfficeScene({ ...props(vi.fn()), availablePoints: ['INBOX'] });
     const routingButton = findElements(tree).find(({ type, props: buttonProps }) => type === 'button' && (buttonProps as { 'aria-label'?: string })['aria-label'] === 'Directorio y turnado');
     expect(routingButton?.props).toMatchObject({ disabled: true, 'aria-disabled': true });
-    const routingObject = findElements(OfficePointObject({ pointId: 'AREA_DIRECTORY', activePoint: null, available: false, onSelectPoint: vi.fn() })).find(({ type }) => type === 'group');
-    expect(routingObject?.props).toMatchObject({ onClick: undefined });
+    const routingHotspot = findElements(OfficeHotspots({ activePoint: null, availablePoints: ['INBOX'], onSelectPoint: vi.fn() })).find(({ type, props: groupProps }) =>
+      type === 'group' && JSON.stringify((groupProps as { position?: unknown }).position) === JSON.stringify(getOfficeObjectPosition('AREA_DIRECTORY')),
+    );
+    expect(routingHotspot?.props).toMatchObject({ onClick: undefined });
   });
 
   it('does not render score or legal expected-answer data', () => {
