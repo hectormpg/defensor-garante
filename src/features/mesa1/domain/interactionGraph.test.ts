@@ -29,7 +29,7 @@ describe('directed Mesa 1 office interactions', () => {
 
     const transitioning = selectInteractionPoint(initial, 'DESK');
 
-    expect(transitioning.transition).toMatchObject({ from: 'INBOX', to: 'DESK' });
+    expect(transitioning.transition).toEqual({ from: 'INBOX', to: 'DESK' });
     expect(transitioning.activePoint).toBe('INBOX');
     expect(completeInteractionTransition(transitioning)).toMatchObject({
       activePoint: 'DESK',

@@ -1,25 +1,15 @@
-import { INTERACTION_POINTS, INTERACTION_POINT_IDS } from '../content/interactionPoints';
+import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
 
 export type InteractionPointId = (typeof INTERACTION_POINT_IDS)[number];
-export type PresentationVector3 = readonly [number, number, number];
-
 export interface InteractionPoint {
   readonly id: InteractionPointId;
   readonly label: string;
   readonly purpose: string;
-  readonly avatarPosition: PresentationVector3;
-  readonly avatarFacing: number;
-  readonly cameraPosition: PresentationVector3;
-  readonly cameraTarget: PresentationVector3;
 }
 
 export interface DirectedTransition {
   readonly from: InteractionPointId;
   readonly to: InteractionPointId;
-  readonly avatarPosition: PresentationVector3;
-  readonly avatarFacing: number;
-  readonly cameraPosition: PresentationVector3;
-  readonly cameraTarget: PresentationVector3;
 }
 
 export interface OfficeInteractionState {
@@ -66,16 +56,11 @@ export function selectInteractionPoint(
     throw new Error('A directed office transition is already in progress');
   }
 
-  const target = INTERACTION_POINTS[pointId];
   return Object.freeze({
     ...state,
     transition: Object.freeze({
       from: state.activePoint,
       to: pointId,
-      avatarPosition: target.avatarPosition,
-      avatarFacing: target.avatarFacing,
-      cameraPosition: target.cameraPosition,
-      cameraTarget: target.cameraTarget,
     }),
   });
 }
