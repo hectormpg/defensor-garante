@@ -82,8 +82,9 @@ describe('OfficeScene', () => {
   it('keeps a 3D hotspot callback tied to its stable ID', () => {
     const onSelectPoint = vi.fn();
     const hotspot = findElements(OfficeHotspots({ activePoint: null, onSelectPoint })).find(({ type, props: groupProps }) =>
-      type === 'group' && JSON.stringify((groupProps as { position?: unknown }).position) === JSON.stringify(getOfficeObjectPosition('ARCHIVE')),
+      type === 'group' && (groupProps as { name?: string }).name === 'ARCHIVE',
     );
+    expect(hotspot?.props).toMatchObject({ position: getOfficeObjectPosition('ARCHIVE') });
     (hotspot?.props as { onClick: (event: { stopPropagation: () => void }) => void }).onClick({ stopPropagation: vi.fn() });
     expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
   });
@@ -120,7 +121,7 @@ describe('OfficeScene', () => {
     const routingButton = findElements(tree).find(({ type, props: buttonProps }) => type === 'button' && (buttonProps as { 'aria-label'?: string })['aria-label'] === 'Directorio y turnado');
     expect(routingButton?.props).toMatchObject({ disabled: true, 'aria-disabled': true });
     const routingHotspot = findElements(OfficeHotspots({ activePoint: null, availablePoints: ['INBOX'], onSelectPoint: vi.fn() })).find(({ type, props: groupProps }) =>
-      type === 'group' && JSON.stringify((groupProps as { position?: unknown }).position) === JSON.stringify(getOfficeObjectPosition('AREA_DIRECTORY')),
+      type === 'group' && (groupProps as { name?: string }).name === 'AREA_DIRECTORY',
     );
     expect(routingHotspot?.props).toMatchObject({ onClick: undefined });
   });
