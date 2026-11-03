@@ -1,5 +1,6 @@
 import type { InteractionPointId } from '../domain/interactionGraph';
 import { getOfficeObjectPosition } from './officePresentation';
+import { OfficeDesk } from './OfficeDesk';
 
 const objectColors: Record<InteractionPointId, string> = {
   INBOX: '#a77b51',
@@ -11,8 +12,6 @@ const objectColors: Record<InteractionPointId, string> = {
 };
 
 export const OFFICE_OBJECT_DIMENSIONS = {
-  deskTop: [1.6, 0.12, 1] as const,
-  deskLeg: [0.12, 0.86, 0.12] as const,
   storage: [0.9, 1.18, 0.46] as const,
   station: [0.86, 0.58, 0.68] as const,
   inboxTray: [0.48, 0.08, 0.32] as const,
@@ -30,22 +29,11 @@ export function OfficePointObject({ pointId, activePoint, available = true }: {
   const isActive = pointId === activePoint;
   const color = available ? objectColors[pointId] : '#aaa69c';
   const markerPosition: [number, number, number] = [0, 0.018 - position[1], 0];
-  const markerRadii: [number, number] = isDesk ? [0.9, 1.02] : isStorage ? [0.56, 0.66] : [0.6, 0.7];
+  const markerRadii: [number, number] = isDesk ? [1.18, 1.3] : isStorage ? [0.56, 0.66] : [0.6, 0.7];
   return (
     <group>
       {isDesk ? (
-        <>
-          <mesh position={[0, 0.92, 0]} castShadow receiveShadow>
-            <boxGeometry args={OFFICE_OBJECT_DIMENSIONS.deskTop} />
-            <meshStandardMaterial color={color} roughness={0.78} />
-          </mesh>
-          {[-0.62, 0.62].flatMap((legX) => [-0.38, 0.38].map((legZ) => (
-            <mesh key={`${legX}:${legZ}`} position={[legX, 0.44, legZ]} castShadow receiveShadow>
-              <boxGeometry args={OFFICE_OBJECT_DIMENSIONS.deskLeg} />
-              <meshStandardMaterial color={color} roughness={0.78} />
-            </mesh>
-          )))}
-        </>
+        <OfficeDesk />
       ) : (
         <mesh castShadow receiveShadow>
           {isStorage

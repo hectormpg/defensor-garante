@@ -10,33 +10,33 @@
 
 ## Task 1 — Congelar referencia en repo
 
-- [ ] Verificar SHA-256 del PNG con `Get-FileHash docs/art/reference/defensor-garante-office-v1.png -Algorithm SHA256`.
-- [ ] Comprobar que coincide exactamente con el manifiesto. Si no coincide, DETENER y recuperar el original, sin regenerarlo.
-- [ ] Incorporar PNG, manifiesto, spec y plan en un commit `docs(art): lock approved mesa 1 office reference`.
-- [ ] Registrar la referencia en el archivo de dirección artística vigente y la ruta en la documentación principal, sin reemplazar el arte.
+- [x] Verificar SHA-256 del PNG con `Get-FileHash docs/art/reference/defensor-garante-office-v1.png -Algorithm SHA256`.
+- [x] Comprobar que coincide exactamente con el manifiesto. Si no coincide, DETENER y recuperar el original, sin regenerarlo.
+- [x] Incorporar PNG, manifiesto, spec y plan en un commit `docs(art): lock approved mesa 1 office reference` (`8a6cc41`).
+- [x] Registrar la referencia en el archivo de dirección artística vigente y la ruta en la documentación principal, sin reemplazar el arte.
 
 ## Task 2 — Revisar el layout existente contra el arte
 
-- [ ] Inspeccionar `OFFICE_SCENE_LAYOUT`, `OfficeSceneContent`, `OfficeEnvironment`, `OfficeObjects`, `OfficeHotspots` y `OfficeCameraRig`.
-- [ ] Elaborar tabla de correspondencia objeto/ID/posición/asset objetivo, SIN inventar IDs nuevos.
-- [ ] Identificar qué geometrías actuales son placeholders y las distancias relativas que habrá que cambiar.
-- [ ] Guardar screenshot de baseline actual separado de la referencia.
-- [ ] Verificar tests de identidad funcional de los seis hotspots.
+- [x] Inspeccionar `OFFICE_SCENE_LAYOUT`, `OfficeSceneContent`, `OfficeEnvironment`, `OfficeObjects`, `OfficeHotspots` y `OfficeCameraRig`.
+- [x] Elaborar tabla de correspondencia objeto/ID/posición/asset objetivo, SIN inventar IDs nuevos: `docs/art/evidence/gate-7a-desk-comparison.md`.
+- [x] Identificar qué geometrías actuales son placeholders y las distancias relativas que habrá que cambiar.
+- [x] Guardar screenshot de baseline actual separado de la referencia en `docs/art/evidence/office-before.png`.
+- [x] Verificar tests de identidad funcional de los seis hotspots.
 
 ## Task 3 — Primer asset vertical slice sin rediseñar
 
-- [ ] Empezar por la **mesa central** (objeto protagonista) y su composición cercana: madera, lámpara y carpetas; no sustituir de golpe los seis objetos.
-- [ ] Verificar disponibilidad de Blender. Si existe, crear un asset GLB con escala, pivotes, nombres y materiales reproducibles; si no existe, documentar el bloqueo y preparar sólo componentes/materiales R3F sin inventar un pipeline alterno.
-- [ ] Integrar el asset en la escena R3F y mantener el mismo hotspot funcional de la mesa.
-- [ ] Capturar render 4:3 y compararlo con la referencia maestra: cámara, escala, legibilidad y materiales.
-- [ ] Ejecutar tests focalizados y build. No agregar fake escudos.
+- [x] Empezar por la **mesa central** (objeto protagonista) y su composición cercana: madera, lámpara y carpetas; no sustituir de golpe los seis objetos.
+- [x] Verificar disponibilidad de Blender. No está instalado; se prepararon geometrías/materiales R3F, sin pipeline alterno ni GLB.
+- [x] Integrar el asset en la escena R3F y mantener el mismo hotspot funcional de la mesa.
+- [x] Capturar render 4:3 y compararlo con la referencia maestra: cámara, escala, legibilidad y materiales.
+- [x] Ejecutar tests focalizados y build. No agregar fake escudos.
 
 ## Task 4 — Criterio de continuación
 
-- [ ] Demostrar con captura antes/después que la mesa se acerca visiblemente al arte aprobado.
-- [ ] Confirmar que Golden, Foundational, cámara y fallback no cambian.
-- [ ] No implementar los otros cinco assets ni la arquitectura decorativa completa sin revisar el primer vertical slice 3D.
-- [ ] Reportar gaps concretos de modelado, herramientas y assets oficiales.
+- [x] Demostrar con captura antes/después que la mesa se acerca visiblemente al arte aprobado.
+- [x] Confirmar que Golden, Foundational, cámara y fallback no cambian.
+- [x] No implementar los otros cinco assets ni la arquitectura decorativa completa sin revisar el primer vertical slice 3D.
+- [x] Reportar gaps concretos de modelado, herramientas y assets oficiales en `docs/art/evidence/gate-7a-desk-comparison.md`.
 
 ## Verificación final
 

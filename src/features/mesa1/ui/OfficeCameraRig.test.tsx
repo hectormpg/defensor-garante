@@ -21,7 +21,7 @@ describe('OfficeCameraRig', () => {
 
     frame.callback?.({ camera }, 0.1);
 
-    expect(lerp).toHaveBeenCalledWith(new Vector3(0.2, 2.4, 3.4), 1 - Math.exp(-0.5));
-    expect(camera.lookAt).toHaveBeenCalledWith(new Vector3(-1.05, 1.1, 0.35));
+    expect(lerp).toHaveBeenCalledWith(new Vector3(1.15, 2.4, 3.4), 1 - Math.exp(-0.5));
+    expect(camera.lookAt).toHaveBeenCalledWith(new Vector3(-0.1, 1.1, 0.35));
   });
 });

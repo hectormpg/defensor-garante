@@ -4,6 +4,7 @@ import { Canvas } from '@react-three/fiber';
 import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
 import { OfficePointObject, OfficeScene, type OfficeSceneProps } from './OfficeScene';
 import { OfficeHotspots } from './OfficeHotspots';
+import { OFFICE_DESK_DIMENSIONS } from './OfficeDesk';
 import { getOfficeAvatarPosition, getOfficeObjectPosition, getOfficeOverviewAvatarPosition, getOfficeOverviewCameraPose } from './officePresentation';
 
 vi.mock('@react-three/fiber', () => ({ Canvas: () => null }));
@@ -40,11 +41,14 @@ describe('OfficeScene', () => {
 
   it('places the avatar beside the desk object instead of overlapping it', () => {
     expect(getOfficeAvatarPosition('INBOX')).toEqual([-2.05, 0, 2.15]);
-    expect(getOfficeAvatarPosition('DESK')).toEqual([1.2, 0, 0.35]);
-    expect(getOfficeOverviewAvatarPosition()).toEqual([1, 0, 0.6]);
-    const [avatarX] = getOfficeAvatarPosition('DESK');
-    const [deskObjectX] = getOfficeObjectPosition('DESK');
-    const clearance = Math.abs(avatarX - deskObjectX) - (0.75 + 0.31);
+    expect(getOfficeObjectPosition('DESK')).toEqual([-0.1, 0.01, 0.35]);
+    expect(getOfficeAvatarPosition('DESK')).toEqual([1.8, 0, 2]);
+    expect(getOfficeOverviewAvatarPosition()).toEqual([1.8, 0, 2]);
+    const [avatarX, , avatarZ] = getOfficeAvatarPosition('DESK');
+    const [deskObjectX, , deskObjectZ] = getOfficeObjectPosition('DESK');
+    const clearanceX = Math.max(Math.abs(avatarX - deskObjectX) - OFFICE_DESK_DIMENSIONS.tabletop[0] / 2, 0);
+    const clearanceZ = Math.max(Math.abs(avatarZ - deskObjectZ) - OFFICE_DESK_DIMENSIONS.tabletop[2] / 2, 0);
+    const clearance = Math.hypot(clearanceX, clearanceZ) - 0.31;
     expect(clearance).toBeGreaterThan(0.25);
   });
 
