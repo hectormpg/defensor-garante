@@ -165,7 +165,7 @@ test('Practice allows revision and selects another case without replacing histor
   await page.getByRole('button', { name: 'Intentar otro caso de práctica' }).click();
   await expect(page.locator('.mesa1-experience__topbar h1')).toBeVisible();
   await expect(page.locator('.mesa1-experience__topbar h1')).not.toHaveText(previousCase ?? '');
-  await expect(page.getByRole('status')).toContainText('Historial conservado: 1');
+  await expect(page.getByRole('status').filter({ hasText: 'Historial conservado: 1' })).toContainText('Historial conservado: 1');
 });
 
 test('reduced-motion 2D fallback keeps the same case and decision command', async ({ browser }) => {
