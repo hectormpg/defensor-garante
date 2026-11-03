@@ -21,6 +21,7 @@ export interface OfficeSceneProps {
 
 export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
   const { activePoint, availablePoints, transition, onSelectPoint, onTransitionChange, avatarAppearance, reducedMotion } = props;
+  const overviewCamera = getOfficeOverviewCameraPose();
   const scheduler = getInteractionTransitionScheduler(onSelectPoint, reducedMotion);
   const handleSelectPoint = (pointId: InteractionPointId): void => {
     if (availablePoints !== undefined && !availablePoints.includes(pointId)) return;
@@ -35,7 +36,7 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
   return (
     <section className="mesa1-office" aria-label="Oficina de la Unidad de Transparencia" aria-busy={transition}>
       <div className="mesa1-office__stage">
-        <Canvas camera={{ position: getOfficeOverviewCameraPose().position, fov: 37 }} shadows="percentage" dpr={[1, 1.5]}>
+        <Canvas camera={{ position: overviewCamera.position, fov: overviewCamera.fov }} shadows="percentage" dpr={[1, 1.5]}>
           <OfficeSceneContent
             activePoint={activePoint}
             availablePoints={availablePoints}

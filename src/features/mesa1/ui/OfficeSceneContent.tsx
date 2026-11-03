@@ -5,7 +5,7 @@ import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
 import type { InteractionPointId } from '../domain/interactionGraph';
 import { OfficeEnvironment } from './OfficeEnvironment';
 import { OfficeHotspots } from './OfficeHotspots';
-import { getOfficeAvatarPosition } from './officePresentation';
+import { getOfficeAvatarPosition, getOfficeOverviewAvatarPosition } from './officePresentation';
 import { OfficeCameraRig } from './OfficeCameraRig';
 import { StylizedAvatar, type AvatarAppearance } from './StylizedAvatar';
 
@@ -26,7 +26,7 @@ const DEFAULT_AVATAR_APPEARANCE: AvatarAppearance = {
 function AvatarRig({ targetPoint, appearance }: { readonly targetPoint: InteractionPointId | null; readonly appearance: AvatarAppearance }): React.JSX.Element {
   const rig = useRef<Group>(null);
   const target = useMemo(() => {
-    const position = targetPoint ? getOfficeAvatarPosition(targetPoint) : [0, 0, 0];
+    const position = targetPoint ? getOfficeAvatarPosition(targetPoint) : getOfficeOverviewAvatarPosition();
     return new Vector3(position[0], position[1], position[2]);
   }, [targetPoint]);
   useFrame((_, delta) => {

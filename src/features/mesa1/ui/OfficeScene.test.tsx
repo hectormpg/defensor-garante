@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
 import { OfficePointObject, OfficeScene, type OfficeSceneProps } from './OfficeScene';
 import { OfficeHotspots } from './OfficeHotspots';
-import { getOfficeAvatarPosition, getOfficeObjectPosition, getOfficeOverviewCameraPose } from './officePresentation';
+import { getOfficeAvatarPosition, getOfficeObjectPosition, getOfficeOverviewAvatarPosition, getOfficeOverviewCameraPose } from './officePresentation';
 
 vi.mock('@react-three/fiber', () => ({ Canvas: () => null }));
 afterEach(() => vi.useRealTimers());
@@ -38,12 +39,23 @@ describe('OfficeScene', () => {
   });
 
   it('places the avatar beside the desk object instead of overlapping it', () => {
-    expect(getOfficeAvatarPosition('INBOX')).toEqual([-2.8, 0, 1.8]);
-    expect(getOfficeAvatarPosition('DESK')).toEqual([1.2, 0, 0.4]);
+    expect(getOfficeAvatarPosition('INBOX')).toEqual([-2.05, 0, 2.15]);
+    expect(getOfficeAvatarPosition('DESK')).toEqual([1.2, 0, 0.35]);
+    expect(getOfficeOverviewAvatarPosition()).toEqual([1, 0, 0.6]);
     const [avatarX] = getOfficeAvatarPosition('DESK');
     const [deskObjectX] = getOfficeObjectPosition('DESK');
     const clearance = Math.abs(avatarX - deskObjectX) - (0.75 + 0.31);
     expect(clearance).toBeGreaterThan(0.25);
+  });
+
+  it('keeps each avatar landing point clear of its station while hotspots stay inside the room', () => {
+    for (const pointId of INTERACTION_POINT_IDS) {
+      const [avatarX, , avatarZ] = getOfficeAvatarPosition(pointId);
+      const [objectX, , objectZ] = getOfficeObjectPosition(pointId);
+      expect(Math.hypot(avatarX - objectX, avatarZ - objectZ), pointId).toBeGreaterThan(0.85);
+      expect(Math.abs(objectX), pointId).toBeLessThanOrEqual(4.2);
+      expect(Math.abs(objectZ), pointId).toBeLessThanOrEqual(3.7);
+    }
   });
 
   it('exposes all six configured interaction points as semantic controls', () => {

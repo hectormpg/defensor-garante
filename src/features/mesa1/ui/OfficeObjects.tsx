@@ -10,6 +10,15 @@ const objectColors: Record<InteractionPointId, string> = {
   OUTPUT: '#687f91',
 };
 
+export const OFFICE_OBJECT_DIMENSIONS = {
+  deskTop: [1.6, 0.12, 1] as const,
+  deskLeg: [0.12, 0.86, 0.12] as const,
+  storage: [0.9, 1.18, 0.46] as const,
+  station: [0.86, 0.58, 0.68] as const,
+  inboxTray: [0.48, 0.08, 0.32] as const,
+  outputBundle: [0.52, 0.22, 0.4] as const,
+};
+
 export function OfficePointObject({ pointId, activePoint, available = true }: {
   readonly pointId: InteractionPointId;
   readonly activePoint: InteractionPointId | null;
@@ -27,31 +36,33 @@ export function OfficePointObject({ pointId, activePoint, available = true }: {
       {isDesk ? (
         <>
           <mesh position={[0, 0.92, 0]} castShadow receiveShadow>
-            <boxGeometry args={[1.5, 0.12, 1]} />
+            <boxGeometry args={OFFICE_OBJECT_DIMENSIONS.deskTop} />
             <meshStandardMaterial color={color} roughness={0.78} />
           </mesh>
-          {[-0.58, 0.58].flatMap((legX) => [-0.38, 0.38].map((legZ) => (
+          {[-0.62, 0.62].flatMap((legX) => [-0.38, 0.38].map((legZ) => (
             <mesh key={`${legX}:${legZ}`} position={[legX, 0.44, legZ]} castShadow receiveShadow>
-              <boxGeometry args={[0.12, 0.86, 0.12]} />
+              <boxGeometry args={OFFICE_OBJECT_DIMENSIONS.deskLeg} />
               <meshStandardMaterial color={color} roughness={0.78} />
             </mesh>
           )))}
         </>
       ) : (
         <mesh castShadow receiveShadow>
-          {isStorage ? <boxGeometry args={[0.85, 1.15, 0.42]} /> : <boxGeometry args={[0.9, 0.62, 0.7]} />}
+          {isStorage
+            ? <boxGeometry args={OFFICE_OBJECT_DIMENSIONS.storage} />
+            : <boxGeometry args={OFFICE_OBJECT_DIMENSIONS.station} />}
           <meshStandardMaterial color={color} roughness={0.78} />
         </mesh>
       )}
       {pointId === 'INBOX' && (
         <mesh position={[0, 0.38, 0]} rotation={[-0.12, 0, 0]} castShadow>
-          <boxGeometry args={[0.48, 0.08, 0.32]} />
+          <boxGeometry args={OFFICE_OBJECT_DIMENSIONS.inboxTray} />
           <meshStandardMaterial color="#e8dfd0" roughness={0.95} />
         </mesh>
       )}
       {pointId === 'OUTPUT' && (
         <mesh position={[0, 0.4, 0]} castShadow>
-          <boxGeometry args={[0.52, 0.22, 0.4]} />
+          <boxGeometry args={OFFICE_OBJECT_DIMENSIONS.outputBundle} />
           <meshStandardMaterial color="#d4d7d5" roughness={0.62} />
         </mesh>
       )}

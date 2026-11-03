@@ -1,9 +1,22 @@
+export const OFFICE_SCENE_LIGHTING = {
+  ambientIntensity: 1.05,
+  ambientColor: '#fffdf8',
+  keyPosition: [-3.5, 7, 5] as const,
+  keyIntensity: 2.05,
+  keyColor: '#fff7e9',
+};
+
 export function OfficeEnvironment(): React.JSX.Element {
   return (
     <>
-      <color attach="background" args={['#e9e5dc']} />
-      <ambientLight intensity={1.35} />
-      <directionalLight position={[-4, 7, 5]} intensity={2.2} castShadow />
+      <color attach="background" args={['#eeeae1']} />
+      <ambientLight intensity={OFFICE_SCENE_LIGHTING.ambientIntensity} color={OFFICE_SCENE_LIGHTING.ambientColor} />
+      <directionalLight
+        position={OFFICE_SCENE_LIGHTING.keyPosition}
+        intensity={OFFICE_SCENE_LIGHTING.keyIntensity}
+        color={OFFICE_SCENE_LIGHTING.keyColor}
+        castShadow
+      />
       <group>
         <mesh position={[0, -0.08, 0]} receiveShadow>
           <boxGeometry args={[10, 0.16, 9]} />
