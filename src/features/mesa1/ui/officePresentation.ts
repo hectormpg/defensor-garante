@@ -16,9 +16,9 @@ interface OfficePointPresentation {
 
 export const OFFICE_SCENE_LAYOUT = {
   overview: {
-    position: [4.5, 6.8, 10.5],
-    target: [0, 0.45, 0],
-    fov: 39,
+    position: [7, 6.8, 10],
+    target: [0, 1, 0],
+    fov: 45,
     avatarPosition: [1.8, 0, 2],
   },
   points: {
