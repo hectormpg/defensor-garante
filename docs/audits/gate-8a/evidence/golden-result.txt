@@ -1,0 +1,152 @@
+Volver a Defensor Garante
+
+EVALUACIÓN FINALIZADA
+
+Resultado
+100/100
+Resultado formativo
+
+Este caso ayuda a conocer la dinámica de Mesa 1 y no acredita competencia profesional.
+
+Intento mesa1:UT_FOUNDATIONS:EVALUATION:4242:MESA1_SINGLE_CASE_EVALUATION_V1:e05ff882dd53:20261104T193313671Z · semilla 4242 · 2026-11-04T19:33:24.136Z
+
+Hechos del expediente
+
+Una referencia pública sintética contiene información básica del contrato, pero no toda la documentación de autorización y trámite. La persona prestadora y la dependencia del expediente son datos sintéticos.
+
+Decisiones y retroalimentación
+Recepción
+
+Tu decisión:
+
+Documentación de autorización y trámite
+Monto
+Copia del contrato
+Objeto o actividades
+Vigencia
+Aclaración: La solicitud permite continuar
+Competencia: Competencia completa
+Publicación: Parte de la información ya está publicada
+
+Regla: golden-request
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Copia del contrato
+Vigencia
+Monto
+Objeto o actividades
+Documentación de autorización y trámite
+
+Competencias: C1
+
+Fundamento: Artículo 124 · Acceso a documentos existentes o que deban documentarse. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Regla: golden-clarification
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Aclaración: La solicitud permite continuar
+
+Competencias: C1
+
+Fundamento: Artículo 118 · Requerimiento cuando los detalles son insuficientes, incompletos o erróneos. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Regla: golden-competence
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Competencia: Competencia completa
+
+Competencias: C1
+
+Fundamento: Artículo 3 · Definición legal de sujetos obligados, incluidos entes, entidades, instituciones y organismos comprendidos por la Ley. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Fundamento: Artículo 4 · Reconoce el acceso a la información que generen o posean, entre otros, los organismos autónomos. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Fundamento: Artículo 130 · Tratamiento de incompetencia y competencia parcial. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Regla: golden-publication
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Publicación: Parte de la información ya está publicada
+
+Competencias: C1
+
+Fundamento: Artículo 125 · Información disponible al público y forma de consulta. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar recepción
+Turnado
+
+Tu decisión:
+
+Dependencia solicitante del servicio
+Dirección de Recursos Humanos · Contratos
+
+Regla: golden-routing
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Dependencia solicitante del servicio
+Dirección de Recursos Humanos · Contratos
+
+Competencias: C1
+
+Fundamento: Artículo 126 · Turno a todas las áreas competentes y búsqueda exhaustiva y razonable. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar turnado
+Búsqueda
+
+Tu decisión:
+
+La evidencia permite continuar
+
+Regla: golden-search
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+La evidencia permite continuar
+
+Competencias: C1
+
+Fundamento: Artículo 126 · Turno a todas las áreas competentes y búsqueda exhaustiva y razonable. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar búsqueda
+Salida
+
+Tu decisión:
+
+Continuar a análisis de Mesa 2
+
+Regla: golden-response
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Continuar a análisis de Mesa 2
+
+Competencias: C1
+
+Fundamento: Artículo 124 · Acceso a documentos existentes o que deban documentarse. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar salida
+Perfil de competencias
+C1: 100/100
+
+El intento quedó bloqueado y esta revisión no permite cambiar decisiones.
+
+Volver a la oficina

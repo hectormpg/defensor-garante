@@ -1,0 +1,11 @@
+{
+  "laptopControls": {
+    "x": 75,
+    "y": 912.359375,
+    "width": 1216,
+    "height": 98.390625
+  },
+  "hoverCursor": "auto",
+  "physicalInboxClickMs": 1618,
+  "practiceReloadReturnsToModeSelection": true
+}
