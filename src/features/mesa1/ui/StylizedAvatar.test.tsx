@@ -14,9 +14,23 @@ const appearance: StylizedAvatarProps['appearance'] = {
 };
 
 describe('StylizedAvatar', () => {
-  it('includes a pair of legs that reach the office floor', () => {
-    const meshes = elements(StylizedAvatar({ appearance, activePoint: 'DESK' }))
-      .filter(({ type, props }) => type === 'mesh' && (props as { position?: readonly number[] }).position?.[1] === 0.31);
-    expect(meshes).toHaveLength(2);
+  it('includes separate institutional trousers and floor-level shoes', () => {
+    const tree = elements(StylizedAvatar({ appearance, activePoint: 'DESK' }));
+    const legs = tree.filter(({ type, props }) => typeof type === 'function' && type.name === 'AvatarLimb' && (props as { color?: string }).color === '#c9b48e');
+    const shoes = tree.filter(({ type, props }) => typeof type === 'function' && type.name === 'Ellipsoid' && (props as { position?: readonly number[] }).position?.[1] === 0.105);
+    expect(legs).toHaveLength(2);
+    expect(shoes).toHaveLength(2);
+  });
+
+  it('has a neutral face, a shaped head, recognizable arms and visible hands', () => {
+    const tree = elements(StylizedAvatar({ appearance, activePoint: null }));
+    const eyes = tree.filter(({ type, props }) => typeof type === 'function' && type.name === 'Ellipsoid' && (props as { color?: string }).color === '#292722');
+    const head = tree.some(({ type, props }) => typeof type === 'function' && type.name === 'Ellipsoid' && (props as { position?: readonly number[] }).position?.[1] === 1.42);
+    const hands = tree.filter(({ type, props }) => typeof type === 'function' && type.name === 'Ellipsoid' && (props as { position?: readonly number[] }).position?.[1] === 0.59);
+    const arms = tree.filter(({ type, props }) => typeof type === 'function' && type.name === 'AvatarLimb' && (props as { color?: string }).color === '#17334a');
+    expect(eyes).toHaveLength(2);
+    expect(head).toBe(true);
+    expect(hands).toHaveLength(2);
+    expect(arms).toHaveLength(4);
   });
 });
