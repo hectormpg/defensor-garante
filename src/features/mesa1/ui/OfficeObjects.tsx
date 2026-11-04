@@ -14,12 +14,12 @@ export function OfficePointObject({ pointId, activePoint }: {
 }): React.JSX.Element {
   const position = getOfficeObjectPosition(pointId);
   const ObjectVisual = POINT_OBJECTS[pointId];
-  const markerRadii: [number, number] = pointId === 'DESK' ? [1.18, 1.3] : pointId === 'LEGAL_LIBRARY' || pointId === 'AREA_DIRECTORY' ? [0.92, 1.02] : [0.7, 0.8];
+  const markerRadii: [number, number] = pointId === 'DESK' ? [1.22, 1.28] : pointId === 'LEGAL_LIBRARY' || pointId === 'AREA_DIRECTORY' ? [0.98, 1.04] : [0.76, 0.82];
   return <group>
     <ObjectVisual />
     {pointId === activePoint && <mesh name="active-point-marker" position={[0, 0.018 - position[1], 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
       <ringGeometry args={[...markerRadii, 48]} />
-      <meshBasicMaterial color="#b58a38" transparent opacity={0.72} depthWrite={false} />
+      <meshBasicMaterial color="#a98545" transparent opacity={0.48} depthWrite={false} />
     </mesh>}
   </group>;
 }

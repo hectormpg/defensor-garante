@@ -1,3 +1,5 @@
+import { RoundedBox } from '@react-three/drei';
+
 const WOOD = '#704425';
 const WOOD_EDGE = '#8a5a32';
 const WOOD_DARK = '#42291d';
@@ -13,10 +15,13 @@ export const OFFICE_DESK_DIMENSIONS = {
 export function OfficeDesk(): React.JSX.Element {
   return (
     <group name="office-desk-v1">
-      <mesh name="desk-top" position={[0, 0.92, 0]} castShadow receiveShadow>
-        <boxGeometry args={OFFICE_DESK_DIMENSIONS.tabletop} />
-        <meshStandardMaterial color={WOOD} roughness={0.58} />
-      </mesh>
+      <RoundedBox name="desk-top" position={[0, 0.92, 0]} args={[...OFFICE_DESK_DIMENSIONS.tabletop]} radius={0.035} smoothness={3} castShadow receiveShadow>
+        <meshStandardMaterial color={WOOD} roughness={0.48} metalness={0.025} />
+      </RoundedBox>
+      {[-0.3, 0, 0.3].map((z, index) => <mesh key={z} position={[0, 0.992, z]} receiveShadow>
+        <boxGeometry args={[1.88 - (index % 2) * 0.16, 0.0025, 0.008]} />
+        <meshStandardMaterial color={index % 2 ? '#76502f' : '#704627'} roughness={0.82} />
+      </mesh>)}
       <mesh name="desk-front-panel" position={[0, 0.61, 0.65]} castShadow receiveShadow>
         <boxGeometry args={OFFICE_DESK_DIMENSIONS.frontPanel} />
         <meshStandardMaterial color={WOOD_DARK} roughness={0.72} />
@@ -37,39 +42,39 @@ export function OfficeDesk(): React.JSX.Element {
       )))}
       <mesh name="desk-drawer-frame-top" position={[0, 0.77, 0.697]}>
         <boxGeometry args={[0.82, 0.02, 0.012]} />
-        <meshStandardMaterial color={GOLD} metalness={0.32} roughness={0.45} />
+        <meshStandardMaterial color={GOLD} metalness={0.52} roughness={0.34} />
       </mesh>
       <mesh name="desk-drawer-frame-bottom" position={[0, 0.47, 0.697]}>
         <boxGeometry args={[0.82, 0.02, 0.012]} />
-        <meshStandardMaterial color={GOLD} metalness={0.32} roughness={0.45} />
+        <meshStandardMaterial color={GOLD} metalness={0.52} roughness={0.34} />
       </mesh>
       <mesh name="desk-drawer-frame-left" position={[-0.4, 0.62, 0.697]}>
         <boxGeometry args={[0.02, 0.32, 0.012]} />
-        <meshStandardMaterial color={GOLD} metalness={0.32} roughness={0.45} />
+        <meshStandardMaterial color={GOLD} metalness={0.52} roughness={0.34} />
       </mesh>
       <mesh name="desk-drawer-frame-right" position={[0.4, 0.62, 0.697]}>
         <boxGeometry args={[0.02, 0.32, 0.012]} />
-        <meshStandardMaterial color={GOLD} metalness={0.32} roughness={0.45} />
+        <meshStandardMaterial color={GOLD} metalness={0.52} roughness={0.34} />
       </mesh>
       <mesh name="desk-drawer-pull" position={[0, 0.7, 0.71]}>
         <boxGeometry args={[0.2, 0.025, 0.025]} />
-        <meshStandardMaterial color={GOLD} metalness={0.45} roughness={0.36} />
+        <meshStandardMaterial color={GOLD} metalness={0.62} roughness={0.3} />
       </mesh>
       <mesh name="desk-lamp-base" position={[-0.52, 1.02, -0.18]} castShadow>
         <cylinderGeometry args={[0.15, 0.17, 0.055, 20]} />
-        <meshStandardMaterial color={GOLD} metalness={0.58} roughness={0.32} />
+        <meshStandardMaterial color={GOLD} metalness={0.66} roughness={0.28} />
       </mesh>
       <mesh name="desk-lamp-stem" position={[-0.52, 1.2, -0.18]} castShadow>
         <cylinderGeometry args={[0.026, 0.034, 0.34, 12]} />
-        <meshStandardMaterial color={GOLD} metalness={0.58} roughness={0.32} />
+        <meshStandardMaterial color={GOLD} metalness={0.66} roughness={0.28} />
       </mesh>
       <mesh name="desk-lamp-arm" position={[-0.43, 1.34, -0.18]} rotation={[0, 0, -0.58]} castShadow>
         <cylinderGeometry args={[0.018, 0.018, 0.25, 10]} />
-        <meshStandardMaterial color={GOLD} metalness={0.58} roughness={0.32} />
+        <meshStandardMaterial color={GOLD} metalness={0.66} roughness={0.28} />
       </mesh>
       <mesh name="desk-lamp-shade" position={[-0.34, 1.43, -0.18]} rotation={[Math.PI, 0, 0]} castShadow>
         <coneGeometry args={[0.16, 0.18, 18]} />
-        <meshStandardMaterial color={GOLD} emissive="#482709" emissiveIntensity={0.38} metalness={0.42} roughness={0.34} />
+        <meshStandardMaterial color={GOLD} emissive="#482709" emissiveIntensity={0.25} metalness={0.58} roughness={0.3} />
       </mesh>
       <pointLight position={[-0.34, 1.35, -0.18]} color="#ffd99a" intensity={0.32} distance={2.2} />
       <mesh name="desk-folder-stack" position={[0.18, 1.025, -0.18]} rotation={[0, -0.08, 0]} castShadow>

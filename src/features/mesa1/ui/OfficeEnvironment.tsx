@@ -6,8 +6,8 @@ const GOLD = '#8C6E39';
 const IVORY = '#ded0b9';
 
 export const OFFICE_SCENE_LIGHTING = {
-  ambientIntensity: 0.72, ambientColor: '#fff3dc',
-  keyPosition: [-3.3, 6, 2] as const, keyIntensity: 2.6, keyColor: '#ffe0ac',
+  ambientIntensity: 0.86, ambientColor: '#fff1d9',
+  keyPosition: [-3.3, 6, 2] as const, keyIntensity: 1.9, keyColor: '#ffe0ac',
 };
 
 function Box({ position, size, color, roughness = 0.8 }: {
@@ -16,6 +16,20 @@ function Box({ position, size, color, roughness = 0.8 }: {
   readonly color: string; readonly roughness?: number;
 }): React.JSX.Element {
   return <mesh position={position} castShadow receiveShadow><boxGeometry args={size} /><meshStandardMaterial color={color} roughness={roughness} /></mesh>;
+}
+
+function LibraryPennant({ x }: { readonly x: number }): React.JSX.Element {
+  const cloth = new Shape();
+  cloth.moveTo(-0.32, 0.36); cloth.lineTo(0.32, 0.36); cloth.lineTo(0.32, -0.24); cloth.lineTo(0, -0.42); cloth.lineTo(-0.32, -0.24); cloth.closePath();
+  return <group name="library-book-pennant" position={[x, 3.55, -4.31]}>
+    <mesh position={[0, 0, 0.035]}><shapeGeometry args={[cloth]} /><meshStandardMaterial color={NAVY} roughness={0.9} side={DoubleSide} /></mesh>
+    <Box position={[0, 0.39, 0.05]} size={[0.78, 0.045, 0.08]} color={GOLD} />
+    <Box position={[-0.16, 0.01, 0.055]} size={[0.025, 0.22, 0.018]} color="#d6ae57" />
+    <Box position={[0.16, 0.01, 0.055]} size={[0.025, 0.22, 0.018]} color="#d6ae57" />
+    <Box position={[-0.075, -0.055, 0.055]} size={[0.16, 0.025, 0.018]} color="#d6ae57" />
+    <Box position={[0.075, -0.055, 0.055]} size={[0.16, 0.025, 0.018]} color="#d6ae57" />
+    <Box position={[0, -0.045, 0.057]} size={[0.018, 0.23, 0.018]} color="#d6ae57" />
+  </group>;
 }
 
 // A genuine opening in the wall, rather than an image covering solid geometry.
@@ -33,7 +47,15 @@ function ArchedWindow(): React.JSX.Element {
   return (
     <group position={[-4.94, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
       <mesh castShadow receiveShadow><extrudeGeometry args={[leftWall, { depth: 0.16, bevelEnabled: false }]} /><meshStandardMaterial color={IVORY} roughness={0.95} side={DoubleSide} /></mesh>
-      <mesh position={[0, 0, -0.025]}><shapeGeometry args={[windowShape]} /><meshBasicMaterial color="#b5d0e6" side={DoubleSide} /></mesh>
+      <mesh position={[0, 0, -0.025]}><shapeGeometry args={[windowShape]} /><meshBasicMaterial color="#e2c99f" side={DoubleSide} /></mesh>
+      <group name="generic-city-view" position={[0, 0, 0.045]}>
+        <mesh position={[0, 1.05, 0]}><shapeGeometry args={[(() => { const skyline = new Shape(); skyline.moveTo(-1.64, 0); skyline.lineTo(-1.64, 0.48); skyline.lineTo(-1.18, 0.48); skyline.lineTo(-1.18, 0.72); skyline.lineTo(-0.82, 0.72); skyline.lineTo(-0.82, 0.36); skyline.lineTo(-0.35, 0.36); skyline.lineTo(-0.35, 0.9); skyline.lineTo(0.12, 0.9); skyline.lineTo(0.12, 0.53); skyline.lineTo(0.58, 0.53); skyline.lineTo(0.58, 0.76); skyline.lineTo(1.02, 0.76); skyline.lineTo(1.02, 0.42); skyline.lineTo(1.62, 0.42); skyline.lineTo(1.62, 0); skyline.closePath(); return skyline; })()]} /><meshBasicMaterial color="#829294" side={DoubleSide} /></mesh>
+        {[-1.4, -0.98, -0.62, -0.1, 0.35, 0.82, 1.28].map((x, index) => <group key={x}>
+          <Box position={[x, 1.17 + (index % 3) * 0.1, 0.008]} size={[0.055, 0.075, 0.012]} color={index % 2 ? '#d8b77e' : '#b9c1b2'} />
+          <Box position={[x, 1.38 + (index % 2) * 0.12, 0.008]} size={[0.055, 0.075, 0.012]} color="#d8b77e" />
+        </group>)}
+        <Box position={[0, 0.91, -0.01]} size={[3.15, 0.06, 0.04]} color="#9caa9f" />
+      </group>
       {Array.from({ length: 14 }, (_, i) => {
         const angle = (i + 0.5) * Math.PI / 14;
         return <group key={i} position={[Math.cos(angle) * 1.79, 2.65 + Math.sin(angle) * 1.79, 0.13]} rotation={[0, 0, angle - Math.PI / 2]}><Box position={[0, 0, 0]} size={[0.39, 0.26, 0.24]} color="#cbb89a" /></group>;
@@ -63,11 +85,11 @@ function DeskChair(): React.JSX.Element {
 export function OfficeEnvironment(): React.JSX.Element {
   return (
     <>
-      <color attach="background" args={['#5c6170']} />
+      <color attach="background" args={['#c6b69b']} />
       <ambientLight intensity={OFFICE_SCENE_LIGHTING.ambientIntensity} color={OFFICE_SCENE_LIGHTING.ambientColor} />
-      <hemisphereLight args={['#e2edff', '#8e7252', 0.65]} />
-      <directionalLight position={[4, 5, 8]} intensity={1.2} color="#fff0dc" />
-      <directionalLight position={OFFICE_SCENE_LIGHTING.keyPosition} intensity={OFFICE_SCENE_LIGHTING.keyIntensity} color={OFFICE_SCENE_LIGHTING.keyColor} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-normalBias={0.035} />
+      <hemisphereLight args={['#f5ead9', '#927b61', 0.72]} />
+      <directionalLight position={[4, 5, 8]} intensity={1.05} color="#fff0dc" />
+      <directionalLight position={OFFICE_SCENE_LIGHTING.keyPosition} intensity={OFFICE_SCENE_LIGHTING.keyIntensity} color={OFFICE_SCENE_LIGHTING.keyColor} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-normalBias={0.035} shadow-radius={5} />
       <group name="office-diorama-shell">
         <Box position={[0, -0.17, 0]} size={[10.2, 0.32, 9.2]} color="#b4a18d" />
         {Array.from({ length: 10 }, (_, x) => Array.from({ length: 9 }, (_, z) => <Box key={`${x}:${z}`} position={[x - 4.5, 0, z - 4]} size={[0.985, 0.035, 0.985]} color={(x + z) % 3 === 0 ? '#d5c3a8' : '#e3d4bd'} roughness={0.82} />))}
@@ -83,7 +105,8 @@ export function OfficeEnvironment(): React.JSX.Element {
           <Box position={[0, 0.061, 0.7]} size={[4.12, 0.008, 2.97]} color={NAVY} />
         </group>
         <DeskChair />
-        {[-3.8, 3.8].map(x => <group key={x} position={[x, 3.1, -4.12]}><Box position={[0, 0, 0]} size={[0.25, 0.65, 0.22]} color={GOLD} /><mesh position={[0, 0, 0.13]}><boxGeometry args={[0.14, 0.5, 0.03]} /><meshStandardMaterial color="#ffdf97" emissive="#ffc46b" emissiveIntensity={2} /></mesh><pointLight position={[0, 0, 0.35]} color="#ffd69b" intensity={3} distance={3} /></group>)}
+        {[-3.8, 3.8].map(x => <group key={x} position={[x, 3.1, -4.12]}><Box position={[0, 0, 0]} size={[0.25, 0.65, 0.22]} color={GOLD} /><mesh position={[0, 0, 0.13]}><boxGeometry args={[0.14, 0.5, 0.03]} /><meshStandardMaterial color="#ffdf97" emissive="#ffc46b" emissiveIntensity={1.45} /></mesh><pointLight position={[0, 0, 0.35]} color="#ffd69b" intensity={2.2} distance={3} /></group>)}
+        <LibraryPennant x={-2.55} /><LibraryPennant x={2.55} />
       </group>
     </>
   );

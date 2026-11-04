@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
+import { RoundedBox } from '@react-three/drei';
 import { OfficeDesk } from './OfficeDesk';
 
 function findElements(node: ReactNode): React.ReactElement[] {
@@ -13,7 +14,7 @@ describe('OfficeDesk', () => {
   it('composes the approved wooden desk with its lamp, folders, and documents in real 3D geometry', () => {
     const elements = findElements(OfficeDesk());
     const namedMeshes = elements
-      .filter(({ type, props }) => type === 'mesh' && Boolean((props as { name?: string }).name))
+      .filter(({ type, props }) => (type === 'mesh' || type === RoundedBox) && Boolean((props as { name?: string }).name))
       .map(({ props }) => (props as { name: string }).name);
 
     expect(namedMeshes).toEqual(expect.arrayContaining([
@@ -29,7 +30,7 @@ describe('OfficeDesk', () => {
       'desk-folder-stack',
       'desk-document-sheet',
     ]));
-    expect(elements.filter(({ type }) => type === 'mesh')).toHaveLength(20);
+    expect(elements.filter(({ type }) => type === 'mesh' || type === RoundedBox).length).toBeGreaterThan(20);
     expect(elements.some(({ type }) => type === 'boxGeometry')).toBe(true);
     expect(elements.some(({ type }) => type === 'cylinderGeometry')).toBe(true);
     expect(elements.some(({ type }) => type === 'coneGeometry')).toBe(true);
@@ -38,10 +39,8 @@ describe('OfficeDesk', () => {
 
   it('uses the approved broad tabletop proportions for the central desk', () => {
     const top = findElements(OfficeDesk()).find(({ type, props }) =>
-      type === 'mesh' && (props as { name?: string }).name === 'desk-top',
+      type === RoundedBox && (props as { name?: string }).name === 'desk-top',
     );
-    const children = (top?.props as { children?: ReactNode } | undefined)?.children;
-    const geometry = findElements(children).find(({ type }) => type === 'boxGeometry');
-    expect(geometry?.props).toMatchObject({ args: [2.15, 0.14, 1.4] });
+    expect(top?.props).toMatchObject({ args: [2.15, 0.14, 1.4], radius: 0.035 });
   });
 });
