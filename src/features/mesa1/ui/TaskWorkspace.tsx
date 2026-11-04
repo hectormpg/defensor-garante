@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { InteractionPointId } from '../domain/interactionGraph';
 import '../styles/mesa1.css';
-import { GoldenReceptionDesk } from './GoldenReceptionDesk';
+import { GoldenReceptionDesk, type ReceptionDecisionSummaryItem } from './GoldenReceptionDesk';
 
 const WORKFLOW_STAGE_BY_POINT: Partial<Record<InteractionPointId, string>> = Object.freeze({
   INBOX: 'Recepción',
@@ -16,12 +16,13 @@ export interface TaskWorkspaceProps {
   readonly caseTitle?: string;
   readonly caseContextLabel?: string;
   readonly caseId?: string;
+  readonly decisionSummary?: readonly ReceptionDecisionSummaryItem[];
   readonly draft: unknown;
   readonly onReturnToOffice: () => void;
   readonly children: ReactNode;
 }
 
-export function TaskWorkspace({ pointId, title, caseTitle, caseContextLabel = 'Expediente activo', caseId, onReturnToOffice, children }: TaskWorkspaceProps): React.JSX.Element {
+export function TaskWorkspace({ pointId, title, caseTitle, caseContextLabel = 'Expediente activo', caseId, decisionSummary = [], onReturnToOffice, children }: TaskWorkspaceProps): React.JSX.Element {
   const stage = WORKFLOW_STAGE_BY_POINT[pointId];
   const workspace = (
     <section className="mesa1-task" data-point-id={pointId} aria-label={title}>
@@ -37,5 +38,7 @@ export function TaskWorkspace({ pointId, title, caseTitle, caseContextLabel = 'E
       {children}
     </section>
   );
-  return pointId === 'INBOX' && caseId === 'servicios-contrato-golden-v1' ? <GoldenReceptionDesk>{workspace}</GoldenReceptionDesk> : workspace;
+  return pointId === 'INBOX' && caseId === 'servicios-contrato-golden-v1'
+    ? <GoldenReceptionDesk caseLabel={caseTitle ?? title} summary={decisionSummary}>{workspace}</GoldenReceptionDesk>
+    : workspace;
 }
