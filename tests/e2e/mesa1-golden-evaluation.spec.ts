@@ -16,11 +16,19 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   for (const option of ['Copia del contrato', 'Vigencia', 'Monto', 'Objeto o actividades', 'Documentación de autorización y trámite']) {
     await page.getByRole('button', { name: option }).click();
   }
+  await page.getByRole('button', { name: 'Valorar aclaración', exact: true }).click();
   await page.getByRole('button', { name: 'La solicitud permite continuar' }).click();
+  await page.getByRole('button', { name: 'Valorar competencia', exact: true }).click();
   await page.getByRole('button', { name: 'Competencia completa' }).click();
+  await page.getByRole('button', { name: 'Revisar publicación', exact: true }).click();
   await page.getByRole('button', { name: 'Parte de la información ya está publicada' }).click();
   await expectNoEarlyFeedback(page);
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Seguir revisando' }).click();
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await page.getByRole('button', { name: 'Registrar decisión' }).click();
+  await page.getByRole('button', { name: 'Confirmar registro' }).click();
   await expect(page.getByText('Respuesta registrada.', { exact: true })).toBeVisible();
 
   await page.reload();
