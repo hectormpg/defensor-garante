@@ -70,6 +70,13 @@ describe('ResultReview', () => {
     expect(markup).toContain('Artículo 126');
     expect(markup).toContain('Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato');
     expect(markup).not.toContain('Artículo 131');
+    expect(markup).toContain('Qué se resolvió correctamente');
+    expect(markup).toContain('Error profesional principal');
+    expect(markup).toContain('Qué aspecto conviene reforzar');
+    expect(markup).toContain('<summary>Detalle de decisiones, fundamentos y auditoría</summary>');
+    expect(markup.indexOf('Qué se resolvió correctamente')).toBeLessThan(markup.indexOf('Detalle de decisiones, fundamentos y auditoría'));
+    expect(markup).toContain('C1 — Comprensión de la solicitud');
+    expect(markup).not.toMatch(/Decisión alineada[^<]*severidad/);
   });
 
   it('identifies the omitted custodian through the evaluator finding after submission', () => {
@@ -88,9 +95,11 @@ describe('ResultReview', () => {
     const markup = renderToStaticMarkup(createElement(ResultReview, { review }));
 
     expect(review.evaluation.causalResolutions).toHaveLength(1);
+    expect(markup.indexOf('Error profesional principal')).toBeLessThan(markup.indexOf('Detalle de decisiones, fundamentos y auditoría'));
     expect(markup).toContain('Tu decisión final deriva de haber considerado suficiente una búsqueda que aún presentaba una brecha material.');
     expect(markup).toContain('Error principal');
     expect(markup).toContain('Consecuencia relacionada');
+    expect(markup).toContain('C3 — Búsqueda y exhaustividad');
     expect(markup.match(/Área por reforzar/g) ?? []).toHaveLength(0);
     expect(markup).toContain('Este resultado refleja únicamente este caso y no acredita por sí solo el dominio integral del programa.');
   });

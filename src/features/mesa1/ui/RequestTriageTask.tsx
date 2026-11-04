@@ -46,7 +46,7 @@ export function ChoiceGroup<Id extends string>({ label, options, value, multiple
 }): React.JSX.Element {
   const selected = Array.isArray(value) ? value : [value].filter(Boolean);
   const answered = Array.isArray(value) ? value.length > 0 : value !== '';
-  return <fieldset className="mesa1-task__choices"><legend>{label}<CompletionStatus label={label} answered={answered} /></legend><div className="mesa1-choice-grid">
+  return <fieldset className="mesa1-task__choices"><legend>{label}<CompletionStatus label={label} answered={answered} /></legend>{multiple && <p className="mesa1-task__note">Selecciona todas las opciones que consideres aplicables.</p>}<div className="mesa1-choice-grid">
     {options.map((option) => {
       const pressed = selected.includes(option.id);
       return <button key={option.id} type="button" className={`mesa1-choice${pressed ? ' is-selected' : ''}`} aria-pressed={pressed} disabled={disabled} onClick={() => {
@@ -67,6 +67,7 @@ export function RequestTriageTask(props: RequestTriageTaskProps): React.JSX.Elem
       <ChoiceGroup label="Valoración de aclaración" options={orderMesa1CaseOptions(variant.options.clarification, props.seed ?? 0, variant.caseDefinition.caseId, 'clarification')} value={draft.clarificationAssessment} disabled={locked} onChange={(clarificationAssessment) => update({ clarificationAssessment: clarificationAssessment as ClarificationAssessment })} />
       <ChoiceGroup label="Valoración de competencia" options={orderMesa1CaseOptions(variant.options.competence, props.seed ?? 0, variant.caseDefinition.caseId, 'competence')} value={draft.competence} disabled={locked} onChange={(competence) => update({ competence: competence as TriageCompetence })} />
       <ChoiceGroup label="¿La información ya está publicada?" options={orderMesa1CaseOptions(variant.options.publication, props.seed ?? 0, variant.caseDefinition.caseId, 'publication')} value={draft.alreadyPublic} disabled={locked} onChange={(alreadyPublic) => update({ alreadyPublic: alreadyPublic as PublicInformationAssessment })} />
+      <p className="mesa1-task__note">Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.</p>
       {mode === 'PRACTICE' && <div className="mesa1-task__guidance"><button type="button" disabled={locked} onClick={onRequestGuidance}>Solicitar pista</button>{guidance && <p role="status">{guidance}</p>}</div>}
       {props.submitted ? <p className="mesa1-task__note" role="status">Respuesta registrada</p> : <button type="submit" disabled={locked || !isRequestTriageDraftValid(draft)}>Registrar decisión</button>}
     </form>

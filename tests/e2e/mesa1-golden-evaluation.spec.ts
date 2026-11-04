@@ -56,6 +56,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await expect(page.getByText('Este caso ayuda a conocer la dinámica de Mesa 1 y no acredita competencia profesional.')).toBeVisible();
   await expect(page.getByText('Evaluación finalizada')).toBeVisible();
   await expect(page.getByText(/\b100\/100\b/).first()).toBeVisible();
+  await page.locator('details > summary').click();
   await expect(page.getByText('Decisiones y retroalimentación')).toBeVisible();
   await expect(page.getByText('Decisión esperada').first()).toBeVisible();
   await expect(page.getByText(/Artículo 126/).first()).toBeVisible();
@@ -64,6 +65,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: 'Revisar resultado' }).click();
   await expect(page.getByRole('heading', { name: 'Resultado', exact: true })).toBeVisible();
+  await page.locator('details > summary').click();
   await page.getByRole('button', { name: 'Revisar recepción' }).click();
   await expect(page.getByRole('button', { name: 'Copia del contrato' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);

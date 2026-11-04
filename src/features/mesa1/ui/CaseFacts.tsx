@@ -17,6 +17,10 @@ const FACT_LABELS: Readonly<Record<string, string>> = Object.freeze({
   requestedRecordGroups: 'Grupos documentales solicitados',
   systemsSpecified: 'Sistemas identificados en el expediente',
   systemsVerified: 'Sistemas reportados como verificados',
+  syntheticProgram: 'Programa sintético',
+  programCode: 'Clave del programa',
+  requestedCycles: 'Ciclos solicitados',
+  noPersonalRecordsRequested: 'No se solicitan datos personales',
 });
 
 const TOPIC_LABELS: Readonly<Record<string, string>> = Object.freeze({

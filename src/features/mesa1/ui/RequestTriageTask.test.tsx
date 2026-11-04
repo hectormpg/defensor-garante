@@ -28,6 +28,12 @@ describe('RequestTriageTask', () => {
     expect(markup).not.toMatch(/<textarea|<select|<input|Notas para el expediente/);
     expect((markup.match(/aria-pressed="false"/g) ?? []).length).toBeGreaterThan(5);
   });
+  it('explains multiple selection and separates selection from registration', () => {
+    const markup = renderToStaticMarkup(RequestTriageTask(props()));
+    expect(markup).toContain('Selecciona todas las opciones que consideres aplicables.');
+    expect(markup).toContain('Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.');
+    expect(markup).not.toMatch(/\d+ opciones correctas/i);
+  });
   it('uses specific requested information labels supported by case facts', () => {
     const scholarship = createMesa1CaseVariants(createFoundationBundle()).find(({ variantId }) => variantId === 'BECA_SOLICITUD_MULTIAREA_V1')!;
     const markup = renderToStaticMarkup(RequestTriageTask(props({ variant: scholarship })));

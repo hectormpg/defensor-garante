@@ -4,21 +4,31 @@ import '../styles/mesa1.css';
 export interface PracticeFeedbackProps {
   readonly result: Mesa1DecisionEvaluation;
   readonly seed: number;
+  readonly completedStages?: number;
+  readonly decisionCount?: number;
   readonly onRevise: () => void;
+  readonly onReviewWalkthrough?: () => void;
   readonly onRetryEquivalent: (seed: number) => void;
 }
 
-export function PracticeFeedback({ result, seed, onRevise, onRetryEquivalent }: PracticeFeedbackProps): React.JSX.Element {
+export function PracticeFeedback({ result, seed, completedStages = 0, decisionCount = 0, onRevise, onReviewWalkthrough, onRetryEquivalent }: PracticeFeedbackProps): React.JSX.Element {
   const competencies = [...new Set(result.findings.flatMap(({ affectedCompetencies }) => affectedCompetencies))];
+  const hasApplicableRules = result.ruleEvaluations.some(({ applicable }) => applicable);
   return (
-    <section className="mesa1-task" aria-label="Retroalimentación de Práctica">
+    <section className="mesa1-task" aria-label={hasApplicableRules ? 'Retroalimentación de Práctica' : 'Registro de Práctica'}>
       <header className="mesa1-task__header">
-        <div><p className="mesa1-task__eyebrow">Práctica · retroalimentación formativa</p><h1>Revisa tu actuación</h1></div>
-        <strong className="mesa1-result__score">{result.ruleEvaluations.length > 0 ? `${result.score.globalScore}/100` : 'Sin calificación'}</strong>
+        <div><p className="mesa1-task__eyebrow">{hasApplicableRules ? 'Práctica · orientación formativa' : 'Práctica · registro de decisiones'}</p><h1>{hasApplicableRules ? 'Revisa tu actuación' : 'Decisión registrada'}</h1></div>
+        <strong className="mesa1-result__score">{hasApplicableRules ? `${result.score.globalScore}/100` : 'Sin calificación'}</strong>
       </header>
+      {completedStages === 4 && <section className="mesa1-task__case" aria-label="Práctica completada">
+        <h2>Práctica completada</h2>
+        <p>{completedStages} etapas realizadas · {decisionCount} decisiones registradas.</p>
+        <p>Completar el flujo no implica validación jurídica de tus decisiones.</p>
+      </section>}
       <section className="mesa1-task__case">
-        <h2>Áreas para reforzar</h2>
-        {result.ruleEvaluations.length === 0 ? <p>Este caso no tiene reglas Mesa 1 verificadas; no se emite una calificación automatizada.</p> : result.findings.length === 0 ? <p>No se detectaron brechas en las reglas evaluadas en este caso.</p> : (
+        <h2>{hasApplicableRules ? 'Orientación de reglas verificadas' : 'Registro de práctica'}</h2>
+        <p>La orientación disponible se limita a las reglas Mesa 1 verificadas para este caso y no constituye validación jurídica general.</p>
+        {!hasApplicableRules ? <p>Este caso no tiene reglas Mesa 1 verificadas aplicables; solo se confirma el registro de las decisiones.</p> : result.findings.length === 0 ? <p>No se detectaron brechas en las reglas evaluadas en este caso.</p> : (
           <ul>{result.findings.map((finding) => (
             <li key={`${finding.decisionId}:${finding.ruleId}`}>
               {finding.severity} · regla {finding.ruleId} · competencias {finding.affectedCompetencies.join(', ') || 'sin asignación'}
@@ -36,8 +46,10 @@ export function PracticeFeedback({ result, seed, onRevise, onRetryEquivalent }: 
         )))}
       </section>
       <div className="mesa1-task__actions">
-        <button type="button" onClick={onRevise}>Revisar decisión</button>
-        <button type="button" onClick={() => onRetryEquivalent(seed + 1)}>Intentar otro caso de práctica</button>
+        {completedStages === 4
+          ? <button type="button" onClick={onReviewWalkthrough ?? onRevise}>Revisar recorrido</button>
+          : <button type="button" onClick={onRevise}>Revisar decisión</button>}
+        <button type="button" onClick={() => onRetryEquivalent(seed + 1)}>{completedStages === 4 ? 'Iniciar otra práctica' : 'Intentar otro caso de práctica'}</button>
       </div>
     </section>
   );

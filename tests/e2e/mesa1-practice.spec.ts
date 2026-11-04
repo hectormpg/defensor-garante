@@ -3,6 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 async function enterPractice(page: Page): Promise<void> {
   await page.goto('/?mesa1Seed=4242');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
+  await expect(page.getByText(/Práctica permite conocer y ejercitar el procedimiento/)).toBeVisible();
+  await expect(page.getByText('El progreso de Práctica no se conserva si recargas la página.')).toBeVisible();
   await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
 }
 
@@ -44,6 +46,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
 }> {
   await enterPractice(page);
   await expect(page.locator('.mesa1-experience__office')).toBeVisible();
+  await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toContainText('Siguiente acción: Recepción');
   const canvas = page.locator('.mesa1-office__stage canvas');
   if (renderer === 'WEBGL_3D') {
     await expect(canvas).toHaveCount(1);
@@ -70,6 +73,8 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await expect(taskContext).toContainText(caseTitle ?? '');
   await expect(taskContext).not.toContainText(caseId ?? '');
   await page.getByRole('group', { name: '¿Qué información se solicita?' }).getByRole('button').first().click();
+  await expect(page.getByText('Selecciona todas las opciones que consideres aplicables.')).toBeVisible();
+  await expect(page.getByText('Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.')).toBeVisible();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await expect(page.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('aria-pressed', 'true');
   expect(await completedStages(page)).toEqual([]);
@@ -87,6 +92,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await returnFromPracticeFeedback(page);
   const afterTriage = await completedStages(page);
   expect(afterTriage).toEqual(['Recepción']);
+  await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toContainText('Siguiente acción: Turnado');
   expect(await openOutput(page, false)).toBe(false);
   await page.getByRole('button', { name: 'Directorio y turnado' }).click();
   await page.getByRole('button', { name: /Área responsable de la información/ }).click();
@@ -104,6 +110,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await returnFromPracticeFeedback(page);
   const afterRouting = await completedStages(page);
   expect(afterRouting).toEqual(['Recepción', 'Turnado']);
+  await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toContainText('Siguiente acción: Búsqueda');
   expect(await openOutput(page, false)).toBe(false);
 
   await page.getByRole('button', { name: 'Archivo' }).click();
@@ -116,6 +123,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await returnFromPracticeFeedback(page);
   const afterSearch = await completedStages(page);
   expect(afterSearch).toEqual(['Recepción', 'Turnado', 'Búsqueda']);
+  await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toContainText('Siguiente acción: Salida');
 
   const outputOpenedAfterPrerequisites = await openOutput(page, true);
   expect(outputOpenedAfterPrerequisites).toBe(true);
@@ -128,7 +136,7 @@ test('Practice starts when no deterministic seed is configured', async ({ page }
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
   await expect(page.locator('.mesa1-experience__case-meta')).toBeVisible();
-  await expect(page.locator('.mesa1-experience__attempt-note')).toContainText(/Caso actual\s*\d+ de \d+/i);
+  await expect(page.locator('.mesa1-experience__attempt-note').filter({ hasText: /Caso actual/ })).toContainText(/Caso actual\s*\d+ de \d+/i);
   const caseMeta = page.locator('.mesa1-experience__case-meta');
   await expect(caseMeta).toHaveText('Expediente de práctica');
   const variantId = await caseMeta.getAttribute('data-case-variant-id');
@@ -137,7 +145,7 @@ test('Practice starts when no deterministic seed is configured', async ({ page }
   expect(caseId).toMatch(/-/);
   await expect(page.locator('body')).not.toContainText(variantId!);
   await expect(page.locator('body')).not.toContainText(caseId!);
-  await expect(page.locator('.mesa1-experience__attempt-note')).not.toContainText(/código|_V\d+/i);
+  await expect(page.locator('.mesa1-experience__attempt-note').filter({ hasText: /Caso actual/ })).not.toContainText(/código|_V\d+/i);
 });
 
 test('Practice gates response preparation until the earlier office actions are recorded', async ({ page }) => {
@@ -152,15 +160,15 @@ test('Practice allows revision and selects another case without replacing histor
   const previousCase = await page.locator('.mesa1-experience__topbar h1').textContent();
   await submitTriage(page);
 
-  await expect(page.getByRole('heading', { name: 'Revisa tu actuación' })).toBeVisible();
-  await expect(page.getByText('Este caso no tiene reglas Mesa 1 verificadas; no se emite una calificación automatizada.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Decisión registrada' })).toBeVisible();
+  await expect(page.getByText('Este caso no tiene reglas Mesa 1 verificadas aplicables; solo se confirma el registro de las decisiones.')).toBeVisible();
   await expect(page.getByRole('status')).toHaveAttribute('data-decision-point-id', 'mesa1-request-triage');
   await expect(page.getByRole('status')).toContainText('Decisión registrada en el expediente de práctica');
 
   await page.getByRole('button', { name: 'Revisar decisión' }).click();
   await expect(page.getByRole('group', { name: '¿Qué información se solicita?' }).locator('.mesa1-choice.is-selected')).toHaveCount(1);
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
-  await expect(page.getByRole('heading', { name: 'Revisa tu actuación' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Decisión registrada' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Intentar otro caso de práctica' }).click();
   await expect(page.locator('.mesa1-experience__topbar h1')).toBeVisible();
@@ -215,4 +223,31 @@ test('complete Mesa 1 Practice flow preserves drafts, gates Output, and matches 
   }
   await regularContext.close();
   await reducedContext.close();
+});
+
+test('Practice clearly closes after four controller-recorded decisions', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterPractice(page);
+  await submitTriage(page);
+  await returnFromPracticeFeedback(page);
+
+  await page.getByRole('button', { name: 'Directorio y turnado' }).click();
+  await page.getByRole('button', { name: /Área responsable de la información/ }).click();
+  await page.getByRole('button', { name: 'Registrar turnado' }).click();
+  await returnFromPracticeFeedback(page);
+
+  await page.getByRole('button', { name: 'Archivo' }).click();
+  await page.getByRole('button', { name: 'La evidencia permite continuar' }).click();
+  await page.getByRole('button', { name: 'Registrar valoración' }).click();
+  await returnFromPracticeFeedback(page);
+
+  await page.getByRole('button', { name: 'Salida y notificación' }).click();
+  await page.getByRole('group', { name: 'Actuación de salida' }).getByRole('button').first().click();
+  await page.getByRole('button', { name: 'Registrar salida' }).click();
+  await expect(page.getByRole('heading', { name: 'Práctica completada' })).toBeVisible();
+  await expect(page.getByText('4 etapas realizadas · 4 decisiones registradas.')).toBeVisible();
+  await expect(page.getByText('Completar el flujo no implica validación jurídica de tus decisiones.')).toBeVisible();
+  await page.getByRole('button', { name: 'Revisar recorrido' }).click();
+  await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toHaveText('Práctica completada');
+  await expect(page.getByRole('button', { name: 'Iniciar otra práctica' })).toHaveCount(0);
 });

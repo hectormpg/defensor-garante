@@ -4,6 +4,7 @@ async function startFoundationalEvaluation(page: Page): Promise<void> {
   await page.goto('/?mesa1Seed=20261030');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: /^Evaluación$/ }).click();
+  await expect(page.getByText('Las decisiones registradas quedan bloqueadas; recibirás retroalimentación después de finalizar el caso.')).toBeVisible();
   const foundational = page.getByRole('button', { name: /Apoyos estudiantiles en dos ciclos/ });
   await expect(foundational).toContainText('Caso fundacional');
   await expect(foundational).toContainText('Aplica criterios profesionales para interpretar, turnar, valorar una búsqueda y decidir la salida.');
@@ -18,6 +19,13 @@ async function expectNoEarlyEvaluationFeedback(page: Page): Promise<void> {
 
 async function submitFoundationalReception(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  await expect(page.getByText('Programa sintético', { exact: true })).toBeVisible();
+  await expect(page.getByText('Clave del programa', { exact: true })).toBeVisible();
+  await expect(page.getByText('Ciclos solicitados', { exact: true })).toBeVisible();
+  await expect(page.getByText('No se solicitan datos personales', { exact: true })).toBeVisible();
+  await expect(page.getByText('Dato del expediente', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Selecciona todas las opciones que consideres aplicables.')).toBeVisible();
+  await expect(page.getByText('Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.')).toBeVisible();
   for (const option of [
     'Instrumentos de aprobación y convocatorias de cada ciclo',
     'Cortes agregados de apoyos efectivamente entregados',
@@ -78,7 +86,12 @@ test('Foundational Evaluation completa el expediente, conserva el resultado al r
   await expect(page.getByRole('heading', { name: 'Resultado del caso' })).toBeVisible();
   await expect(page.getByText('Este resultado refleja únicamente este caso y no acredita por sí solo el dominio integral del programa.')).toBeVisible();
   await expect(page.getByText(/100\/100/).first()).toBeVisible();
+  await expect(page.locator('details > summary')).toHaveText('Detalle de decisiones, fundamentos y auditoría');
+  await expect(page.locator('details')).not.toHaveAttribute('open', '');
+  await page.locator('details > summary').click();
   await expect(page.getByText('Decisiones y retroalimentación')).toBeVisible();
+  await expect(page.getByText(/C3 — Búsqueda y exhaustividad/).first()).toBeVisible();
+  await expect(page.getByText('Artículo 126').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Revisar búsqueda' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Revisar búsqueda' }).click();
@@ -88,6 +101,7 @@ test('Foundational Evaluation completa el expediente, conserva el resultado al r
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: 'Revisar resultado' }).click();
   await expect(page.getByRole('heading', { name: 'Resultado del caso' })).toBeVisible();
+  await page.locator('details > summary').click();
   await page.getByRole('button', { name: 'Revisar salida' }).click();
   await expect(page.getByRole('button', { name: 'Mantener abierto el expediente y solicitar búsqueda adicional' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Registrar salida' })).toHaveCount(0);
@@ -106,8 +120,9 @@ test('Foundational feedback presenta Search como causa principal y Salida como c
   await page.getByRole('button', { name: 'Registrar salida' }).click();
   await page.getByTestId('finalize-evaluation').click();
 
-  await expect(page.getByText('Error principal')).toBeVisible();
-  await expect(page.getByText('Consecuencia relacionada')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Error profesional principal' })).toBeVisible();
+  await expect(page.getByText('Consecuencia relacionada').first()).toBeVisible();
+  await page.locator('details > summary').click();
   await expect(page.getByText('Tu decisión final deriva de haber considerado suficiente una búsqueda que aún presentaba una brecha material.')).toBeVisible();
   await expect(page.getByText('Doble penalización')).toHaveCount(0);
 });

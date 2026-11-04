@@ -112,11 +112,13 @@ test('Triplex Evaluation integra la evidencia, recupera la búsqueda y restaura 
   await submitTriplexResponse(page, 'correct');
   await expect(page.getByRole('heading', { name: 'Resultado', exact: true })).toBeVisible();
   await expect(page.getByText(/100\/100/).first()).toBeVisible();
+  await page.locator('details > summary').click();
   await expect(page.getByText('Decisiones y retroalimentación')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Revisar búsqueda' })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: 'Revisar resultado' }).click();
+  await page.locator('details > summary').click();
   await page.getByRole('button', { name: 'Revisar búsqueda' }).click();
   await expect(page.getByRole('button', { name: 'Registrar recuperación' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Buscar documentación que autorice o formalice cambios de alcance, cantidades o monto' })).toBeDisabled();
@@ -129,8 +131,9 @@ test('Triplex feedback conecta valoración inicial suficiente con la salida prem
   await submitTriplexAssessment(page, 'SUFFICIENT');
   await submitTriplexResponse(page, 'correct');
 
-  await expect(page.getByText('Error principal')).toBeVisible();
-  await expect(page.getByText('Consecuencia relacionada')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Error profesional principal' })).toBeVisible();
+  await expect(page.getByText('Consecuencia relacionada').first()).toBeVisible();
+  await page.locator('details > summary').click();
   await expect(page.getByText('Tu decisión final deriva de haber considerado suficiente una búsqueda que aún presentaba una brecha material.')).toBeVisible();
   await expect(page.getByText('Doble penalización')).toHaveCount(0);
 });
@@ -148,6 +151,7 @@ test('Triplex feedback distinguishes a detected gap from an incomplete recovery'
   await submitTriplexResponse(page, 'request-search');
 
   await expect(page.getByRole('heading', { name: 'Resultado', exact: true })).toBeVisible();
+  await page.locator('details > summary').click();
   await expect(page.getByText(/reconociste que la búsqueda inicial aún no era suficiente/i)).toBeVisible();
   await expect(page.getByText(/nueva búsqueda no atendió la causa de la diferencia/i)).toBeVisible();
   await expect(page.getByText(/mantener abierta la búsqueda evita cerrar el expediente/i)).toBeVisible();

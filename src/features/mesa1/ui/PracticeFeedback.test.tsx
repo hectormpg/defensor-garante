@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createFoundationGoldenCase } from '../../../cases/fixtures/foundation-golden-case';
 import { evaluateMesa1Decision } from '../foundationAdapter';
 import { PracticeFeedback } from './PracticeFeedback';
@@ -34,5 +35,27 @@ describe('PracticeFeedback', () => {
     (retry?.props as { onClick: () => void }).onClick();
     expect(onRetryEquivalent).toHaveBeenCalledWith(43);
     expect(result.findings).toHaveLength(1);
+  });
+
+  it('shows a four-stage practice close without implying legal validation', () => {
+    const tree = PracticeFeedback({ result, seed: 42, completedStages: 4, decisionCount: 4, onRevise: vi.fn(), onRetryEquivalent: vi.fn() });
+    const markup = renderToStaticMarkup(tree);
+    expect(markup).toContain('Práctica completada');
+    expect(markup).toContain('4 etapas realizadas · 4 decisiones registradas.');
+    expect(markup).toContain('Completar el flujo no implica validación jurídica de tus decisiones.');
+    expect(markup).toContain('Revisar recorrido');
+    expect(markup).toContain('Iniciar otra práctica');
+  });
+
+  it('does not describe an ungraded registration as a review of performance', () => {
+    const noApplicableRules = {
+      ...result,
+      ruleEvaluations: result.ruleEvaluations.map((evaluation) => ({ ...evaluation, applicable: false })),
+      findings: [],
+    };
+    const markup = renderToStaticMarkup(PracticeFeedback({ result: noApplicableRules, seed: 42, onRevise: vi.fn(), onRetryEquivalent: vi.fn() }));
+    expect(markup).toContain('<h1>Decisión registrada</h1>');
+    expect(markup).toContain('Sin calificación');
+    expect(markup).not.toContain('<h1>Revisa tu actuación</h1>');
   });
 });

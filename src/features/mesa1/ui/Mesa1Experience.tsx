@@ -45,6 +45,27 @@ export function canOpenMesa1Response(completedPoints: ReadonlySet<InteractionPoi
   return completedPoints.has('INBOX') && completedPoints.has('AREA_DIRECTORY') && completedPoints.has('ARCHIVE');
 }
 
+export function getMesa1NextAction(completedPoints: ReadonlySet<InteractionPointId>, availablePoints?: readonly InteractionPointId[]): string | null {
+  const next = MESA1_PRACTICE_STEPS.find(({ id }) => !completedPoints.has(id) && (availablePoints === undefined || availablePoints.includes(id)));
+  return next?.label ?? null;
+}
+
+export function getMesa1StationUnavailableReason(
+  pointId: InteractionPointId,
+  mode: Mesa1Mode,
+  completedPoints: ReadonlySet<InteractionPointId>,
+  availablePoints: readonly InteractionPointId[] = [],
+): string | null {
+  if (mode === 'EVALUATION' && (pointId === 'DESK' || pointId === 'LEGAL_LIBRARY')) return 'Esta estación está disponible únicamente en Práctica.';
+  if (pointId === 'OUTPUT' && !canOpenMesa1Response(completedPoints)) return 'Registra primero Recepción, Turnado y Búsqueda.';
+  if (mode === 'EVALUATION' && !availablePoints.includes(pointId)) {
+    const next = availablePoints.find((candidate) => !completedPoints.has(candidate));
+    const label = MESA1_PRACTICE_STEPS.find(({ id }) => id === next)?.label;
+    return label ? `Completa primero ${label}.` : 'Esta etapa no está disponible en el estado actual.';
+  }
+  return null;
+}
+
 const MESA1_PRACTICE_STEPS: readonly { readonly id: InteractionPointId; readonly label: string }[] = [
   { id: 'INBOX', label: 'Recepción' },
   { id: 'AREA_DIRECTORY', label: 'Turnado' },
@@ -410,16 +431,27 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
               <button type="button" className={`mesa1-choice${selectedMode === 'EVALUATION' ? ' is-selected' : ''}`} aria-pressed={selectedMode === 'EVALUATION'} onClick={() => { setSelectedMode('EVALUATION'); setSelectedEvaluationCase(null); }}>Evaluación</button>
             </div></div>
           </section>}
-          {!activeEvaluation && selectedMode === 'PRACTICE' && <section className="mesa1-experience__entry"><div><p className="mesa1-task__eyebrow">Práctica guiada</p><h2>Casos para aprender</h2><p>Trabaja con casos sintéticos, solicita pistas, revisa retroalimentación y vuelve a intentarlo.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={startPractice}>Iniciar Práctica <span aria-hidden="true">→</span></button></section>}
-          {!activeEvaluation && selectedMode === 'EVALUATION' && <section className="mesa1-experience__entry" aria-label="Evaluaciones disponibles"><div><p className="mesa1-task__eyebrow">Evaluación</p><h2>Selecciona un expediente</h2>{evaluationCases.length === 0 ? <p>No hay evaluaciones disponibles en este momento.</p> : <div className="mesa1-choice-grid">{evaluationCases.map((candidate) => <button key={candidate.variantId} type="button" className={`mesa1-choice${selectedEvaluationCase === candidate.variantId ? ' is-selected' : ''}`} aria-pressed={selectedEvaluationCase === candidate.variantId} onClick={() => setSelectedEvaluationCase(candidate.variantId)}><strong>{candidate.caseDefinition.title}</strong><span>{candidate.purpose === 'INTRODUCTORY' ? 'Caso introductorio · Conoce la dinámica de Mesa 1 y el flujo de evaluación.' : candidate.purpose === 'FOUNDATIONAL' ? 'Caso fundacional · Aplica criterios profesionales para interpretar, turnar, valorar una búsqueda y decidir la salida.' : candidate.purpose === 'TRIPLEX' ? 'Caso Triplex · Integra evidencia distribuida y decide si la búsqueda puede cerrarse o requiere recuperación.' : 'Expediente sintético · evaluación de cuatro etapas'}</span></button>)}</div>}</div><button type="button" className="mesa1-button mesa1-button--primary" disabled={!selectedEvaluationCase || !attemptStore || activeEvaluation} onClick={startEvaluation}>Iniciar evaluación <span aria-hidden="true">→</span></button></section>}
+          {!activeEvaluation && selectedMode === 'PRACTICE' && <section className="mesa1-experience__entry"><div><p className="mesa1-task__eyebrow">Práctica guiada</p><h2>Casos para aprender</h2><p>Práctica permite conocer y ejercitar el procedimiento. Las decisiones pueden recibir orientación general, pero no todas las variantes cuentan con corrección jurídica validada.</p><p>El progreso de Práctica no se conserva si recargas la página.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={startPractice}>Iniciar Práctica <span aria-hidden="true">→</span></button></section>}
+          {!activeEvaluation && selectedMode === 'EVALUATION' && <section className="mesa1-experience__entry" aria-label="Evaluaciones disponibles"><div><p className="mesa1-task__eyebrow">Evaluación</p><h2>Selecciona un expediente</h2><p>Las decisiones registradas quedan bloqueadas; recibirás retroalimentación después de finalizar el caso.</p>{evaluationCases.length === 0 ? <p>No hay evaluaciones disponibles en este momento.</p> : <div className="mesa1-choice-grid">{evaluationCases.map((candidate) => <button key={candidate.variantId} type="button" className={`mesa1-choice${selectedEvaluationCase === candidate.variantId ? ' is-selected' : ''}`} aria-pressed={selectedEvaluationCase === candidate.variantId} onClick={() => setSelectedEvaluationCase(candidate.variantId)}><strong>{candidate.caseDefinition.title}</strong><span>{candidate.purpose === 'INTRODUCTORY' ? 'Caso introductorio · Conoce la dinámica de Mesa 1 y el flujo de evaluación.' : candidate.purpose === 'FOUNDATIONAL' ? 'Caso fundacional · Aplica criterios profesionales para interpretar, turnar, valorar una búsqueda y decidir la salida.' : candidate.purpose === 'TRIPLEX' ? 'Caso Triplex · Integra evidencia distribuida y decide si la búsqueda puede cerrarse o requiere recuperación.' : 'Expediente sintético · evaluación de cuatro etapas'}</span></button>)}</div>}</div><button type="button" className="mesa1-button mesa1-button--primary" disabled={!selectedEvaluationCase || !attemptStore || activeEvaluation} onClick={startEvaluation}>Iniciar evaluación <span aria-hidden="true">→</span></button></section>}
           {status && <p role="status">{status}</p>}
         </header>
       </main>
     );
   }
   if (screen === 'OFFICE') {
-    const officeCompletedPoints = mode === 'EVALUATION' ? new Set(evaluationProgress?.submittedPoints ?? []) : completedPoints;
+    const decisionPointToStation: Readonly<Record<string, InteractionPointId>> = {
+      'mesa1-request-triage': 'INBOX',
+      'mesa1-area-routing': 'AREA_DIRECTORY',
+      'mesa1-search-assessment': 'ARCHIVE',
+      'mesa1-response-outcome': 'OUTPUT',
+    };
+    const practiceControllerPoints = new Set(controller.getSnapshot().decisions
+      .filter(({ caseId }) => caseId === currentVariant?.caseDefinition.caseId)
+      .map(({ decisionPointId }) => decisionPointToStation[decisionPointId])
+      .filter((pointId): pointId is InteractionPointId => pointId !== undefined));
+    const officeCompletedPoints = mode === 'EVALUATION' ? new Set(evaluationProgress?.submittedPoints ?? []) : practiceControllerPoints;
     const officeAvailablePoints = mode === 'EVALUATION' ? evaluationProgress?.availablePoints ?? [] : undefined;
+    const nextAction = getMesa1NextAction(officeCompletedPoints, officeAvailablePoints);
     return (
       <main className="mesa1-experience">
         <header className="mesa1-experience__topbar">
@@ -440,10 +472,13 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
                 <span className="mesa1-progress__marker" aria-hidden="true">{completed ? '✓' : String(index + 1).padStart(2, '0')}</span>
                 <span className="mesa1-progress__label">{step.label}</span>
                 {mode === 'EVALUATION' && <span className="mesa1-task__note">{completed ? 'Respondida' : available ? 'Disponible' : 'Etapa pendiente'}</span>}
+                {!available && getMesa1StationUnavailableReason(step.id, mode, officeCompletedPoints, officeAvailablePoints) && <span className="mesa1-task__note">{getMesa1StationUnavailableReason(step.id, mode, officeCompletedPoints, officeAvailablePoints)}</span>}
               </div>
             );
           })}
         </nav>
+        <p className="mesa1-experience__attempt-note" aria-live="polite">{nextAction ? `Siguiente acción: ${nextAction}` : mode === 'PRACTICE' ? 'Práctica completada' : 'Todas las etapas están registradas.'}</p>
+        {mode === 'EVALUATION' && <p className="mesa1-task__note">Escritorio y Biblioteca normativa están disponibles únicamente en Práctica.</p>}
         <section className="mesa1-experience__office" aria-label="Diorama de oficina">
           {selectedPresentation === '3D' ? (
             <CanvasFailureBoundary activePoint={activePoint} availablePoints={officeAvailablePoints} onSelectPoint={handlePointSelected}>
@@ -472,9 +507,13 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     );
   }
   if (screen === 'FEEDBACK' && practiceResult) {
+    const practiceDecisions = controller.getSnapshot().decisions.filter(({ caseId }) => caseId === currentVariant?.caseDefinition.caseId);
+    const completedPracticeDecisionIds = new Set(practiceDecisions.map(({ decisionPointId }) => decisionPointId));
+    const stageDecisionIds = ['mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment', 'mesa1-response-outcome'];
+    const completedStageCount = stageDecisionIds.filter((decisionPointId) => completedPracticeDecisionIds.has(decisionPointId)).length;
     return (
       <main className="mesa1-experience">
-        <PracticeFeedback result={practiceResult} seed={attempt.seed} onRevise={() => setScreen('TASK')} onRetryEquivalent={retryEquivalent} />
+        <PracticeFeedback result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={() => setScreen('TASK')} onReviewWalkthrough={() => setScreen('OFFICE')} onRetryEquivalent={retryEquivalent} />
         {status && <p role="status" data-decision-point-id={lastDecisionPointId ?? undefined}>{status}</p>}
         <button type="button" onClick={returnToOffice}>Volver al diorama</button>
       </main>

@@ -67,11 +67,12 @@ export function SearchAssessmentTask(props: SearchAssessmentTaskProps): React.JS
     <article className="mesa1-task__case" aria-label="Respuesta del área y evidencia de búsqueda"><h2>{definition.title}</h2><p>{definition.narrative}</p>{documents.map((document) => <section key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}<CaseFacts facts={definition.facts} /></article>
     <form className="mesa1-task__form" onSubmit={submitAssessment}>
       <ChoiceGroup label="Valoración de la respuesta del área" options={assessmentOptions} selected={draft.assessment} disabled={locked || props.submitted === true} onSelect={(assessment) => onDraftChange({ ...draft, assessment, ...(assessment === 'SUFFICIENT' ? { searchGapIds: [], requestedAction: '' } : {}) })} />
-      {draft.assessment !== '' && draft.assessment !== 'SUFFICIENT' && <fieldset className="mesa1-task__choices"><legend>¿Qué evidencia falta o necesita aclaración?</legend><div className="mesa1-choice-grid">{orderMesa1CaseOptions(variant.options.searchGaps, props.seed ?? 0, definition.caseId, 'search-gaps').map(({ id, label }) => {
+      {draft.assessment !== '' && draft.assessment !== 'SUFFICIENT' && <fieldset className="mesa1-task__choices"><legend>¿Qué evidencia falta o necesita aclaración?</legend><p className="mesa1-task__note">Selecciona todas las opciones que consideres aplicables.</p><div className="mesa1-choice-grid">{orderMesa1CaseOptions(variant.options.searchGaps, props.seed ?? 0, definition.caseId, 'search-gaps').map(({ id, label }) => {
         const pressed = draft.searchGapIds.includes(id);
         return <button key={id} type="button" className={`mesa1-choice${pressed ? ' is-selected' : ''}`} aria-pressed={pressed} disabled={locked || props.submitted === true} onClick={() => onDraftChange({ ...draft, searchGapIds: pressed ? draft.searchGapIds.filter((item) => item !== id) : [...draft.searchGapIds, id] })}><strong>{label}</strong></button>;
       })}</div></fieldset>}
       {draft.assessment !== '' && draft.assessment !== 'SUFFICIENT' && <ChoiceGroup label="Próxima actuación" options={actionOptions} selected={draft.requestedAction} disabled={locked || props.submitted === true} onSelect={(requestedAction) => onDraftChange({ ...draft, requestedAction })} />}
+      <p className="mesa1-task__note">Las tarjetas seleccionadas son un borrador; la valoración se registra solo al confirmar al final.</p>
       {props.submitted ? <p className="mesa1-task__note" role="status">Respuesta registrada</p> : <button type="submit" disabled={locked || !isSearchAssessmentDraftValid(draft)}>Registrar valoración</button>}
     </form>
     {recoveryIsRequired && <form className="mesa1-task__form" onSubmit={submitRecovery}>

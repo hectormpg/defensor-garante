@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { canOpenMesa1Response, chooseMesa1Presentation, normalizeMesa1PracticeSeed, selectMesa1PracticeCaseIndex } from './Mesa1Experience';
+import { canOpenMesa1Response, chooseMesa1Presentation, getMesa1NextAction, getMesa1StationUnavailableReason, normalizeMesa1PracticeSeed, selectMesa1PracticeCaseIndex } from './Mesa1Experience';
 import { Mesa1Experience } from './Mesa1Experience';
 import { createInteractionTransitionScheduler } from './InteractionOverlay';
 import { createGoldenEvaluationAttempt } from '../application/goldenEvaluation';
@@ -24,6 +24,16 @@ describe('Mesa1Experience presentation parity', () => {
     expect(canOpenMesa1Response(new Set())).toBe(false);
     expect(canOpenMesa1Response(new Set(['INBOX', 'AREA_DIRECTORY']))).toBe(false);
     expect(canOpenMesa1Response(new Set(['INBOX', 'AREA_DIRECTORY', 'ARCHIVE']))).toBe(true);
+  });
+
+  it('derives the next office action from controller progress and explains locked stations', () => {
+    expect(getMesa1NextAction(new Set())).toBe('Recepción');
+    expect(getMesa1NextAction(new Set(['INBOX']))).toBe('Turnado');
+    expect(getMesa1NextAction(new Set(['INBOX', 'AREA_DIRECTORY', 'ARCHIVE']))).toBe('Salida');
+    expect(getMesa1NextAction(new Set(['INBOX', 'AREA_DIRECTORY', 'ARCHIVE', 'OUTPUT']))).toBeNull();
+    expect(getMesa1NextAction(new Set(['INBOX']), ['ARCHIVE'])).toBe('Búsqueda');
+    expect(getMesa1StationUnavailableReason('OUTPUT', 'PRACTICE', new Set(['INBOX']))).toContain('Turnado y Búsqueda');
+    expect(getMesa1StationUnavailableReason('DESK', 'EVALUATION', new Set(), [])).toContain('Práctica');
   });
 
   it('uses the attempt seed to move practice retries through the available roster', () => {
@@ -63,6 +73,9 @@ describe('Mesa1Experience presentation parity', () => {
     expect(markup).toContain('>Práctica</button>');
     expect(markup).toContain('>Evaluación</button>');
     expect(markup).toContain('Iniciar Práctica');
+    expect(markup).toContain('Práctica permite conocer y ejercitar el procedimiento.');
+    expect(markup).toContain('no todas las variantes cuentan con corrección jurídica validada.');
+    expect(markup).toContain('El progreso de Práctica no se conserva si recargas la página.');
   });
 
   it('restores a submitted Golden Reception as read-only with only Routing available', () => {

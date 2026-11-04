@@ -1,4 +1,5 @@
 import type { DecisionValue } from '../../../domain/decisions';
+import { BASELINE_COMPETENCIES } from '../../../domain/competencies';
 import type { Mesa1EvaluationReview } from '../application/goldenEvaluationResult';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import '../styles/mesa1.css';
@@ -85,6 +86,24 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
     return [{ stage, decisions: [decision, ...relatedDecisions] }];
   });
   const resultSummary = resultPurposeSummary(variant, review.accreditation);
+  const causalResolutions = review.evaluation.causalResolutions ?? [];
+  const propagatedIds = new Set(causalResolutions.map(({ propagatedDecisionId }) => propagatedDecisionId));
+  const primaryFailure = review.evaluation.ruleEvaluations.find(({ outcome, trace }) =>
+    outcome === 'INCORRECT' && !propagatedIds.has(trace.decisionId));
+  const primaryDecision = primaryFailure && review.record.decisions.find(({ decisionId }) => decisionId === primaryFailure.trace.decisionId);
+  const primaryStage = primaryDecision && STAGES.find(({ decisionPointId }) => decisionPointId === primaryDecision.decisionPointId);
+  const primarySelectedLabels = primaryDecision ? labelsForValue(variant, primaryDecision.decisionPointId, primaryDecision.selectedValue) : [];
+  const primaryExpectedLabels = primaryFailure && primaryDecision ? expectedLabels(variant, primaryDecision.decisionPointId, primaryFailure.expectedOutcome) : [];
+  const primaryCompetencies = primaryFailure?.affectedCompetencies.map((id) => {
+    const competency = BASELINE_COMPETENCIES.find(({ id: competencyId }) => competencyId === id);
+    return `${id} — ${competency?.name ?? id}`;
+  }) ?? [];
+  const resolvedStages = STAGES.filter((stage) => {
+    const decision = review.record.decisions.find(({ decisionPointId }) => decisionPointId === stage.decisionPointId);
+    if (!decision) return false;
+    const stageEvaluations = review.evaluation.ruleEvaluations.filter(({ applicable, trace }) => applicable && trace.decisionId === decision.decisionId);
+    return stageEvaluations.length > 0 && stageEvaluations.every(({ outcome }) => outcome === 'CORRECT');
+  }).map(({ label }) => label);
 
   return (
     <section className="mesa1-task" aria-label="Resultado de evaluación de solo lectura">
@@ -94,9 +113,26 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
       </header>
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-accreditation">
         {resultSummary}
-        <p>Intento {review.record.session.sessionId} · semilla {review.record.snapshot.seed} · {review.record.submittedAt}</p>
+        <h2>Qué se resolvió correctamente</h2>
+        <p>{resolvedStages.length > 0 ? resolvedStages.join(', ') : 'No se identificaron etapas completamente alineadas con las reglas evaluadas en este caso.'}</p>
+        <h2>Error profesional principal</h2>
+        {primaryFailure && primaryStage
+          ? <><p>{primaryStage.label}: {primaryFailure.feedback ?? 'La decisión registrada difiere del resultado evaluado para este caso.'}</p>{primarySelectedLabels.length > 0 && <p>Tu decisión registrada: {primarySelectedLabels.join(' · ')}</p>}{primaryExpectedLabels.length > 0 && <p>En este caso, la evaluación esperaba: {primaryExpectedLabels.join(' · ')}</p>}</>
+          : <p>No se identificó un error principal en las reglas evaluadas.</p>}
+        {causalResolutions.map((resolution) => {
+          const propagated = review.evaluation.ruleEvaluations.find(({ trace }) => trace.decisionId === resolution.propagatedDecisionId);
+          const sourceStage = STAGES.find(({ decisionPointId }) => review.record.decisions.find(({ decisionId }) => decisionId === resolution.primaryDecisionId)?.decisionPointId === decisionPointId);
+          const targetStage = STAGES.find(({ decisionPointId }) => review.record.decisions.find(({ decisionId }) => decisionId === resolution.propagatedDecisionId)?.decisionPointId === decisionPointId);
+          return <p key={`${resolution.primaryDecisionId}:${resolution.propagatedDecisionId}`}><strong>Consecuencia relacionada:</strong> la decisión de {targetStage?.label ?? 'la etapa posterior'} se relaciona con el error principal de {sourceStage?.label ?? 'la etapa anterior'}{propagated?.feedback ? `: ${propagated.feedback}` : '.'} Se conserva como una consecuencia causal, no como un segundo error independiente.</p>;
+        })}
+        <h2>Qué aspecto conviene reforzar</h2>
+        <p>{primaryCompetencies.length > 0 ? primaryCompetencies.join(' · ') : 'Compara los hechos del expediente con las decisiones registradas en el detalle.'}</p>
       </section>
-      {caseContext && <section className="mesa1-task__case" aria-labelledby="mesa1-result-context"><h2 id="mesa1-result-context">Hechos del expediente</h2><p>{caseContext.content}</p></section>}
+      <details className="mesa1-task__case">
+        <summary>Detalle de decisiones, fundamentos y auditoría</summary>
+        <p>Intento {review.record.session.sessionId} · semilla {review.record.snapshot.seed} · {review.record.submittedAt}</p>
+        <dl><dt>Versión del caso</dt><dd>{review.record.snapshot.caseVersion.major}.{review.record.snapshot.caseVersion.minor}.{review.record.snapshot.caseVersion.patch}</dd><dt>Paquete</dt><dd>{review.record.bundle.bundleId} {review.record.bundle.version.major}.{review.record.bundle.version.minor}.{review.record.bundle.version.patch} · {review.record.bundle.fingerprint}</dd><dt>Evaluador</dt><dd>{review.record.evaluatorVersion}</dd><dt>Versión de scoring</dt><dd>{review.evaluation.scoringVersion.major}.{review.evaluation.scoringVersion.minor}.{review.evaluation.scoringVersion.patch}</dd><dt>Huella del registro</dt><dd>{review.record.recordFingerprint}</dd></dl>
+        {caseContext && <section className="mesa1-task__case" aria-labelledby="mesa1-result-context"><h2 id="mesa1-result-context">Hechos del expediente</h2><p>{caseContext.content}</p></section>}
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-decisions">
         <h2 id="mesa1-result-decisions">Decisiones y retroalimentación</h2>
         {orderedDecisions.map(({ stage, decisions }) => (
@@ -121,11 +157,11 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
                     return (
                       <section className="mesa1-task__case" key={`${decision.decisionId}:${evaluation.trace.ruleId}`}>
                         <p><strong>Regla:</strong> {evaluation.trace.ruleId}</p>
-                        <p><strong>{propagatedResolution ? 'Consecuencia relacionada' : primaryResolution && evaluation.outcome !== 'CORRECT' ? 'Error principal' : evaluation.outcome === 'CORRECT' ? 'Decisión alineada' : 'Área por reforzar'}</strong> · severidad {evaluation.severity ?? 'sin severidad'}</p>
+                        <p><strong>{propagatedResolution ? 'Consecuencia relacionada' : primaryResolution && evaluation.outcome !== 'CORRECT' ? 'Error principal' : evaluation.outcome === 'CORRECT' ? 'Decisión alineada' : 'Área por reforzar'}</strong>{evaluation.outcome !== 'CORRECT' && ` · severidad ${evaluation.severity ?? 'sin severidad'}`}</p>
                         {evaluation.feedback && <p>{evaluation.feedback}</p>}
                         {propagatedResolution && <p>Tu decisión final deriva de haber considerado suficiente una búsqueda que aún presentaba una brecha material.</p>}
                         {expected.length > 0 && <><p><strong>Decisión esperada:</strong></p><ul>{expected.map((label) => <li key={label}>{label}</li>)}</ul></>}
-                        {evaluation.affectedCompetencies.length > 0 && <p>Competencias: {evaluation.affectedCompetencies.join(', ')}</p>}
+                        {evaluation.affectedCompetencies.length > 0 && <p>Competencias: {evaluation.affectedCompetencies.map((id) => { const competency = BASELINE_COMPETENCIES.find(({ id: competencyId }) => competencyId === id); return `${id} — ${competency?.name ?? id}`; }).join(', ')}</p>}
                         {references.map((reference) => (
                           <p key={`${reference.referenceId}:${reference.locator}`}>
                             <strong>Fundamento:</strong> {reference.locator} · {reference.proposition}. {reference.source.title} ({reference.source.jurisdiction}). <a href={reference.source.officialLocator} target="_blank" rel="noreferrer">Fuente oficial</a>
@@ -143,8 +179,10 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
       </section>
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-competencies">
         <h2 id="mesa1-result-competencies">Perfil de competencias</h2>
-        <ul>{review.evaluation.competencyProfile.filter(({ score }) => score !== null).map(({ competencyId, score }) => <li key={competencyId}>{competencyId}: {score}/100</li>)}</ul>
+        <ul>{review.evaluation.competencyProfile.filter(({ score }) => score !== null).map(({ competencyId, score }) => { const competency = BASELINE_COMPETENCIES.find(({ id }) => id === competencyId); return <li key={competencyId}>{competencyId} — {competency?.name ?? competencyId}: {score}/100</li>; })}</ul>
       </section>
+      <section className="mesa1-task__case" aria-labelledby="mesa1-result-audit"><h2 id="mesa1-result-audit">Registro de auditoría</h2><pre>{JSON.stringify(review.record.auditTrail, null, 2)}</pre></section>
+      </details>
       <p className="mesa1-task__note">El intento quedó bloqueado y esta revisión no permite cambiar decisiones.</p>
     </section>
   );
