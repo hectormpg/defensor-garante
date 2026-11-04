@@ -5,7 +5,7 @@ import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
 import type { InteractionPointId } from '../domain/interactionGraph';
 import { OfficeEnvironment } from './OfficeEnvironment';
 import { OfficeHotspots } from './OfficeHotspots';
-import { getOfficeAvatarPosition, getOfficeOverviewAvatarPosition } from './officePresentation';
+import { getOfficeAvatarFacing, getOfficeAvatarPosition, getOfficeOverviewAvatarPosition } from './officePresentation';
 import { OfficeCameraRig } from './OfficeCameraRig';
 import { StylizedAvatar, type AvatarAppearance } from './StylizedAvatar';
 
@@ -29,8 +29,14 @@ function AvatarRig({ targetPoint, appearance }: { readonly targetPoint: Interact
     const position = targetPoint ? getOfficeAvatarPosition(targetPoint) : getOfficeOverviewAvatarPosition();
     return new Vector3(position[0], position[1], position[2]);
   }, [targetPoint]);
+  const facing = useMemo(() => targetPoint ? getOfficeAvatarFacing(targetPoint) : 0, [targetPoint]);
   useFrame((_, delta) => {
-    if (rig.current) rig.current.position.lerp(target, 1 - Math.exp(-delta * 4.2));
+    if (rig.current) {
+      const easing = 1 - Math.exp(-delta * 4.2);
+      rig.current.position.lerp(target, easing);
+      const difference = Math.atan2(Math.sin(facing - rig.current.rotation.y), Math.cos(facing - rig.current.rotation.y));
+      rig.current.rotation.y += difference * easing;
+    }
   });
   return <group ref={rig}><StylizedAvatar appearance={appearance} activePoint={targetPoint} /></group>;
 }

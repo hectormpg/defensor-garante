@@ -5,7 +5,7 @@ import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
 import { OfficePointObject, OfficeScene, type OfficeSceneProps } from './OfficeScene';
 import { OfficeHotspots } from './OfficeHotspots';
 import { OFFICE_DESK_DIMENSIONS } from './OfficeDesk';
-import { getOfficeAvatarPosition, getOfficeObjectPosition, getOfficeOverviewAvatarPosition, getOfficeOverviewCameraPose } from './officePresentation';
+import { getOfficeAvatarPosition, getOfficeCameraPose, getOfficeObjectPosition, getOfficeOverviewAvatarPosition, getOfficeOverviewCameraPose } from './officePresentation';
 
 vi.mock('@react-three/fiber', () => ({ Canvas: () => null }));
 afterEach(() => vi.useRealTimers());
@@ -40,9 +40,9 @@ describe('OfficeScene', () => {
   });
 
   it('places the avatar beside the desk object instead of overlapping it', () => {
-    expect(getOfficeAvatarPosition('INBOX')).toEqual([-2.05, 0, 2.15]);
+    expect(getOfficeAvatarPosition('INBOX')).toEqual([-1.9, 0, 2.75]);
     expect(getOfficeObjectPosition('DESK')).toEqual([-0.1, 0.01, 0.35]);
-    expect(getOfficeAvatarPosition('DESK')).toEqual([1.8, 0, 2]);
+    expect(getOfficeAvatarPosition('DESK')).toEqual([3.8, 0, 0.35]);
     expect(getOfficeOverviewAvatarPosition()).toEqual([1.8, 0, 2]);
     const [avatarX, , avatarZ] = getOfficeAvatarPosition('DESK');
     const [deskObjectX, , deskObjectZ] = getOfficeObjectPosition('DESK');
@@ -60,6 +60,15 @@ describe('OfficeScene', () => {
       expect(Math.abs(objectX), pointId).toBeLessThanOrEqual(4.2);
       expect(Math.abs(objectZ), pointId).toBeLessThanOrEqual(3.7);
     }
+  });
+
+  it('frames the full storage fixtures with the avatar beside them', () => {
+    for (const pointId of INTERACTION_POINT_IDS) {
+      const { position, target } = getOfficeCameraPose(pointId);
+      expect(Math.hypot(position[0] - target[0], position[1] - target[1], position[2] - target[2]), pointId).toBeGreaterThan(4.5);
+    }
+    expect(getOfficeAvatarPosition('ARCHIVE')).toEqual([-4.28, 0, -0.95]);
+    expect(getOfficeAvatarPosition('LEGAL_LIBRARY')).toEqual([1.9, 0, -1.2]);
   });
 
   it('exposes all six configured interaction points as semantic controls', () => {
