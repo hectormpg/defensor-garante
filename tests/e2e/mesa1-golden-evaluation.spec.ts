@@ -13,14 +13,15 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.getByRole('button', { name: /Iniciar evaluación/ }).click();
 
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  await page.getByRole('button', { name: 'Herramientas', exact: true }).click();
   for (const option of ['Copia del contrato', 'Vigencia', 'Monto', 'Objeto o actividades', 'Documentación de autorización y trámite']) {
     await page.getByRole('button', { name: option }).click();
   }
-  await page.getByRole('button', { name: 'Valorar aclaración', exact: true }).click();
+  await page.getByRole('button', { name: /Valorar aclaración/ }).click();
   await page.getByRole('button', { name: 'La solicitud permite continuar' }).click();
-  await page.getByRole('button', { name: 'Valorar competencia', exact: true }).click();
+  await page.getByRole('button', { name: /Valorar competencia/ }).click();
   await page.getByRole('button', { name: 'Competencia completa' }).click();
-  await page.getByRole('button', { name: 'Revisar publicación', exact: true }).click();
+  await page.getByRole('button', { name: /Revisar publicación/ }).click();
   await page.getByRole('button', { name: 'Parte de la información ya está publicada' }).click();
   await expectNoEarlyFeedback(page);
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
@@ -41,7 +42,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
     await expect(page.getByRole('button', { name: editButton })).toBeVisible();
     await page.getByRole('button', { name: editButton }).click();
     await expect(page.getByRole('dialog')).not.toBeVisible();
-    await expect(page.getByRole('button', { name: toolButton, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: new RegExp(toolButton) })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'Registrar decisión' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   }
@@ -79,6 +80,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toBeEnabled();
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  await page.getByRole('button', { name: 'Herramientas', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Copia del contrato' })).toBeDisabled();
   await expect(page.getByText('Respuesta registrada')).toBeVisible();
@@ -119,9 +121,12 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await expect(page.getByRole('heading', { name: 'Resultado', exact: true })).toBeVisible();
   await page.locator('details > summary').click();
   await page.getByRole('button', { name: 'Revisar recepción' }).click();
+  await page.getByRole('button', { name: 'Herramientas', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Copia del contrato' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Notas', exact: true }).click();
   await expect(page.getByLabel('Nota propia sobre el fragmento')).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Anotar fragmento seleccionado' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Herramientas', exact: true }).click();
   await expect(page.getByText('Respuesta registrada')).toBeVisible();
 });

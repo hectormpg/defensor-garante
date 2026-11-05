@@ -17,12 +17,15 @@ export interface TaskWorkspaceProps {
   readonly caseContextLabel?: string;
   readonly caseId?: string;
   readonly decisionSummary?: readonly ReceptionDecisionSummaryItem[];
+  readonly mode?: 'PRACTICE' | 'EVALUATION';
+  readonly submitted?: boolean;
+  readonly canRegister?: boolean;
   readonly draft: unknown;
   readonly onReturnToOffice: () => void;
   readonly children: ReactNode;
 }
 
-export function TaskWorkspace({ pointId, title, caseTitle, caseContextLabel = 'Expediente activo', caseId, decisionSummary = [], onReturnToOffice, children }: TaskWorkspaceProps): React.JSX.Element {
+export function TaskWorkspace({ pointId, title, caseTitle, caseContextLabel = 'Expediente activo', caseId, decisionSummary = [], mode = 'PRACTICE', submitted = false, canRegister = false, onReturnToOffice, children }: TaskWorkspaceProps): React.JSX.Element {
   const stage = WORKFLOW_STAGE_BY_POINT[pointId];
   const workspace = (
     <section className="mesa1-task" data-point-id={pointId} aria-label={title}>
@@ -39,6 +42,6 @@ export function TaskWorkspace({ pointId, title, caseTitle, caseContextLabel = 'E
     </section>
   );
   return pointId === 'INBOX' && caseId === 'servicios-contrato-golden-v1'
-    ? <GoldenReceptionDesk caseLabel={caseTitle ?? title} summary={decisionSummary}>{workspace}</GoldenReceptionDesk>
+    ? <GoldenReceptionDesk caseLabel={caseTitle ?? title} summary={decisionSummary} mode={mode} submitted={submitted} canRegister={canRegister}>{workspace}</GoldenReceptionDesk>
     : workspace;
 }

@@ -72,7 +72,7 @@ export function RequestTriageTask(props: RequestTriageTaskProps): React.JSX.Elem
     { label: 'Competencia', values: variant.options.competence.filter(({ id }) => id === draft.competence).map(({ label }) => label) },
     { label: 'Publicación', values: variant.options.publication.filter(({ id }) => id === draft.alreadyPublic).map(({ label }) => label) },
   ];
-  return <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" caseTitle={variant.caseDefinition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} decisionSummary={decisionSummary} draft={draft} onReturnToOffice={props.onReturnToOffice}>
+  return <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" caseTitle={variant.caseDefinition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} decisionSummary={decisionSummary} mode={mode} submitted={props.submitted} canRegister={isRequestTriageDraftValid(draft)} draft={draft} onReturnToOffice={props.onReturnToOffice}>
     <RequestTriageDocument variant={variant} locked={locked} showSearchEvidence={props.showSearchEvidence !== false} />
     <form className="mesa1-task__form" onSubmit={submit}>
       <ChoiceGroup label="¿Qué información se solicita?" options={orderMesa1CaseOptions(variant.requestedInformationOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'request')} value={draft.requestedInformationIds} multiple disabled={locked} onChange={(requestedInformationIds) => update({ requestedInformationIds: requestedInformationIds as readonly RequestedInformationId[] })} />
