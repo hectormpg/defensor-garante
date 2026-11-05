@@ -1,3 +1,4 @@
+import { TestadoDesk } from '../features/testado/TestadoDesk';
 import { useEffect, useState } from 'react';
 import { createFoundationGoldenCase } from '../cases/fixtures/foundation-golden-case';
 import { createSessionId } from '../domain/identifiers';
@@ -141,9 +142,11 @@ function FoundationHarness({ onEnterMesa1 }: { readonly onEnterMesa1: () => void
 
 export default function App(): React.JSX.Element {
   const [showMesa1, setShowMesa1] = useState(false);
+  const [showTestado, setShowTestado] = useState(false);
   const pathname = typeof window === 'undefined' ? '/' : window.location.pathname;
   const foundationHarness = shouldShowFoundationHarness(pathname, import.meta.env.DEV);
 
+  if (showTestado) return <TestadoDesk onBack={() => setShowTestado(false)} />;
   if (showMesa1) {
     return (
       <div className="mesa1-shell">
@@ -177,6 +180,7 @@ export default function App(): React.JSX.Element {
             Entrar a Mesa 1 <span aria-hidden="true">→</span>
           </button>
         </section>
+        <section className='mesa1-experience__entry'><div><h2>Testado · Nómina sintética</h2><p>Familiarización documental sin valoración jurídica.</p></div><button type='button' className='mesa1-button mesa1-button--primary' onClick={() => setShowTestado(true)}>Entrar a Testado</button></section>
       </header>
     </main>
   );

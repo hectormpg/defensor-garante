@@ -1,0 +1,64 @@
+import { test, expect } from '@playwright/test';
+
+for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+ test('Testado documental '+viewport.width, async ({ page }) => {
+  await page.setViewportSize(viewport);
+  await page.goto('/');
+  await page.getByRole('button',{name:'Entrar a Testado',exact:true}).click();
+  await page.getByRole('button',{name:'Abrir expediente de Nómina'}).click();
+  const capture=async (name:string)=>{ await page.evaluate(()=>window.scrollTo(0,0)); await page.screenshot({path:'docs/audits/gate-8f/evidence/'+name+'-'+viewport.width+'.png',fullPage:true}); };
+  await capture('01-expediente');
+  await expect(page.getByRole('button',{name:'RFC',exact:true})).toBeDisabled();
+  await page.getByRole('button',{name:/Plumón de Testado/}).click();
+  await capture('02-plumon');
+  const rfc=page.getByRole('button',{name:'RFC',exact:true});
+  await rfc.click();
+  await expect(rfc).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByText('1 campos intervenidos', {exact:false})).toBeVisible();
+  await rfc.click();
+  await expect(rfc).toHaveAttribute('aria-pressed','false');
+  await rfc.focus(); await page.keyboard.press('Enter');
+  await expect(rfc).toHaveAttribute('aria-pressed','true');
+  const curp=page.getByRole('button',{name:'CURP',exact:true});
+  await curp.focus(); await page.keyboard.press('Space');
+  const image=page.getByRole('button',{name:'Firma del servidor público',exact:true});
+  await image.click();
+  await expect(image).toHaveAttribute('aria-pressed','true');
+  await capture('03-intervenciones');
+  await page.getByRole('button',{name:'Deshacer intervención'}).click();
+  await expect(image).toHaveAttribute('aria-pressed','false');
+  await expect(rfc).toHaveAttribute('aria-pressed','true');
+  await capture('04-deshacer');
+  await page.getByRole('button',{name:'Revisar intervenciones',exact:true}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await capture('05-revision');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(rfc).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Revisar intervenciones',exact:true}).click();
+  await page.getByRole('button',{name:'Seguir interviniendo'}).click();
+  await page.getByRole('button',{name:'Revisar intervenciones',exact:true}).click();
+  await page.getByRole('button',{name:'Confirmar registro formativo'}).click();
+  await expect(page.getByText('✓ Actuación registrada')).toBeVisible();
+  await expect(rfc).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Deshacer intervención'})).toBeDisabled();
+  await capture('06-registro');
+  await page.getByRole('button',{name:'Consultar registro',exact:true}).click();
+  await capture('07-consulta');
+  await expect(page.getByRole('status')).toHaveText('Registro confirmado. Consulta el documento sin modificarlo.');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(page.getByRole('main')).not.toContainText(/CORRECTO_TESTADO|OMISION_TESTADO|PUBLIC_OFFICIAL|Puntuación|Comité/);
+ });
+}
+test('Testado touch produces one intervention per tap',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ const page=await context.newPage();
+ await page.goto('/');
+ await page.getByRole('button',{name:'Entrar a Testado',exact:true}).tap();
+ await page.getByRole('button',{name:'Abrir expediente de Nómina'}).tap();
+ await page.getByRole('button',{name:/Plumón de Testado/}).tap();
+ const field=page.getByRole('button',{name:'RFC',exact:true});
+ await field.tap(); await expect(field).toHaveAttribute('aria-pressed','true');
+ await field.tap(); await expect(field).toHaveAttribute('aria-pressed','false');
+ await context.close();
+});
