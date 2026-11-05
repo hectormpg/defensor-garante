@@ -1,0 +1,4 @@
+participant_id,session_role,protocol_version,execution_status,session_id,actual_product_head,actual_device,actual_viewport,tools_discovery,annotation_understanding,notes_used_for_decision,selection_vs_registration,next_action,navigation_difficulty,observations_ref,interpretations_ref,pilot_review_decision
+P01,PILOT,DG-G8D-1.0.0,NOT_STARTED,,,,,,,,,,,,,
+P02,FOLLOWUP,DG-G8D-1.0.0,WAITING_FOR_PILOT_REVIEW,,,,,,,,,,,,,
+P03,FOLLOWUP,DG-G8D-1.0.0,WAITING_FOR_PILOT_REVIEW,,,,,,,,,,,,,
