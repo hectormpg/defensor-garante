@@ -15,6 +15,10 @@
   padding: 0 clamp(0.8rem, 3vw, 2rem);
 }
 
+.mesa1-shell:has(> .testado) > .mesa1-shell__nav {
+  display: none;
+}
+
 .mesa1-office {
   display: grid;
   gap: 0.9rem;
@@ -267,6 +271,29 @@
   border-color: #6b8291;
   background: transparent;
   color: #fffefa;
+}
+
+.mesa1-experience__office-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  max-width: 19rem;
+}
+
+.mesa1-experience__office-actions .mesa1-task__note {
+  margin: 0;
+  color: #d3dce2;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.mesa1-experience__office-actions .mesa1-button--primary {
+  min-height: 2.55rem;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.92rem;
 }
 
 .mesa1-progress {
@@ -815,6 +842,15 @@
 
   .mesa1-experience__topbar > button {
     align-self: flex-start;
+  }
+
+  .mesa1-experience__office-actions {
+    align-items: stretch;
+    max-width: none;
+  }
+
+  .mesa1-experience__office-actions .mesa1-task__note {
+    text-align: left;
   }
 
   .mesa1-progress__step {

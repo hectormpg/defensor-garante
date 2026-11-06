@@ -6,7 +6,8 @@ test('product root introduces Defensor Garante and opens Mesa 1 before mode sele
   await expect(page.getByRole('heading', { name: 'Defensor Garante', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Mesa 1', exact: true })).toBeVisible();
   await expect(page.getByText('UNIDAD DE TRANSPARENCIA')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Testado · Nómina sintética' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Testado · Nómina sintética' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Entrar a Testado', exact: true })).toHaveCount(0);
   await expect(page.getByText('Decisión artificial')).toHaveCount(0);
   await expect(page.locator('select')).toHaveCount(0);
 

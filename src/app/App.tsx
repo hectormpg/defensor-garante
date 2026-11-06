@@ -1,4 +1,3 @@
-import { TestadoDesk } from '../features/testado/TestadoDesk';
 import { useEffect, useState } from 'react';
 import { createFoundationGoldenCase } from '../cases/fixtures/foundation-golden-case';
 import { createSessionId } from '../domain/identifiers';
@@ -142,11 +141,9 @@ function FoundationHarness({ onEnterMesa1 }: { readonly onEnterMesa1: () => void
 
 export default function App(): React.JSX.Element {
   const [showMesa1, setShowMesa1] = useState(false);
-  const [showTestado, setShowTestado] = useState(false);
   const pathname = typeof window === 'undefined' ? '/' : window.location.pathname;
   const foundationHarness = shouldShowFoundationHarness(pathname, import.meta.env.DEV);
 
-  if (showTestado) return <TestadoDesk onBack={() => setShowTestado(false)} />;
   if (showMesa1) {
     return (
       <div className="mesa1-shell">
@@ -169,7 +166,7 @@ export default function App(): React.JSX.Element {
           <span className="dg-home__wordmark">SIMULADOR PROFESIONAL</span>
           <h1>Defensor Garante</h1>
           <span className="dg-home__rule" aria-hidden="true" />
-          <p className="dg-home__intro">Trabaja expedientes y toma decisiones profesionales en dos espacios de práctica.</p>
+          <p className="dg-home__intro">Trabaja expedientes y toma decisiones profesionales desde la oficina virtual.</p>
         </header>
         <div className="dg-home__entries" aria-label="Espacios de trabajo">
           <section className="dg-home__entry" aria-labelledby="product-entry-mesa1">
@@ -179,14 +176,6 @@ export default function App(): React.JSX.Element {
               <p>Revisa una solicitud, organiza el turnado, valora la búsqueda y prepara la salida del expediente.</p>
             </div>
             <button type="button" className="dg-home__button" onClick={() => setShowMesa1(true)}>Entrar a Mesa 1 <span aria-hidden="true">→</span></button>
-          </section>
-          <section className="dg-home__entry dg-home__entry--testado" aria-labelledby="product-entry-testado">
-            <div>
-              <span className="dg-home__entry-label">FAMILIARIZACIÓN DOCUMENTAL</span>
-              <h2 id="product-entry-testado">Testado · Nómina sintética</h2>
-              <p>Intervén campos manualmente y revisa el registro formativo. El ejercicio no ofrece valoración jurídica.</p>
-            </div>
-            <button type="button" className="dg-home__button" onClick={() => setShowTestado(true)}>Entrar a Testado <span aria-hidden="true">→</span></button>
           </section>
         </div>
       </div>

@@ -25,6 +25,7 @@ import { finalizeMesa1Evaluation, restoreMesa1EvaluationReview, type Mesa1Evalua
 import { createBrowserSessionStore } from '../../../persistence/browser-session-store';
 import type { SessionStore } from '../../../persistence/session-store';
 import { FallbackOffice } from './FallbackOffice';
+import { TestadoDesk } from '../../testado/TestadoDesk';
 import '../styles/mesa1.css';
 
 const OfficeScene = lazy(() => import('./OfficeScene').then(({ OfficeScene: scene }) => ({ default: scene })));
@@ -129,7 +130,7 @@ const emptyRoutingDraft: RoutingDraft = { selectedAreaIds: [] };
 const emptySearchDraft: SearchAssessmentDraft = { assessment: '', searchGapIds: [], requestedAction: '' };
 const emptyResponseDraft: ResponseDecisionDraft = { outcome: '' };
 
-type ExperienceScreen = 'WELCOME' | 'OFFICE' | 'TASK' | 'FEEDBACK' | 'LIBRARY' | 'EVALUATION_COMPLETE';
+type ExperienceScreen = 'WELCOME' | 'OFFICE' | 'TASK' | 'FEEDBACK' | 'LIBRARY' | 'EVALUATION_COMPLETE' | 'TESTADO';
 
 export interface Mesa1ExperienceProps {
   readonly presentation?: Mesa1PresentationPreference;
@@ -412,6 +413,10 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     setStatus(`Nuevo caso del mismo banco de práctica listo. Historial conservado: ${practiceHistory.length + 1}.`);
   };
 
+  if (screen === 'TESTADO') {
+    return <TestadoDesk onBack={() => setScreen('OFFICE')} />;
+  }
+
   if (screen === 'WELCOME' || !attempt || !controller) {
     const activeEvaluation = controller?.getSnapshot().attempt.mode === 'EVALUATION';
     return (
@@ -460,7 +465,13 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
             <h1>{currentVariant?.caseDefinition.title}</h1>
             <p className="mesa1-experience__case-meta" data-case-variant-id={currentVariant?.variantId} data-case-id={currentVariant?.caseDefinition.caseId}>{mode === 'EVALUATION' ? 'Expediente de evaluación' : 'Expediente de práctica'}</p>
           </div>
-          <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('WELCOME')}>Salir de Mesa 1</button>
+          <div className="mesa1-experience__office-actions">
+            {mode === 'PRACTICE' && <>
+              <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => setScreen('TESTADO')}>Abrir ejercicio sintético de Testado</button>
+              <p className="mesa1-task__note">Familiarización documental; no es una decisión jurídica validada ni afecta el resultado de Mesa 1.</p>
+            </>}
+            <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('WELCOME')}>Salir de Mesa 1</button>
+          </div>
         </header>
         <nav className="mesa1-progress" aria-label="Etapas del expediente">
           {MESA1_PRACTICE_STEPS.map((step, index) => {
