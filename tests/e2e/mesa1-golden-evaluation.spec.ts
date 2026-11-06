@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openOfficeStation } from './helpers/office-navigation';
 
 async function expectNoEarlyFeedback(page: import('@playwright/test').Page): Promise<void> {
   await expect(page.getByText(/Decisión esperada|decisión alineada|área por reforzar|\bscore\b|Fundamento:/i)).toHaveCount(0);
@@ -12,7 +13,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await expect(page.getByRole('button', { name: /Caso introductorio/ })).toContainText('Conoce la dinámica de Mesa 1 y el flujo de evaluación.');
   await page.getByRole('button', { name: /Iniciar evaluación/ }).click();
 
-  await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  await openOfficeStation(page, 'Bandeja de solicitudes');
   await page.getByRole('button', { name: 'Herramientas', exact: true }).click();
   for (const option of ['Copia del contrato', 'Vigencia', 'Monto', 'Objeto o actividades', 'Documentación de autorización y trámite']) {
     await page.getByRole('button', { name: option }).click();
@@ -79,26 +80,26 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.reload();
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toBeEnabled();
-  await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  await openOfficeStation(page, 'Bandeja de solicitudes');
   await page.getByRole('button', { name: 'Herramientas', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Copia del contrato' })).toBeDisabled();
   await expect(page.getByText('Respuesta registrada')).toBeVisible();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
 
-  await page.getByRole('button', { name: 'Directorio y turnado' }).click();
+  await openOfficeStation(page, 'Directorio y turnado');
   await page.getByRole('button', { name: 'Dirección de Recursos Humanos · Contratos' }).click();
   await page.getByRole('button', { name: 'Dependencia solicitante del servicio' }).click();
   await expectNoEarlyFeedback(page);
   await page.getByRole('button', { name: 'Registrar turnado' }).click();
-  await page.getByRole('button', { name: 'Archivo' }).click();
+  await openOfficeStation(page, 'Archivo');
   await expect(page.getByText(/Módulo de contratos/)).toBeVisible();
   await expect(page.getByText(/expediente administrativo sintético/)).toBeVisible();
   await page.getByRole('button', { name: 'La evidencia permite continuar' }).click();
   await expectNoEarlyFeedback(page);
   await page.getByRole('button', { name: 'Registrar valoración' }).click();
 
-  await page.getByRole('button', { name: 'Salida y notificación' }).click();
+  await openOfficeStation(page, 'Salida y notificación');
   await page.getByRole('button', { name: 'Continuar a análisis de Mesa 2' }).click();
   await expectNoEarlyFeedback(page);
   await page.getByRole('button', { name: 'Registrar salida' }).click();

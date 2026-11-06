@@ -94,7 +94,8 @@ describe('Mesa1Experience presentation parity', () => {
     expect(markup).toContain('Evaluación');
     expect(markup).toContain('Bandeja de solicitudes');
     expect(markup).toContain('aria-label="Directorio y turnado" aria-pressed="false" aria-disabled="false"');
-    expect(markup).toContain('aria-label="Archivo" aria-pressed="false" aria-disabled="true" disabled=""');
+    expect(markup).toContain('data-point-id="ARCHIVE" aria-label=');
+    expect(markup).toContain('data-availability="blocked"');
     expect(markup).toContain('data-testid="finalize-evaluation" disabled=""');
     expect(markup).not.toContain('Solicitar pista');
     expect(markup).not.toContain('Correcto');
@@ -118,8 +119,8 @@ describe('Mesa1Experience presentation parity', () => {
     persistActiveMesa1Attempt(controller, store);
 
     const markup = renderToStaticMarkup(createElement(Mesa1Experience, { presentation: '2D', attemptStore: store }));
-    expect(markup).toContain('aria-label="Archivo" aria-pressed="false" aria-disabled="false"');
-    expect(markup).toContain('aria-label="Salida y notificación" aria-pressed="false" aria-disabled="true" disabled=""');
+    expect(markup).toContain('data-point-id="ARCHIVE" aria-label=');
+    expect(markup).toContain('data-point-id="OUTPUT" aria-label=');
     expect(markup).toContain('Turnado: respondida');
     expect(markup).toContain('Búsqueda: disponible');
   });

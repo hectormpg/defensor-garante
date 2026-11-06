@@ -6,6 +6,8 @@ import { OfficePointObject, OfficeScene, type OfficeSceneProps } from './OfficeS
 import { OfficeHotspots } from './OfficeHotspots';
 import { OFFICE_DESK_DIMENSIONS } from './OfficeDesk';
 import { getOfficeAvatarPosition, getOfficeCameraPose, getOfficeObjectPosition, getOfficeOverviewAvatarPosition, getOfficeOverviewCameraPose } from './officePresentation';
+import { OfficeNavigationHud, type OfficeNavigationHudProps } from './OfficeNavigationHud';
+import { InteractionOverlay } from './InteractionOverlay';
 
 vi.mock('@react-three/fiber', () => ({ Canvas: () => null }));
 afterEach(() => vi.useRealTimers());
@@ -14,6 +16,7 @@ function findElements(node: ReactNode): React.ReactElement[] {
   if (Array.isArray(node)) return node.flatMap(findElements);
   if (!isValidElement(node)) return [];
   const element = node as React.ReactElement<{ children?: ReactNode }, string | React.JSXElementConstructor<unknown>>;
+  if (element.type === OfficeNavigationHud) return [element, ...findElements(OfficeNavigationHud(element.props as OfficeNavigationHudProps))];
   return [element, ...findElements(element.props.children)];
 }
 
@@ -21,13 +24,20 @@ function props(onSelectPoint: OfficeSceneProps['onSelectPoint'], activePoint: Of
   return {
     activePoint,
     transition: false,
+    stationStates: Object.fromEntries(INTERACTION_POINT_IDS.map((pointId) => [pointId, { completed: false, unavailableReason: null }])) as OfficeNavigationHudProps['states'],
     onSelectPoint,
+    onOpenPoint: vi.fn(),
     avatarAppearance: { presentation: 'woman', skinTone: 'medium', hair: 'curly', outfit: 'navy' },
     reducedMotion: false,
   };
 }
 
 describe('OfficeScene', () => {
+  it('names the selected station in its transition status', () => {
+    const overlay = findElements(OfficeScene({ ...props(vi.fn(), 'ARCHIVE'), transition: true })).find(({ type }) => type === InteractionOverlay);
+    expect(overlay?.props).toMatchObject({ pointLabel: 'Archivo', transitioning: true });
+  });
+
   it('frames the overview closer than the previous wide establishing view', () => {
     const { position, target } = getOfficeOverviewCameraPose();
     const distance = Math.hypot(position[0] - target[0], position[1] - target[1], position[2] - target[2]);
@@ -143,14 +153,21 @@ describe('OfficeScene', () => {
     expect(onSelectPoint).toHaveBeenCalledExactlyOnceWith('ARCHIVE');
   });
 
-  it('disables locked Evaluation stations in the menu and scene object', () => {
-    const tree = OfficeScene({ ...props(vi.fn()), availablePoints: ['INBOX'] });
+  it('keeps locked Evaluation destinations selectable so their status can be explained', () => {
+    const testProps = props(vi.fn());
+    const tree = OfficeScene({
+      ...testProps,
+      activePoint: 'AREA_DIRECTORY',
+      availablePoints: ['INBOX'],
+      stationStates: { ...testProps.stationStates, AREA_DIRECTORY: { completed: false, unavailableReason: 'Completa primero Recepción.' } },
+    });
     const routingButton = findElements(tree).find(({ type, props: buttonProps }) => type === 'button' && (buttonProps as { 'aria-label'?: string })['aria-label'] === 'Directorio y turnado');
-    expect(routingButton?.props).toMatchObject({ disabled: true, 'aria-disabled': true });
+    expect(routingButton?.props).not.toHaveProperty('disabled');
     const routingHotspot = findElements(OfficeHotspots({ activePoint: null, availablePoints: ['INBOX'], onSelectPoint: vi.fn() })).find(({ type, props: groupProps }) =>
       type === 'group' && (groupProps as { name?: string }).name === 'AREA_DIRECTORY',
     );
-    expect(routingHotspot?.props).toMatchObject({ onClick: undefined });
+    expect(typeof (routingHotspot?.props as { onClick?: unknown }).onClick).toBe('function');
+    expect(findElements(tree).some(({ props: itemProps }) => String((itemProps as { children?: ReactNode }).children).includes('Completa primero Recepción.'))).toBe(true);
   });
 
   it('does not render score or legal expected-answer data', () => {

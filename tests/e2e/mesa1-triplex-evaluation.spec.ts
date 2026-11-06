@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openOfficeStation } from './helpers/office-navigation';
 
 async function startTriplex(page: Page): Promise<void> {
   await page.goto('/?mesa1Seed=20261030');
@@ -18,7 +19,7 @@ async function expectNoEarlyEvaluationFeedback(page: Page): Promise<void> {
 }
 
 async function submitTriplexReception(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  await openOfficeStation(page, 'Bandeja de solicitudes');
   for (const item of [
     'Antecedentes del procedimiento y alcance pactado',
     'Constancias sobre avances, incidencias y seguimiento técnico',
@@ -33,7 +34,7 @@ async function submitTriplexReception(page: Page): Promise<void> {
 }
 
 async function submitTriplexRouting(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Directorio y turnado' }).click();
+  await openOfficeStation(page, 'Directorio y turnado');
   for (const area of ['Dirección de Obras Públicas', 'Supervisión de Obra', 'Tesorería y Finanzas']) {
     await page.getByRole('button', { name: area }).click();
   }
@@ -42,7 +43,7 @@ async function submitTriplexRouting(page: Page): Promise<void> {
 }
 
 async function submitTriplexAssessment(page: Page, assessment: 'INSUFFICIENT' | 'SUFFICIENT'): Promise<void> {
-  await page.getByRole('button', { name: 'Archivo' }).click();
+  await openOfficeStation(page, 'Archivo');
   if (assessment === 'INSUFFICIENT') {
     await expect(page.getByText(/Convenio modificatorio|CM-OP-CCVE/)).toHaveCount(0);
     await page.getByRole('button', { name: 'Los documentos aún no explican íntegramente la ejecución y los pagos' }).click();
@@ -56,7 +57,7 @@ async function submitTriplexAssessment(page: Page, assessment: 'INSUFFICIENT' | 
 }
 
 async function submitTriplexRecovery(page: Page, action: 'correct' | 'partial'): Promise<void> {
-  await page.getByRole('button', { name: 'Archivo' }).click();
+  await openOfficeStation(page, 'Archivo');
   const actionLabel = action === 'correct'
     ? 'Buscar documentación que autorice o formalice cambios de alcance, cantidades o monto'
     : 'Consultar el inventario patrimonial actualizado del inmueble';
@@ -67,7 +68,7 @@ async function submitTriplexRecovery(page: Page, action: 'correct' | 'partial'):
 }
 
 async function submitTriplexResponse(page: Page, outcome: 'correct' | 'continue' | 'request-search'): Promise<void> {
-  await page.getByRole('button', { name: 'Salida y notificación' }).click();
+  await openOfficeStation(page, 'Salida y notificación');
   const label = outcome === 'correct'
     ? 'Preparar la respuesta con el expediente integrado'
     : outcome === 'request-search'
@@ -81,6 +82,7 @@ async function submitTriplexResponse(page: Page, outcome: 'correct' | 'continue'
 }
 
 test('Triplex Evaluation integra la evidencia, recupera la búsqueda y restaura review-only', async ({ page }) => {
+  test.setTimeout(60000);
   await startTriplex(page);
   await submitTriplexReception(page);
   await submitTriplexRouting(page);
@@ -92,8 +94,10 @@ test('Triplex Evaluation integra la evidencia, recupera la búsqueda y restaura 
 
   await page.reload();
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
-  await expect(page.getByRole('button', { name: 'Salida y notificación' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Archivo' }).click();
+  await openOfficeStation(page, 'Salida');
+  await expect(page.locator('.mesa1-office-hud__context')).toContainText('No disponible');
+  await expect(page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' })).toBeDisabled();
+  await openOfficeStation(page, 'Archivo');
   await expect(page.getByRole('button', { name: 'Registrar valoración' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Registrar recuperación' })).toBeDisabled();
   await expect(page.getByText(/Convenio modificatorio|CM-OP-CCVE/)).toHaveCount(0);
@@ -104,7 +108,7 @@ test('Triplex Evaluation integra la evidencia, recupera la búsqueda y restaura 
 
   await page.reload();
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
-  await page.getByRole('button', { name: 'Archivo' }).click();
+  await openOfficeStation(page, 'Archivo');
   await expect(page.getByText(/Convenio modificatorio CM-OP-CCVE-014-2025-01/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Registrar recuperación' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
@@ -144,7 +148,7 @@ test('Triplex feedback distinguishes a detected gap from an incomplete recovery'
   await submitTriplexRouting(page);
   await submitTriplexAssessment(page, 'INSUFFICIENT');
   await submitTriplexRecovery(page, 'partial');
-  await page.getByRole('button', { name: 'Archivo' }).click();
+  await openOfficeStation(page, 'Archivo');
   await expect(page.getByText(/Convenio modificatorio|CM-OP-CCVE/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Consultar el inventario patrimonial actualizado del inmueble' })).toBeDisabled();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();

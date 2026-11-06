@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openOfficeStation } from './helpers/office-navigation';
 
 async function startFoundationalEvaluation(page: Page): Promise<void> {
   await page.goto('/?mesa1Seed=20261030');
@@ -18,7 +19,7 @@ async function expectNoEarlyEvaluationFeedback(page: Page): Promise<void> {
 }
 
 async function submitFoundationalReception(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  await openOfficeStation(page, 'Bandeja de solicitudes');
   await expect(page.getByText('Programa sintético', { exact: true })).toBeVisible();
   await expect(page.getByText('Clave del programa', { exact: true })).toBeVisible();
   await expect(page.getByText('Ciclos solicitados', { exact: true })).toBeVisible();
@@ -41,7 +42,7 @@ async function submitFoundationalReception(page: Page): Promise<void> {
 }
 
 async function submitFoundationalRouting(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Directorio y turnado' }).click();
+  await openOfficeStation(page, 'Directorio y turnado');
   for (const area of ['Unidad de diseño del programa', 'Equipo de operación de apoyos', 'Unidad de conciliación financiera']) {
     await page.getByRole('button', { name: new RegExp(area) }).click();
   }
@@ -57,13 +58,13 @@ test('Foundational Evaluation completa el expediente, conserva el resultado al r
   await page.reload();
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toBeEnabled();
-  await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  await openOfficeStation(page, 'Bandeja de solicitudes');
   await expect(page.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Instrumentos de aprobación y convocatorias de cada ciclo' })).toBeDisabled();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
 
   await submitFoundationalRouting(page);
-  await page.getByRole('button', { name: 'Archivo' }).click();
+  await openOfficeStation(page, 'Archivo');
   await expect(page.getByText(/La unidad revisó el registro sintético de instrumentos/)).toBeVisible();
   await expect(page.getByText(/La constancia no indica si se aplicó un filtro al ciclo 2024–2025/)).toBeVisible();
   await expect(page.getByText(/La unidad consultó las conciliaciones sintéticas/)).toBeVisible();
@@ -74,7 +75,7 @@ test('Foundational Evaluation completa el expediente, conserva el resultado al r
   await expectNoEarlyEvaluationFeedback(page);
   await page.getByRole('button', { name: 'Registrar valoración' }).click();
 
-  await page.getByRole('button', { name: 'Salida y notificación' }).click();
+  await openOfficeStation(page, 'Salida y notificación');
   await page.getByRole('button', { name: 'Mantener abierto el expediente y solicitar búsqueda adicional' }).click();
   await expect(page.getByRole('button', { name: 'Continuar con análisis documental' })).toBeVisible();
   await expectNoEarlyEvaluationFeedback(page);
@@ -112,10 +113,10 @@ test('Foundational feedback presenta Search como causa principal y Salida como c
   await submitFoundationalReception(page);
   await submitFoundationalRouting(page);
 
-  await page.getByRole('button', { name: 'Archivo' }).click();
+  await openOfficeStation(page, 'Archivo');
   await page.getByRole('button', { name: 'La evidencia permite cerrar la búsqueda' }).click();
   await page.getByRole('button', { name: 'Registrar valoración' }).click();
-  await page.getByRole('button', { name: 'Salida y notificación' }).click();
+  await openOfficeStation(page, 'Salida y notificación');
   await page.getByRole('button', { name: 'Continuar con análisis documental' }).click();
   await page.getByRole('button', { name: 'Registrar salida' }).click();
   await page.getByTestId('finalize-evaluation').click();

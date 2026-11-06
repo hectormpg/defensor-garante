@@ -19,7 +19,7 @@ export function OfficeHotspots({ activePoint, availablePoints, onSelectPoint }: 
       {INTERACTION_POINT_IDS.map((pointId) => {
         const available = availablePoints === undefined || availablePoints.includes(pointId);
         return (
-          <group key={pointId} name={pointId} position={getOfficeObjectPosition(pointId)} onClick={available ? handleClick(pointId) : undefined}>
+          <group key={pointId} name={pointId} position={getOfficeObjectPosition(pointId)} onClick={handleClick(pointId)}>
             <OfficePointObject pointId={pointId} activePoint={activePoint} available={available} />
           </group>
         );

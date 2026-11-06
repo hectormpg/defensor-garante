@@ -1,50 +1,58 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
+import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
 import { FallbackOffice } from './FallbackOffice';
-import { OfficeScene, type OfficeSceneProps } from './OfficeScene';
-
-vi.mock('@react-three/fiber', () => ({ Canvas: () => null }));
+import { OfficeNavigationHud, type OfficeNavigationHudProps } from './OfficeNavigationHud';
 
 function elements(node: ReactNode): React.ReactElement[] {
   if (Array.isArray(node)) return node.flatMap(elements);
   if (!isValidElement(node)) return [];
   const element = node as React.ReactElement<{ children?: ReactNode }>;
+  if (element.type === OfficeNavigationHud) return [element, ...elements(OfficeNavigationHud(element.props as OfficeNavigationHudProps))];
   return [element, ...elements(element.props.children)];
 }
 
-const avatarAppearance: OfficeSceneProps['avatarAppearance'] = { presentation: 'woman', skinTone: 'medium', hair: 'curly', outfit: 'navy' };
+const states: OfficeNavigationHudProps['states'] = Object.fromEntries(
+  INTERACTION_POINT_IDS.map((pointId) => [pointId, { completed: false, unavailableReason: null }]),
+) as OfficeNavigationHudProps['states'];
 
 describe('FallbackOffice', () => {
-  it('offers the same six named interaction points as the 3D office', () => {
-    const fallback = elements(FallbackOffice({ activePoint: null, onSelectPoint: vi.fn() }));
-    const scene = elements(OfficeScene({ activePoint: null, transition: false, reducedMotion: true, avatarAppearance, onSelectPoint: vi.fn() }));
-    const fallbackIds = fallback.filter(({ type, props }) => type === 'button' && (props as { 'data-point-id'?: string })['data-point-id']).map(({ props }) => (props as { 'data-point-id': string })['data-point-id']);
-    const sceneLabels = scene.filter(({ type }) => type === 'button').map(({ props }) => (props as { 'aria-label': string })['aria-label']);
-    expect(fallbackIds).toHaveLength(6);
-    expect(fallbackIds).toEqual(['INBOX', 'DESK', 'AREA_DIRECTORY', 'ARCHIVE', 'LEGAL_LIBRARY', 'OUTPUT']);
-    expect(sceneLabels).toEqual(['Bandeja de solicitudes', 'Mesa de expediente', 'Directorio y turnado', 'Archivo', 'Biblioteca normativa', 'Salida y notificación']);
+  it('offers the shared six-station HUD inside the 2D room', () => {
+    const tree = elements(FallbackOffice({ activePoint: null, stationStates: states, onSelectPoint: vi.fn(), onOpenPoint: vi.fn() }));
+    const ids = tree.filter(({ type, props }) => type === 'button' && (props as { 'data-point-id'?: string })['data-point-id']).map(({ props }) => (props as { 'data-point-id': string })['data-point-id']);
+    expect(ids).toEqual(INTERACTION_POINT_IDS);
+    expect(tree.some(({ type, props }) => type === 'div' && String((props as { className?: string }).className).includes('mesa1-map__room'))).toBe(true);
   });
 
-  it('emits the same typed point ID through the fallback menu', () => {
+  it('selects immediately in fallback and opens only after the explicit activity action', () => {
     const onSelectPoint = vi.fn();
-    const tree = elements(FallbackOffice({ activePoint: 'ARCHIVE', onSelectPoint }));
+    const onOpenPoint = vi.fn();
+    const tree = elements(FallbackOffice({ activePoint: 'ARCHIVE', stationStates: states, onSelectPoint, onOpenPoint }));
     const button = tree.find(({ type, props }) => type === 'button' && (props as { 'data-point-id'?: string })['data-point-id'] === 'ARCHIVE');
     (button?.props as { onClick: () => void }).onClick();
-    expect(onSelectPoint).toHaveBeenCalledWith('ARCHIVE');
+    expect(onSelectPoint).toHaveBeenCalledExactlyOnceWith('ARCHIVE');
+    expect(onOpenPoint).not.toHaveBeenCalled();
+    const action = tree.find(({ type, props }) => type === 'button' && String((props as { children?: ReactNode }).children).includes('Abrir actividad'));
+    (action?.props as { onClick: () => void }).onClick();
+    expect(onOpenPoint).toHaveBeenCalledExactlyOnceWith('ARCHIVE');
   });
 
-  it('disables office stations that are not available in the current Evaluation stage', () => {
-    const tree = elements(FallbackOffice({ activePoint: null, availablePoints: ['INBOX'], onSelectPoint: vi.fn() }));
-    const buttons = tree.filter(({ type }) => type === 'button');
-    expect(buttons.find(({ props }) => (props as { 'data-point-id'?: string })['data-point-id'] === 'INBOX')?.props).toMatchObject({ disabled: false });
-    expect(buttons.find(({ props }) => (props as { 'data-point-id'?: string })['data-point-id'] === 'AREA_DIRECTORY')?.props).toMatchObject({ disabled: true, 'aria-disabled': true });
+  it('keeps a blocked fallback destination selectable and explains why its activity is unavailable', () => {
+    const blockedStates = { ...states, AREA_DIRECTORY: { completed: false, unavailableReason: 'Completa primero Recepci\u00f3n.' } };
+    const onSelectPoint = vi.fn();
+    const tree = elements(FallbackOffice({ activePoint: 'AREA_DIRECTORY', stationStates: blockedStates, onSelectPoint, onOpenPoint: vi.fn() }));
+    const station = tree.find(({ type, props }) => type === 'button' && (props as { 'data-point-id'?: string })['data-point-id'] === 'AREA_DIRECTORY');
+    expect(station?.props).not.toHaveProperty('disabled');
+    (station?.props as { onClick: () => void }).onClick();
+    expect(onSelectPoint).toHaveBeenCalledWith('AREA_DIRECTORY');
+    const action = tree.find(({ type, props }) => type === 'button' && String((props as { children?: ReactNode }).children).includes('Abrir actividad'));
+    expect(action?.props).toMatchObject({ disabled: true });
+    expect(tree.some(({ props }) => String((props as { children?: ReactNode }).children).includes('Completa primero Recepci\u00f3n.'))).toBe(true);
   });
 
   it('visually marks the selected station in the 2D fallback map', () => {
-    const tree = elements(FallbackOffice({ activePoint: 'ARCHIVE', onSelectPoint: vi.fn() }));
-    const selectedZone = tree.find(({ type, props }) =>
-      type === 'div' && (props as { className?: string }).className?.includes('mesa1-map__zone--archive'),
-    );
+    const tree = elements(FallbackOffice({ activePoint: 'ARCHIVE', stationStates: states, onSelectPoint: vi.fn(), onOpenPoint: vi.fn() }));
+    const selectedZone = tree.find(({ type, props }) => type === 'div' && (props as { className?: string }).className?.includes('mesa1-map__zone--archive'));
     expect((selectedZone?.props as { className?: string }).className).toContain('is-active');
   });
 });

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openOfficeStation } from './helpers/office-navigation';
 for (const [width,height] of [[1440,900],[1366,768],[390,844]]) {
  test(`Golden reception tools work with keyboard at ${width}x${height}`, async ({ page }) => {
   await page.setViewportSize({width,height});
@@ -7,7 +8,7 @@ for (const [width,height] of [[1440,900],[1366,768],[390,844]]) {
   await page.getByRole('button',{name:'Evaluación',exact:true}).click();
   await page.getByRole('button',{name:/Solicitud de contrato de servicios profesionales/}).click();
   await page.getByRole('button',{name:/Iniciar evaluación/}).click();
-  await page.getByRole('button',{name:'Bandeja de solicitudes'}).click();
+  await openOfficeStation(page, 'Bandeja de solicitudes');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole('button',{name:'Herramientas',exact:true}).click();
   const card = page.getByRole('button',{name:'Copia del contrato',exact:true});
@@ -28,7 +29,7 @@ test('Golden Reception lets the participant annotate the source text without cha
  await page.getByRole('button',{name:/Evaluaci/}).click();
  await page.getByRole('button',{name:/Solicitud de contrato de servicios profesionales/}).click();
  await page.getByRole('button',{name:/Iniciar evaluaci/}).click();
- await page.getByRole('button',{name:'Bandeja de solicitudes'}).click();
+ await openOfficeStation(page, 'Bandeja de solicitudes');
 
  const article = page.getByRole('article',{name:'Solicitud y hechos del expediente'});
  await expect(page.getByText('Expediente activo',{exact:true})).toBeVisible();
@@ -67,7 +68,7 @@ test('Golden Reception keeps the document, draft and personal evidence together 
  await page.getByRole('button', { name: /Evaluaci/ }).click();
  await page.getByRole('button', { name: /Solicitud de contrato de servicios profesionales/ }).click();
  await page.getByRole('button', { name: /Iniciar evaluaci/ }).click();
- await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+ await openOfficeStation(page, 'Bandeja de solicitudes');
 
  const article = page.getByRole('article', { name: 'Solicitud y hechos del expediente' });
  await expect(page.getByRole('navigation', { name: 'Espacios de trabajo de recepción' })).toBeVisible();
@@ -134,7 +135,7 @@ test('Golden Reception keeps personal citations navigable without CSS Custom Hig
  await page.getByRole('button', { name: /Evaluaci/ }).click();
  await page.getByRole('button', { name: /Solicitud de contrato de servicios profesionales/ }).click();
  await page.getByRole('button', { name: /Iniciar evaluaci/ }).click();
- await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+ await openOfficeStation(page, 'Bandeja de solicitudes');
  const paragraph = page.getByRole('article', { name: 'Solicitud y hechos del expediente' }).locator('> p').first();
  await paragraph.evaluate((element) => {
   const text = element.firstChild!; const range = document.createRange(); range.setStart(text, 0); range.setEnd(text, 20);

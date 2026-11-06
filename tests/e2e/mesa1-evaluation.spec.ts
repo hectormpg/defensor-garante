@@ -21,9 +21,12 @@ test('Evaluation lista sólo casos elegibles y comienza el Golden en Recepción'
 
   await expect(page.locator('.mesa1-experience__case-meta')).toHaveAttribute('data-case-variant-id', 'SERVICIOS_CONTRATO_GOLDEN_V1');
   await expect(page.getByRole('button', { name: 'Bandeja de solicitudes' })).toBeEnabled();
-  await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Archivo' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Salida y notificación' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Directorio y turnado' }).click();
+  await expect(page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' })).toBeDisabled();
+  await expect(page.locator('.mesa1-office-hud__context')).toContainText(/Completa primero Recepci/);
+  await expect(page.getByRole('button', { name: 'Archivo' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Salida y notificación' })).toBeEnabled();
   await expect(page.getByTestId('finalize-evaluation')).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' })).toHaveCount(0);
 });

@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useReducer,
 import { createMesa1CaseSnapshot, createMesa1FoundationBundle } from '../foundationAdapter';
 import type { Mesa1Mode } from '../foundationAdapter';
 import type { InteractionPointId } from '../domain/interactionGraph';
+import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
 import { MESA1_EVALUATION_PROFILE } from '../content/mesa1EvaluationProfile';
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
@@ -26,6 +27,7 @@ import { createBrowserSessionStore } from '../../../persistence/browser-session-
 import type { SessionStore } from '../../../persistence/session-store';
 import { FallbackOffice } from './FallbackOffice';
 import { TestadoDesk } from '../../testado/TestadoDesk';
+import type { OfficeNavigationHudProps } from './OfficeNavigationHud';
 import '../styles/mesa1.css';
 
 const OfficeScene = lazy(() => import('./OfficeScene').then(({ OfficeScene: scene }) => ({ default: scene })));
@@ -101,8 +103,9 @@ export function detectMesa1WebGLAvailability(): boolean {
 interface CanvasBoundaryProps {
   readonly children: ReactNode;
   readonly activePoint: InteractionPointId | null;
-  readonly availablePoints?: readonly InteractionPointId[];
+  readonly stationStates: OfficeNavigationHudProps['states'];
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
+  readonly onOpenPoint: (pointId: InteractionPointId) => void;
 }
 
 interface CanvasBoundaryState {
@@ -118,7 +121,7 @@ class CanvasFailureBoundary extends Component<CanvasBoundaryProps, CanvasBoundar
 
   render(): ReactNode {
     return this.state.failed
-      ? <FallbackOffice activePoint={this.props.activePoint} availablePoints={this.props.availablePoints} onSelectPoint={this.props.onSelectPoint} />
+      ? <FallbackOffice activePoint={this.props.activePoint} stationStates={this.props.stationStates} onSelectPoint={this.props.onSelectPoint} onOpenPoint={this.props.onOpenPoint} />
       : this.props.children;
   }
 }
@@ -285,17 +288,15 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   };
 
   const handlePointSelected = useCallback((pointId: InteractionPointId): void => {
-    if (mode === 'EVALUATION') {
-      const available = evaluationProgress?.availablePoints ?? [];
-      if (!available.includes(pointId) || pointId === 'DESK' || pointId === 'LEGAL_LIBRARY') return;
-    }
-    if (mode !== 'EVALUATION' && pointId === 'OUTPUT' && !canOpenMesa1Response(completedPoints)) {
-      setStatus('Antes de preparar la respuesta, registra la recepción, el turnado y la revisión de búsqueda del caso.');
-      return;
-    }
     setActivePoint(pointId);
-    if (pointId === 'LEGAL_LIBRARY') setScreen('LIBRARY');
-    else setScreen('TASK');
+  }, []);
+  const handleOpenPoint = useCallback((pointId: InteractionPointId): void => {
+    const completedForAvailability = mode === 'EVALUATION' ? new Set(evaluationProgress?.submittedPoints ?? []) : completedPoints;
+    const unavailable = getMesa1StationUnavailableReason(pointId, mode, completedForAvailability, evaluationProgress?.availablePoints ?? []);
+    if (unavailable) { setStatus(unavailable); return; }
+    setStatus("");
+    setActivePoint(pointId);
+    setScreen(pointId === "LEGAL_LIBRARY" ? "LIBRARY" : "TASK");
   }, [completedPoints, evaluationProgress, mode]);
   const handleTransitionChange = useCallback((active: boolean, targetPoint: InteractionPointId): void => {
     setTransitioning(active);
@@ -456,6 +457,10 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       .filter((pointId): pointId is InteractionPointId => pointId !== undefined));
     const officeCompletedPoints = mode === 'EVALUATION' ? new Set(evaluationProgress?.submittedPoints ?? []) : practiceControllerPoints;
     const officeAvailablePoints = mode === 'EVALUATION' ? evaluationProgress?.availablePoints ?? [] : undefined;
+    const officeStationStates = Object.fromEntries(INTERACTION_POINT_IDS.map((pointId) => [pointId, {
+      completed: officeCompletedPoints.has(pointId),
+      unavailableReason: getMesa1StationUnavailableReason(pointId, mode, officeCompletedPoints, officeAvailablePoints ?? []),
+    }])) as OfficeNavigationHudProps['states'];
     const nextAction = getMesa1NextAction(officeCompletedPoints, officeAvailablePoints);
     return (
       <main className="mesa1-experience">
@@ -492,13 +497,15 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
         {mode === 'EVALUATION' && <p className="mesa1-task__note">Escritorio y Biblioteca normativa están disponibles únicamente en Práctica.</p>}
         <section className="mesa1-experience__office" aria-label="Diorama de oficina">
           {selectedPresentation === '3D' ? (
-            <CanvasFailureBoundary activePoint={activePoint} availablePoints={officeAvailablePoints} onSelectPoint={handlePointSelected}>
-              <Suspense fallback={<FallbackOffice activePoint={activePoint} availablePoints={officeAvailablePoints} onSelectPoint={handlePointSelected} />}>
+            <CanvasFailureBoundary activePoint={activePoint} stationStates={officeStationStates} onSelectPoint={handlePointSelected} onOpenPoint={handleOpenPoint}>
+              <Suspense fallback={<FallbackOffice activePoint={activePoint} stationStates={officeStationStates} onSelectPoint={handlePointSelected} onOpenPoint={handleOpenPoint} />}>
                 <OfficeScene
                   activePoint={activePoint}
                   availablePoints={officeAvailablePoints}
+                  stationStates={officeStationStates}
                   transition={transitioning}
                   onSelectPoint={handlePointSelected}
+                  onOpenPoint={handleOpenPoint}
                   onTransitionChange={handleTransitionChange}
                   avatarAppearance={{ presentation: 'woman', skinTone: 'medium', hair: 'curly', outfit: 'navy' }}
                   reducedMotion={reducedMotion}
@@ -506,7 +513,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
               </Suspense>
             </CanvasFailureBoundary>
           ) : (
-            <FallbackOffice activePoint={activePoint} availablePoints={officeAvailablePoints} onSelectPoint={handlePointSelected} />
+            <FallbackOffice activePoint={activePoint} stationStates={officeStationStates} onSelectPoint={handlePointSelected} onOpenPoint={handleOpenPoint} />
           )}
         </section>
         {mode === 'EVALUATION' ? <div className="mesa1-experience__attempt-actions"><p className="mesa1-task__note">Las respuestas registradas quedan bloqueadas durante la evaluación.</p>{controller.getSnapshot().attempt.session.attempts.at(-1)?.state === 'ACTIVE' && !evaluationProgress?.canFinalize && <p className="mesa1-task__note">El cierre se habilita al registrar las cuatro etapas del expediente.</p>}<button type="button" className="mesa1-button mesa1-button--primary" data-testid="finalize-evaluation" disabled={!evaluationProgress?.canFinalize} onClick={finalizeEvaluation}>Finalizar evaluación</button></div> : <p className="mesa1-experience__attempt-note">Caso actual <strong>{selectedCaseIndex + 1} de {attempt.roster.length}</strong></p>}

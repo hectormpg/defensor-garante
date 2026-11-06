@@ -375,7 +375,7 @@
 
 .mesa1-map {
   display: grid;
-  gap: 0.9rem;
+  gap: 0.55rem;
 }
 
 .mesa1-map__room {
@@ -460,8 +460,8 @@
 
 .mesa1-office__caption {
   position: absolute;
-  top: 1rem;
-  left: 1rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
   padding: 0.45rem 0.7rem;
   border: 1px solid rgb(38 51 58 / 9%);
   border-radius: 0.55rem;
@@ -486,55 +486,188 @@
 }
 
 .mesa1-office__points {
+  display: none;
+}
+
+.mesa1-office-hud {
+  position: absolute;
+  z-index: 5;
+  top: 0.55rem;
+  right: 0.55rem;
+  left: 0.55rem;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.55rem;
+  gap: 0.4rem;
+  color: #f7f4ec;
+  pointer-events: none;
 }
 
-.mesa1-office__point {
+.mesa1-office-hud__stations {
   display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  border: 1px solid rgb(255 211 0 / 30%);
+  border-radius: 0.75rem;
+  padding: 0.25rem;
+  background: rgb(10 38 61 / 92%);
+  box-shadow: 0 0.45rem 1rem rgb(6 21 33 / 24%);
+  pointer-events: auto;
+}
+
+.mesa1-office-hud__station {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 0.55rem;
-  min-height: 2.8rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid #d8d5cc;
-  border-radius: 0.7rem;
-  background: #fbfaf7;
-  color: #35454b;
+  justify-content: center;
+  gap: 0.38rem;
+  min-width: 6rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.58rem;
+  border: 1px solid transparent;
+  border-radius: 0.52rem;
+  background: transparent;
+  color: #e9edf0;
   font: inherit;
-  font-size: 0.88rem;
-  text-align: left;
+  font-size: 0.79rem;
+  font-weight: 650;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.mesa1-office__point:hover,
-.mesa1-office__point[aria-pressed='true'] {
-  border-color: #7b9c98;
-  background: #eef4f1;
+.mesa1-office-hud__station:hover {
+  background: rgb(255 255 255 / 9%);
 }
 
-.mesa1-office__point:disabled {
-  border-color: #dedbd3;
-  background: #efede7;
-  color: #7c817e;
-  cursor: not-allowed;
+.mesa1-office-hud__station[aria-pressed='true'] {
+  border-color: #ffd300;
+  background: #f1d675;
+  color: #0a263d;
 }
 
-.mesa1-office__point:disabled .mesa1-office__point-dot {
-  background: #a5a69f;
-}
-
-.mesa1-office__point:focus-visible {
-  outline: 3px solid #467d77;
+.mesa1-office-hud__station:focus-visible,
+.mesa1-office-hud__open:focus-visible {
+  outline: 3px solid #ffd300;
   outline-offset: 2px;
 }
 
-.mesa1-office__point-dot {
+.mesa1-office-hud__station[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.mesa1-office-hud__icon {
   flex: 0 0 auto;
-  width: 0.55rem;
-  height: 0.55rem;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.mesa1-office-hud__station-state {
+  position: absolute;
+  top: 0.31rem;
+  right: 0.29rem;
+  width: 0.36rem;
+  height: 0.36rem;
   border-radius: 50%;
-  background: #668e88;
+  background: transparent;
+}
+
+.mesa1-office-hud__station[data-availability='registered'] .mesa1-office-hud__station-state {
+  background: #ffd300;
+  box-shadow: 0 0 0 1px #0a263d;
+}
+
+.mesa1-office-hud__station[data-availability='blocked'] .mesa1-office-hud__station-state {
+  border: 1px solid #f0c18b;
+  background: #9a6344;
+}
+
+.mesa1-office-hud__context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: min(100%, 36rem);
+  padding: 0.55rem 0.68rem;
+  border: 1px solid rgb(255 211 0 / 28%);
+  border-radius: 0.7rem;
+  background: rgb(10 38 61 / 92%);
+  box-shadow: 0 0.45rem 1rem rgb(6 21 33 / 20%);
+  pointer-events: auto;
+}
+
+.mesa1-office-hud__context-copy { min-width: 0; }
+
+.mesa1-office-hud__context-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.mesa1-office-hud__context h2 {
+  overflow: hidden;
+  margin: 0;
+  color: #fffdf6;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mesa1-office-hud__context p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0.18rem 0 0;
+  color: #d7e0e5;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mesa1-office-hud__status {
+  flex: 0 0 auto;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.15rem 0.42rem;
+  color: #f0c18b;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mesa1-office-hud__status.is-available,
+.mesa1-office-hud__status.is-complete { color: #f4d66f; }
+
+.mesa1-office-hud__open {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: 0.42rem 0.72rem;
+  border: 1px solid #ffd300;
+  border-radius: 0.52rem;
+  background: #ffd300;
+  color: #0a263d;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.mesa1-office-hud__open:hover:not(:disabled) { background: #ffe36a; }
+
+.mesa1-office-hud__open:disabled {
+  border-color: rgb(215 224 229 / 24%);
+  background: rgb(215 224 229 / 12%);
+  color: #c0ccd3;
+  cursor: not-allowed;
 }
 
 .mesa1-task {
@@ -881,8 +1014,45 @@
     min-height: 19rem;
   }
 
-  .mesa1-office__points {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .mesa1-office-hud {
+    top: 0.38rem;
+    right: 0.38rem;
+    left: 0.38rem;
+    gap: 0.3rem;
+  }
+
+  .mesa1-office-hud__stations {
+    gap: 0.18rem;
+    padding: 0.2rem;
+    touch-action: pan-x;
+  }
+
+  .mesa1-office-hud__station {
+    min-width: 5.45rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.48rem;
+    font-size: 0.75rem;
+  }
+
+  .mesa1-office-hud__context {
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: 0.46rem 0.52rem;
+  }
+
+  .mesa1-office-hud__context-heading {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.42rem;
+  }
+
+  .mesa1-office-hud__context h2 { font-size: 0.82rem; }
+  .mesa1-office-hud__context p { font-size: 0.68rem; }
+
+  .mesa1-office-hud__open {
+    align-self: center;
+    min-height: 2.75rem;
+    padding: 0.36rem 0.5rem;
+    font-size: 0.72rem;
   }
 }
 
@@ -897,7 +1067,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mesa1-office__point {
+  .mesa1-office-hud__stations {
     scroll-behavior: auto;
   }
 }

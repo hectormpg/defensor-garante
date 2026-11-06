@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openOfficeStation } from './helpers/office-navigation';
 
 async function enterPracticeOffice(page: Page): Promise<void> {
   await page.goto('/?mesa1Seed=4242');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
   await expect(page.getByRole('navigation', { name: 'Etapas del expediente' })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Puntos de interacción' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Estaciones de la oficina' })).toBeVisible();
 }
 
 test('Testado formativo abre desde la oficina, registra y vuelve a la misma sesión', async ({ page }) => {
@@ -24,11 +25,11 @@ test('Testado formativo abre desde la oficina, registra y vuelve a la misma sesi
   await page.waitForTimeout(1200);
   const stageState = await page.getByRole('navigation', { name: 'Etapas del expediente' }).locator('.mesa1-progress__step').evaluateAll((steps) => steps.map((step) => step.getAttribute('aria-label')));
   await expect(page.getByRole('navigation', { name: 'Etapas del expediente' }).locator('.mesa1-progress__step')).toHaveCount(4);
-  await expect(page.getByRole('navigation', { name: 'Puntos de interacción' }).getByRole('button')).toHaveCount(6);
+  await expect(page.getByRole('navigation', { name: 'Estaciones de la oficina' }).getByRole('button')).toHaveCount(6);
   await expect(page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' })).toBeVisible();
   await page.screenshot({ path: 'docs/audits/gate-8f2/evidence/01-office.png' });
 
-  await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
+  await openOfficeStation(page, 'Bandeja de solicitudes');
   await expect(page.getByRole('group', { name: '¿Qué información se solicita?' })).toBeVisible();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await expect(page.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('aria-pressed', 'true');
@@ -56,7 +57,7 @@ test('Testado formativo abre desde la oficina, registra y vuelve a la misma sesi
   const returnedStageState = await page.getByRole('navigation', { name: 'Etapas del expediente' }).locator('.mesa1-progress__step').evaluateAll((steps) => steps.map((step) => step.getAttribute('aria-label')));
   expect(returnedStageState).toEqual(stageState);
   await expect(page.getByRole('navigation', { name: 'Etapas del expediente' }).locator('.mesa1-progress__step')).toHaveCount(4);
-  await expect(page.getByRole('navigation', { name: 'Puntos de interacción' }).getByRole('button')).toHaveCount(6);
+  await expect(page.getByRole('navigation', { name: 'Estaciones de la oficina' }).getByRole('button')).toHaveCount(6);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: 'docs/audits/gate-8f2/evidence/05-return-to-office.png' });
 });
@@ -66,7 +67,7 @@ test('Testado también vuelve a la oficina 2D sin modificar el flujo de etapas',
   await enterPracticeOffice(page);
   await expect(page.locator('.mesa1-map')).toBeVisible();
   await expect(page.locator('.mesa1-office__stage canvas')).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: 'Puntos de interacción' }).getByRole('button')).toHaveCount(6);
+  await expect(page.getByRole('navigation', { name: 'Estaciones de la oficina' }).getByRole('button')).toHaveCount(6);
   const stageState = await page.getByRole('navigation', { name: 'Etapas del expediente' }).locator('.mesa1-progress__step').evaluateAll((steps) => steps.map((step) => step.getAttribute('aria-label')));
   await page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' }).click();
   await expect(page.getByRole('heading', { name: 'Recibo de Nómina' })).toBeVisible();

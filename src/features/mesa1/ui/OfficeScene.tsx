@@ -1,10 +1,11 @@
 import { Canvas } from '@react-three/fiber';
-import { INTERACTION_POINTS, INTERACTION_POINT_IDS } from '../content/interactionPoints';
 import type { InteractionPointId } from '../domain/interactionGraph';
+import { INTERACTION_POINTS } from '../content/interactionPoints';
 import { getOfficeOverviewCameraPose } from './officePresentation';
 import { getInteractionTransitionScheduler, InteractionOverlay } from './InteractionOverlay';
 import { OfficeSceneContent } from './OfficeSceneContent';
 import type { AvatarAppearance } from './StylizedAvatar';
+import { OfficeNavigationHud, type OfficeNavigationHudProps } from './OfficeNavigationHud';
 import '../styles/mesa1.css';
 
 export { OfficePointObject } from './OfficeObjects';
@@ -12,19 +13,20 @@ export { OfficePointObject } from './OfficeObjects';
 export interface OfficeSceneProps {
   readonly activePoint: InteractionPointId | null;
   readonly availablePoints?: readonly InteractionPointId[];
+  readonly stationStates: OfficeNavigationHudProps['states'];
   readonly transition: boolean;
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
+  readonly onOpenPoint: (pointId: InteractionPointId) => void;
   readonly onTransitionChange?: (transitioning: boolean, targetPoint: InteractionPointId) => void;
   readonly avatarAppearance: AvatarAppearance;
   readonly reducedMotion: boolean;
 }
 
 export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
-  const { activePoint, availablePoints, transition, onSelectPoint, onTransitionChange, avatarAppearance, reducedMotion } = props;
+  const { activePoint, availablePoints, stationStates, transition, onSelectPoint, onOpenPoint, onTransitionChange, avatarAppearance, reducedMotion } = props;
   const overviewCamera = getOfficeOverviewCameraPose();
   const scheduler = getInteractionTransitionScheduler(onSelectPoint, reducedMotion);
   const handleSelectPoint = (pointId: InteractionPointId): void => {
-    if (availablePoints !== undefined && !availablePoints.includes(pointId)) return;
     if (transition) return;
     if (pointId === activePoint) {
       onSelectPoint(pointId);
@@ -46,30 +48,14 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
         </Canvas>
         <div className="mesa1-office__caption" aria-hidden="true">Unidad de Transparencia</div>
         <InteractionOverlay pointLabel={pointLabel} transitioning={transition} />
+        <OfficeNavigationHud
+          activePoint={activePoint}
+          states={stationStates}
+          transition={transition || scheduler.isTransitioning()}
+          onSelectPoint={handleSelectPoint}
+          onOpenPoint={onOpenPoint}
+        />
       </div>
-      <nav className="mesa1-office__points" aria-label="Puntos de interacción">
-        {INTERACTION_POINT_IDS.map((pointId) => {
-          const point = INTERACTION_POINTS[pointId];
-          const active = pointId === activePoint;
-          const available = availablePoints === undefined || availablePoints.includes(pointId);
-          return (
-            <button
-              key={pointId}
-              type="button"
-              className="mesa1-office__point"
-              aria-label={point.label}
-              aria-pressed={active}
-              disabled={transition || scheduler.isTransitioning() || !available}
-              aria-disabled={!available}
-              onClick={() => handleSelectPoint(pointId)}
-              data-reduced-motion={reducedMotion}
-            >
-              <span className="mesa1-office__point-dot" aria-hidden="true" />
-              <span>{point.label}</span>
-            </button>
-          );
-        })}
-      </nav>
     </section>
   );
 }
