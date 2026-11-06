@@ -7,7 +7,9 @@ describe('Defensor Garante product entry', () => {
     const markup = renderToStaticMarkup(<App />);
 
     expect(markup).toContain('Defensor Garante');
-    expect(markup).toContain('Mesa 1 · Unidad de Transparencia');
+    expect(markup).toContain('Mesa 1');
+    expect(markup).toContain('UNIDAD DE TRANSPARENCIA');
+    expect(markup).toContain('Testado · Nómina sintética');
     expect(markup).toContain('Entrar a Mesa 1');
     expect(markup).not.toContain('Caso golden abstracto de arquitectura');
     expect(markup).not.toContain('Decisión artificial');

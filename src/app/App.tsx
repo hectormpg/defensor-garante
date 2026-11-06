@@ -163,25 +163,33 @@ export default function App(): React.JSX.Element {
   if (foundationHarness) return <FoundationHarness onEnterMesa1={() => setShowMesa1(true)} />;
 
   return (
-    <main className="mesa1-experience">
-      <header className="mesa1-experience__welcome">
-        <div className="mesa1-experience__welcome-copy">
-          <p className="mesa1-task__eyebrow">Juego didáctico profesional</p>
+    <main className="dg-home">
+      <div className="dg-home__inner">
+        <header className="dg-home__masthead">
+          <span className="dg-home__wordmark">SIMULADOR PROFESIONAL</span>
           <h1>Defensor Garante</h1>
-          <p>Interpreta expedientes y toma decisiones de una Unidad de Transparencia.</p>
+          <span className="dg-home__rule" aria-hidden="true" />
+          <p className="dg-home__intro">Trabaja expedientes y toma decisiones profesionales en dos espacios de práctica.</p>
+        </header>
+        <div className="dg-home__entries" aria-label="Espacios de trabajo">
+          <section className="dg-home__entry" aria-labelledby="product-entry-mesa1">
+            <div>
+              <span className="dg-home__entry-label">UNIDAD DE TRANSPARENCIA</span>
+              <h2 id="product-entry-mesa1">Mesa 1</h2>
+              <p>Revisa una solicitud, organiza el turnado, valora la búsqueda y prepara la salida del expediente.</p>
+            </div>
+            <button type="button" className="dg-home__button" onClick={() => setShowMesa1(true)}>Entrar a Mesa 1 <span aria-hidden="true">→</span></button>
+          </section>
+          <section className="dg-home__entry dg-home__entry--testado" aria-labelledby="product-entry-testado">
+            <div>
+              <span className="dg-home__entry-label">FAMILIARIZACIÓN DOCUMENTAL</span>
+              <h2 id="product-entry-testado">Testado · Nómina sintética</h2>
+              <p>Intervén campos manualmente y revisa el registro formativo. El ejercicio no ofrece valoración jurídica.</p>
+            </div>
+            <button type="button" className="dg-home__button" onClick={() => setShowTestado(true)}>Entrar a Testado <span aria-hidden="true">→</span></button>
+          </section>
         </div>
-        <section className="mesa1-experience__entry" aria-labelledby="product-entry-mesa1">
-          <div>
-            <p className="mesa1-task__eyebrow">Experiencia disponible</p>
-            <h2 id="product-entry-mesa1">Mesa 1 · Unidad de Transparencia</h2>
-            <p>Comprende la solicitud, organiza el turnado, revisa la búsqueda y prepara la salida del expediente.</p>
-          </div>
-          <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => setShowMesa1(true)}>
-            Entrar a Mesa 1 <span aria-hidden="true">→</span>
-          </button>
-        </section>
-        <section className='mesa1-experience__entry'><div><h2>Testado · Nómina sintética</h2><p>Familiarización documental sin valoración jurídica.</p></div><button type='button' className='mesa1-button mesa1-button--primary' onClick={() => setShowTestado(true)}>Entrar a Testado</button></section>
-      </header>
+      </div>
     </main>
   );
 }
