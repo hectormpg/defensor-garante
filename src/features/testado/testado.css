@@ -84,8 +84,6 @@
 .testado-live { width: min(100%, 1540px); min-height: 18px; margin: 7px auto 8px; color: #c1cdd2; font-size: 10px; }
 
 .testado-workspace { width: min(100%, 1540px); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 245px; align-items: start; gap: 14px; }
-.document-stage { min-width: 0; padding: 13px 17px 18px; background: #705738; box-shadow: inset 0 0 0 1px #a98b59; }
-.document-stage__label { display: flex; justify-content: space-between; gap: 12px; margin: 0 auto 10px; color: #f1e5c7; font-size: 9px; font-weight: 700; letter-spacing: .13em; }
 .payroll-document {
   width: min(100%, 900px); margin: 0 auto; padding: 30px 36px 26px; color: var(--dg-ink); background: var(--dg-paper);
   border: 1px solid #d0c9bc; box-shadow: 0 10px 25px #1d160d5c; font-family: Georgia, "Times New Roman", serif;
@@ -204,7 +202,6 @@
   .testado { padding: 0 16px 28px; }
   .testado-header { grid-template-columns: 185px minmax(0, 1fr) auto; gap: 12px; }
   .testado-workspace { grid-template-columns: minmax(0, 1fr) 215px; gap: 10px; }
-  .document-stage { padding: 11px; }
   .payroll-document { padding: 22px 23px; }
   .desk-toolbar { align-items: flex-start; flex-wrap: wrap; }
   .desk-toolbar__group { flex-wrap: wrap; }
@@ -235,8 +232,6 @@
   .desk-toolbar__actions .desk-button { min-height: 34px; padding: 6px 10px; font-size: 10px !important; }
   .testado-live { margin: 6px auto; min-height: 30px; font-size: 9px; }
   .testado-workspace { grid-template-columns: minmax(0,1fr); gap: 9px; }
-  .document-stage { padding: 8px 7px 10px; }
-  .document-stage__label { margin-bottom: 7px; font-size: 9px; letter-spacing: .09em; }
   .payroll-document { width: 100%; padding: 13px 11px 12px; font-size: calc(11px * var(--document-zoom, 1)); }
   .payroll-document__header { gap: 7px; padding-bottom: 9px; }
   .payroll-document__wordmark { font-size: 8px; letter-spacing: .07em; }

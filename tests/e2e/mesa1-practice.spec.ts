@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
+import { registerReception } from './helpers/reception-registration';
 
 async function enterPractice(page: Page): Promise<void> {
   await page.goto('/?mesa1Seed=4242');
@@ -15,7 +16,7 @@ async function submitTriage(page: Page): Promise<void> {
   await page.getByRole('button', { name: /La solicitud permite continuar/ }).click();
   await page.getByRole('button', { name: 'Competencia parcial' }).click();
   await page.getByRole('button', { name: 'La información no está publicada' }).click();
-  await page.getByRole('button', { name: 'Registrar decisión' }).click();
+  await registerReception(page);
 }
 
 async function completedStages(page: Page): Promise<string[]> {
@@ -73,7 +74,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await expect(taskContext).not.toContainText(caseId ?? '');
   await page.getByRole('group', { name: '¿Qué información se solicita?' }).getByRole('button').first().click();
   await expect(page.getByText('Selecciona todas las opciones que consideres aplicables.')).toBeVisible();
-  await expect(page.getByText('Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.')).toBeVisible();
+  await expect(page.getByText(/son un borrador; la decisi.*se registra solo al confirmar al final/)).toBeVisible();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await expect(page.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('aria-pressed', 'true');
   expect(await completedStages(page)).toEqual([]);
@@ -83,7 +84,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await page.getByRole('button', { name: /La solicitud permite continuar/ }).click();
   await page.getByRole('button', { name: 'Competencia parcial' }).click();
   await page.getByRole('button', { name: 'La información no está publicada' }).click();
-  await page.getByRole('button', { name: 'Registrar decisión' }).click();
+  await registerReception(page);
   const triageStatus = page.locator('[role="status"][data-decision-point-id]');
   const triageDecisionPointId = await triageStatus.getAttribute('data-decision-point-id');
   expect(triageDecisionPointId).toBe('mesa1-request-triage');
@@ -168,7 +169,7 @@ test('Practice allows revision and selects another case without replacing histor
 
   await page.getByRole('button', { name: 'Revisar decisión' }).click();
   await expect(page.getByRole('group', { name: '¿Qué información se solicita?' }).locator('.mesa1-choice.is-selected')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Registrar decisión' }).click();
+  await registerReception(page);
   await expect(page.getByRole('heading', { name: 'Decisión registrada' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Intentar otro caso de práctica' }).click();

@@ -1,0 +1,7 @@
+.document-stage { min-width: 0; padding: 13px 17px 18px; background: #705738; box-shadow: inset 0 0 0 1px #a98b59; }
+.document-stage__label { display: flex; justify-content: space-between; gap: 12px; margin: 0 auto 10px; color: #f1e5c7; font-size: 9px; font-weight: 700; letter-spacing: .13em; }
+@media (max-width: 980px) { .document-stage { padding: 11px; } }
+@media (max-width: 700px) {
+  .document-stage { padding: 8px 7px 10px; }
+  .document-stage__label { margin-bottom: 7px; font-size: 9px; letter-spacing: .09em; }
+}

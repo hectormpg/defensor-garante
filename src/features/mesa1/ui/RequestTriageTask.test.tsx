@@ -18,6 +18,39 @@ const emptyDraft: RequestTriageTaskProps['draft'] = { requestedInformationIds: [
 function props(overrides: Partial<RequestTriageTaskProps> = {}): RequestTriageTaskProps { return { variant, mode: 'EVALUATION', draft: emptyDraft, locked: false, onDraftChange: vi.fn(), onSubmitDecision: vi.fn(), onRequestGuidance: vi.fn(), onReturnToOffice: vi.fn(), now: () => '2026-10-28T17:00:00.000Z', ...overrides }; }
 
 describe('RequestTriageTask', () => {
+  it('preserves every valid remuneration decision payload across classic and documentary presentations', () => {
+    const remuneration = createMesa1CaseVariants(createFoundationBundle()).find(item => item.variantId === 'NOMINA_DIRECT_ROUTING_V1')!;
+    const ids = remuneration.requestedInformationOptions.map(item => item.id);
+    let compared = 0;
+    for (let mask = 1; mask < 2 ** ids.length; mask++) {
+      for (const clarification of remuneration.options.clarification) for (const competence of remuneration.options.competence) for (const publication of remuneration.options.publication) {
+        const draft: RequestTriageTaskProps['draft'] = { requestedInformationIds: ids.filter((_, index) => mask & (1 << index)), clarificationAssessment: clarification.id, competence: competence.id, alreadyPublic: publication.id };
+        const decisions: unknown[] = [];
+        for (const documentary of [false, true]) {
+          const tree = RequestTriageTask(props({ variant: remuneration, mode: 'PRACTICE', documentary, draft, onSubmitDecision: decision => decisions.push(decision) }));
+          const form = elements(tree).find(element => element.type === 'form')!;
+          (form.props as { onSubmit: (event: { preventDefault(): void }) => void }).onSubmit({ preventDefault() {} });
+        }
+        expect(decisions).toHaveLength(2);
+        expect(decisions[1]).toEqual(decisions[0]);
+        compared++;
+      }
+    }
+    expect(compared).toBe(224);
+  });
+
+  it('limits the documentary desk to the requested Practice variant and leaves Golden and Evaluation compatible', () => {
+    const remuneration = createMesa1CaseVariants(createFoundationBundle()).find(item => item.variantId === 'NOMINA_DIRECT_ROUTING_V1')!;
+    const newMarkup = renderToStaticMarkup(RequestTriageTask(props({ variant: remuneration, mode: 'PRACTICE', documentary: true })));
+    expect(newMarkup).toContain('data-testid="reception-document-desk"');
+    expect(newMarkup).not.toContain('expected');
+    expect(newMarkup).not.toContain('Plumón');
+    expect(newMarkup).not.toContain('role="tab"');
+    expect(renderToStaticMarkup(RequestTriageTask(props({ variant: remuneration, documentary: true })))).not.toContain('reception-document-desk');
+    const golden = createMesa1GoldenVariant(createGoldenKnowledgeBundle());
+    expect(renderToStaticMarkup(RequestTriageTask(props({ variant: golden, documentary: true })))).toContain('golden-desk');
+    expect(renderToStaticMarkup(RequestTriageTask(props({ variant: golden, documentary: true })))).not.toContain('reception-document-desk');
+  });
   it('offers a distinct partial publication decision', () => {
     const markup = renderToStaticMarkup(RequestTriageTask(props()));
     expect(markup).toContain('Parte de la información ya está publicada');

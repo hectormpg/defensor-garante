@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { getOfficeOverviewCameraPose } from '../../src/features/mesa1/ui/officePresentation';
 
-const evidence = 'docs/audits/gate-8g1/evidence';
+import { evidencePath } from './helpers/evidence';
 async function enterOffice(page: Page, evaluation = false): Promise<void> {
   await page.goto('/?mesa1Seed=4242');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
@@ -40,7 +40,7 @@ test('mobile HUD indicates overflow, scrolls in both directions and reveals keyb
   })).toBe(true);
   await expect(next).toBeDisabled();
   expect(await page.evaluate(() => window.scrollY)).toBe(pageY);
-  await page.screenshot({ path: `${evidence}/01-mobile-scroll-end-390.png`, fullPage: true });
+  await page.screenshot({ path: evidencePath(`01-mobile-scroll-end-390.png`), fullPage: true });
   await previous.click();
   await expect.poll(() => nav.evaluate((element) => element.scrollLeft)).toBeLessThan(200);
   // Focusing an earlier station must reveal it without changing selection.
@@ -50,7 +50,7 @@ test('mobile HUD indicates overflow, scrolls in both directions and reveals keyb
   await page.keyboard.press('Enter');
   await expect(inbox).toHaveAttribute('aria-pressed', 'true');
   await expect(previous).toBeDisabled();
-  await page.screenshot({ path: `${evidence}/02-mobile-focus-390.png`, fullPage: true });
+  await page.screenshot({ path: evidencePath(`02-mobile-focus-390.png`), fullPage: true });
   await page.setViewportSize({ width: 740, height: 900 });
   await expect(next).toBeHidden();
   await expect(previous).toBeHidden();
@@ -69,7 +69,7 @@ test('context collapses without losing selection or opening an activity, then re
   await expect(inbox).toHaveAttribute('aria-pressed', 'true');
   await expect(context.getByRole('button', { name: 'Abrir actividad' })).toBeHidden();
   await expect(page.locator('.mesa1-task')).toHaveCount(0);
-  await page.screenshot({ path: `${evidence}/03-mobile-collapsed-390.png`, fullPage: true });
+  await page.screenshot({ path: evidencePath(`03-mobile-collapsed-390.png`), fullPage: true });
   await toggle.focus();
   await page.keyboard.press('Enter');
   await expect(context).toHaveAttribute('open', '');
@@ -78,7 +78,7 @@ test('context collapses without losing selection or opening an activity, then re
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await expect(inbox).toHaveAttribute('aria-pressed', 'true');
   await expect(context.getByRole('button', { name: 'Abrir actividad' })).toBeEnabled();
-  await page.screenshot({ path: `${evidence}/04-mobile-return-fallback-390.png`, fullPage: true });
+  await page.screenshot({ path: evidencePath(`04-mobile-return-fallback-390.png`), fullPage: true });
 });
 
 for (const width of [320, 390, 1366, 1440]) {
@@ -118,7 +118,7 @@ for (const width of [320, 390, 1366, 1440]) {
       expect(layout.headerHeight).toBeLessThan(200);
       expect(layout.stagesHeight).toBeLessThan(100);
     }
-    await page.screenshot({ path: `${evidence}/05-locked-evaluation-${width}.png`, fullPage: true });
+    await page.screenshot({ path: evidencePath(`05-locked-evaluation-${width}.png`), fullPage: true });
   });
 }
 
@@ -129,7 +129,7 @@ test.describe('touch input in the mobile 3D office', () => {
     await enterOffice(page);
     await expect(page.locator('.mesa1-office__stage canvas')).toHaveCount(1);
     await page.waitForTimeout(1200);
-    await page.screenshot({ path: `${evidence}/06-mobile-3d-initial-390.png`, fullPage: true });
+    await page.screenshot({ path: evidencePath(`06-mobile-3d-initial-390.png`), fullPage: true });
     const nav = page.getByRole('navigation', { name: 'Estaciones de la oficina' });
     const bounds = await nav.boundingBox();
     if (!bounds) throw new Error('Station row is not visible');
@@ -149,7 +149,7 @@ test.describe('touch input in the mobile 3D office', () => {
     await expect(page.locator('.mesa1-office-hud__context')).toContainText('Registra primero Recepción, Turnado y Búsqueda.');
     await expect(page.locator('.mesa1-office-hud__open')).toBeDisabled();
     await page.waitForTimeout(700);
-    await page.screenshot({ path: `${evidence}/07-mobile-3d-touch-selected-390.png`, fullPage: true });
+    await page.screenshot({ path: evidencePath(`07-mobile-3d-touch-selected-390.png`), fullPage: true });
     await cdp.detach();
   });
 });
@@ -160,7 +160,7 @@ test('furniture selection reveals an offscreen station after resizing and keeps 
   const canvas = page.locator('.mesa1-office__stage canvas');
   await expect(canvas).toHaveCount(1);
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `${evidence}/08-desktop-3d-initial-1440.png`, fullPage: true });
+  await page.screenshot({ path: evidencePath(`08-desktop-3d-initial-1440.png`), fullPage: true });
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error('Office canvas is not visible');
   const pose = getOfficeOverviewCameraPose();
@@ -174,7 +174,7 @@ test('furniture selection reveals an offscreen station after resizing and keeps 
   await expect(output).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.mesa1-progress [aria-current="step"]')).toContainText('Recepción');
   await page.waitForTimeout(700);
-  await page.screenshot({ path: `${evidence}/09-desktop-furniture-selected-1440.png`, fullPage: true });
+  await page.screenshot({ path: evidencePath(`09-desktop-furniture-selected-1440.png`), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   const nav = page.getByRole('navigation', { name: 'Estaciones de la oficina' });
   await expect.poll(() => nav.evaluate((element) => element.scrollLeft)).toBeGreaterThan(100);
@@ -184,5 +184,5 @@ test('furniture selection reveals an offscreen station after resizing and keeps 
     return selected.left >= row.left && selected.right <= row.right;
   })).toBe(true);
   await expect(output).toHaveAttribute('aria-pressed', 'true');
-  await page.screenshot({ path: `${evidence}/10-mobile-furniture-selection-revealed-390.png`, fullPage: true });
+  await page.screenshot({ path: evidencePath(`10-mobile-furniture-selection-revealed-390.png`), fullPage: true });
 });

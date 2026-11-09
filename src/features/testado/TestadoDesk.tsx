@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { payroll } from './payroll';
+import { DocumentViewport, DocumentViewControls, useDocumentViewport } from '../documents/DocumentViewport';
 import { initialState, intervene, register, undo } from './state';
 import './testado.css';
 
@@ -8,34 +9,13 @@ const fieldById = new Map(payroll.map((field) => [field.id, field]));
 export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.JSX.Element {
   const [state, setState] = useState(initialState);
   const [pen, setPen] = useState(false);
-  const [zoom, setZoom] = useState(100);
+  const view = useDocumentViewport();
+  const { zoom, pageView, stageRef, documentRef } = view;
   const [review, setReview] = useState(false);
-  const [pageView, setPageView] = useState<'page' | 'width'>('page');
   const dialog = useRef<HTMLDialogElement>(null);
   const reviewButton = useRef<HTMLButtonElement>(null);
-  const stageRef = useRef<HTMLElement>(null);
-  const documentRef = useRef<HTMLElement>(null);
   const locked = state.record !== null;
   const marked = new Set(state.marked);
-
-  const fitPage = (): void => {
-    const documentElement = documentRef.current;
-    const stage = stageRef.current;
-    if (!documentElement || !stage) return;
-    const minimumScale = window.matchMedia('(max-width: 700px)').matches ? 100 : 90;
-    const currentScale = Number.parseFloat(window.getComputedStyle(documentElement).zoom || '1');
-    const naturalHeight = documentElement.getBoundingClientRect().height / currentScale;
-    const room = Math.max(360, window.innerHeight - stage.getBoundingClientRect().top - 28);
-    setZoom(Math.max(minimumScale, Math.min(100, Math.floor((room / naturalHeight) * 100))));
-    setPageView('page');
-  };
-
-  useLayoutEffect(() => {
-    if (pageView === 'page') fitPage();
-    const handleResize = (): void => { if (pageView === 'page') fitPage(); };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [pageView]);
 
   const field = (id: string): React.JSX.Element => {
     const item = fieldById.get(id);
@@ -97,11 +77,7 @@ export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2" /></svg><span>Deshacer</span>
           </button>
           <span className="desk-toolbar__divider" aria-hidden="true" />
-          <button className="desk-icon-button" type="button" aria-label="Reducir zoom" onClick={() => { setPageView('width'); setZoom((value) => Math.max(70, value - 10)); }}>−</button>
-          <output className="desk-zoom" aria-live="polite">{zoom}%</output>
-          <button className="desk-icon-button" type="button" aria-label="Aumentar zoom" onClick={() => { setPageView('width'); setZoom((value) => Math.min(140, value + 10)); }}>+</button>
-          <button className={`desk-tool desk-tool--text${pageView === 'page' ? ' is-selected' : ''}`} type="button" aria-pressed={pageView === 'page'} aria-label="Ajustar a página" onClick={fitPage}>Ajustar página</button>
-          <button className={`desk-tool desk-tool--text${pageView === 'width' ? ' is-selected' : ''}`} type="button" aria-pressed={pageView === 'width'} aria-label="Ajustar al ancho" onClick={() => { setPageView('width'); setZoom(100); }}>Ajustar ancho</button>
+          <DocumentViewControls view={view} />
         </div>
         <div className="desk-toolbar__actions">
           <span className="desk-count"><strong>{state.marked.length}</strong><span>de {payroll.length} campos intervenidos</span></span>
@@ -118,8 +94,7 @@ export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.
       </p>
 
       <div className="testado-workspace">
-        <section className="document-stage" aria-label="Superficie de trabajo documental" ref={stageRef}>
-          <div className="document-stage__label"><span>DOCUMENTO EN INTERVENCIÓN</span><span>RECIBO · PÁGINA 1 DE 1</span></div>
+        <DocumentViewport stageRef={stageRef} label="DOCUMENTO EN INTERVENCIÓN" pageLabel="RECIBO · PÁGINA 1 DE 1">
           <article ref={documentRef} className={`payroll-document${pageView === 'width' ? ' payroll-document--width' : ''}`} aria-label="Recibo de Nómina sintético" style={{ '--document-zoom': zoom / 100 } as React.CSSProperties}>
             <header className="payroll-document__header">
               <div className="payroll-document__institution">
@@ -162,7 +137,7 @@ export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.
               <div className="payroll-document__validation">{locked && <span className="validation-stamp">REGISTRO<br />FORMATIVO<br />CONFIRMADO</span>}<p>Documento para familiarización. Los campos punteados pueden manipularse; no expresan criterios jurídicos.</p></div>
             </footer>
           </article>
-        </section>
+        </DocumentViewport>
 
         <aside className="intervention-tray" aria-label="Bandeja de intervenciones">
           <div className="intervention-tray__heading"><span>BITÁCORA DE TRABAJO</span><h2>{locked ? 'Registro formativo' : 'Mis intervenciones'}</h2><p>{state.marked.length} {state.marked.length === 1 ? 'campo intervenido' : 'campos intervenidos'} · {payroll.length - state.marked.length} visibles</p></div>

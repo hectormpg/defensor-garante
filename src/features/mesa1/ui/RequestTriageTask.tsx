@@ -6,6 +6,8 @@ import { CaseFacts } from './CaseFacts';
 import { TaskWorkspace } from './TaskWorkspace';
 import { isSearchEvidenceDocument } from './isSearchEvidenceDocument';
 import { DocumentAnnotations } from './DocumentAnnotations';
+import { ReceptionDocumentDesk } from './ReceptionDocumentDesk';
+import type { DocumentAnnotation } from '../../documents/DocumentAnnotations';
 
 export type TriageCompetence = '' | CompetenceAssessment;
 export type PublicInformationAssessment = '' | PublicationAssessment;
@@ -20,6 +22,9 @@ export interface RequestTriageTaskProps {
   readonly submitted?: boolean; readonly showSearchEvidence?: boolean;
   readonly onDraftChange: (draft: RequestTriageDraft) => void; readonly onSubmitDecision: (decision: Mesa1Decision) => void;
   readonly onRequestGuidance: () => void; readonly onReturnToOffice: () => void; readonly guidance?: string; readonly now?: () => string; readonly seed?: number;
+  readonly documentary?: boolean;
+  readonly documentAnnotations?: readonly DocumentAnnotation[];
+  readonly onDocumentAnnotationsChange?: (annotations: readonly DocumentAnnotation[]) => void;
 }
 export function isRequestTriageDraftValid(draft: RequestTriageDraft): boolean {
   return draft.requestedInformationIds.length > 0 && draft.clarificationAssessment !== '' && draft.competence !== '' && draft.alreadyPublic !== '';
@@ -72,16 +77,19 @@ export function RequestTriageTask(props: RequestTriageTaskProps): React.JSX.Elem
     { label: 'Competencia', values: variant.options.competence.filter(({ id }) => id === draft.competence).map(({ label }) => label) },
     { label: 'Publicación', values: variant.options.publication.filter(({ id }) => id === draft.alreadyPublic).map(({ label }) => label) },
   ];
-  return <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" caseTitle={variant.caseDefinition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} decisionSummary={decisionSummary} mode={mode} submitted={props.submitted} canRegister={isRequestTriageDraftValid(draft)} draft={draft} onReturnToOffice={props.onReturnToOffice}>
-    <RequestTriageDocument variant={variant} locked={locked} showSearchEvidence={props.showSearchEvidence !== false} />
-    <form className="mesa1-task__form" onSubmit={submit}>
+  const documentary = props.documentary && mode === 'PRACTICE' && variant.variantId === 'NOMINA_DIRECT_ROUTING_V1';
+  const form = <form className="mesa1-task__form" onSubmit={submit}>
       <ChoiceGroup label="¿Qué información se solicita?" options={orderMesa1CaseOptions(variant.requestedInformationOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'request')} value={draft.requestedInformationIds} multiple disabled={locked} onChange={(requestedInformationIds) => update({ requestedInformationIds: requestedInformationIds as readonly RequestedInformationId[] })} />
       <ChoiceGroup label="Valoración de aclaración" options={orderMesa1CaseOptions(variant.options.clarification, props.seed ?? 0, variant.caseDefinition.caseId, 'clarification')} value={draft.clarificationAssessment} disabled={locked} onChange={(clarificationAssessment) => update({ clarificationAssessment: clarificationAssessment as ClarificationAssessment })} />
       <ChoiceGroup label="Valoración de competencia" options={orderMesa1CaseOptions(variant.options.competence, props.seed ?? 0, variant.caseDefinition.caseId, 'competence')} value={draft.competence} disabled={locked} onChange={(competence) => update({ competence: competence as TriageCompetence })} />
       <ChoiceGroup label="¿La información ya está publicada?" options={orderMesa1CaseOptions(variant.options.publication, props.seed ?? 0, variant.caseDefinition.caseId, 'publication')} value={draft.alreadyPublic} disabled={locked} onChange={(alreadyPublic) => update({ alreadyPublic: alreadyPublic as PublicInformationAssessment })} />
-      <p className="mesa1-task__note">Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.</p>
+      <p className="mesa1-task__note">{documentary ? 'Tus selecciones son un borrador; la decisión se registra solo al confirmar al final.' : 'Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.'}</p>
       {mode === 'PRACTICE' && <div className="mesa1-task__guidance"><button type="button" disabled={locked} onClick={onRequestGuidance}>Solicitar pista</button>{guidance && <p role="status">{guidance}</p>}</div>}
       {props.submitted ? <p className="mesa1-task__note" role="status">Respuesta registrada</p> : <button type="submit" disabled={locked || !isRequestTriageDraftValid(draft)}>Registrar decisión</button>}
-    </form>
+    </form>;
+  if (documentary) return <ReceptionDocumentDesk variant={variant} summary={decisionSummary} canRegister={isRequestTriageDraftValid(draft)} locked={locked} annotations={props.documentAnnotations ?? []} onAnnotationsChange={props.onDocumentAnnotationsChange ?? (() => undefined)} onReturnToOffice={props.onReturnToOffice}>{form}</ReceptionDocumentDesk>;
+  return <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" caseTitle={variant.caseDefinition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} decisionSummary={decisionSummary} mode={mode} submitted={props.submitted} canRegister={isRequestTriageDraftValid(draft)} draft={draft} onReturnToOffice={props.onReturnToOffice}>
+    <RequestTriageDocument variant={variant} locked={locked} showSearchEvidence={props.showSearchEvidence !== false} />
+    {form}
   </TaskWorkspace>;
 }
