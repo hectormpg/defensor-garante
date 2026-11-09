@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
 
+import { evidencePath } from './helpers/evidence';
+
 for (const viewport of [{width:1440,height:900},{width:1366,height:768},{width:390,height:844}]) {
  test('Testado documental '+viewport.width, async ({ page }) => {
   await page.setViewportSize(viewport);
   await page.goto('/');
-  const capture=async (name:string,fullPage=true)=>{ await page.evaluate(()=>{window.scrollTo(0,0); const group=document.querySelector<HTMLElement>('.desk-toolbar__group'); if(group) group.scrollLeft=0;}); await page.screenshot({path:'docs/audits/gate-8f2/evidence/'+name+'-'+viewport.width+'.png',fullPage}); };
+  const capture=async (name:string,fullPage=true)=>{ await page.evaluate(()=>{window.scrollTo(0,0); const group=document.querySelector<HTMLElement>('.desk-toolbar__group'); if(group) group.scrollLeft=0;}); await page.screenshot({path:evidencePath(name+'-'+viewport.width+'.png'),fullPage}); };
   await expect(page.getByRole('heading',{name:'Defensor Garante'})).toBeVisible();
   await capture('00-inicio');
   await page.getByRole('button',{name:'Entrar a Mesa 1'}).click();

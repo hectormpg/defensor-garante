@@ -1,4 +1,5 @@
 ﻿import { INTERACTION_POINTS, INTERACTION_POINT_IDS } from '../content/interactionPoints';
+import { cloneElement, useEffect, useId, useRef, useState, type ReactElement, type Ref } from 'react';
 import type { InteractionPointId } from '../domain/interactionGraph';
 import '../styles/mesa1.css';
 
@@ -28,6 +29,65 @@ const iconPaths: Readonly<Record<InteractionPointId, string>> = Object.freeze({
   OUTPUT: 'M4 5h16v14H4z M8 12h8 M13 9l3 3-3 3',
 });
 
+function OfficeHudScroll({ activePoint, children }: { readonly activePoint: InteractionPointId | null; readonly children: ReactElement<{ id?: string; ref?: Ref<HTMLElement> }> }): React.JSX.Element {
+  const stationsRef = useRef<HTMLElement>(null);
+  const stationsId = useId();
+  const [overflow, setOverflow] = useState({ before: false, after: false });
+  const revealStation = (button: HTMLElement): void => {
+    const row = stationsRef.current;
+    if (!row) return;
+    const bounds = button.getBoundingClientRect();
+    const viewport = row.getBoundingClientRect();
+    const offset = bounds.left < viewport.left + 8 ? bounds.left - viewport.left - 8
+      : bounds.right > viewport.right - 8 ? bounds.right - viewport.right + 8 : 0;
+    if (offset) row.scrollTo({ left: row.scrollLeft + offset, behavior: 'instant' });
+  };
+
+  useEffect(() => {
+    const row = stationsRef.current;
+    if (!row) return;
+    const updateOverflow = (): void => {
+      // Measure the space without arrows so their footprint cannot sustain overflow after a resize.
+      const controlsWidth = Array.from(row.parentElement?.querySelectorAll('.mesa1-office-hud__scroll') ?? [])
+        .reduce((width, control) => width + control.getBoundingClientRect().width, 0);
+      const scrollable = row.scrollWidth > row.clientWidth + controlsWidth + 1;
+      const before = scrollable && row.scrollLeft > 1;
+      const after = scrollable && row.scrollWidth - row.clientWidth - row.scrollLeft > 1;
+      setOverflow((previous) => previous.before === before && previous.after === after ? previous : { before, after });
+    };
+    const revealSelected = (): void => {
+      const selected = row.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (selected) revealStation(selected);
+      updateOverflow();
+    };
+    const observer = new ResizeObserver(revealSelected);
+    observer.observe(row);
+    for (const button of row.children) observer.observe(button);
+    row.addEventListener('scroll', updateOverflow, { passive: true });
+    revealSelected();
+    return () => { observer.disconnect(); row.removeEventListener('scroll', updateOverflow); };
+  }, [activePoint]);
+
+  const scrollStations = (direction: number): void => {
+    const row = stationsRef.current;
+    if (row) row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: 'instant' });
+  };
+  const hasOverflow = overflow.before || overflow.after;
+  return (
+    <div className="mesa1-office-hud__rail" data-overflow={hasOverflow} onFocusCapture={(event) => {
+      if (event.target instanceof HTMLElement && event.target.matches('[data-point-id]')) revealStation(event.target);
+    }}>
+      <button type="button" className="mesa1-office-hud__scroll" aria-label="Ver estaciones anteriores" aria-controls={stationsId} hidden={!hasOverflow} disabled={!overflow.before} onClick={() => scrollStations(-1)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+      </button>
+      {cloneElement(children, { id: stationsId, ref: stationsRef })}
+      <button type="button" className="mesa1-office-hud__scroll" aria-label="Ver más estaciones" aria-controls={stationsId} hidden={!hasOverflow} disabled={!overflow.after} onClick={() => scrollStations(1)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+      </button>
+    </div>
+  );
+}
+
 export function OfficeNavigationHud({ activePoint, states, onSelectPoint, onOpenPoint, transition = false }: OfficeNavigationHudProps): React.JSX.Element {
   const active = activePoint ? INTERACTION_POINTS[activePoint] : null;
   const activeState = activePoint ? states[activePoint] : null;
@@ -36,50 +96,59 @@ export function OfficeNavigationHud({ activePoint, states, onSelectPoint, onOpen
 
   return (
     <div className="mesa1-office-hud" data-testid="office-navigation-hud">
-      <nav className="mesa1-office-hud__stations" aria-label="Estaciones de la oficina">
-        {INTERACTION_POINT_IDS.map((pointId) => {
-          const pointState = states[pointId];
-          const blocked = pointState.unavailableReason !== null;
-          return (
-            <button
-              key={pointId}
-              type="button"
-              className="mesa1-office-hud__station"
-              data-point-id={pointId}
-              aria-label={INTERACTION_POINTS[pointId].label}
-              aria-pressed={activePoint === pointId}
-              aria-disabled={transition}
-              data-availability={pointState.completed ? 'registered' : blocked ? 'blocked' : 'available'}
-              title={INTERACTION_POINTS[pointId].label}
-              onClick={() => { if (!transition) onSelectPoint(pointId); }}
-            >
-              <svg className="mesa1-office-hud__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d={iconPaths[pointId]} />
-              </svg>
-              <span>{shortLabels[pointId]}</span>
-              <span className="mesa1-office-hud__station-state" aria-hidden="true" />
-            </button>
-          );
-        })}
-      </nav>
+      <OfficeHudScroll activePoint={activePoint}>
+        <nav className="mesa1-office-hud__stations" aria-label="Estaciones de la oficina">
+          {INTERACTION_POINT_IDS.map((pointId) => {
+            const pointState = states[pointId];
+            const blocked = pointState.unavailableReason !== null;
+            return (
+              <button
+                key={pointId}
+                type="button"
+                className="mesa1-office-hud__station"
+                data-point-id={pointId}
+                aria-label={INTERACTION_POINTS[pointId].label}
+                aria-pressed={activePoint === pointId}
+                aria-disabled={transition}
+                data-availability={pointState.completed ? 'registered' : blocked ? 'blocked' : 'available'}
+                aria-description={pointState.unavailableReason ?? (pointState.completed ? 'Actuación registrada' : 'Actividad disponible')}
+                title={INTERACTION_POINTS[pointId].label}
+                onClick={() => { if (!transition) onSelectPoint(pointId); }}
+              >
+                <svg className="mesa1-office-hud__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d={iconPaths[pointId]} />
+                </svg>
+                <span>{shortLabels[pointId]}</span>
+                <span className="mesa1-office-hud__station-state">
+                  {blocked ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5z M12 14v3" /></svg> : pointState.completed ? '✓' : null}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      </OfficeHudScroll>
       {active && activeState && activePoint && (
-        <section className="mesa1-office-hud__context" aria-label={'Estación seleccionada: ' + active.label} aria-live="polite">
-          <div className="mesa1-office-hud__context-copy">
-            <div className="mesa1-office-hud__context-heading">
-              <h2>{active.label}</h2>
+        <details key={activePoint} open className="mesa1-office-hud__context" aria-label={'Estación seleccionada: ' + active.label}>
+          <summary className="mesa1-office-hud__context-summary">
+            <span className="mesa1-office-hud__context-label">Estación seleccionada</span>
+            <span className="mesa1-office-hud__context-heading" aria-live="polite">
+              <span className="mesa1-office-hud__context-title">{active.label}</span>
               <span className={'mesa1-office-hud__status' + (activeAvailable ? ' is-available' : ' is-blocked') + (activeState.completed ? ' is-complete' : '')}>{activeStatus}</span>
-            </div>
+            </span>
+            <svg className="mesa1-office-hud__disclosure" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </summary>
+          <div className="mesa1-office-hud__context-body">
             <p>{activeState.unavailableReason ?? active.purpose}</p>
+            <button
+              type="button"
+              className="mesa1-office-hud__open"
+              disabled={!activeAvailable || transition}
+              onClick={() => { if (activeAvailable && !transition) onOpenPoint(activePoint); }}
+            >
+              Abrir actividad
+            </button>
           </div>
-          <button
-            type="button"
-            className="mesa1-office-hud__open"
-            disabled={!activeAvailable || transition}
-            onClick={() => { if (activeAvailable) onOpenPoint(activePoint); }}
-          >
-            Abrir actividad
-          </button>
-        </section>
+        </details>
       )}
     </div>
   );

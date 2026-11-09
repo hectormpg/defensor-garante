@@ -478,21 +478,25 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
             <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('WELCOME')}>Salir de Mesa 1</button>
           </div>
         </header>
-        <nav className="mesa1-progress" aria-label="Etapas del expediente">
-          {MESA1_PRACTICE_STEPS.map((step, index) => {
-            const completed = officeCompletedPoints.has(step.id);
-            const current = activePoint === step.id;
-            const available = officeAvailablePoints === undefined ? step.id !== 'OUTPUT' || canOpenMesa1Response(completedPoints) : officeAvailablePoints.includes(step.id);
-            return (
-              <div className={`mesa1-progress__step${completed ? ' is-complete' : ''}${current ? ' is-current' : ''}${!available ? ' is-pending' : ''}`} key={step.id} aria-current={current ? 'step' : undefined} aria-label={`${step.label}: ${completed ? 'respondida' : available ? 'disponible' : 'pendiente'}`}>
-                <span className="mesa1-progress__marker" aria-hidden="true">{completed ? '✓' : String(index + 1).padStart(2, '0')}</span>
-                <span className="mesa1-progress__label">{step.label}</span>
-                {mode === 'EVALUATION' && <span className="mesa1-task__note">{completed ? 'Respondida' : available ? 'Disponible' : 'Etapa pendiente'}</span>}
-                {!available && getMesa1StationUnavailableReason(step.id, mode, officeCompletedPoints, officeAvailablePoints) && <span className="mesa1-task__note">{getMesa1StationUnavailableReason(step.id, mode, officeCompletedPoints, officeAvailablePoints)}</span>}
-              </div>
-            );
-          })}
-        </nav>
+        <div className="mesa1-procedure">
+          <p className="mesa1-procedure__label">Etapas del procedimiento</p>
+          <nav className="mesa1-progress" aria-label="Etapas del expediente">
+            {MESA1_PRACTICE_STEPS.map((step, index) => {
+              const completed = officeCompletedPoints.has(step.id);
+              const current = !completed && step.label === nextAction;
+              const available = officeAvailablePoints === undefined ? step.id !== 'OUTPUT' || canOpenMesa1Response(completedPoints) : officeAvailablePoints.includes(step.id);
+              return (
+                <div className={`mesa1-progress__step${completed ? ' is-complete' : ''}${current ? ' is-current' : ''}${!available ? ' is-pending' : ''}`} key={step.id} aria-current={current ? 'step' : undefined} aria-label={`${step.label}: ${completed ? 'respondida' : available ? 'disponible' : 'pendiente'}`}>
+                  <span className="mesa1-progress__marker" aria-hidden="true">{completed ? '✓' : String(index + 1).padStart(2, '0')}</span>
+                  <span className="mesa1-progress__copy">
+                    <span className="mesa1-progress__label">{step.label}</span>
+                    <span className="mesa1-progress__state">{completed ? 'Respondida' : current ? 'En curso' : available ? 'Disponible' : 'Pendiente'}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </nav>
+        </div>
         <p className="mesa1-experience__attempt-note" aria-live="polite">{nextAction ? `Siguiente acción: ${nextAction}` : mode === 'PRACTICE' ? 'Práctica completada' : 'Todas las etapas están registradas.'}</p>
         {mode === 'EVALUATION' && <p className="mesa1-task__note">Escritorio y Biblioteca normativa están disponibles únicamente en Práctica.</p>}
         <section className="mesa1-experience__office" aria-label="Diorama de oficina">

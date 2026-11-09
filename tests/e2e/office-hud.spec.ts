@@ -1,11 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { getOfficeOverviewCameraPose } from '../../src/features/mesa1/ui/officePresentation';
-
-const evidenceDirectory = 'docs/audits/gate-8g/evidence';
+import { evidencePath } from './helpers/evidence';
 
 async function capture(page: Page, name: string): Promise<void> {
-  await page.screenshot({ path: evidenceDirectory + '/' + name, fullPage: true });
+  await page.screenshot({ path: evidencePath(name), fullPage: true });
 }
 
 async function enterPractice(page: Page): Promise<void> {

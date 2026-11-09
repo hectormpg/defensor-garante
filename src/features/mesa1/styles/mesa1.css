@@ -171,6 +171,13 @@
   background: #ffe14d;
 }
 
+.mesa1-experience__attempt-actions .mesa1-button--primary:disabled {
+  border: 1px dashed #89949c;
+  background: #e9edf0;
+  color: #52616d;
+  cursor: not-allowed;
+}
+
 .mesa1-button--quiet {
   border-color: #c7b895;
   background: #fffefa;
@@ -296,6 +303,13 @@
   font-size: 0.92rem;
 }
 
+.mesa1-procedure__label {
+  margin: 0 0 0.4rem;
+  color: #52616d;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 .mesa1-progress {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -338,6 +352,10 @@
   font-size: clamp(0.72rem, 1.7vw, 0.88rem);
   line-height: 1.25;
 }
+
+.mesa1-progress__copy { display: grid; gap: 0.2rem; min-width: 0; }
+.mesa1-progress__state { color: #52616d; font-size: 0.75rem; font-weight: 400; }
+.mesa1-progress__step.is-current { box-shadow: inset 0 -2px var(--mesa1-gold); }
 
 .mesa1-progress__step.is-current {
   background: #f4f0e5;
@@ -501,7 +519,20 @@
   pointer-events: none;
 }
 
+.mesa1-office-hud__rail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0.25rem;
+  border: 1px solid rgb(255 211 0 / 30%);
+  border-radius: 0.75rem;
+  background: rgb(10 38 61 / 92%);
+  box-shadow: 0 0.45rem 1rem rgb(6 21 33 / 24%);
+  pointer-events: auto;
+}
+
 .mesa1-office-hud__stations {
+  grid-column: 2;
   display: flex;
   flex-wrap: nowrap;
   gap: 0.25rem;
@@ -509,13 +540,28 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
-  border: 1px solid rgb(255 211 0 / 30%);
-  border-radius: 0.75rem;
   padding: 0.25rem;
-  background: rgb(10 38 61 / 92%);
-  box-shadow: 0 0.45rem 1rem rgb(6 21 33 / 24%);
   pointer-events: auto;
 }
+
+.mesa1-office-hud__scroll {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #6b8291;
+  border-radius: 0.45rem;
+  background: #183b56;
+  color: #fffefa;
+  cursor: pointer;
+}
+.mesa1-office-hud__scroll[hidden] { display: none; }
+.mesa1-office-hud__scroll:disabled { border-color: transparent; background: transparent; color: #8298a8; cursor: default; }
+.mesa1-office-hud__scroll:hover:not(:disabled) { background: #2b506a; }
+.mesa1-office-hud__scroll svg,
+.mesa1-office-hud__disclosure,
+.mesa1-office-hud__station-state svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .mesa1-office-hud__station {
   position: relative;
@@ -550,6 +596,8 @@
 }
 
 .mesa1-office-hud__station:focus-visible,
+.mesa1-office-hud__scroll:focus-visible,
+.mesa1-office-hud__context-summary:focus-visible,
 .mesa1-office-hud__open:focus-visible {
   outline: 3px solid #ffd300;
   outline-offset: 2px;
@@ -571,66 +619,69 @@
 }
 
 .mesa1-office-hud__station-state {
-  position: absolute;
-  top: 0.31rem;
-  right: 0.29rem;
-  width: 0.36rem;
-  height: 0.36rem;
-  border-radius: 50%;
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  font-size: 0.8rem;
 }
+.mesa1-office-hud__station-state:empty { display: none; }
 
 .mesa1-office-hud__station[data-availability='registered'] .mesa1-office-hud__station-state {
-  background: #ffd300;
-  box-shadow: 0 0 0 1px #0a263d;
+  color: #ffd300;
 }
 
 .mesa1-office-hud__station[data-availability='blocked'] .mesa1-office-hud__station-state {
-  border: 1px solid #f0c18b;
-  background: #9a6344;
+  color: #f0c18b;
 }
+.mesa1-office-hud__station[aria-pressed='true'] .mesa1-office-hud__station-state { color: #0a263d; }
+.mesa1-office-hud__station[data-availability='blocked']:not([aria-pressed='true']) { color: #c1ced6; border-color: #526879; border-style: dashed; }
 
 .mesa1-office-hud__context {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  max-width: min(100%, 36rem);
-  padding: 0.55rem 0.68rem;
-  border: 1px solid rgb(255 211 0 / 28%);
+  width: min(100%, 30rem);
+  border: 1px solid #6b8291;
   border-radius: 0.7rem;
-  background: rgb(10 38 61 / 92%);
-  box-shadow: 0 0.45rem 1rem rgb(6 21 33 / 20%);
+  background: var(--mesa1-navy);
   pointer-events: auto;
 }
 
-.mesa1-office-hud__context-copy { min-width: 0; }
+.mesa1-office-hud__context-summary {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0.5rem 2.2rem 0.5rem 0.65rem;
+  border-radius: 0.65rem;
+  list-style: none;
+  cursor: pointer;
+}
+.mesa1-office-hud__context-summary::-webkit-details-marker { display: none; }
+.mesa1-office-hud__context-summary:hover { background: rgb(255 255 255 / 6%); }
+.mesa1-office-hud__context-label { color: #bfced8; font-size: 0.7rem; }
+.mesa1-office-hud__disclosure { position: absolute; right: 0.6rem; top: calc(50% - 0.5rem); }
+.mesa1-office-hud__context[open] .mesa1-office-hud__disclosure { transform: rotate(180deg); }
+.mesa1-office-hud__context-body { display: flex; align-items: center; gap: 0.6rem; padding: 0 0.65rem 0.6rem; }
 
 .mesa1-office-hud__context-heading {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  flex-wrap: wrap;
 }
 
-.mesa1-office-hud__context h2 {
-  overflow: hidden;
+.mesa1-office-hud__context-title {
   margin: 0;
   color: #fffdf6;
   font-size: 0.9rem;
+  font-weight: 700;
   line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .mesa1-office-hud__context p {
-  display: -webkit-box;
-  overflow: hidden;
-  margin: 0.18rem 0 0;
+  margin: 0;
   color: #d7e0e5;
-  font-size: 0.72rem;
-  line-height: 1.3;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
 .mesa1-office-hud__status {
@@ -971,7 +1022,14 @@
   .mesa1-experience__topbar {
     align-items: stretch;
     flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.75rem;
   }
+
+  .mesa1-experience:has(.mesa1-experience__office) { gap: 0.65rem; }
+  .mesa1-experience__topbar h1 { font-size: 1.15rem; }
+  .mesa1-experience__topbar .mesa1-task__eyebrow { margin-bottom: 0.3rem; font-size: 0.65rem; }
+  .mesa1-experience__case-meta { margin-top: 0.25rem; font-size: 0.75rem; }
 
   .mesa1-experience__topbar > button {
     align-self: flex-start;
@@ -980,17 +1038,25 @@
   .mesa1-experience__office-actions {
     align-items: stretch;
     max-width: none;
+    gap: 0.35rem;
   }
+  .mesa1-experience__office-actions .mesa1-button { min-height: 44px; padding: 0.45rem 0.6rem; font-size: 0.8rem; }
+  .mesa1-experience__office-actions .mesa1-button--quiet { align-self: flex-start; }
 
   .mesa1-experience__office-actions .mesa1-task__note {
     text-align: left;
   }
 
+  .mesa1-experience__attempt-actions { display: grid; gap: 0.5rem; }
+  .mesa1-experience__attempt-actions .mesa1-task__note { margin: 0; }
+  .mesa1-experience__attempt-actions .mesa1-button { justify-self: start; min-height: 44px; }
+  .mesa1-map__zone { overflow-wrap: anywhere; }
+
   .mesa1-progress__step {
     align-items: flex-start;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.55rem 0.4rem;
+    gap: 0.25rem;
+    padding: 0.4rem 0.3rem;
   }
 
   .mesa1-progress__marker {
@@ -1001,7 +1067,9 @@
 
   .mesa1-progress__label {
     overflow-wrap: anywhere;
+    font-size: 0.75rem;
   }
+  .mesa1-progress__state { font-size: 0.7rem; }
 
   .mesa1-task__case dl {
     grid-template-columns: 1fr;
@@ -1035,9 +1103,7 @@
   }
 
   .mesa1-office-hud__context {
-    align-items: stretch;
-    gap: 0.5rem;
-    padding: 0.46rem 0.52rem;
+    width: 100%;
   }
 
   .mesa1-office-hud__context-heading {
@@ -1045,8 +1111,8 @@
     gap: 0.25rem 0.42rem;
   }
 
-  .mesa1-office-hud__context h2 { font-size: 0.82rem; }
-  .mesa1-office-hud__context p { font-size: 0.68rem; }
+  .mesa1-office-hud__context-title { font-size: 0.82rem; }
+  .mesa1-office-hud__context p { font-size: 0.75rem; }
 
   .mesa1-office-hud__open {
     align-self: center;

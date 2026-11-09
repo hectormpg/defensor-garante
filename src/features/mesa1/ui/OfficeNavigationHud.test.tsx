@@ -1,14 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
-import { isValidElement, type ReactNode } from 'react';
-import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
+﻿import { describe, expect, it, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { OfficeNavigationHud, type OfficeNavigationHudProps } from './OfficeNavigationHud';
-
-function elements(node: ReactNode): React.ReactElement[] {
-  if (Array.isArray(node)) return node.flatMap(elements);
-  if (!isValidElement(node)) return [];
-  const element = node as React.ReactElement<{ children?: ReactNode }>;
-  return [element, ...elements(element.props.children)];
-}
 
 const states: OfficeNavigationHudProps['states'] = {
   INBOX: { completed: false, unavailableReason: null },
@@ -19,43 +11,47 @@ const states: OfficeNavigationHudProps['states'] = {
   OUTPUT: { completed: false, unavailableReason: 'Registra primero Recepción, Turnado y Búsqueda.' },
 };
 
-describe('OfficeNavigationHud', () => {
-  it('renders exactly six existing points in one navigation row with named buttons', () => {
-    const tree = elements(OfficeNavigationHud({ activePoint: null, states, onSelectPoint: vi.fn(), onOpenPoint: vi.fn() }));
-    const nav = tree.find(({ type, props }) => type === 'nav' && (props as { 'aria-label'?: string })['aria-label'] === 'Estaciones de la oficina');
-    const buttons = tree.filter(({ type, props }) => type === 'button' && (props as { 'data-point-id'?: string })['data-point-id']);
-    expect(nav?.props).toMatchObject({ className: 'mesa1-office-hud__stations' });
-    expect(buttons.map(({ props }) => (props as { 'data-point-id': string })['data-point-id'])).toEqual(INTERACTION_POINT_IDS);
-    expect(buttons.every(({ props }) => Boolean((props as { 'aria-label'?: string })['aria-label']))).toBe(true);
+function renderHud(overrides: Partial<OfficeNavigationHudProps> = {}): string {
+  return renderToStaticMarkup(<OfficeNavigationHud activePoint={null} states={states} onSelectPoint={vi.fn()} onOpenPoint={vi.fn()} {...overrides} />);
+}
+
+describe('OfficeNavigationHud accessible presentation', () => {
+  it('keeps six named station controls with stable IDs, separate from scroll controls', () => {
+    const markup = renderHud();
+    expect([...markup.matchAll(/data-point-id="([^"]+)"/g)].map((match) => match[1])).toEqual(['INBOX', 'DESK', 'AREA_DIRECTORY', 'ARCHIVE', 'LEGAL_LIBRARY', 'OUTPUT']);
+    expect(markup).toContain('aria-label="Estaciones de la oficina"');
+    expect(markup).toContain('aria-label="Bandeja de solicitudes"');
+    expect(markup).toContain('aria-label="Ver más estaciones"');
   });
 
-  it('keeps selection separate from opening and exposes contextual purpose and status', () => {
-    const onSelectPoint = vi.fn();
-    const onOpenPoint = vi.fn();
-    const tree = elements(OfficeNavigationHud({ activePoint: 'INBOX', states, onSelectPoint, onOpenPoint }));
-    const inbox = tree.find(({ type, props }) => type === 'button' && (props as { 'data-point-id'?: string })['data-point-id'] === 'INBOX');
-    (inbox?.props as { onClick: () => void }).onClick();
-    expect(onSelectPoint).toHaveBeenCalledExactlyOnceWith('INBOX');
-    expect(onOpenPoint).not.toHaveBeenCalled();
-    expect(tree.some(({ type, props }) => type === 'p' && String((props as { children?: ReactNode }).children).includes('Recibir y abrir solicitudes nuevas.'))).toBe(true);
-    expect(tree.some(({ type, props }) => type === 'button' && String((props as { children?: ReactNode }).children).includes('Abrir actividad'))).toBe(true);
+  it('exposes selected station, availability and purpose in a collapsible detail', () => {
+    const markup = renderHud({ activePoint: 'INBOX' });
+    expect(markup).toContain('<details open=""');
+    expect(markup).toContain('<summary');
+    expect(markup).toContain('Estación seleccionada');
+    expect(markup).toContain('Disponible');
+    expect(markup).toContain('Recibir y abrir solicitudes nuevas.');
+    expect(markup).toMatch(/<button[^>]*class="mesa1-office-hud__open"[^>]*>Abrir actividad/);
+    expect(markup).not.toMatch(/class="mesa1-office-hud__open"[^>]*disabled/);
   });
 
-  it('shows a blocked destination reason without making it openable', () => {
-    const onOpenPoint = vi.fn();
-    const tree = elements(OfficeNavigationHud({ activePoint: 'OUTPUT', states, onSelectPoint: vi.fn(), onOpenPoint }));
-    const action = tree.find(({ type, props }) => type === 'button' && String((props as { children?: ReactNode }).children).includes('Abrir actividad'));
-    expect(action?.props).toMatchObject({ disabled: true });
-    expect(tree.some(({ props }) => String((props as { children?: ReactNode }).children).includes('Registra primero Recepción, Turnado y Búsqueda.'))).toBe(true);
-    (action?.props as { onClick?: () => void } | undefined)?.onClick?.();
-    expect(onOpenPoint).not.toHaveBeenCalled();
+  it('keeps blocked station selectable for explanation but disables opening its activity', () => {
+    const markup = renderHud({ activePoint: 'OUTPUT' });
+    expect(markup).toMatch(/data-point-id="OUTPUT"[^>]*aria-pressed="true"[^>]*data-availability="blocked"/);
+    expect(markup).toContain('Registra primero Recepción, Turnado y Búsqueda.');
+    expect(markup).toContain('No disponible');
+    expect(markup).toMatch(/class="mesa1-office-hud__open" disabled=""/);
   });
 
-  it('marks completed stations as registered and selected buttons as pressed', () => {
-    const completedStates = { ...states, INBOX: { completed: true, unavailableReason: null } };
-    const tree = elements(OfficeNavigationHud({ activePoint: 'INBOX', states: completedStates, onSelectPoint: vi.fn(), onOpenPoint: vi.fn() }));
-    const inbox = tree.find(({ type, props }) => type === 'button' && (props as { 'data-point-id'?: string })['data-point-id'] === 'INBOX');
-    expect(inbox?.props).toMatchObject({ 'aria-pressed': true });
-    expect(tree.some(({ props }) => String((props as { children?: ReactNode }).children).includes('Registrada'))).toBe(true);
+  it('shows registration independently of selected state', () => {
+    const markup = renderHud({ activePoint: 'INBOX', states: { ...states, INBOX: { completed: true, unavailableReason: null } } });
+    expect(markup).toMatch(/data-point-id="INBOX"[^>]*aria-pressed="true"[^>]*data-availability="registered"/);
+    expect(markup).toContain('Registrada');
+  });
+
+  it('disables opening while a camera transition is in progress', () => {
+    const markup = renderHud({ activePoint: 'INBOX', transition: true });
+    expect(markup).toMatch(/data-point-id="INBOX"[^>]*aria-disabled="true"/);
+    expect(markup).toMatch(/class="mesa1-office-hud__open" disabled=""/);
   });
 });

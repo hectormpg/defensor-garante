@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
+import { evidencePath } from './helpers/evidence';
 
 async function enterPracticeOffice(page: Page): Promise<void> {
   await page.goto('/?mesa1Seed=4242');
@@ -27,7 +28,7 @@ test('Testado formativo abre desde la oficina, registra y vuelve a la misma sesi
   await expect(page.getByRole('navigation', { name: 'Etapas del expediente' }).locator('.mesa1-progress__step')).toHaveCount(4);
   await expect(page.getByRole('navigation', { name: 'Estaciones de la oficina' }).getByRole('button')).toHaveCount(6);
   await expect(page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' })).toBeVisible();
-  await page.screenshot({ path: 'docs/audits/gate-8f2/evidence/01-office.png' });
+  await page.screenshot({ path: evidencePath('01-office.png') });
 
   await openOfficeStation(page, 'Bandeja de solicitudes');
   await expect(page.getByRole('group', { name: '¿Qué información se solicita?' })).toBeVisible();
@@ -35,20 +36,20 @@ test('Testado formativo abre desde la oficina, registra y vuelve a la misma sesi
   await expect(page.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('aria-pressed', 'true');
   await expect(officeCanvas).toHaveCount(1);
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: 'docs/audits/gate-8f2/evidence/02-testado-contextual-access.png' });
+  await page.screenshot({ path: evidencePath('02-testado-contextual-access.png') });
 
   await page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' }).click();
   await expect(page.getByRole('heading', { name: 'Recibo de Nómina' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Navegación de Mesa 1' })).toBeHidden();
   await expect(page.getByText(/no constituye valoración jurídica ni certificación/)).toBeVisible();
-  await page.screenshot({ path: 'docs/audits/gate-8f2/evidence/03-payroll-desk.png' });
+  await page.screenshot({ path: evidencePath('03-payroll-desk.png') });
 
   await page.getByRole('button', { name: /Plumón/ }).click();
   await page.getByRole('button', { name: 'RFC', exact: true }).click();
   await page.getByRole('button', { name: 'Revisar y registrar', exact: true }).click();
   await page.getByRole('button', { name: 'Confirmar registro' }).click();
   await expect(page.getByText('Actuación registrada. El documento está en solo lectura.')).toBeVisible();
-  await page.screenshot({ path: 'docs/audits/gate-8f2/evidence/04-registered.png' });
+  await page.screenshot({ path: evidencePath('04-registered.png') });
   await page.getByRole('button', { name: 'Consultar registro', exact: true }).click();
 
   await page.getByRole('button', { name: 'Volver a la mesa' }).click();
@@ -59,7 +60,7 @@ test('Testado formativo abre desde la oficina, registra y vuelve a la misma sesi
   await expect(page.getByRole('navigation', { name: 'Etapas del expediente' }).locator('.mesa1-progress__step')).toHaveCount(4);
   await expect(page.getByRole('navigation', { name: 'Estaciones de la oficina' }).getByRole('button')).toHaveCount(6);
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: 'docs/audits/gate-8f2/evidence/05-return-to-office.png' });
+  await page.screenshot({ path: evidencePath('05-return-to-office.png') });
 });
 
 test('Testado también vuelve a la oficina 2D sin modificar el flujo de etapas', async ({ page }) => {
