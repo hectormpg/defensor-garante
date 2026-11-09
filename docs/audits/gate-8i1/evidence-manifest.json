@@ -1,0 +1,84 @@
+{
+  "browser": "Chromium",
+  "captures": 13,
+  "files": [
+    {
+      "path": "evidence/01-directory-1440.png",
+      "width": 1440,
+      "height": 1315,
+      "sha256": "2fceabc5d27b326753737094bb2a1948c4ebedbed3301305f8f51c039e8a9714"
+    },
+    {
+      "path": "evidence/01-directory-390.png",
+      "width": 390,
+      "height": 1808,
+      "sha256": "3522332d483345a7157e314218b7698035c369fe6087db619df51852baa1ee9b"
+    },
+    {
+      "path": "evidence/02-tray-1440.png",
+      "width": 1440,
+      "height": 1315,
+      "sha256": "42717e675556ca3e11df9203f9384a2f9a57677f66217a739ff731f419e67526"
+    },
+    {
+      "path": "evidence/02-tray-390.png",
+      "width": 390,
+      "height": 1872,
+      "sha256": "baf5ba5b6b76b696ad748de914ae535017a78f694370123879e38a6cd36ff0e0"
+    },
+    {
+      "path": "evidence/03-review-1440.png",
+      "width": 1440,
+      "height": 1315,
+      "sha256": "dd2bac60c61b16c74945eb93bdeb0bdcb4e90731c6cca1712b70c8c1fdbb74eb"
+    },
+    {
+      "path": "evidence/03-review-390.png",
+      "width": 390,
+      "height": 1872,
+      "sha256": "d8314336a3ea902bd9f6a9bb8f40039fb269df16a16b96f9c8fad6db43f569de"
+    },
+    {
+      "path": "evidence/04-registered-1440.png",
+      "width": 1440,
+      "height": 1566,
+      "sha256": "8df6deb4aa9f3e96dd4f558690ceb6518cc9445dba09407cf9d1a3994f9578fb"
+    },
+    {
+      "path": "evidence/04-registered-390.png",
+      "width": 390,
+      "height": 2089,
+      "sha256": "11511796837aa8f62ccb864cc4089a27217d5be0f848f3bae459ae54c9a3dc6a"
+    },
+    {
+      "path": "evidence/05-consultation-1440.png",
+      "width": 1440,
+      "height": 1389,
+      "sha256": "441e31fd4ac6ef533b746278ffa69998045952ce693840b0ec19246d3eceb12c"
+    },
+    {
+      "path": "evidence/05-consultation-390.png",
+      "width": 390,
+      "height": 1973,
+      "sha256": "44abd39999d00cdb64f61a85d19453e38d85cb692514147c26ef28697a67f3b8"
+    },
+    {
+      "path": "evidence/06-evaluation-draft.png",
+      "width": 1280,
+      "height": 1370,
+      "sha256": "7b05d50dd94cbe4943bc7f4416969cb17e4bddcc7f5428acb885a4fbfb2b4a32"
+    },
+    {
+      "path": "evidence/07-evaluation-restored.png",
+      "width": 1280,
+      "height": 1505,
+      "sha256": "31b646e9d661a9a776373d4c2f52553d52a158ba2ef9d948d85aacd2b67bc762"
+    },
+    {
+      "path": "evidence/08-practice-prior-reception.png",
+      "width": 1280,
+      "height": 1323,
+      "sha256": "9e1cd869a3345dd5446308f1571d6b739e42aeaf775d8005a1253a4f81f591b6"
+    }
+  ]
+}

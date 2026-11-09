@@ -1,0 +1,25 @@
+node.exe : npm notice run defensor-garante@0.1.0 test
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\hm.perez\AppData\Roami ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...ante@0.1.0 test:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+npm notice run vitest run
+
+ RUN  v5.0.5 C:/Desarrollo/Defensor/.worktrees/feat-testado-8f
+
+(node:49904) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:7196) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  66 passed (66)
+      Tests  363 passed (363)
+   Start at  15:32:10
+   Duration  3.44s (transform 54%, import 28%, tests 17%, worker 2%)
+
+    Isolate  66 workers spawned · ~322ms startup each (spawn + environment, per file)
+             at least ~796ms faster with isolate: false — reuses workers across files instead of one per file
