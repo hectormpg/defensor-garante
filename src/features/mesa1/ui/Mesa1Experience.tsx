@@ -188,6 +188,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   const [completedPoints, setCompletedPoints] = useState<ReadonlySet<InteractionPointId>>(() => new Set());
   const [transitioning, setTransitioning] = useState(false);
   const [requestDraft, setRequestDraft] = useState<RequestTriageDraft>(emptyTriageDraft);
+  const [receptionRecordId, setReceptionRecordId] = useState<string | null>(null);
   const [receptionAnnotations, setReceptionAnnotations] = useState<readonly DocumentAnnotation[]>([]);
   const [routingDraft, setRoutingDraft] = useState<RoutingDraft>(emptyRoutingDraft);
   const [searchDraft, setSearchDraft] = useState<SearchAssessmentDraft>(emptySearchDraft);
@@ -235,6 +236,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
 
   const startPractice = (): void => {
     setReceptionAnnotations([]);
+    setReceptionRecordId(null);
     const startedAt = new Date().toISOString();
     const devSeed = import.meta.env.DEV && typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('mesa1Seed')
@@ -331,6 +333,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     try {
       const submittedAt = new Date().toISOString();
       const submitted = controller.submitDecision(decision, submittedAt);
+      if (activePoint === 'INBOX' && currentVariant.variantId === 'NOMINA_DIRECT_ROUTING_V1') setReceptionRecordId(submitted.decisionId);
       if (activePoint) setCompletedPoints((points) => new Set([...points, activePoint]));
       setLastDecisionPointId(submitted.decisionPointId);
       setStatus('Decisión registrada en el expediente de práctica.');
@@ -410,6 +413,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     setController(createMesa1Controller(nextAttempt));
     setRequestDraft(emptyTriageDraft);
     setReceptionAnnotations([]);
+    setReceptionRecordId(null);
     setRoutingDraft(emptyRoutingDraft);
     setSearchDraft(emptySearchDraft);
     setResponseDraft(emptyResponseDraft);
@@ -532,6 +536,11 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       </main>
     );
   }
+  const receiptDecision = mode === 'PRACTICE' && currentVariant?.variantId === 'NOMINA_DIRECT_ROUTING_V1' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === receptionRecordId) : undefined;
+  const receiptDraft = receiptDecision ? receiptDecision.selectedValue as unknown as RequestTriageDraft : undefined;
+  if (screen === 'FEEDBACK' && practiceResult && activePoint === 'INBOX' && receiptDraft && currentVariant) {
+    return <main className="mesa1-experience"><RequestTriageTask documentary registered variant={currentVariant} mode="PRACTICE" draft={receiptDraft} locked documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => undefined} onReturnToOffice={returnToOffice} /></main>;
+  }
   if (screen === 'FEEDBACK' && practiceResult) {
     const practiceDecisions = controller.getSnapshot().decisions.filter(({ caseId }) => caseId === currentVariant?.caseDefinition.caseId);
     const completedPracticeDecisionIds = new Set(practiceDecisions.map(({ decisionPointId }) => decisionPointId));
@@ -598,7 +607,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
 
   return (
     <main className="mesa1-experience">
-      {activePoint === 'INBOX' && <RequestTriageTask documentary documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeRequestDraft} locked={Boolean(savedReception) || evaluationAttemptLocked} submitted={Boolean(savedReception)} showSearchEvidence={mode !== 'EVALUATION'} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: compara lo solicitado con los hechos y documentos disponibles.')} guidance={mode === 'PRACTICE' && status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+      {activePoint === 'INBOX' && <RequestTriageTask documentary registered={Boolean(receiptDraft)} documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} variant={currentVariant} seed={attempt.seed} mode={mode} draft={receiptDraft ?? activeRequestDraft} locked={Boolean(receiptDraft) || Boolean(savedReception) || evaluationAttemptLocked} submitted={Boolean(savedReception)} showSearchEvidence={mode !== 'EVALUATION'} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: compara lo solicitado con los hechos y documentos disponibles.')} guidance={mode === 'PRACTICE' && status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
       {activePoint === 'DESK' && mode === 'PRACTICE' && <RequestTriageTask variant={currentVariant} seed={attempt.seed} mode={mode} draft={requestDraft} locked={false} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: registra por separado cada componente de información.')} guidance={status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
       {activePoint === 'AREA_DIRECTORY' && <RoutingTask variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeRoutingDraft} locked={Boolean(savedRouting) || evaluationAttemptLocked} submitted={Boolean(savedRouting)} showSearchEvidence={mode !== 'EVALUATION'} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
       {activePoint === 'ARCHIVE' && <SearchAssessmentTask variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeSearchDraft} locked={evaluationAttemptLocked} submitted={Boolean(savedSearch)} searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(savedSearchRecovery)} submittedRecoveryActionId={savedSearchRecoveryValue.actionId} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}

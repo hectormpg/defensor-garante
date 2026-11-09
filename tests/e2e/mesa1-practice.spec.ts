@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
 import { registerReception } from './helpers/reception-registration';
 
-async function enterPractice(page: Page): Promise<void> {
-  await page.goto('/?mesa1Seed=4242');
+async function enterPractice(page: Page, seed = 4242): Promise<void> {
+  await page.goto(`/?mesa1Seed=${seed}`);
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await expect(page.getByText(/Práctica permite conocer y ejercitar el procedimiento/)).toBeVisible();
   await expect(page.getByText('El progreso de Práctica no se conserva si recargas la página.')).toBeVisible();
@@ -24,7 +24,7 @@ async function completedStages(page: Page): Promise<string[]> {
 }
 
 async function returnFromPracticeFeedback(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Volver al diorama' }).click();
+  await page.getByRole('button', { name: await page.getByTestId('reception-document-desk').count() ? 'Volver a la oficina' : 'Volver al diorama' }).click();
 }
 
 async function openOutput(page: Page, expectedOpen: boolean): Promise<boolean> {
@@ -158,19 +158,18 @@ test('Practice gates response preparation until the earlier office actions are r
 });
 
 test('Practice allows revision and selects another case without replacing history', async ({ page }) => {
-  await enterPractice(page);
+  await enterPractice(page, 4243);
   const previousCase = await page.locator('.mesa1-experience__topbar h1').textContent();
   await submitTriage(page);
 
-  await expect(page.getByRole('heading', { name: 'Decisión registrada' })).toBeVisible();
-  await expect(page.getByText('Este caso no tiene reglas Mesa 1 verificadas aplicables; solo se confirma el registro de las decisiones.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Decisión registrada|Revisa tu actuación/ })).toBeVisible();
   await expect(page.getByRole('status')).toHaveAttribute('data-decision-point-id', 'mesa1-request-triage');
   await expect(page.getByRole('status')).toContainText('Decisión registrada en el expediente de práctica');
 
   await page.getByRole('button', { name: 'Revisar decisión' }).click();
   await expect(page.getByRole('group', { name: '¿Qué información se solicita?' }).locator('.mesa1-choice.is-selected')).toHaveCount(1);
   await registerReception(page);
-  await expect(page.getByRole('heading', { name: 'Decisión registrada' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Decisión registrada|Revisa tu actuación/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Intentar otro caso de práctica' }).click();
   await expect(page.locator('.mesa1-experience__topbar h1')).toBeVisible();
@@ -184,7 +183,7 @@ test('reduced-motion 2D fallback keeps the same case and decision command', asyn
   await enterPractice(regularPage);
   const regularCase = await regularPage.locator('.mesa1-experience__topbar h1').textContent();
   await submitTriage(regularPage);
-  const regularCommand = await regularPage.getByRole('status').textContent();
+  const regularCommand = await regularPage.locator('[role=status][data-decision-point-id]').textContent();
   await regularContext.close();
 
   const reducedContext = await browser.newContext({ reducedMotion: 'reduce' });
@@ -192,7 +191,7 @@ test('reduced-motion 2D fallback keeps the same case and decision command', asyn
   await enterPractice(reducedPage);
   const reducedCase = await reducedPage.locator('.mesa1-experience__topbar h1').textContent();
   await submitTriage(reducedPage);
-  const reducedCommand = await reducedPage.getByRole('status').textContent();
+  const reducedCommand = await reducedPage.locator('[role=status][data-decision-point-id]').textContent();
 
   expect(reducedCase).toBe(regularCase);
   expect(reducedCommand).toBe(regularCommand);

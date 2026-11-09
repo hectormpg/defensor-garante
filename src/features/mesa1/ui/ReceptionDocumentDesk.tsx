@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { DocumentViewport, DocumentViewControls, useDocumentViewport } from '../../documents/DocumentViewport';
 import { DocumentAnnotations, type DocumentAnnotation } from '../../documents/DocumentAnnotations';
@@ -9,7 +9,8 @@ import './receptionDocumentDesk.css';
 const tools = ['Identificar información', 'Valorar aclaración', 'Valorar competencia', 'Revisar publicación'];
 const editNames = ['identificación', 'aclaración', 'competencia', 'publicación'];
 
-export function ReceptionDocumentDesk({ variant, summary, canRegister, locked, annotations, onAnnotationsChange, onReturnToOffice, children }: {
+export function ReceptionDocumentDesk({ variant, summary, canRegister, locked, registered = false, annotations, onAnnotationsChange, onReturnToOffice, children }: {
+  readonly registered?: boolean;
   readonly variant: Mesa1CaseVariant;
   readonly summary: readonly DecisionSummaryItem[];
   readonly canRegister: boolean;
@@ -26,8 +27,15 @@ export function ReceptionDocumentDesk({ variant, summary, canRegister, locked, a
   const notes = useRef<HTMLDivElement>(null);
   const confirmed = useRef(false);
   const editing = useRef(false);
+  useEffect(() => {
+    if (registered) {
+      const heading = root.current?.querySelector<HTMLElement>('.reception-desk__receipt h2');
+      if (heading) { heading.tabIndex = -1; heading.focus(); }
+    }
+  }, [registered]);
   const answered = summary.filter(item => item.values.length > 0).length;
   const edit = (index: number): void => {
+    if (registered) { root.current?.querySelectorAll<HTMLElement>('.reception-desk__record-item')[index]?.focus(); root.current?.querySelectorAll<HTMLElement>('.reception-desk__record-item')[index]?.scrollIntoView({ block: 'center' }); return; }
     editing.current = true;
     dialog.current?.close();
     const group = root.current?.querySelectorAll<HTMLElement>('.mesa1-task__choices')[index];
@@ -63,13 +71,14 @@ export function ReceptionDocumentDesk({ variant, summary, canRegister, locked, a
       <button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}>Volver a la oficina</button>
     </header>
     <nav className="reception-desk__tools" aria-label="Herramientas de recepción documental">
-      <div className="reception-desk__tools-valuation">{tools.map((label, index) => <button type="button" className="desk-tool" key={label} onClick={() => edit(index)}><span>{label}</span><small>{summary[index]?.values.length ? 'Con selección' : 'Pendiente'}</small></button>)}</div>
+      <div className="reception-desk__tools-valuation">{tools.map((label, index) => <button type="button" className="desk-tool" key={label} onClick={() => edit(index)}><span>{registered ? `Consultar ${editNames[index]}` : label}</span><small>{registered ? 'Registrada' : summary[index]?.values.length ? 'Con selección' : 'Pendiente'}</small></button>)}</div>
       <div className="reception-desk__tools-document"><DocumentViewControls view={view} /><button type="button" className="desk-tool" onClick={() => {
         notes.current?.scrollIntoView({ block: 'start' }); notes.current?.querySelector<HTMLTextAreaElement>('#golden-annotation-note')?.focus({ preventScroll: true });
       }}>Evidencia y notas <small>{annotations.length}</small></button></div>
-      <div className="reception-desk__register"><span>{answered} de 4 valoraciones preparadas · Borrador</span><button ref={reviewButton} type="button" className="desk-button desk-button--gold" disabled={!canRegister || locked} onClick={() => root.current?.querySelector('form')?.requestSubmit()}>Revisar y registrar</button></div>
+      <div className="reception-desk__register"><span>{registered ? 'Registrada · Solo lectura' : `${answered} de 4 valoraciones preparadas · Borrador`}</span>{registered ? <button type="button" className="desk-button desk-button--gold" onClick={() => edit(0)}>Consultar actuación</button> : <button ref={reviewButton} type="button" className="desk-button desk-button--gold" disabled={!canRegister || locked} onClick={() => root.current?.querySelector('form')?.requestSubmit()}>Revisar y registrar</button>}</div>
     </nav>
     <p className="reception-desk__instruction">Selecciona texto en la solicitud o usa el control junto a cada párrafo. Examina el documento y prepara tus valoraciones; las marcas son apoyo personal.</p>
+    {registered && <section className="reception-desk__receipt" aria-label="Registro de Recepción"><h2>Actuación registrada</h2><p role="status" data-decision-point-id="mesa1-request-triage">Decisión registrada en el expediente de práctica.</p><p>Sin calificación. Este caso no tiene reglas Mesa 1 verificadas aplicables; solo se confirma el registro de las decisiones.</p><p>La orientación disponible se limita a las reglas Mesa 1 verificadas para este caso y no constituye validación jurídica general.</p></section>}
     <div className="reception-desk__workspace">
       <div className="reception-desk__documents">
         <DocumentViewport stageRef={view.stageRef} label="SOLICITUD RECIBIDA" pageLabel="DOCUMENTO SINTÉTICO · 1 DE 1">
@@ -82,9 +91,9 @@ export function ReceptionDocumentDesk({ variant, summary, canRegister, locked, a
             <footer>Reproducción del contenido del caso sintético. No constituye una respuesta a la solicitud.</footer>
           </article>
         </DocumentViewport>
-        <div ref={notes} className="reception-desk__notes"><DocumentAnnotations documentRoot={view.documentRef} locked={locked} value={annotations} onChange={onAnnotationsChange} onLocate={locate} /></div>
+        <div ref={notes} className="reception-desk__notes"><DocumentAnnotations documentRoot={view.documentRef} locked={locked} allowLocateWhenLocked value={annotations} onChange={onAnnotationsChange} onLocate={locate} /></div>
       </div>
-      <aside className="reception-desk__assessments" aria-label="Valoraciones de Recepción"><h2>Preparar la actuación</h2><p>Cuatro valoraciones sobre el documento. Puedes cambiar tus selecciones antes del registro.</p>{children}</aside>
+      <aside className="reception-desk__assessments" aria-label="Valoraciones de Recepción"><h2>{registered ? 'Actuación registrada · consulta' : 'Preparar la actuación'}</h2>{registered ? <ol className="reception-desk__record">{summary.map(item => <li className="reception-desk__record-item" tabIndex={-1} key={item.label}><strong>{item.label}</strong><ul>{item.values.map(value => <li key={value}>{value}</li>)}</ul></li>)}</ol> : <><p>Cuatro valoraciones sobre el documento. Puedes cambiar tus selecciones antes del registro.</p>{children}</>}</aside>
     </div>
     <DecisionReviewDialog dialogRef={dialog} summary={summary} editNames={editNames} onEdit={edit} onClose={() => {
       if (!editing.current) reviewButton.current?.focus(); editing.current = false;

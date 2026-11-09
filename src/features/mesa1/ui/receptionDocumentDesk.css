@@ -104,3 +104,11 @@
   .document-review { padding: 18px; }
   .document-review__actions { flex-direction: column-reverse; }
 }
+.reception-desk__receipt { max-width:1540px; margin:12px auto; padding:16px 20px; border:1px solid #8c6e39; background:#12334b; color:#edf0f1; }
+.reception-desk__receipt h2 { margin:0 0 8px; font:24px Georgia,serif; color:#f0d278; }
+.reception-desk__receipt p { margin:6px 0; }
+.reception-desk__record { padding-left:20px; }
+.reception-desk__record-item { padding:14px 0; border-bottom:1px solid #c5c3ba; scroll-margin-top:180px; }
+.reception-desk__record-item:focus { outline:3px solid #8c6e39; outline-offset:3px; }
+.reception-desk__record-item ul { padding-left:18px; margin-top:8px; }
+.reception-desk .mesa1-task__form button[type=submit], .reception-desk .mesa1-task__guidance button { border:1px solid #8c6e39; border-radius:3px; padding:10px 14px; background:#12334b; color:#fffefa; }

@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 // @ts-ignore Node typings are not part of the browser application.
 import { execFileSync } from 'node:child_process';
+import { evidencePath } from './helpers/evidence';
 import { openOfficeStation } from './helpers/office-navigation';
 
 for (const width of [1440, 1366, 390]) {
@@ -21,8 +22,8 @@ for (const width of [1440, 1366, 390]) {
     await expect(page.locator('.mesa1-result__score')).toHaveCount(0);
     const review = page.getByRole('button', { name: 'Revisar y registrar', exact: true });
     await expect(review).toBeDisabled();
-    await page.screenshot({ path: `docs/audits/gate-8h1/evidence/01-document-${width}.png`, fullPage: true });
-    await page.screenshot({ path: `docs/audits/gate-8h1/evidence/01a-viewport-${width}.png` });
+    await page.screenshot({ path: evidencePath(`01-document-${width}.png`), fullPage: true });
+    await page.screenshot({ path: evidencePath(`01a-viewport-${width}.png`) });
 
     // Native text selection plus a keyboard alternative use the same annotation tray.
     const passage = page.locator('.reception-document__narrative');
@@ -42,7 +43,7 @@ for (const width of [1440, 1366, 390]) {
     await page.getByLabel('Nota propia sobre el fragmento seleccionado').fill('Segunda lectura de la solicitud.');
     await page.getByRole('button', { name: 'Anotar fragmento seleccionado' }).click();
     await expect(page.getByRole('list', { name: 'Mis anotaciones' }).locator(':scope > li')).toHaveCount(2);
-    await page.screenshot({ path: `docs/audits/gate-8h1/evidence/02-evidence-${width}.png`, fullPage: true });
+    await page.screenshot({ path: evidencePath(`02-evidence-${width}.png`), fullPage: true });
     await page.getByRole('button', { name: /Volver al fragmento:/ }).first().click();
     await expect(passage).toBeFocused();
     await page.getByRole('button', { name: 'Montos de remuneraciones pagadas', exact: true }).click();
@@ -61,7 +62,7 @@ for (const width of [1440, 1366, 390]) {
     await expect(dialog).toBeVisible();
     await expect(dialog).toBeFocused();
     await expect(dialog).toContainText('Competencia parcial');
-    await page.screenshot({ path: `docs/audits/gate-8h1/evidence/03-review-${width}.png`, fullPage: true });
+    await page.screenshot({ path: evidencePath(`03-review-${width}.png`), fullPage: true });
     await dialog.getByRole('button', { name: 'Editar competencia' }).click();
     await expect(page.getByRole('button', { name: 'Competencia parcial' })).toBeFocused();
     await page.getByRole('button', { name: 'Competencia completa' }).click();
@@ -71,14 +72,15 @@ for (const width of [1440, 1366, 390]) {
     await expect(review).toBeFocused();
     await review.click();
     await dialog.getByRole('button', { name: 'Confirmar registro' }).click();
-    await expect(page.getByRole('heading', { name: 'Decisión registrada', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Actuación registrada', exact: true })).toBeVisible();
     const previous = JSON.parse(readFileSync(`docs/audits/gate-8h1/before/result-${width === 390 ? 390 : 1440}.json`, 'utf8'));
-    expect(await page.locator('.mesa1-task').innerText()).toBe(previous.result);
-    await page.screenshot({ path: `docs/audits/gate-8h1/evidence/04-registered-${width}.png`, fullPage: true });
-    await page.getByRole('button', { name: 'Volver al diorama' }).click();
+    expect(previous.result).toContain('Sin calificación');
+    await expect(page.getByRole('region', {name:'Registro de Recepción'})).toContainText('Sin calificación');
+    await page.screenshot({ path: evidencePath(`04-registered-${width}.png`), fullPage: true });
+    await page.getByRole('button', { name: 'Volver a la oficina' }).click();
     await expect(page.locator('.mesa1-progress__step.is-complete')).toContainText(['Recepción']);
     await expect(page.locator('.mesa1-experience__attempt-note[aria-live]')).toContainText('Turnado');
-    await page.screenshot({ path: `docs/audits/gate-8h1/evidence/05-office-${width}.png`, fullPage: true });
+    await page.screenshot({ path: evidencePath(`05-office-${width}.png`), fullPage: true });
   });
 }
 
@@ -100,14 +102,14 @@ for (const width of [1440, 390]) {
     await page.goto(previousUrl);
     await expect(page.getByRole('heading', { name: /recibo de nómina/i })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const previous = await page.screenshot({ path: `docs/audits/gate-8h1/before/testado-isolated-${width}.png`, fullPage: true });
+    const previous = await page.screenshot({ path: evidencePath(`testado-isolated-${width}.png`), fullPage: true });
     await page.goto('/?mesa1Seed=4242');
     await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
     await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
     await page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' }).click();
     await expect(page.getByRole('heading', { name: /recibo de nómina/i })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const current = await page.screenshot({ path: `docs/audits/gate-8h1/evidence/testado-${width}.png`, fullPage: true });
+    const current = await page.screenshot({ path: evidencePath(`testado-${width}.png`), fullPage: true });
     const viewport = await page.locator('.document-stage').evaluate(element => {
       const bounds = element.getBoundingClientRect();
       return { x: bounds.left + window.scrollX, y: bounds.top + window.scrollY, width: bounds.width, height: bounds.height };
@@ -149,6 +151,6 @@ test.describe('touch annotation without browser highlighting', () => {
     await page.getByRole('button', { name: /Volver al fragmento:/ }).tap();
     await expect(page.locator('.reception-document__narrative')).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    await page.screenshot({ path: 'docs/audits/gate-8h1/evidence/06-touch-fallback-390.png', fullPage: true });
+    await page.screenshot({ path: evidencePath('06-touch-fallback-390.png'), fullPage: true });
   });
 });

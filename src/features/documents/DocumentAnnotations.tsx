@@ -50,7 +50,8 @@ export function restoreAnnotationRange(root: HTMLElement, annotation: Pick<Docum
  return null;
 }
 
-export function DocumentAnnotations({ documentRoot, locked = false, value, onChange, onLocate }: {
+export function DocumentAnnotations({ documentRoot, locked = false, allowLocateWhenLocked = false, value, onChange, onLocate }: {
+ readonly allowLocateWhenLocked?: boolean;
  readonly documentRoot: RefObject<HTMLElement | null>; readonly locked?: boolean;
  readonly value?: readonly DocumentAnnotation[];
  readonly onChange?: (annotations: readonly DocumentAnnotation[]) => void;
@@ -125,7 +126,7 @@ export function DocumentAnnotations({ documentRoot, locked = false, value, onCha
     </select>
     {relatedTool && <p>Apoyo personal para: {relations[Number(relatedTool)]}</p>}
     <div className="golden-annotations__actions">
-     <button type="button" aria-label={`Volver al fragmento: ${quote}`} disabled={locked} onClick={() => {
+     <button type="button" aria-label={`Volver al fragmento: ${quote}`} disabled={locked && !allowLocateWhenLocked} onClick={() => {
       const annotation = annotations.find(item => item.id === id);
       const range = annotation && documentRoot.current ? restoreAnnotationRange(documentRoot.current, annotation) : null;
       if (range) { if (onLocate) onLocate(range); else window.dispatchEvent(new CustomEvent(ANNOTATION_LOCATE_EVENT, { detail: { range } })); }
@@ -134,7 +135,7 @@ export function DocumentAnnotations({ documentRoot, locked = false, value, onCha
     </div>
    </li>)}
   </ul> : <p>Todavía no hay fragmentos guardados.</p>}
-  <h3>Agregar una nota</h3>
+  {!(locked && allowLocateWhenLocked) && <><h3>Agregar una nota</h3>
   {selection && <p className="golden-annotations__selection" role="status"><strong>Fragmento seleccionado:</strong> “{selection.quote}” <span>Ubicación: {selection.location}</span></p>}
   <label htmlFor="golden-annotation-note">Nota propia sobre el fragmento seleccionado</label>
   <textarea id="golden-annotation-note" value={note} disabled={locked} onChange={(event) => setNote(event.target.value)} rows={2} />
@@ -143,6 +144,6 @@ export function DocumentAnnotations({ documentRoot, locked = false, value, onCha
    <option value="">Sin relacionar</option>
    {relations.map((item, index) => <option key={item} value={String(index)}>{item}</option>)}
   </select>
-  <button type="button" disabled={locked || !selection || !note.trim()} onClick={addAnnotation}>Anotar fragmento seleccionado</button>
+  <button type="button" disabled={locked || !selection || !note.trim()} onClick={addAnnotation}>Anotar fragmento seleccionado</button></>}
  </section>;
 }
