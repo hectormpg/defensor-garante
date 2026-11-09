@@ -1,3 +1,4 @@
+import { registerRouting } from './helpers/routing-registration';
 import { expect, test } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
 
@@ -91,7 +92,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.getByRole('button', { name: 'Dirección de Recursos Humanos · Contratos' }).click();
   await page.getByRole('button', { name: 'Dependencia solicitante del servicio' }).click();
   await expectNoEarlyFeedback(page);
-  await page.getByRole('button', { name: 'Registrar turnado' }).click();
+  await registerRouting(page);
   await openOfficeStation(page, 'Archivo');
   await expect(page.getByText(/Módulo de contratos/)).toBeVisible();
   await expect(page.getByText(/expediente administrativo sintético/)).toBeVisible();

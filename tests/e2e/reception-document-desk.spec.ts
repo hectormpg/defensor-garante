@@ -102,14 +102,22 @@ for (const width of [1440, 390]) {
     await page.goto(previousUrl);
     await expect(page.getByRole('heading', { name: /recibo de nómina/i })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const previous = await page.screenshot({ path: evidencePath(`testado-isolated-${width}.png`), fullPage: true });
+    // Refit both renders after loading. Capture the actual viewport: fullPage
+    // temporarily resizes it and retriggers Testado's resize-to-fit listener.
+    await page.getByRole('button', { name: 'Ajustar a página', exact: true }).click();
+    await expect.poll(() => page.locator('.payroll-document').evaluate(element => Number.parseFloat(getComputedStyle(element).zoom))).toBe(width === 390 ? 1 : 0.9);
+    writeFileSync(test.info().outputPath('previous-geometry.json'), JSON.stringify(await page.locator('.payroll-document').evaluate(element => ({rect:element.getBoundingClientRect().toJSON(),zoom:getComputedStyle(element).zoom,animations:element.getAnimations().length,scale:(element as HTMLElement).style.getPropertyValue('--document-zoom')}))));
+    const previous = await page.screenshot({ path: evidencePath(`testado-isolated-${width}.png`), animations: 'disabled' });
     await page.goto('/?mesa1Seed=4242');
     await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
     await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
     await page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' }).click();
     await expect(page.getByRole('heading', { name: /recibo de nómina/i })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const current = await page.screenshot({ path: evidencePath(`testado-${width}.png`), fullPage: true });
+    await page.getByRole('button', { name: 'Ajustar a página', exact: true }).click();
+    await expect.poll(() => page.locator('.payroll-document').evaluate(element => Number.parseFloat(getComputedStyle(element).zoom))).toBe(width === 390 ? 1 : 0.9);
+    writeFileSync(test.info().outputPath('current-geometry.json'), JSON.stringify(await page.locator('.payroll-document').evaluate(element => ({rect:element.getBoundingClientRect().toJSON(),zoom:getComputedStyle(element).zoom,animations:element.getAnimations().length,scale:(element as HTMLElement).style.getPropertyValue('--document-zoom')}))));
+    const current = await page.screenshot({ path: evidencePath(`testado-${width}.png`), animations: 'disabled' });
     const viewport = await page.locator('.document-stage').evaluate(element => {
       const bounds = element.getBoundingClientRect();
       return { x: bounds.left + window.scrollX, y: bounds.top + window.scrollY, width: bounds.width, height: bounds.height };

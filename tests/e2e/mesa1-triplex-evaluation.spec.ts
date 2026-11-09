@@ -1,3 +1,4 @@
+import { registerRouting } from './helpers/routing-registration';
 import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
 
@@ -39,7 +40,7 @@ async function submitTriplexRouting(page: Page): Promise<void> {
     await page.getByRole('button', { name: area }).click();
   }
   await expectNoEarlyEvaluationFeedback(page);
-  await page.getByRole('button', { name: 'Registrar turnado' }).click();
+  await registerRouting(page);
 }
 
 async function submitTriplexAssessment(page: Page, assessment: 'INSUFFICIENT' | 'SUFFICIENT'): Promise<void> {

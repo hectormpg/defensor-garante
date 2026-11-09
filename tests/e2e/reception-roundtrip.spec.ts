@@ -1,9 +1,10 @@
+import { evidencePath } from './helpers/evidence';
 import { test, expect } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
 for (const width of [1440,390]) test(`Reception registered desk roundtrip ${width}`, async ({page}) => {
   await page.setViewportSize({width,height:width===390?844:900});
   await page.emulateMedia({reducedMotion:'reduce'});
-  const capture=async(name:string)=>page.screenshot({path:`docs/audits/gate-8h2/evidence/${name}-${width}.png`,fullPage:true});
+  const capture=async(name:string)=>page.screenshot({path:evidencePath(`${name}-${width}.png`),fullPage:true});
   await page.goto('/?mesa1Seed=4242');
   await page.getByRole('button',{name:'Entrar a Mesa 1'}).click();
   await page.getByRole('button',{name:'Iniciar Práctica'}).click();

@@ -12,6 +12,27 @@ function elements(node: ReactNode): React.ReactElement[] { if (Array.isArray(nod
 const variant = createMesa1CaseVariants(createFoundationBundle())[0];
 const draft: RoutingTaskProps['draft'] = { selectedAreaIds: [] };
 describe('RoutingTask', () => {
+  it('preserves complete payloads for every nonempty catalog subset in both presentations', () => {
+    const variants=[...createMesa1CaseVariants(createFoundationBundle()),createMesa1GoldenVariant(createGoldenKnowledgeBundle()),createMesa1TriplexWorksVariant(createTriplexWorksKnowledgeBundle())];
+    let comparisons=0;
+    for(const variant of variants) for(let mask=1;mask<2**variant.options.areas.length;mask++) {
+      const selectedAreaIds=variant.options.areas.filter((_,index)=>mask&(1<<index)).map(area=>area.id).reverse();
+      const decisions:unknown[]=[];
+      for(const documentary of [false,true]) {
+        const tree=RoutingTask({variant,documentary,mode:'EVALUATION',draft:{selectedAreaIds},locked:false,onDraftChange:vi.fn(),onSubmitDecision:decision=>decisions.push(decision),onReturnToOffice:vi.fn(),now:()=> '2026-10-28T17:00:00.000Z'});
+        const form=elements(tree).find(element=>element.type==='form')!;
+        (form.props as {onSubmit:(event:{preventDefault():void})=>void}).onSubmit({preventDefault(){}});
+      }
+      expect(decisions).toHaveLength(2); expect(decisions[1]).toEqual(decisions[0]); comparisons++;
+    }
+    expect(comparisons).toBeGreaterThan(20);
+  });
+  it('does not reveal catalog correctness hints or search evidence in the Evaluation desk',()=>{
+    const golden=createMesa1GoldenVariant(createGoldenKnowledgeBundle());
+    const markup=renderToStaticMarkup(RoutingTask({variant:golden,documentary:true,mode:'EVALUATION',draft,locked:false,showSearchEvidence:false,onDraftChange:vi.fn(),onSubmitDecision:vi.fn(),onReturnToOffice:vi.fn()}));
+    expect(markup).toContain('Directorio institucional'); expect(markup).not.toContain('expected');
+    expect(markup).not.toContain('no la identifican como custodio'); expect(markup).not.toContain('Búsqueda: DRH_CONTRATOS');
+  });
   it('uses only case area buttons and submits selected semantic IDs', () => {
     const onSubmitDecision = vi.fn();
     const tree = RoutingTask({ variant, mode: 'EVALUATION', draft: { selectedAreaIds: [variant.options.areas[0].id, variant.options.areas[1].id] }, locked: false, onDraftChange: vi.fn(), onSubmitDecision, onReturnToOffice: vi.fn(), now: () => '2026-10-28T17:00:00.000Z' });

@@ -1,0 +1,26 @@
+.routing-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; margin:12px auto; max-width:1540px; border:1px solid #405464; background:#102c41; }
+.routing-tools > span { margin-left:auto; color:#c0ced7; font-size:12px; }
+.routing-workspace { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:16px; max-width:1540px; margin:auto; align-items:start; }
+.routing-workspace > div { min-width:0; }
+.routing-directory, .routing-tray { padding:20px; background:#f0ede5; color:#172c3b; }
+.routing-directory { margin-top:16px; scroll-margin-top:16px; }
+.routing-directory summary { cursor:pointer; min-height:44px; font:22px/1.4 Georgia,serif; }
+.routing-directory ul,.routing-tray ul { padding:0; list-style:none; }
+.routing-directory li { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0; border-bottom:1px solid #c5c3ba; }
+.routing-directory h3 { margin:0 0 5px; font-size:15px; }
+.routing-directory p { margin:4px 0; font-size:13px; }
+.routing-directory button[aria-pressed=true] { color:#ffd300; }
+.routing-tray { position:sticky; top:16px; }
+.routing-tray h2 { margin:0; font:24px/1.3 Georgia,serif; }
+.routing-tray li { padding:16px 0; border-bottom:1px solid #c5c3ba; display:grid; gap:8px; }
+.routing-tray .desk-button--quiet { color:#0a263d; border-color:#89949c; justify-self:start; }
+.routing-tray form > button { width:100%; background:#ffd300; color:#0a263d; border:1px solid #8c6e39; padding:12px; border-radius:3px; font-weight:600; }
+.routing-prior div { margin-top:12px; }
+.routing-prior dt { font-weight:600; font-size:12px; }
+.routing-prior dd { margin:4px 0; font-size:14px; }
+.routing-feedback { padding:20px; margin:16px auto; max-width:1540px; color:#172c3b; background:#f0ede5; }
+.routing-feedback summary { min-height:44px; cursor:pointer; }
+.routing-feedback .mesa1-task { max-width:none; margin:0; border:0; box-shadow:none; background:transparent; }
+.routing-receipt:focus,.routing-tray:focus { outline:3px solid #ffd300; outline-offset:3px; }
+@media(max-width:1000px){.routing-workspace{grid-template-columns:minmax(0,1fr)}.routing-tray{position:static}.routing-tools > span{margin-left:0}}
+@media(max-width:600px){.routing-directory,.routing-tray{padding:16px}.routing-directory li{align-items:start;flex-direction:column}.routing-directory li button{align-self:stretch}.routing-tools{gap:5px}}

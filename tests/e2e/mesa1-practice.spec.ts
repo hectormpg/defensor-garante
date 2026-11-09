@@ -1,3 +1,4 @@
+import { registerRouting } from './helpers/routing-registration';
 import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
 import { registerReception } from './helpers/reception-registration';
@@ -24,7 +25,7 @@ async function completedStages(page: Page): Promise<string[]> {
 }
 
 async function returnFromPracticeFeedback(page: Page): Promise<void> {
-  await page.getByRole('button', { name: await page.getByTestId('reception-document-desk').count() ? 'Volver a la oficina' : 'Volver al diorama' }).click();
+  await page.getByRole('button', { name: await page.locator('[data-testid=reception-document-desk],[data-testid=routing-document-desk]').count() ? 'Volver a la oficina' : 'Volver al diorama' }).click();
 }
 
 async function openOutput(page: Page, expectedOpen: boolean): Promise<boolean> {
@@ -95,14 +96,14 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toContainText('Siguiente acción: Turnado');
   expect(await openOutput(page, false)).toBe(false);
   await openOfficeStation(page, 'Directorio y turnado');
-  await page.getByRole('button', { name: /Área responsable de la información/ }).click();
+  await page.getByRole('list', {name:'Áreas del expediente'}).getByRole('button', { name: /Área responsable de la información/ }).click();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toHaveAttribute('aria-pressed', 'true');
   expect(await completedStages(page)).toEqual(['Recepción']);
 
   await openOfficeStation(page, 'Directorio y turnado');
-  await expect(page.getByRole('button', { name: /Área responsable de la información/ })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Registrar turnado' }).click();
+  await expect(page.getByRole('list', {name:'Áreas del expediente'}).getByRole('button', { name: /Área responsable de la información/ })).toHaveAttribute('aria-pressed', 'true');
+  await registerRouting(page);
   const routingStatus = page.locator('[role="status"][data-decision-point-id]');
   const routingDecisionPointId = await routingStatus.getAttribute('data-decision-point-id');
   expect(routingDecisionPointId).toBe('mesa1-area-routing');
@@ -199,7 +200,9 @@ test('reduced-motion 2D fallback keeps the same case and decision command', asyn
 });
 
 test('complete Mesa 1 Practice flow preserves drafts, gates Output, and matches the 2D fallback', async ({ browser }) => {
-  test.setTimeout(60000);
+  // Two full journeys plus WebGL context/trace teardown share this budget.
+  // Keep individual assertions unchanged while allowing parallel software rendering.
+  test.setTimeout(120000);
   const regularContext = await browser.newContext({ reducedMotion: 'no-preference' });
   const regularPage = await regularContext.newPage();
   const regularResult = await completeMesa1PracticeFlow(regularPage, 'WEBGL_3D');
@@ -234,8 +237,8 @@ test('Practice clearly closes after four controller-recorded decisions', async (
   await returnFromPracticeFeedback(page);
 
   await openOfficeStation(page, 'Directorio y turnado');
-  await page.getByRole('button', { name: /Área responsable de la información/ }).click();
-  await page.getByRole('button', { name: 'Registrar turnado' }).click();
+  await page.getByRole('list', {name:'Áreas del expediente'}).getByRole('button', { name: /Área responsable de la información/ }).click();
+  await registerRouting(page);
   await returnFromPracticeFeedback(page);
 
   await openOfficeStation(page, 'Archivo');

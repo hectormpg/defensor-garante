@@ -188,6 +188,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   const [completedPoints, setCompletedPoints] = useState<ReadonlySet<InteractionPointId>>(() => new Set());
   const [transitioning, setTransitioning] = useState(false);
   const [requestDraft, setRequestDraft] = useState<RequestTriageDraft>(emptyTriageDraft);
+  const [routingRecordId, setRoutingRecordId] = useState<string | null>(null);
   const [receptionRecordId, setReceptionRecordId] = useState<string | null>(null);
   const [receptionAnnotations, setReceptionAnnotations] = useState<readonly DocumentAnnotation[]>([]);
   const [routingDraft, setRoutingDraft] = useState<RoutingDraft>(emptyRoutingDraft);
@@ -237,6 +238,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   const startPractice = (): void => {
     setReceptionAnnotations([]);
     setReceptionRecordId(null);
+    setRoutingRecordId(null);
     const startedAt = new Date().toISOString();
     const devSeed = import.meta.env.DEV && typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('mesa1Seed')
@@ -333,7 +335,8 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     try {
       const submittedAt = new Date().toISOString();
       const submitted = controller.submitDecision(decision, submittedAt);
-      if (activePoint === 'INBOX' && currentVariant.variantId === 'NOMINA_DIRECT_ROUTING_V1') setReceptionRecordId(submitted.decisionId);
+      if (activePoint === 'INBOX') setReceptionRecordId(submitted.decisionId);
+      if (activePoint === 'AREA_DIRECTORY') setRoutingRecordId(submitted.decisionId);
       if (activePoint) setCompletedPoints((points) => new Set([...points, activePoint]));
       setLastDecisionPointId(submitted.decisionPointId);
       setStatus('Decisión registrada en el expediente de práctica.');
@@ -414,6 +417,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     setRequestDraft(emptyTriageDraft);
     setReceptionAnnotations([]);
     setReceptionRecordId(null);
+    setRoutingRecordId(null);
     setRoutingDraft(emptyRoutingDraft);
     setSearchDraft(emptySearchDraft);
     setResponseDraft(emptyResponseDraft);
@@ -541,11 +545,15 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   if (screen === 'FEEDBACK' && practiceResult && activePoint === 'INBOX' && receiptDraft && currentVariant) {
     return <main className="mesa1-experience"><RequestTriageTask documentary registered variant={currentVariant} mode="PRACTICE" draft={receiptDraft} locked documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => undefined} onReturnToOffice={returnToOffice} /></main>;
   }
+  const routingRecord = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === routingRecordId) : undefined;
+  const receptionForRouting = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === receptionRecordId) : controller.getSnapshot().decisions.filter(decision => decision.caseId === currentVariant?.caseDefinition.caseId && decision.decisionPointId === 'mesa1-request-triage').at(-1);
   if (screen === 'FEEDBACK' && practiceResult) {
     const practiceDecisions = controller.getSnapshot().decisions.filter(({ caseId }) => caseId === currentVariant?.caseDefinition.caseId);
     const completedPracticeDecisionIds = new Set(practiceDecisions.map(({ decisionPointId }) => decisionPointId));
     const stageDecisionIds = ['mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment', 'mesa1-response-outcome'];
     const completedStageCount = stageDecisionIds.filter((decisionPointId) => completedPracticeDecisionIds.has(decisionPointId)).length;
+    if (activePoint === 'AREA_DIRECTORY' && routingRecord && currentVariant) return <main className="mesa1-experience"><RoutingTask documentary seed={attempt.seed} variant={currentVariant} mode="PRACTICE" draft={{selectedAreaIds:(routingRecord.selectedValue as unknown as RoutingDraft).selectedAreaIds}} locked submitted receptionDecision={receptionForRouting} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} practiceFeedback={<PracticeFeedback result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={returnToOffice} onReviewWalkthrough={returnToOffice} onRetryEquivalent={retryEquivalent} />} /></main>;
+
     return (
       <main className="mesa1-experience">
         <PracticeFeedback result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={() => setScreen('TASK')} onReviewWalkthrough={() => setScreen('OFFICE')} onRetryEquivalent={retryEquivalent} />
@@ -597,7 +605,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     requestedInformationIds: savedReceptionValue.requestedInformationIds ?? [], clarificationAssessment: savedReceptionValue.clarificationAssessment ?? '',
     competence: savedReceptionValue.competence ?? '', alreadyPublic: savedReceptionValue.alreadyPublic ?? '',
   } : requestDraft;
-  const activeRoutingDraft: RoutingDraft = savedRouting ? { selectedAreaIds: savedRoutingValue.selectedAreaIds ?? [] } : routingDraft;
+  const activeRoutingDraft: RoutingDraft = routingRecord ? { selectedAreaIds: (routingRecord.selectedValue as unknown as RoutingDraft).selectedAreaIds } : savedRouting ? { selectedAreaIds: savedRoutingValue.selectedAreaIds ?? [] } : routingDraft;
   const activeSearchDraft: SearchAssessmentDraft = savedSearch ? {
     assessment: savedSearchValue.assessment ?? '', searchGapIds: savedSearchValue.searchGapIds ?? [], requestedAction: savedSearchValue.requestedAction ?? '',
     ...((savedSearchRecoveryValue.actionId ?? searchDraft.recoveryActionId) ? { recoveryActionId: savedSearchRecoveryValue.actionId ?? searchDraft.recoveryActionId } : {}),
@@ -609,7 +617,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     <main className="mesa1-experience">
       {activePoint === 'INBOX' && <RequestTriageTask documentary registered={Boolean(receiptDraft)} documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} variant={currentVariant} seed={attempt.seed} mode={mode} draft={receiptDraft ?? activeRequestDraft} locked={Boolean(receiptDraft) || Boolean(savedReception) || evaluationAttemptLocked} submitted={Boolean(savedReception)} showSearchEvidence={mode !== 'EVALUATION'} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: compara lo solicitado con los hechos y documentos disponibles.')} guidance={mode === 'PRACTICE' && status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
       {activePoint === 'DESK' && mode === 'PRACTICE' && <RequestTriageTask variant={currentVariant} seed={attempt.seed} mode={mode} draft={requestDraft} locked={false} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: registra por separado cada componente de información.')} guidance={status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-      {activePoint === 'AREA_DIRECTORY' && <RoutingTask variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeRoutingDraft} locked={Boolean(savedRouting) || evaluationAttemptLocked} submitted={Boolean(savedRouting)} showSearchEvidence={mode !== 'EVALUATION'} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+      {activePoint === 'AREA_DIRECTORY' && <RoutingTask documentary receptionDecision={receptionForRouting} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeRoutingDraft} locked={Boolean(routingRecord) || Boolean(savedRouting) || evaluationAttemptLocked} submitted={Boolean(routingRecord) || Boolean(savedRouting)} showSearchEvidence={mode !== 'EVALUATION'} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
       {activePoint === 'ARCHIVE' && <SearchAssessmentTask variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeSearchDraft} locked={evaluationAttemptLocked} submitted={Boolean(savedSearch)} searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(savedSearchRecovery)} submittedRecoveryActionId={savedSearchRecoveryValue.actionId} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
       {activePoint === 'OUTPUT' && <ResponseDecisionTask variant={currentVariant} mode={mode} caseState={caseState} searchRecoveryEnabled={Boolean(attempt.bundle.searchRecovery)} draft={activeResponseDraft} locked={Boolean(savedResponse) || evaluationAttemptLocked} submitted={Boolean(savedResponse)} onDraftChange={setResponseDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
     </main>

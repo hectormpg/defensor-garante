@@ -1,3 +1,4 @@
+import { registerRouting } from './helpers/routing-registration';
 import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
 
@@ -48,7 +49,7 @@ async function submitFoundationalRouting(page: Page): Promise<void> {
   }
   await expect(page.getByText(/consultó la vista electrónica sintética/)).toHaveCount(0);
   await expectNoEarlyEvaluationFeedback(page);
-  await page.getByRole('button', { name: 'Registrar turnado' }).click();
+  await registerRouting(page);
 }
 
 test('Foundational Evaluation completa el expediente, conserva el resultado al recargar y permite sólo revisión', async ({ page }) => {
