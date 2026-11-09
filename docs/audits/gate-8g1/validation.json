@@ -1,0 +1,47 @@
+{
+  "baseHead": "96420e13c7be265b8b8350004631e4eb2304d171",
+  "implementationCommit": "f358f72203849c15838fa25d51366c60ec24fe5c",
+  "checks": [
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "passed": 359,
+      "files": 66
+    },
+    {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "passed": 41,
+      "portReleased": 59572
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    },
+    {
+      "command": "verify-integrity.ps1",
+      "exitCode": 0,
+      "preexistingCaptures": 20,
+      "protectedFiles": 87,
+      "mismatches": 0
+    }
+  ],
+  "status": {
+    "GATE_8G1": "PASS",
+    "MOBILE_LAYOUT": "PASS",
+    "HUD_SCROLL": "PASS",
+    "STATE_CLARITY": "PASS",
+    "HOTSPOT_PARITY": "PASS",
+    "MESA1_REGRESSION": "PASS",
+    "MASTER_REFERENCE_INTEGRITY": "PASS",
+    "HUMAN_VISUAL_APPROVAL": "PENDING"
+  }
+}
