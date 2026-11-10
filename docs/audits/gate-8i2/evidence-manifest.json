@@ -1,0 +1,91 @@
+{
+  "browser": "Chromium",
+  "newCaptures": 12,
+  "beforeCaptures": 2,
+  "files": [
+    {
+      "path": "evidence/01-directory-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "453c6b53886eddd54ceba9a8e01b011aa430c9483e97f0ed3bb51c8da1308f3b"
+    },
+    {
+      "path": "evidence/01-directory-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "5c68bece80552a94869f62b71dd0d117f170aaf3781432381fa52c5dfb927a24"
+    },
+    {
+      "path": "evidence/02-tray-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "45472b9a822202c3adf8532c8209250b1b5a086e7fc70a1af0728c564dead9f2"
+    },
+    {
+      "path": "evidence/02-tray-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "26ffc81348115547cd31ea82a3c81ccc00faeb5706ecb49bdb2e64c25120e685"
+    },
+    {
+      "path": "evidence/03-registered-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "0c73aa99f4f4889970acdfa23e548fd51f2e297cb67947e25df97ef105adf1aa"
+    },
+    {
+      "path": "evidence/03-registered-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "6dfc314e554d815031e13f5266d1913ca0ac779aa6f2fbf140667252207c6dac"
+    },
+    {
+      "path": "evidence/04-feedback-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "7cff30d651cf5942049d43291226302c1c8846e55555591bf86f23822e1ca102"
+    },
+    {
+      "path": "evidence/04-feedback-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "c79486a1ef63d51c627aa37bbe3c54f53149f769171f8bb005912871f1318c2c"
+    },
+    {
+      "path": "evidence/05-feedback-actions-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "bf97eb7e9e6e8eb9b77bf953de599e410d145383bea6ac88d5a1d728e7538469"
+    },
+    {
+      "path": "evidence/05-feedback-actions-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "0fab86294aa343ec04997c25a7fe6545f79a187de8aea9655ccc1f1fbe886104"
+    },
+    {
+      "path": "evidence/06-directory-focus-390x600.png",
+      "width": 390,
+      "height": 600,
+      "sha256": "f1c7fc4461e03a60243ad1fb1b18ef4fcf6949145f55b5b498ac30ee0f4037a3"
+    },
+    {
+      "path": "evidence/06-directory-focus-844x390.png",
+      "width": 844,
+      "height": 390,
+      "sha256": "e1d14956afce503c61750eb2c1f3b64896177c57a229dea9de37f1ce5a9876f9"
+    },
+    {
+      "path": "before/feedback-1440.png",
+      "width": 1440,
+      "height": 1949,
+      "sha256": "9a4db710ad42cacbc151560c9f68ab85f7862c016ee970ff296e885a31a8b3a6"
+    },
+    {
+      "path": "before/feedback-390.png",
+      "width": 390,
+      "height": 2646,
+      "sha256": "1b6fe3760ea584237613f01649a52573ec24b1df8824bbce88ec919d7164bfb4"
+    }
+  ]
+}
