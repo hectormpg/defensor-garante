@@ -1,3 +1,4 @@
+import { registerSearchAssessment } from './helpers/search-registration';
 import { registerRouting } from './helpers/routing-registration';
 import { expect, test } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
@@ -94,11 +95,13 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await expectNoEarlyFeedback(page);
   await registerRouting(page);
   await openOfficeStation(page, 'Archivo');
+  await page.getByRole('button', { name: 'Búsqueda: DRH_CONTRATOS', exact: true }).click();
   await expect(page.getByText(/Módulo de contratos/)).toBeVisible();
+  await page.getByRole('button', { name: 'Búsqueda: DEPENDENCIA_SOLICITANTE', exact: true }).click();
   await expect(page.getByText(/expediente administrativo sintético/)).toBeVisible();
   await page.getByRole('button', { name: 'La evidencia permite continuar' }).click();
   await expectNoEarlyFeedback(page);
-  await page.getByRole('button', { name: 'Registrar valoración' }).click();
+  await registerSearchAssessment(page);
 
   await openOfficeStation(page, 'Salida y notificación');
   await page.getByRole('button', { name: 'Continuar a análisis de Mesa 2' }).click();

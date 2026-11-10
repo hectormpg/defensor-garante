@@ -1,3 +1,4 @@
+import { registerSearchAssessment } from './helpers/search-registration';
 import { registerRouting } from './helpers/routing-registration';
 import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
@@ -25,7 +26,7 @@ async function completedStages(page: Page): Promise<string[]> {
 }
 
 async function returnFromPracticeFeedback(page: Page): Promise<void> {
-  await page.getByRole('button', { name: await page.locator('[data-testid=reception-document-desk],[data-testid=routing-document-desk]').count() ? 'Volver a la oficina' : 'Volver al diorama' }).click();
+  await page.getByRole('button', { name: await page.locator('[data-testid=reception-document-desk],[data-testid=routing-document-desk],[data-testid=search-document-desk]').count() ? 'Volver a la oficina' : 'Volver al diorama' }).click();
 }
 
 async function openOutput(page: Page, expectedOpen: boolean): Promise<boolean> {
@@ -116,7 +117,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
 
   await openOfficeStation(page, 'Archivo');
   await page.getByRole('button', { name: 'La evidencia permite continuar' }).click();
-  await page.getByRole('button', { name: 'Registrar valoración' }).click();
+  await registerSearchAssessment(page);
   const searchStatus = page.locator('[role="status"][data-decision-point-id]');
   const searchDecisionPointId = await searchStatus.getAttribute('data-decision-point-id');
   expect(searchDecisionPointId).toBe('mesa1-search-assessment');
@@ -243,7 +244,7 @@ test('Practice clearly closes after four controller-recorded decisions', async (
 
   await openOfficeStation(page, 'Archivo');
   await page.getByRole('button', { name: 'La evidencia permite continuar' }).click();
-  await page.getByRole('button', { name: 'Registrar valoración' }).click();
+  await registerSearchAssessment(page);
   await returnFromPracticeFeedback(page);
 
   await openOfficeStation(page, 'Salida y notificación');

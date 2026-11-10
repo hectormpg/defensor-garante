@@ -1,3 +1,4 @@
+import { registerSearchAssessment, registerSearchRecovery } from './helpers/search-registration';
 import { registerRouting } from './helpers/routing-registration';
 import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
@@ -54,7 +55,7 @@ async function submitTriplexAssessment(page: Page, assessment: 'INSUFFICIENT' | 
     await page.getByRole('button', { name: 'Los documentos permiten completar la atención' }).click();
   }
   await expectNoEarlyEvaluationFeedback(page);
-  await page.getByRole('button', { name: 'Registrar valoración' }).click();
+  await registerSearchAssessment(page);
 }
 
 async function submitTriplexRecovery(page: Page, action: 'correct' | 'partial'): Promise<void> {
@@ -65,7 +66,7 @@ async function submitTriplexRecovery(page: Page, action: 'correct' | 'partial'):
   await page.getByRole('button', { name: actionLabel }).click();
   await expect(page.getByRole('button', { name: 'Registrar recuperación' })).toBeEnabled();
   await expectNoEarlyEvaluationFeedback(page);
-  await page.getByRole('button', { name: 'Registrar recuperación' }).click();
+  await registerSearchRecovery(page);
 }
 
 async function submitTriplexResponse(page: Page, outcome: 'correct' | 'continue' | 'request-search'): Promise<void> {
@@ -105,7 +106,7 @@ test('Triplex Evaluation integra la evidencia, recupera la búsqueda y restaura 
   await page.getByRole('button', { name: 'Buscar documentación que autorice o formalice cambios de alcance, cantidades o monto' }).click();
   await expect(page.getByRole('button', { name: 'Registrar recuperación' })).toBeEnabled();
   await expectNoEarlyEvaluationFeedback(page);
-  await page.getByRole('button', { name: 'Registrar recuperación' }).click();
+  await registerSearchRecovery(page);
 
   await page.reload();
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();

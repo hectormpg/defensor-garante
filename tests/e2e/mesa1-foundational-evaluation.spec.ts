@@ -1,3 +1,4 @@
+import { registerSearchAssessment } from './helpers/search-registration';
 import { registerRouting } from './helpers/routing-registration';
 import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
@@ -53,6 +54,7 @@ async function submitFoundationalRouting(page: Page): Promise<void> {
 }
 
 test('Foundational Evaluation completa el expediente, conserva el resultado al recargar y permite sólo revisión', async ({ page }) => {
+  test.setTimeout(120000); // Includes document inspection, 3D transitions, reloads and trace teardown.
   await startFoundationalEvaluation(page);
   await submitFoundationalReception(page);
 
@@ -66,15 +68,18 @@ test('Foundational Evaluation completa el expediente, conserva el resultado al r
 
   await submitFoundationalRouting(page);
   await openOfficeStation(page, 'Archivo');
+  await page.getByRole('button', { name: 'Respuesta de la unidad que definió los instrumentos', exact: true }).click();
   await expect(page.getByText(/La unidad revisó el registro sintético de instrumentos/)).toBeVisible();
+  await page.getByRole('button', { name: 'Respuesta del equipo que registra los lotes de apoyo', exact: true }).click();
   await expect(page.getByText(/La constancia no indica si se aplicó un filtro al ciclo 2024–2025/)).toBeVisible();
+  await page.getByRole('button', { name: 'Respuesta de la unidad que concilia transferencias', exact: true }).click();
   await expect(page.getByText(/La unidad consultó las conciliaciones sintéticas/)).toBeVisible();
   await page.getByRole('button', { name: 'Falta acreditar una parte material de la búsqueda' }).click();
   await page.getByRole('button', { name: 'No se acredita la revisión del ciclo anterior' }).click();
   await page.getByRole('button', { name: 'No se documenta consulta de los paquetes de cierre' }).click();
   await page.getByRole('button', { name: 'Solicitar búsqueda adicional' }).click();
   await expectNoEarlyEvaluationFeedback(page);
-  await page.getByRole('button', { name: 'Registrar valoración' }).click();
+  await registerSearchAssessment(page);
 
   await openOfficeStation(page, 'Salida y notificación');
   await page.getByRole('button', { name: 'Mantener abierto el expediente y solicitar búsqueda adicional' }).click();
@@ -97,7 +102,7 @@ test('Foundational Evaluation completa el expediente, conserva el resultado al r
   await expect(page.getByRole('button', { name: 'Revisar búsqueda' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Revisar búsqueda' }).click();
-  await expect(page.getByRole('button', { name: 'Falta acreditar una parte material de la búsqueda' })).toBeDisabled();
+  await expect(page.locator('.search-record')).toContainText('Falta acreditar una parte material de la búsqueda');
   await expect(page.getByRole('button', { name: 'Registrar valoración' })).toHaveCount(0);
   await page.reload();
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
@@ -116,7 +121,7 @@ test('Foundational feedback presenta Search como causa principal y Salida como c
 
   await openOfficeStation(page, 'Archivo');
   await page.getByRole('button', { name: 'La evidencia permite cerrar la búsqueda' }).click();
-  await page.getByRole('button', { name: 'Registrar valoración' }).click();
+  await registerSearchAssessment(page);
   await openOfficeStation(page, 'Salida y notificación');
   await page.getByRole('button', { name: 'Continuar con análisis documental' }).click();
   await page.getByRole('button', { name: 'Registrar salida' }).click();
