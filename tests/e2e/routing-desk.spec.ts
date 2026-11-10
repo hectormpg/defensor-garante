@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
 import { registerReception } from './helpers/reception-registration';
 import { registerRouting } from './helpers/routing-registration';
+import { evidencePath } from './helpers/evidence';
 for(const width of [1440,390]) test(`routing directory and tray roundtrip ${width}`,async({page})=>{
  await page.setViewportSize({width,height:width===390?844:900});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -17,7 +18,7 @@ for(const width of [1440,390]) test(`routing directory and tray roundtrip ${widt
   await page.getByRole('button',{name:'Ajustar al ancho',exact:true}).click();
   await expect.poll(async()=> (await paper.boundingBox())!.width).toBeGreaterThan(initial);
  }
- const capture=async(name:string)=>page.screenshot({path:`docs/audits/gate-8i1/evidence/${name}-${width}.png`,fullPage:true});
+ const capture=async(name:string)=>page.screenshot({path:evidencePath(`${name}-${width}.png`),fullPage:true});
  await capture('01-directory');
  const areas=desk.getByRole('list',{name:'Áreas del expediente'}).getByRole('button');
  const labels=await areas.allTextContents();
@@ -66,7 +67,7 @@ test('Practice prior Reception comes from INBOX rather than a Mesa draft or subm
  await openOfficeStation(page,'Directorio y turnado');
  await expect(page.locator('.routing-prior dd')).toHaveCount(4);
  await expect(page.locator('.routing-prior')).toContainText('Montos de remuneraciones pagadas');
- await page.screenshot({path:'docs/audits/gate-8i1/evidence/08-practice-prior-reception.png',fullPage:true});
+ await page.screenshot({path:evidencePath('08-practice-prior-reception.png'),fullPage:true});
 });
 
 test('Evaluation routing uses submitted Reception and keeps feedback deferred after reload',async({page})=>{
@@ -94,7 +95,7 @@ test('Evaluation routing uses submitted Reception and keeps feedback deferred af
  await expect(page.locator('.mesa1-result__score')).toHaveCount(0);
  const areas=desk.getByRole('list',{name:'Áreas del expediente'}).getByRole('button');
  await areas.nth(0).click();await areas.nth(1).click();
- await page.screenshot({path:'docs/audits/gate-8i1/evidence/06-evaluation-draft.png',fullPage:true});
+ await page.screenshot({path:evidencePath('06-evaluation-draft.png'),fullPage:true});
  await registerRouting(page);
  await expect(page.getByRole('navigation',{name:'Estaciones de la oficina'})).toBeVisible();
  await page.reload();
@@ -104,5 +105,5 @@ test('Evaluation routing uses submitted Reception and keeps feedback deferred af
  await expect(desk.getByRole('list',{name:'Turnos registrados'}).locator(':scope > li')).toHaveCount(2);
  for(const button of await desk.getByRole('list',{name:'Áreas del expediente'}).getByRole('button').all()) await expect(button).toBeDisabled();
  await expect(desk.locator('.routing-feedback')).toHaveCount(0);
- await page.screenshot({path:'docs/audits/gate-8i1/evidence/07-evaluation-restored.png',fullPage:true});
+ await page.screenshot({path:evidencePath('07-evaluation-restored.png'),fullPage:true});
 });

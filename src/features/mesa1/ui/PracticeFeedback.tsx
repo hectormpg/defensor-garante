@@ -6,12 +6,13 @@ export interface PracticeFeedbackProps {
   readonly seed: number;
   readonly completedStages?: number;
   readonly decisionCount?: number;
+  readonly appearance?: 'DESK';
   readonly onRevise: () => void;
   readonly onReviewWalkthrough?: () => void;
   readonly onRetryEquivalent: (seed: number) => void;
 }
 
-export function PracticeFeedback({ result, seed, completedStages = 0, decisionCount = 0, onRevise, onReviewWalkthrough, onRetryEquivalent }: PracticeFeedbackProps): React.JSX.Element {
+export function PracticeFeedback({ result, seed, completedStages = 0, decisionCount = 0, appearance, onRevise, onReviewWalkthrough, onRetryEquivalent }: PracticeFeedbackProps): React.JSX.Element {
   const competencies = [...new Set(result.findings.flatMap(({ affectedCompetencies }) => affectedCompetencies))];
   const hasApplicableRules = result.ruleEvaluations.some(({ applicable }) => applicable);
   return (
@@ -47,9 +48,9 @@ export function PracticeFeedback({ result, seed, completedStages = 0, decisionCo
       </section>
       <div className="mesa1-task__actions">
         {completedStages === 4
-          ? <button type="button" onClick={onReviewWalkthrough ?? onRevise}>Revisar recorrido</button>
-          : <button type="button" onClick={onRevise}>Revisar decisión</button>}
-        <button type="button" onClick={() => onRetryEquivalent(seed + 1)}>{completedStages === 4 ? 'Iniciar otra práctica' : 'Intentar otro caso de práctica'}</button>
+          ? <button type="button" className={appearance === 'DESK' ? 'desk-button' : undefined} onClick={onReviewWalkthrough ?? onRevise}>Revisar recorrido</button>
+          : <button type="button" className={appearance === 'DESK' ? 'desk-button' : undefined} onClick={onRevise}>Revisar decisión</button>}
+        <button type="button" className={appearance === 'DESK' ? 'desk-button' : undefined} onClick={() => onRetryEquivalent(seed + 1)}>{completedStages === 4 ? 'Iniciar otra práctica' : 'Intentar otro caso de práctica'}</button>
       </div>
     </section>
   );
