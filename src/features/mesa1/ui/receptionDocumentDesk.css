@@ -28,6 +28,7 @@
 .reception-desk__register { grid-column: 2; grid-row: 1/3; align-self: center; display: grid; justify-items: end; gap: 8px; padding: 0 8px; }
 .reception-desk__register > span { color: #c0ced7; font-size: 12px; }
 .reception-desk__instruction { max-width: 1540px; margin: 9px auto 12px; color: #bccbd6; font-size: 12px; }
+.reception-desk__intro-cue { max-width: 1540px; margin: 10px auto 14px; padding: 10px 14px; border-left: 3px solid #d4b85d; background: #102c41; color: #eef1ef; font-size: 13px; line-height: 1.5; }
 .reception-desk__workspace { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 16px; max-width: 1540px; margin: auto; align-items: start; }
 .reception-desk__documents { min-width: 0; }
 .reception-document.mesa1-task__case { margin: 0 auto; padding: 36px 40px; min-height: 610px; width: min(100%,900px); border: 1px solid #d0c9bc; border-radius: 0; color: #172c3b; background: #fcfbf7; box-shadow: 0 10px 25px #1d160d5c; font: 16px/1.75 Georgia,serif; zoom: var(--document-zoom,1); }

@@ -26,6 +26,7 @@ export interface RequestTriageTaskProps {
   readonly registered?: boolean;
   readonly documentAnnotations?: readonly DocumentAnnotation[];
   readonly onDocumentAnnotationsChange?: (annotations: readonly DocumentAnnotation[]) => void;
+  readonly introductoryCue?: 'FIRST_MISSION' | 'REGISTERED_NEXT';
 }
 export function isRequestTriageDraftValid(draft: RequestTriageDraft): boolean {
   return draft.requestedInformationIds.length > 0 && draft.clarificationAssessment !== '' && draft.competence !== '' && draft.alreadyPublic !== '';
@@ -88,7 +89,7 @@ export function RequestTriageTask(props: RequestTriageTaskProps): React.JSX.Elem
       {mode === 'PRACTICE' && <div className="mesa1-task__guidance"><button type="button" disabled={locked} onClick={onRequestGuidance}>Solicitar pista</button>{guidance && <p role="status">{guidance}</p>}</div>}
       {props.submitted ? <p className="mesa1-task__note" role="status">Respuesta registrada</p> : <button type="submit" disabled={locked || !isRequestTriageDraftValid(draft)}>Registrar decisión</button>}
     </form>;
-  if (documentary) return <ReceptionDocumentDesk registered={props.registered} variant={variant} summary={decisionSummary} canRegister={isRequestTriageDraftValid(draft)} locked={locked} annotations={props.documentAnnotations ?? []} onAnnotationsChange={props.onDocumentAnnotationsChange ?? (() => undefined)} onReturnToOffice={props.onReturnToOffice}>{form}</ReceptionDocumentDesk>;
+  if (documentary) return <ReceptionDocumentDesk registered={props.registered} introductoryCue={props.introductoryCue} variant={variant} summary={decisionSummary} canRegister={isRequestTriageDraftValid(draft)} locked={locked} annotations={props.documentAnnotations ?? []} onAnnotationsChange={props.onDocumentAnnotationsChange ?? (() => undefined)} onReturnToOffice={props.onReturnToOffice}>{form}</ReceptionDocumentDesk>;
   return <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" caseTitle={variant.caseDefinition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} decisionSummary={decisionSummary} mode={mode} submitted={props.submitted} canRegister={isRequestTriageDraftValid(draft)} draft={draft} onReturnToOffice={props.onReturnToOffice}>
     <RequestTriageDocument variant={variant} locked={locked} showSearchEvidence={props.showSearchEvidence !== false} />
     {form}

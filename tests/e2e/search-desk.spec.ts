@@ -2,13 +2,14 @@ import { test, expect } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
 import { registerSearchAssessment, registerSearchRecovery } from './helpers/search-registration';
 import { reachTriplexSearch, assertDeferredSearchFeedback } from './helpers/search-journey';
+import { evidencePath } from './helpers/evidence';
 
 for(const width of [1440,390]) {
  test(`documentary Practice search roundtrip ${width}`,async({page})=>{
   await page.setViewportSize({width,height:width===390?844:900});await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/?mesa1Seed=4242');await page.getByRole('button',{name:'Entrar a Mesa 1'}).click();await page.getByRole('button',{name:'Iniciar Práctica'}).click();await openOfficeStation(page,'Archivo');
   const desk=page.getByTestId('search-document-desk');await expect(desk).toBeVisible();await expect(page.locator('.mesa1-office__stage canvas')).toHaveCount(0);
-  const capture=async(name:string)=>page.screenshot({path:`docs/audits/gate-8j1/evidence/${name}-${width}.png`});
+  const capture=async(name:string)=>page.screenshot({path:evidencePath(`${name}-${width}.png`)});
   await capture('01-practice-reader');
   const texts=desk.locator('.evidence-reader__open');await texts.nth(1).focus();await page.keyboard.press('Enter');await expect(desk.getByText('Descripción incorporada al expediente. Se muestra únicamente el texto disponible.')).toBeVisible();
   await desk.getByRole('button',{name:'Comparar: Solicitud original',exact:true}).click();await expect(desk.getByRole('article',{name:'Documento para comparar'})).toBeVisible();await page.getByRole('button',{name:'Leer documento',exact:true}).click();await capture('02-practice-comparison');
@@ -26,7 +27,7 @@ for(const width of [1440,390]) {
 
  test(`Triplex documentary recovery, comparison and immutable reload ${width}`,async({page})=>{
   test.setTimeout(60000);await page.setViewportSize({width,height:width===390?844:900});await page.emulateMedia({reducedMotion:'reduce'});await reachTriplexSearch(page);
-  const desk=page.getByTestId('search-document-desk');const capture=async(name:string)=>page.screenshot({path:`docs/audits/gate-8j1/evidence/${name}-${width}.png`});
+  const desk=page.getByTestId('search-document-desk');const capture=async(name:string)=>page.screenshot({path:evidencePath(`${name}-${width}.png`)});
   await expect(desk.locator('.evidence-reader__open')).toHaveCount(6);await expect(page.getByText(/Convenio modificatorio|CM-OP-CCVE/)).toHaveCount(0);await assertDeferredSearchFeedback(page);
   await desk.getByText('Antecedentes disponibles',{exact:true}).click();await expect(desk.locator('.search-background')).toContainText('Dirección de Obras Públicas');
   await desk.getByRole('button',{name:'Contrato de obra OP-CCVE-014-2025',exact:true}).click();await desk.getByRole('button',{name:'Comparar: Relación de pagos',exact:true}).click();await page.getByRole('button',{name:'Leer documento',exact:true}).click();await expect(desk.getByRole('article',{name:'Documento para comparar'})).toContainText('$4,176,000.00');await capture('05-triplex-initial');

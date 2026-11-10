@@ -72,10 +72,10 @@ describe('Mesa1Experience presentation parity', () => {
     expect(markup).toContain('aria-label="Seleccionar modo"');
     expect(markup).toContain('>Práctica</button>');
     expect(markup).toContain('>Evaluación</button>');
+    expect(markup).toContain('Iniciar recorrido de Recepción');
     expect(markup).toContain('Iniciar Práctica');
-    expect(markup).toContain('Práctica permite conocer y ejercitar el procedimiento.');
-    expect(markup).toContain('no todas las variantes cuentan con corrección jurídica validada.');
-    expect(markup).toContain('El progreso de Práctica no se conserva si recargas la página.');
+    expect(markup).toContain('El expediente muestra una ficha sintética; no contiene respuesta de área.');
+    expect(markup).toContain('el progreso no se conserva si recargas.');
   });
 
   it('restores a submitted Golden Reception as read-only with only Routing available', () => {

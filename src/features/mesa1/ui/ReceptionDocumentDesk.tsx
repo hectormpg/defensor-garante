@@ -9,8 +9,9 @@ import './receptionDocumentDesk.css';
 const tools = ['Identificar información', 'Valorar aclaración', 'Valorar competencia', 'Revisar publicación'];
 const editNames = ['identificación', 'aclaración', 'competencia', 'publicación'];
 
-export function ReceptionDocumentDesk({ variant, summary, canRegister, locked, registered = false, annotations, onAnnotationsChange, onReturnToOffice, children }: {
+export function ReceptionDocumentDesk({ variant, summary, canRegister, locked, registered = false, introductoryCue, annotations, onAnnotationsChange, onReturnToOffice, children }: {
   readonly registered?: boolean;
+  readonly introductoryCue?: 'FIRST_MISSION' | 'REGISTERED_NEXT';
   readonly variant: Mesa1CaseVariant;
   readonly summary: readonly DecisionSummaryItem[];
   readonly canRegister: boolean;
@@ -78,7 +79,9 @@ export function ReceptionDocumentDesk({ variant, summary, canRegister, locked, r
       <div className="reception-desk__register"><span>{registered ? 'Registrada · Solo lectura' : `${answered} de 4 valoraciones preparadas · Borrador`}</span>{registered ? <button type="button" className="desk-button desk-button--gold" onClick={() => edit(0)}>Consultar actuación</button> : <button ref={reviewButton} type="button" className="desk-button desk-button--gold" disabled={!canRegister || locked} onClick={() => root.current?.querySelector('form')?.requestSubmit()}>Revisar y registrar</button>}</div>
     </nav>
     <p className="reception-desk__instruction">Selecciona texto en la solicitud o usa el control junto a cada párrafo. Examina el documento y prepara tus valoraciones; las marcas son apoyo personal.</p>
+    {introductoryCue === 'FIRST_MISSION' && <p className="reception-desk__intro-cue" role="status" data-testid="intro-document-cue">Empieza leyendo la solicitud. Puedes seleccionar un fragmento y guardarlo en Evidencia y notas; después prepara las cuatro valoraciones. La ficha disponible es sintética y no incluye respuesta de área.</p>}
     {registered && <section className="reception-desk__receipt" aria-label="Registro de Recepción"><h2>Actuación registrada</h2><p role="status" data-decision-point-id="mesa1-request-triage">Decisión registrada en el expediente de práctica.</p><p>Sin calificación. Este caso no tiene reglas Mesa 1 verificadas aplicables; solo se confirma el registro de las decisiones.</p><p>La orientación disponible se limita a las reglas Mesa 1 verificadas para este caso y no constituye validación jurídica general.</p></section>}
+    {introductoryCue === 'REGISTERED_NEXT' && <p className="reception-desk__intro-cue" role="status" data-testid="intro-next-cue">Actuación registrada. Siguiente actividad disponible: Turnado. Vuelve a la oficina para continuar.</p>}
     <div className="reception-desk__workspace">
       <div className="reception-desk__documents">
         <DocumentViewport stageRef={view.stageRef} label="SOLICITUD RECIBIDA" pageLabel="DOCUMENTO SINTÉTICO · 1 DE 1">

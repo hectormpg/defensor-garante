@@ -8,6 +8,7 @@ import { MESA1_EVALUATION_PROFILE } from '../content/mesa1EvaluationProfile';
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { createMesa1Attempt, type Mesa1Attempt } from '../application/createMesa1Attempt';
+import { createMesa1IntroductoryPracticeAttempt } from '../application/introductoryPractice';
 import { createMesa1Controller, restoreMesa1Controller, serializeMesa1Controller, type Mesa1Controller, type Mesa1ControllerSnapshot } from '../application/Mesa1Controller';
 import { getEligibleMesa1EvaluationCases, createMesa1EvaluationAttempt } from '../application/goldenEvaluation';
 import { projectMesa1EvaluationProgress } from '../application/mesa1EvaluationProgress';
@@ -185,6 +186,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     return normalizeMesa1PracticeSeed(configuredSeed === null || configuredSeed === undefined ? Number.NaN : Number(configuredSeed), Date.now());
   });
   const [practiceHistory, setPracticeHistory] = useState<readonly Mesa1ControllerSnapshot[]>([]);
+  const [introductoryPhase, setIntroductoryPhase] = useState<'MISSION' | 'RETURN_TO_OFFICE' | 'NEXT_TURNADO' | null>(null);
   const [activePoint, setActivePoint] = useState<InteractionPointId | null>(null);
   const [completedPoints, setCompletedPoints] = useState<ReadonlySet<InteractionPointId>>(() => new Set());
   const [transitioning, setTransitioning] = useState(false);
@@ -239,36 +241,38 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     try { return getEligibleMesa1EvaluationCases(evaluationSeedValue); } catch { return [] as readonly Mesa1CaseVariant[]; }
   }, [evaluationSeedValue, selectedMode]);
 
-  const startPractice = (): void => {
+  const startPractice = (introductory = false): void => {
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'instant' });
     setReceptionAnnotations([]);
     setReceptionRecordId(null);
     setRoutingRecordId(null);
     setSearchReaderState(undefined);
     setSearchRecordId(null);
     setSearchRecoveryRecordId(null);
+    setRequestDraft(emptyTriageDraft);
+    setRoutingDraft(emptyRoutingDraft);
+    setSearchDraft(emptySearchDraft);
+    setResponseDraft(emptyResponseDraft);
+    setPracticeResult(null);
     const startedAt = new Date().toISOString();
     const devSeed = import.meta.env.DEV && typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('mesa1Seed')
       : null;
     const configuredSeed = import.meta.env.VITE_MESA1_E2E_SEED ?? devSeed;
     const parsedSeed = configuredSeed === null || configuredSeed === undefined ? Number.NaN : Number(configuredSeed);
-    const nextAttempt = createMesa1Attempt({
-      mode: 'PRACTICE',
-      levelId: 'UT_FOUNDATIONS',
-      seed: normalizeMesa1PracticeSeed(parsedSeed, Date.now()),
-      bundle,
-      profile: MESA1_EVALUATION_PROFILE,
-      caseVariants: variants,
-      startedAt,
-    });
+    const seed = normalizeMesa1PracticeSeed(parsedSeed, Date.now());
+    const nextAttempt = introductory
+      ? createMesa1IntroductoryPracticeAttempt(bundle, MESA1_EVALUATION_PROFILE, seed, startedAt, variants)
+      : createMesa1Attempt({ mode: 'PRACTICE', levelId: 'UT_FOUNDATIONS', seed, bundle, profile: MESA1_EVALUATION_PROFILE, caseVariants: variants, startedAt });
     setAttempt(nextAttempt);
     setController(createMesa1Controller(nextAttempt));
-    setSelectedCaseIndex(selectMesa1PracticeCaseIndex(nextAttempt.seed, nextAttempt.roster.length));
+    setSelectedCaseIndex(introductory ? 0 : selectMesa1PracticeCaseIndex(nextAttempt.seed, nextAttempt.roster.length));
     setCompletedPoints(new Set());
     setLastDecisionPointId(null);
-    setActivePoint(null);
+    setIntroductoryPhase(introductory ? 'MISSION' : null);
+    setActivePoint(introductory ? 'INBOX' : null);
     setScreen('OFFICE');
-    setStatus('Práctica iniciada. Los casos disponibles aún son sintéticos y no forman parte de Evaluación.');
+    setStatus(introductory ? 'Recorrido inicial iniciado.' : 'Práctica iniciada. Los casos disponibles aún son sintéticos y no forman parte de Evaluación.');
   };
 
   const startEvaluation = (): void => {
@@ -279,6 +283,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     try {
       const started = createMesa1EvaluationAttempt(selectedEvaluationCase, evaluationSeedValue, new Date().toISOString());
       persistActiveMesa1Attempt(started.controller, attemptStore);
+      setIntroductoryPhase(null);
       setSearchReaderState(undefined);
       setSearchDraft(emptySearchDraft);
       setAttempt(started.attempt);
@@ -312,13 +317,19 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     if (unavailable) { setStatus(unavailable); return; }
     setStatus("");
     setActivePoint(pointId);
+    if (introductoryPhase === 'NEXT_TURNADO' && pointId === 'AREA_DIRECTORY') setIntroductoryPhase(null);
     setScreen(pointId === "LEGAL_LIBRARY" ? "LIBRARY" : "TASK");
-  }, [completedPoints, evaluationProgress, mode]);
+  }, [completedPoints, evaluationProgress, introductoryPhase, mode]);
   const handleTransitionChange = useCallback((active: boolean, targetPoint: InteractionPointId): void => {
     setTransitioning(active);
     if (active) setActivePoint(targetPoint);
   }, []);
   const returnToOffice = useCallback((): void => setScreen('OFFICE'), []);
+  const returnFromIntroReception = useCallback((): void => {
+    setIntroductoryPhase('NEXT_TURNADO');
+    setActivePoint('AREA_DIRECTORY');
+    setScreen('OFFICE');
+  }, []);
   const prepareAnotherSearch = (): void => { setSearchRecordId(null); setSearchRecoveryRecordId(null); setSearchDraft(emptySearchDraft); setScreen('TASK'); };
 
   const submitPracticeDecision = useCallback((decision: Parameters<NonNullable<Mesa1Controller['submitDecision']>>[0]): void => {
@@ -345,6 +356,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     try {
       const submittedAt = new Date().toISOString();
       const submitted = controller.submitDecision(decision, submittedAt);
+      if (introductoryPhase === 'MISSION' && activePoint === 'INBOX' && decision.decisionPointId === 'mesa1-request-triage') setIntroductoryPhase('RETURN_TO_OFFICE');
       if (activePoint === 'INBOX') setReceptionRecordId(submitted.decisionId);
       if (activePoint === 'AREA_DIRECTORY') setRoutingRecordId(submitted.decisionId);
       if (activePoint === 'ARCHIVE' && submitted.decisionPointId === 'mesa1-search-assessment') setSearchRecordId(submitted.decisionId);
@@ -368,7 +380,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'No fue posible registrar la decisión.');
     }
-  }, [activePoint, attempt, attemptStore, controller, currentVariant, mode]);
+  }, [activePoint, attempt, attemptStore, controller, currentVariant, introductoryPhase, mode]);
 
   const saveFinalizedReview = async (review: Mesa1EvaluationReview): Promise<void> => {
     if (!evaluationStore) {
@@ -437,6 +449,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     setSearchDraft(emptySearchDraft);
     setResponseDraft(emptyResponseDraft);
     setPracticeResult(null);
+    setIntroductoryPhase(null);
     setScreen('OFFICE');
     setStatus(`Nuevo caso del mismo banco de práctica listo. Historial conservado: ${practiceHistory.length + 1}.`);
   };
@@ -464,7 +477,10 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
               <button type="button" className={`mesa1-choice${selectedMode === 'EVALUATION' ? ' is-selected' : ''}`} aria-pressed={selectedMode === 'EVALUATION'} onClick={() => { setSelectedMode('EVALUATION'); setSelectedEvaluationCase(null); }}>Evaluación</button>
             </div></div>
           </section>}
-          {!activeEvaluation && selectedMode === 'PRACTICE' && <section className="mesa1-experience__entry"><div><p className="mesa1-task__eyebrow">Práctica guiada</p><h2>Casos para aprender</h2><p>Práctica permite conocer y ejercitar el procedimiento. Las decisiones pueden recibir orientación general, pero no todas las variantes cuentan con corrección jurídica validada.</p><p>El progreso de Práctica no se conserva si recargas la página.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={startPractice}>Iniciar Práctica <span aria-hidden="true">→</span></button></section>}
+          {!activeEvaluation && selectedMode === 'PRACTICE' && <>
+            <section className="mesa1-experience__entry mesa1-experience__entry--intro" aria-label="Primera misión"><div><p className="mesa1-task__eyebrow">Primera misión · Recepción</p><h2>Solicitud sobre remuneraciones institucionales</h2><p>Lee la solicitud, prepara la actuación y vuelve a la oficina para ver Turnado. El expediente muestra una ficha sintética; no contiene respuesta de área.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={() => startPractice(true)}>Iniciar recorrido de Recepción <span aria-hidden="true">→</span></button></section>
+            <section className="mesa1-experience__entry" aria-label="Práctica libre"><div><p className="mesa1-task__eyebrow">Práctica libre</p><h2>Elige un caso del banco</h2><p>Casos sintéticos para conocer y ejercitar Mesa 1. Algunas variantes no tienen corrección jurídica validada; el progreso no se conserva si recargas.</p></div><button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => startPractice()}>Iniciar Práctica <span aria-hidden="true">→</span></button></section>
+          </>}
           {!activeEvaluation && selectedMode === 'EVALUATION' && <section className="mesa1-experience__entry" aria-label="Evaluaciones disponibles"><div><p className="mesa1-task__eyebrow">Evaluación</p><h2>Selecciona un expediente</h2><p>Las decisiones registradas quedan bloqueadas; recibirás retroalimentación después de finalizar el caso.</p>{evaluationCases.length === 0 ? <p>No hay evaluaciones disponibles en este momento.</p> : <div className="mesa1-choice-grid">{evaluationCases.map((candidate) => <button key={candidate.variantId} type="button" className={`mesa1-choice${selectedEvaluationCase === candidate.variantId ? ' is-selected' : ''}`} aria-pressed={selectedEvaluationCase === candidate.variantId} onClick={() => setSelectedEvaluationCase(candidate.variantId)}><strong>{candidate.caseDefinition.title}</strong><span>{candidate.purpose === 'INTRODUCTORY' ? 'Caso introductorio · Conoce la dinámica de Mesa 1 y el flujo de evaluación.' : candidate.purpose === 'FOUNDATIONAL' ? 'Caso fundacional · Aplica criterios profesionales para interpretar, turnar, valorar una búsqueda y decidir la salida.' : candidate.purpose === 'TRIPLEX' ? 'Caso Triplex · Integra evidencia distribuida y decide si la búsqueda puede cerrarse o requiere recuperación.' : 'Expediente sintético · evaluación de cuatro etapas'}</span></button>)}</div>}</div><button type="button" className="mesa1-button mesa1-button--primary" disabled={!selectedEvaluationCase || !attemptStore || activeEvaluation} onClick={startEvaluation}>Iniciar evaluación <span aria-hidden="true">→</span></button></section>}
           {status && <p role="status">{status}</p>}
         </header>
@@ -498,7 +514,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
             <p className="mesa1-experience__case-meta" data-case-variant-id={currentVariant?.variantId} data-case-id={currentVariant?.caseDefinition.caseId}>{mode === 'EVALUATION' ? 'Expediente de evaluación' : 'Expediente de práctica'}</p>
           </div>
           <div className="mesa1-experience__office-actions">
-            {mode === 'PRACTICE' && <>
+            {mode === 'PRACTICE' && introductoryPhase === null && <>
               <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => setScreen('TESTADO')}>Abrir ejercicio sintético de Testado</button>
               <p className="mesa1-task__note">Familiarización documental; no es una decisión jurídica validada ni afecta el resultado de Mesa 1.</p>
             </>}
@@ -525,6 +541,8 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
           </nav>
         </div>
         <p className="mesa1-experience__attempt-note" aria-live="polite">{nextAction ? `Siguiente acción: ${nextAction}` : mode === 'PRACTICE' ? 'Práctica completada' : 'Todas las etapas están registradas.'}</p>
+        {introductoryPhase === 'MISSION' && <p className="mesa1-intro-route" role="status" data-testid="intro-route-status">Primera misión: abre Bandeja de solicitudes y examina la petición.</p>}
+        {introductoryPhase === 'NEXT_TURNADO' && <p className="mesa1-intro-route" role="status" data-testid="intro-route-status">Recepción registrada. Turnado es la siguiente actividad disponible.</p>}
         {mode === 'EVALUATION' && <p className="mesa1-task__note">Escritorio y Biblioteca normativa están disponibles únicamente en Práctica.</p>}
         <section className="mesa1-experience__office" aria-label="Diorama de oficina">
           {selectedPresentation === '3D' ? (
@@ -558,7 +576,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   const receiptDecision = mode === 'PRACTICE' && currentVariant?.variantId === 'NOMINA_DIRECT_ROUTING_V1' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === receptionRecordId) : undefined;
   const receiptDraft = receiptDecision ? receiptDecision.selectedValue as unknown as RequestTriageDraft : undefined;
   if (screen === 'FEEDBACK' && practiceResult && activePoint === 'INBOX' && receiptDraft && currentVariant) {
-    return <main className="mesa1-experience"><RequestTriageTask documentary registered variant={currentVariant} mode="PRACTICE" draft={receiptDraft} locked documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => undefined} onReturnToOffice={returnToOffice} /></main>;
+    return <main className="mesa1-experience"><RequestTriageTask documentary registered introductoryCue={introductoryPhase === 'RETURN_TO_OFFICE' ? 'REGISTERED_NEXT' : undefined} variant={currentVariant} mode="PRACTICE" draft={receiptDraft} locked documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => undefined} onReturnToOffice={introductoryPhase === 'RETURN_TO_OFFICE' ? returnFromIntroReception : returnToOffice} /></main>;
   }
   const routingRecord = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === routingRecordId) : undefined;
   const searchRecord = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === searchRecordId) : undefined;
@@ -590,8 +608,8 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     return (
       <main className="mesa1-experience">
         <section className="mesa1-task" aria-label="Biblioteca normativa">
-          <header className="mesa1-task__header"><div><p className="mesa1-task__eyebrow">Mesa 1 · consulta formativa</p><h1>Biblioteca normativa</h1></div><button type="button" className="mesa1-button mesa1-button--quiet" onClick={returnToOffice}>Volver al diorama</button></header>
-          <p>El banco actual contiene casos sintéticos de práctica y no incluye fuentes normativas Mesa 1 verificadas para consulta.</p>
+          <header className="mesa1-task__header"><div><p className="mesa1-task__eyebrow">Mesa 1 · disponibilidad de consulta</p><h1>Biblioteca normativa</h1></div><button type="button" className="mesa1-button mesa1-button--quiet" onClick={returnToOffice}>Volver a la oficina</button></header>
+          <p role="status">Esta estación no tiene fuentes normativas Mesa 1 verificadas para consulta. Puedes continuar con el expediente desde la oficina.</p>
         </section>
       </main>
     );
@@ -634,7 +652,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
 
   return (
     <main className="mesa1-experience">
-      {activePoint === 'INBOX' && <RequestTriageTask documentary registered={Boolean(receiptDraft)} documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} variant={currentVariant} seed={attempt.seed} mode={mode} draft={receiptDraft ?? activeRequestDraft} locked={Boolean(receiptDraft) || Boolean(savedReception) || evaluationAttemptLocked} submitted={Boolean(savedReception)} showSearchEvidence={mode !== 'EVALUATION'} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: compara lo solicitado con los hechos y documentos disponibles.')} guidance={mode === 'PRACTICE' && status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+      {activePoint === 'INBOX' && <RequestTriageTask documentary registered={Boolean(receiptDraft)} introductoryCue={introductoryPhase === 'MISSION' ? 'FIRST_MISSION' : undefined} documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} variant={currentVariant} seed={attempt.seed} mode={mode} draft={receiptDraft ?? activeRequestDraft} locked={Boolean(receiptDraft) || Boolean(savedReception) || evaluationAttemptLocked} submitted={Boolean(savedReception)} showSearchEvidence={mode !== 'EVALUATION'} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: compara lo solicitado con los hechos y documentos disponibles.')} guidance={mode === 'PRACTICE' && status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
       {activePoint === 'DESK' && mode === 'PRACTICE' && <RequestTriageTask variant={currentVariant} seed={attempt.seed} mode={mode} draft={requestDraft} locked={false} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: registra por separado cada componente de información.')} guidance={status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
       {activePoint === 'AREA_DIRECTORY' && <RoutingTask documentary receptionDecision={receptionForRouting} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeRoutingDraft} locked={Boolean(routingRecord) || Boolean(savedRouting) || evaluationAttemptLocked} submitted={Boolean(routingRecord) || Boolean(savedRouting)} showSearchEvidence={mode !== 'EVALUATION'} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
       {activePoint === 'ARCHIVE' && <SearchAssessmentTask documentary readerState={searchReaderState} onReaderStateChange={setSearchReaderState} receptionDecision={receptionForRouting} routingDecision={routingForSearch} onPrepareNewAssessment={mode === 'PRACTICE' ? prepareAnotherSearch : undefined} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeSearchDraft} locked={evaluationAttemptLocked} submitted={Boolean(savedSearch)} searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(savedSearchRecovery)} submittedRecoveryActionId={savedSearchRecoveryValue.actionId} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}

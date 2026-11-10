@@ -7,8 +7,8 @@ import { registerReception } from './helpers/reception-registration';
 async function enterPractice(page: Page, seed = 4242): Promise<void> {
   await page.goto(`/?mesa1Seed=${seed}`);
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
-  await expect(page.getByText(/Práctica permite conocer y ejercitar el procedimiento/)).toBeVisible();
-  await expect(page.getByText('El progreso de Práctica no se conserva si recargas la página.')).toBeVisible();
+  await expect(page.getByText(/Casos sintéticos para conocer y ejercitar Mesa 1/)).toBeVisible();
+  await expect(page.getByText(/el progreso no se conserva si recargas/)).toBeVisible();
   await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
 }
 
