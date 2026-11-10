@@ -1,0 +1,41 @@
+{
+  "gate": "8K",
+  "baseHead": "e69c27023f5db62373af3b3469225263222d6a52",
+  "implementationHead": "600351faef80455ea878ec0a2d3b44b64f78e6b2",
+  "status": {
+    "GATE_8K": "PASS",
+    "INTRODUCTORY_GAMEPLAY": "PASS",
+    "ACTION_DISCOVERABILITY": "PASS",
+    "WORKFLOW_CONTINUITY": "PASS",
+    "DOMAIN_INTEGRITY": "PASS",
+    "OFFICE_INTEGRITY": "PASS",
+    "HUMAN_GAMEPLAY_APPROVAL": "PENDING"
+  },
+  "verification": {
+    "unit": { "command": "npm test", "status": "PASS", "files": 67, "tests": 368 },
+    "e2e": { "command": "npm run test:e2e -- --workers=1", "status": "PASS", "tests": 67, "browser": "Chromium", "mode": "serial" },
+    "typecheck": { "command": "npm run typecheck", "status": "PASS" },
+    "build": { "command": "npm run build", "status": "PASS", "note": "The existing OfficeScene chunk remains 938.29 kB; Vite emitted its standard large chunk advisory." },
+    "diffCheck": { "command": "git diff --check", "status": "PASS" }
+  },
+  "masterReference": {
+    "id": "DG-OFFICE-ART-LOCK-001",
+    "path": "docs/art/reference/defensor-garante-office-v1.png",
+    "sha256": "6efe92971fa86b03811d653a30bd6ef7025d42a54a07869242905878cbcb2d3d",
+    "matchesManifest": true
+  },
+  "protectedWorktree": {
+    "preexistingGate8F2ModifiedImages": 20,
+    "stagedOrCommitted": false,
+    "gate8J1EvidenceModified": false,
+    "controllerCaseBankKnowledgeBundlesScoringEvaluationOrOffice3dChanged": false
+  },
+  "humanObservationCriteria": [
+    "Opens Bandeja de solicitudes first without verbal directions",
+    "Recognizes the request and selects a fragment using the available control",
+    "Prepares the act without continuous assistance",
+    "Recognizes the difference between draft and registered action",
+    "Returns to the office and identifies Turnado as the next activity"
+  ],
+  "humanGameplayApproval": "PENDING"
+}

@@ -1,0 +1,19 @@
+{
+  "tool": "Playwright Chromium",
+  "viewports": [
+    { "width": 1440, "height": 900 },
+    { "width": 390, "height": 844 }
+  ],
+  "captures": [
+    { "path": "evidence/00-mission-choice-desktop.png", "width": 1440, "height": 900, "sha256": "ca9146161621002f0d5dda96b7418a07f7e0c35395f7727e22428b4ac3690c08" },
+    { "path": "evidence/01-intro-office-desktop.png", "width": 1440, "height": 900, "sha256": "8b9e66cbdedda2ada07cb91b1437722e2c62ebea68bb8224d538b6beda4c57f0" },
+    { "path": "evidence/02-document-desktop.png", "width": 1440, "height": 900, "sha256": "1b4bea25fd03cd6287a1bcc0f7f84d8a32231d718c3014440d6f2c81215df9dc" },
+    { "path": "evidence/03-review-desktop.png", "width": 1440, "height": 900, "sha256": "60f402826599fe9cbb86b2af7a05ccea07f4ef19eaf62fd96652353824fb791d" },
+    { "path": "evidence/04-registered-desktop.png", "width": 1440, "height": 900, "sha256": "30c12bc8612b9824c5b891968d5ddac1445d669bcc2c6246f459e5a61ac9a06f" },
+    { "path": "evidence/05-next-station-desktop.png", "width": 1440, "height": 900, "sha256": "e52311ca3d1ac0e63713847502738904dce89c530582aa537ed52fea30aaff78" },
+    { "path": "evidence/06-mission-choice-mobile.png", "width": 390, "height": 844, "sha256": "01e87c3ae0d9cef918b6643921dc53d7ed67853ff0e88218113f1acf24a43a9f" },
+    { "path": "evidence/06-intro-office-mobile.png", "width": 390, "height": 844, "sha256": "05378fd6627f7ffb5d2f543db2981743ac41f57b076da6873e859f8ef27a2b89" },
+    { "path": "evidence/07-document-mobile.png", "width": 390, "height": 844, "sha256": "38316203a5c5424804b7502d7725493f9c404a021e74d0a84e4bcdaa7e57caad" },
+    { "path": "evidence/08-next-station-mobile.png", "width": 390, "height": 844, "sha256": "78c9b0f2e4b9267c294ad4bbb7ad684fef36107dd70af33095be4395cd050197" }
+  ]
+}
