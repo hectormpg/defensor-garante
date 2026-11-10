@@ -1,0 +1,18 @@
+{
+  "baseHead": "a412b1d8c7d3e9b5b20661db4579d309465af57e",
+  "functions": [
+    {
+      "name": "submitAssessment",
+      "identicalToBase": true,
+      "sha256": "a5e74d29a3eb59abbecf1ff91183eea16fdbb8cda31db616c4b34ff0b8e3094d"
+    },
+    {
+      "name": "submitRecovery",
+      "identicalToBase": true,
+      "sha256": "8cc2ee0a73635404f3328511cc96a591fd130a634766732c25379675788c8121"
+    }
+  ],
+  "conditionalEvidenceFilterIdentical": true,
+  "payloadMatrixPassed": true,
+  "immutableControllerAndScoringProtectedByBaseline": true
+}
