@@ -37,6 +37,7 @@ import { FallbackOffice } from './FallbackOffice';
 import { TestadoDesk } from '../../testado/TestadoDesk';
 import type { OfficeNavigationHudProps } from './OfficeNavigationHud';
 import { SceneShell } from './SceneShell';
+import { DiegeticMissionOverlay } from './DiegeticMissionOverlay';
 import '../styles/mesa1.css';
 
 const OfficeScene = lazy(() => import('./OfficeScene').then(({ OfficeScene: scene }) => ({ default: scene })));
@@ -74,6 +75,7 @@ export function getMesa1StationUnavailableReason(
   availablePoints: readonly InteractionPointId[] = [],
 ): string | null {
   if (mode === 'EVALUATION' && (pointId === 'DESK' || pointId === 'LEGAL_LIBRARY')) return 'Esta estación está disponible únicamente en Práctica.';
+  if (pointId === 'LEGAL_LIBRARY') return 'Próximamente: la biblioteca normativa aún está en preparación.';
   if (pointId === 'OUTPUT' && !canOpenMesa1Response(completedPoints)) return 'Registra primero Recepción, Turnado y Búsqueda.';
   if (mode === 'EVALUATION' && !availablePoints.includes(pointId)) {
     const next = availablePoints.find((candidate) => !completedPoints.has(candidate));
@@ -201,6 +203,9 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   const [activePoint, setActivePoint] = useState<InteractionPointId | null>(null);
   const [completedPoints, setCompletedPoints] = useState<ReadonlySet<InteractionPointId>>(() => new Set());
   const [transitioning, setTransitioning] = useState(false);
+  const [queuedOpenPoint, setQueuedOpenPoint] = useState<InteractionPointId | null>(null);
+  const transitioningRef = useRef(false);
+  const queuedOpenPointRef = useRef<InteractionPointId | null>(null);
   const [requestDraft, setRequestDraft] = useState<RequestTriageDraft>(emptyTriageDraft);
   const [searchReaderState, setSearchReaderState] = useState<EvidenceReaderState>();
   const [searchRecordId, setSearchRecordId] = useState<string | null>(null);
@@ -374,20 +379,51 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   const handlePointSelected = useCallback((pointId: InteractionPointId): void => {
     setActivePoint(pointId);
   }, []);
-  const handleOpenPoint = useCallback((pointId: InteractionPointId): void => {
+  const openStationNow = useCallback((pointId: InteractionPointId): void => {
     const completedForAvailability = mode === 'EVALUATION' ? new Set(evaluationProgress?.submittedPoints ?? []) : completedPoints;
     const unavailable = getMesa1StationUnavailableReason(pointId, mode, completedForAvailability, evaluationProgress?.availablePoints ?? []);
     if (unavailable) { setStatus(unavailable); return; }
-    setStatus("");
+    setStatus('');
     setActivePoint(pointId);
     if (introductoryPhase === 'NEXT_TURNADO' && pointId === 'AREA_DIRECTORY') setIntroductoryPhase(null);
     if (introductoryPhase === 'EXPERIMENT_NEXT_TURNADO' && pointId === 'AREA_DIRECTORY') setIntroductoryPhase('EXPERIMENT_TURNADO');
-    setScreen(pointId === "LEGAL_LIBRARY" ? "LIBRARY" : "TASK");
+    setScreen(pointId === 'LEGAL_LIBRARY' ? 'LIBRARY' : 'TASK');
   }, [completedPoints, evaluationProgress, introductoryPhase, mode]);
+  const handleOpenPoint = useCallback((pointId: InteractionPointId): void => {
+    const completedForAvailability = mode === 'EVALUATION' ? new Set(evaluationProgress?.submittedPoints ?? []) : completedPoints;
+    const unavailable = getMesa1StationUnavailableReason(pointId, mode, completedForAvailability, evaluationProgress?.availablePoints ?? []);
+    if (unavailable) {
+      queuedOpenPointRef.current = null;
+      setQueuedOpenPoint(null);
+      setStatus(unavailable);
+      return;
+    }
+    if (transitioningRef.current) {
+      queuedOpenPointRef.current = pointId;
+      setQueuedOpenPoint(pointId);
+      return;
+    }
+    queuedOpenPointRef.current = null;
+    setQueuedOpenPoint(null);
+    openStationNow(pointId);
+  }, [completedPoints, evaluationProgress, mode, openStationNow]);
   const handleTransitionChange = useCallback((active: boolean, targetPoint: InteractionPointId): void => {
+    transitioningRef.current = active;
     setTransitioning(active);
-    if (active) setActivePoint(targetPoint);
-  }, []);
+    if (active) {
+      setActivePoint(targetPoint);
+      if (queuedOpenPointRef.current && queuedOpenPointRef.current !== targetPoint) {
+        queuedOpenPointRef.current = null;
+        setQueuedOpenPoint(null);
+      }
+      return;
+    }
+    if (queuedOpenPointRef.current === targetPoint) {
+      queuedOpenPointRef.current = null;
+      setQueuedOpenPoint(null);
+      openStationNow(targetPoint);
+    }
+  }, [openStationNow]);
   const returnToOffice = useCallback((): void => {
     if (practiceOfficeReturn.current.pending) {
       setActivePoint(practiceOfficeReturn.current.nextPoint);
@@ -556,56 +592,99 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     return <TestadoDesk onBack={() => setScreen('OFFICE')} />;
   }
 
-  if (screen === 'WELCOME' || !attempt || !controller) {
-    const activeEvaluation = controller?.getSnapshot().attempt.mode === 'EVALUATION';
-    return (
-      <SceneShell sceneId="WELCOME" eyebrow="Defensor Garante · Unidad de Transparencia" title="Preparar misión" instruction={selectedMode === 'EVALUATION' ? 'Selecciona el expediente de evaluación y comienza la misión.' : 'Elige una modalidad y abre el expediente sobre la mesa.'} reducedMotion={reducedMotion}>
-      <main className="mesa1-experience">
-        <header className="mesa1-experience__welcome">
-          <div className="mesa1-experience__welcome-copy">
-            <p className="mesa1-task__eyebrow">Defensor Garante <span aria-hidden="true">/</span> Mesa 1</p>
-            <h1>Unidad de Transparencia</h1>
-            <p>Comprende qué se solicita, organiza el turnado, revisa la búsqueda y prepara la salida del expediente.</p>
-          </div>
-          {restoreFailed && <section className="mesa1-experience__entry" role="alert"><div><h2>No se pudo restaurar el intento</h2><p>El intento guardado no está disponible. Puedes volver al inicio seguro de Mesa 1.</p></div><button type="button" className="mesa1-button mesa1-button--quiet" onClick={clearInvalidRestore}>Volver al inicio seguro</button></section>}
-          {finalizedReview && !activeEvaluation && <section className="mesa1-experience__entry" aria-label="Evaluación finalizada disponible"><div><p className="mesa1-task__eyebrow">Resultado guardado</p><h2>Evaluación finalizada</h2><p>El intento está bloqueado y puede revisarse.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={openFinalizedReview}>Revisar resultado</button></section>}
-          {activeEvaluation && <section className="mesa1-experience__entry"><div><p className="mesa1-task__eyebrow">Evaluación activa</p><h2>{controller?.getSnapshot().attempt.roster[0]?.caseDefinition.title}</h2><p>Tu progreso está guardado y las decisiones registradas permanecen bloqueadas.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={resumeEvaluation}>Continuar evaluación <span aria-hidden="true">→</span></button></section>}
-          {!activeEvaluation && !restoreFailed && <section className="mesa1-experience__entry" aria-label="Seleccionar modo">
-            <div><p className="mesa1-task__eyebrow">Elige cómo jugar</p><h2>Modo de Mesa 1</h2><div className="mesa1-choice-grid">
-              <button type="button" className={`mesa1-choice${selectedMode === 'PRACTICE' ? ' is-selected' : ''}`} aria-pressed={selectedMode === 'PRACTICE'} onClick={() => { setSelectedMode('PRACTICE'); setSelectedEvaluationCase(null); }}>Práctica</button>
-              <button type="button" className={`mesa1-choice${selectedMode === 'EVALUATION' ? ' is-selected' : ''}`} aria-pressed={selectedMode === 'EVALUATION'} onClick={() => { setSelectedMode('EVALUATION'); setSelectedEvaluationCase(null); }}>Evaluación</button>
-            </div></div>
-          </section>}
-          {!activeEvaluation && selectedMode === 'PRACTICE' && <>
-            <section className="mesa1-experience__entry mesa1-experience__entry--intro" aria-label="Primera misión"><div><p className="mesa1-task__eyebrow">Primera misión · Recepción</p><h2>Solicitud sobre remuneraciones institucionales</h2><p>Lee la solicitud, prepara la actuación y vuelve a la oficina para ver Turnado. El expediente muestra una ficha sintética; no contiene respuesta de área.</p></div><div className="mesa1-experience__intro-actions"><button type="button" className="mesa1-button mesa1-button--primary" onClick={() => startPractice(true)}>Iniciar recorrido de Recepción <span aria-hidden="true">→</span></button><button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => startPractice(true, true)}>Probar mesa documental experimental <span aria-hidden="true">→</span></button></div></section>
-            <section className="mesa1-experience__entry" aria-label="Misión documental experimental de Nómina"><div><p className="mesa1-task__eyebrow">Misión de investigación · solo material sintético</p><h2>Concentrado de remuneraciones · recorrido completo hasta Búsqueda</h2><p>Recepción, Turnado y dos constancias ficticias de investigación. No forma parte del roster habitual ni de Evaluación.</p></div><button type="button" className="mesa1-button mesa1-button--primary" onClick={startNominaFullProcessPractice}>Iniciar misión experimental NÓMINA 2/C2 <span aria-hidden="true">→</span></button></section>
-            <section className="mesa1-experience__entry" aria-label="Práctica libre"><div><p className="mesa1-task__eyebrow">Práctica libre</p><h2>Elige un caso del banco</h2><p>Casos sintéticos para conocer y ejercitar Mesa 1. Algunas variantes no tienen corrección jurídica validada; el progreso no se conserva si recargas.</p></div><button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => startPractice()}>Iniciar Práctica <span aria-hidden="true">→</span></button></section>
-          </>}
-          {!activeEvaluation && selectedMode === 'EVALUATION' && <section className="mesa1-experience__entry" aria-label="Evaluaciones disponibles"><div><p className="mesa1-task__eyebrow">Evaluación</p><h2>Selecciona un expediente</h2><p>Las decisiones registradas quedan bloqueadas; recibirás retroalimentación después de finalizar el caso.</p>{evaluationCases.length === 0 ? <p>No hay evaluaciones disponibles en este momento.</p> : <div className="mesa1-choice-grid">{evaluationCases.map((candidate) => <button key={candidate.variantId} type="button" className={`mesa1-choice${selectedEvaluationCase === candidate.variantId ? ' is-selected' : ''}`} aria-pressed={selectedEvaluationCase === candidate.variantId} onClick={() => setSelectedEvaluationCase(candidate.variantId)}><strong>{candidate.caseDefinition.title}</strong><span>{candidate.purpose === 'INTRODUCTORY' ? 'Caso introductorio · Conoce la dinámica de Mesa 1 y el flujo de evaluación.' : candidate.purpose === 'FOUNDATIONAL' ? 'Caso fundacional · Aplica criterios profesionales para interpretar, turnar, valorar una búsqueda y decidir la salida.' : candidate.purpose === 'TRIPLEX' ? 'Caso Triplex · Integra evidencia distribuida y decide si la búsqueda puede cerrarse o requiere recuperación.' : 'Expediente sintético · evaluación de cuatro etapas'}</span></button>)}</div>}</div><button type="button" className="mesa1-button mesa1-button--primary" disabled={!selectedEvaluationCase || !attemptStore || activeEvaluation} onClick={startEvaluation}>Iniciar evaluación <span aria-hidden="true">→</span></button></section>}
-          {status && <p role="status">{status}</p>}
-        </header>
-      </main>
-      </SceneShell>
-    );
-  }
-  if (screen === 'OFFICE') {
-    const decisionPointToStation: Readonly<Record<string, InteractionPointId>> = {
-      'mesa1-request-triage': 'INBOX',
-      'mesa1-area-routing': 'AREA_DIRECTORY',
-      'mesa1-search-assessment': 'ARCHIVE',
-      'mesa1-response-outcome': 'OUTPUT',
-    };
-    const practiceControllerPoints = new Set(controller.getSnapshot().decisions
+  const activeScreen: ExperienceScreen = (screen === 'WELCOME' || !attempt || !controller) ? 'WELCOME' : screen;
+  const isOfficeScreen = activeScreen === 'OFFICE';
+  const decisionPointToStation: Readonly<Record<string, InteractionPointId>> = {
+    'mesa1-request-triage': 'INBOX',
+    'mesa1-area-routing': 'AREA_DIRECTORY',
+    'mesa1-search-assessment': 'ARCHIVE',
+    'mesa1-response-outcome': 'OUTPUT',
+  };
+  const practiceControllerPoints = new Set(controller
+    ? controller.getSnapshot().decisions
       .filter(({ caseId }) => caseId === currentVariant?.caseDefinition.caseId)
       .map(({ decisionPointId }) => decisionPointToStation[decisionPointId])
-      .filter((pointId): pointId is InteractionPointId => pointId !== undefined));
-    const officeCompletedPoints = mode === 'EVALUATION' ? new Set(evaluationProgress?.submittedPoints ?? []) : practiceControllerPoints;
-    if (evaluationProgress?.searchState === 'RECOVERY_REQUIRED') officeCompletedPoints.delete('ARCHIVE');
-    const officeAvailablePoints = mode === 'EVALUATION' ? evaluationProgress?.availablePoints ?? [] : undefined;
-    const officeStationStates = Object.fromEntries(INTERACTION_POINT_IDS.map((pointId) => [pointId, {
-      completed: officeCompletedPoints.has(pointId),
-      unavailableReason: getMesa1StationUnavailableReason(pointId, mode, officeCompletedPoints, officeAvailablePoints ?? []),
-    }])) as OfficeNavigationHudProps['states'];
+      .filter((pointId): pointId is InteractionPointId => pointId !== undefined)
+    : []);
+  const officeCompletedPoints = mode === 'EVALUATION' ? new Set(evaluationProgress?.submittedPoints ?? []) : practiceControllerPoints;
+  if (evaluationProgress?.searchState === 'RECOVERY_REQUIRED') officeCompletedPoints.delete('ARCHIVE');
+  const officeAvailablePoints = activeScreen === 'WELCOME'
+    ? INTERACTION_POINT_IDS
+    : mode === 'EVALUATION'
+      ? evaluationProgress?.availablePoints ?? []
+      : undefined;
+  const officeStationStates = Object.fromEntries(INTERACTION_POINT_IDS.map((pointId) => [pointId, {
+    completed: activeScreen !== 'WELCOME' && officeCompletedPoints.has(pointId),
+    unavailableReason: activeScreen === 'WELCOME'
+      ? null
+      : getMesa1StationUnavailableReason(pointId, mode, officeCompletedPoints, officeAvailablePoints ?? []),
+  }])) as OfficeNavigationHudProps['states'];
+
+  const renderOfficeBackdrop = (): React.JSX.Element => (
+    <div
+      className={`mesa1-game-office-layer${isOfficeScreen ? ' mesa1-experience__office' : ''}`}
+      aria-hidden={!isOfficeScreen}
+      inert={!isOfficeScreen}
+    >
+      {selectedPresentation === '3D' ? (
+        <CanvasFailureBoundary activePoint={isOfficeScreen ? activePoint : null} stationStates={officeStationStates} onSelectPoint={handlePointSelected} onOpenPoint={handleOpenPoint}>
+          <Suspense fallback={<FallbackOffice activePoint={isOfficeScreen ? activePoint : null} stationStates={officeStationStates} transition={transitioning} queuedOpenPoint={queuedOpenPoint} hideHud={!isOfficeScreen} onSelectPoint={handlePointSelected} onOpenPoint={handleOpenPoint} />}>
+            <OfficeScene
+              activePoint={isOfficeScreen ? activePoint : null}
+              availablePoints={officeAvailablePoints}
+              stationStates={officeStationStates}
+              transition={transitioning}
+              queuedOpenPoint={queuedOpenPoint}
+              hideHud={!isOfficeScreen}
+              onSelectPoint={handlePointSelected}
+              onOpenPoint={handleOpenPoint}
+              onTransitionChange={handleTransitionChange}
+              avatarAppearance={{ presentation: 'woman', skinTone: 'medium', hair: 'curly', outfit: 'navy' }}
+              reducedMotion={reducedMotion}
+            />
+          </Suspense>
+        </CanvasFailureBoundary>
+      ) : (
+        <FallbackOffice
+          activePoint={isOfficeScreen ? activePoint : null}
+          stationStates={officeStationStates}
+          transition={transitioning}
+          queuedOpenPoint={queuedOpenPoint}
+          hideHud={!isOfficeScreen}
+          onSelectPoint={handlePointSelected}
+          onOpenPoint={handleOpenPoint}
+        />
+      )}
+    </div>
+  );
+
+  let overlayContent: React.JSX.Element | null = null;
+
+  if (activeScreen === 'WELCOME' || !attempt || !controller) {
+    const activeEvaluation = controller?.getSnapshot().attempt.mode === 'EVALUATION';
+    overlayContent = (
+      <DiegeticMissionOverlay
+        selectedMode={selectedMode}
+        onSelectMode={(nextMode) => { setSelectedMode(nextMode); setSelectedEvaluationCase(null); }}
+        evaluationCases={evaluationCases}
+        selectedEvaluationCase={selectedEvaluationCase}
+        onSelectEvaluationCase={setSelectedEvaluationCase}
+        activeEvaluationTitle={activeEvaluation ? controller?.getSnapshot().attempt.roster[0]?.caseDefinition.title ?? 'Evaluación activa' : null}
+        restoreFailed={restoreFailed}
+        finalizedReview={finalizedReview}
+        attemptStoreAvailable={Boolean(attemptStore)}
+        status={status}
+        onClearInvalidRestore={clearInvalidRestore}
+        onOpenFinalizedReview={openFinalizedReview}
+        onResumeEvaluation={resumeEvaluation}
+        onStartGuidedReception={() => startPractice(true)}
+        onStartEvidenceWorkbench={() => startPractice(true, true)}
+        onStartNominaCase={startNominaFullProcessPractice}
+        onStartFreePractice={() => startPractice()}
+        onStartEvaluation={startEvaluation}
+      />
+    );
+  } else if (activeScreen === 'OFFICE') {
     const nextPoint = getMesa1NextAvailablePoint(officeCompletedPoints, officeAvailablePoints);
     const nextAction = nextPoint ? MESA1_PRACTICE_STEPS.find(({ id }) => id === nextPoint)?.label ?? null : null;
     const selectedAction = activePoint ? MESA1_PRACTICE_STEPS.find(({ id }) => id === activePoint)?.label : undefined;
@@ -615,23 +694,21 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       ? `Consultando ${selectedAction}. La siguiente actividad es ${nextAction}.`
       : receptionHandoff ? 'Recepción quedó registrada. Siguiente acción: continúa en Turnado.'
       : nextAction ? `Siguiente acción: abre la estación ${nextAction}.` : 'La misión está completa. Puedes revisar el resultado.';
-    return (
-      <SceneShell sceneId="OFFICE" eyebrow={mode === 'EVALUATION' ? 'Evaluación · Unidad de Transparencia' : 'Práctica · Unidad de Transparencia'} title={currentVariant?.caseDefinition.title ?? 'Oficina virtual'} instruction={officeInstruction} reducedMotion={reducedMotion}>
-      <main className="mesa1-experience">
-        <header className="mesa1-experience__topbar">
-          <div className="mesa1-experience__case-heading">
-            <p className="mesa1-experience__case-meta" data-case-variant-id={currentVariant?.variantId} data-case-id={currentVariant?.caseDefinition.caseId}>{mode === 'EVALUATION' ? 'Expediente de evaluación' : 'Expediente de práctica'}</p>
+
+    overlayContent = (
+      <div className="mesa1-game-hud-top">
+        <header className="mesa1-experience__topbar mesa1-game-topbar">
+          <div className="mesa1-experience__case-heading scene-shell__heading">
+            <div className="mesa1-game-topbar__title-row">
+              <p className="mesa1-task__eyebrow">{mode === 'EVALUATION' ? 'Evaluación · Unidad de Transparencia' : 'Práctica · Unidad de Transparencia'}</p>
+              <p className="mesa1-experience__case-meta" data-case-variant-id={currentVariant?.variantId} data-case-id={currentVariant?.caseDefinition.caseId}>
+                {mode === 'EVALUATION' ? 'Evaluación' : `Caso ${selectedCaseIndex + 1} de ${attempt.roster.length}`}
+              </p>
+            </div>
+            <h1>{currentVariant?.caseDefinition.title ?? 'Oficina virtual'}</h1>
+            <p className="scene-shell__instruction" aria-live="polite"><span aria-hidden="true">→</span>{officeInstruction}</p>
           </div>
-          <div className="mesa1-experience__office-actions">
-            {mode === 'PRACTICE' && introductoryPhase === null && <>
-              <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => setScreen('TESTADO')}>Abrir ejercicio sintético de Testado</button>
-              <p className="mesa1-task__note">Familiarización documental; no es una decisión jurídica validada ni afecta el resultado de Mesa 1.</p>
-            </>}
-            <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('WELCOME')}>Salir de Mesa 1</button>
-          </div>
-        </header>
-        <div className="mesa1-procedure">
-          <p className="mesa1-procedure__label">Etapas del procedimiento</p>
+
           <nav className="mesa1-progress" aria-label="Etapas del expediente">
             {MESA1_PRACTICE_STEPS.map((step, index) => {
               const completed = officeCompletedPoints.has(step.id);
@@ -648,158 +725,202 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
               );
             })}
           </nav>
+
+          <div className="mesa1-experience__office-actions">
+            {mode === 'PRACTICE' && introductoryPhase === null && (
+              <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => setScreen('TESTADO')}>
+                Abrir ejercicio sintético de Testado
+              </button>
+            )}
+            {mode === 'EVALUATION' && (
+              <>
+                <button type="button" className="mesa1-button mesa1-button--primary" data-testid="finalize-evaluation" disabled={!evaluationProgress?.canFinalize} onClick={finalizeEvaluation}>
+                  Finalizar evaluación
+                </button>
+                {!evaluationProgress?.canFinalize && (
+                  <p className="mesa1-task__note">El cierre se habilita al registrar las cuatro etapas del expediente.</p>
+                )}
+              </>
+            )}
+            {mode === 'EVALUATION' && controller.getSnapshot().attempt.session.attempts.at(-1)?.state !== 'ACTIVE' && (
+              <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('EVALUATION_COMPLETE')}>Ver resultado</button>
+            )}
+            {pendingFinalization && (
+              <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>
+                Reintentar guardar resultado
+              </button>
+            )}
+            <button
+              type="button"
+              className="mesa1-button mesa1-button--quiet"
+              onClick={() => {
+                queuedOpenPointRef.current = null;
+                setQueuedOpenPoint(null);
+                setScreen('WELCOME');
+              }}
+            >
+              Salir de Mesa 1
+            </button>
+          </div>
+        </header>
+
+        <div className="mesa1-game-notices">
+          {reviewingEarlierStation && <p className="mesa1-experience__attempt-note" role="status">Estás consultando {selectedAction}. La siguiente estación sigue siendo {nextAction}.</p>}
+          {introductoryPhase === 'MISSION' && <p className="mesa1-intro-route" role="status" data-testid="intro-route-status">Primera misión: abre Bandeja de solicitudes y examina la petición.</p>}
+          {(introductoryPhase === 'NEXT_TURNADO' || introductoryPhase === 'EXPERIMENT_NEXT_TURNADO') && <section className="mesa1-intro-route mesa1-intro-route--handoff" role="status" data-testid="intro-route-status"><span>ACTUACIÓN INCORPORADA AL EXPEDIENTE</span><strong>Recepción registrada</strong><p>Turnado es la siguiente actividad disponible. El expediente conserva sus citas y procedencia.</p></section>}
+          {introductoryPhase === 'EXPERIMENT_TURNADO' && officeCompletedPoints.has('AREA_DIRECTORY') && officeStationStates.ARCHIVE.unavailableReason === null && <p className="mesa1-intro-route" role="status" data-testid="experimental-turnado-route-status">Turnado registrado en el expediente. Búsqueda en Archivo es la siguiente actividad disponible.</p>}
+          {status && <p className="mesa1-game-status" role="status">{status}</p>}
         </div>
-        {reviewingEarlierStation && <p className="mesa1-experience__attempt-note" role="status">Estás consultando {selectedAction}. La siguiente estación sigue siendo {nextAction}.</p>}
-        {introductoryPhase === 'MISSION' && <p className="mesa1-intro-route" role="status" data-testid="intro-route-status">Primera misión: abre Bandeja de solicitudes y examina la petición.</p>}
-        {(introductoryPhase === 'NEXT_TURNADO' || introductoryPhase === 'EXPERIMENT_NEXT_TURNADO') && <section className="mesa1-intro-route mesa1-intro-route--handoff" role="status" data-testid="intro-route-status"><span>ACTUACIÓN INCORPORADA AL EXPEDIENTE</span><strong>Recepción registrada</strong><p>Turnado es la siguiente actividad disponible. El expediente conserva sus citas y procedencia.</p></section>}
-        {introductoryPhase === 'EXPERIMENT_TURNADO' && officeCompletedPoints.has('AREA_DIRECTORY') && officeStationStates.ARCHIVE.unavailableReason === null && <p className="mesa1-intro-route" role="status" data-testid="experimental-turnado-route-status">Turnado registrado en el expediente. Búsqueda en Archivo es la siguiente actividad disponible.</p>}
-        {mode === 'EVALUATION' && <p className="mesa1-task__note">Escritorio y Biblioteca normativa están disponibles únicamente en Práctica.</p>}
-        <section className="mesa1-experience__office" aria-label="Diorama de oficina">
-          {selectedPresentation === '3D' ? (
-            <CanvasFailureBoundary activePoint={activePoint} stationStates={officeStationStates} onSelectPoint={handlePointSelected} onOpenPoint={handleOpenPoint}>
-              <Suspense fallback={<FallbackOffice activePoint={activePoint} stationStates={officeStationStates} onSelectPoint={handlePointSelected} onOpenPoint={handleOpenPoint} />}>
-                <OfficeScene
-                  activePoint={activePoint}
-                  availablePoints={officeAvailablePoints}
-                  stationStates={officeStationStates}
-                  transition={transitioning}
-                  onSelectPoint={handlePointSelected}
-                  onOpenPoint={handleOpenPoint}
-                  onTransitionChange={handleTransitionChange}
-                  avatarAppearance={{ presentation: 'woman', skinTone: 'medium', hair: 'curly', outfit: 'navy' }}
-                  reducedMotion={reducedMotion}
-                />
-              </Suspense>
-            </CanvasFailureBoundary>
-          ) : (
-            <FallbackOffice activePoint={activePoint} stationStates={officeStationStates} onSelectPoint={handlePointSelected} onOpenPoint={handleOpenPoint} />
-          )}
-        </section>
-        {mode === 'EVALUATION' ? <div className="mesa1-experience__attempt-actions"><p className="mesa1-task__note">Las respuestas registradas quedan bloqueadas durante la evaluación.</p>{controller.getSnapshot().attempt.session.attempts.at(-1)?.state === 'ACTIVE' && !evaluationProgress?.canFinalize && <p className="mesa1-task__note">El cierre se habilita al registrar las cuatro etapas del expediente.</p>}<button type="button" className="mesa1-button mesa1-button--primary" data-testid="finalize-evaluation" disabled={!evaluationProgress?.canFinalize} onClick={finalizeEvaluation}>Finalizar evaluación</button></div> : <p className="mesa1-experience__attempt-note">Caso actual <strong>{selectedCaseIndex + 1} de {attempt.roster.length}</strong></p>}
-        {pendingFinalization && <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>Reintentar guardar resultado</button>}
-        {mode === 'EVALUATION' && controller.getSnapshot().attempt.session.attempts.at(-1)?.state !== 'ACTIVE' && <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('EVALUATION_COMPLETE')}>Ver resultado</button>}
-        {status && <p role="status">{status}</p>}
         <p className="mesa1-task__note" hidden>{practiceHistory.length} intentos previos conservados.</p>
-      </main>
-      </SceneShell>
+      </div>
     );
+  } else {
+    const receiptDecision = mode === 'PRACTICE' && (currentVariant?.variantId === 'NOMINA_DIRECT_ROUTING_V1' || currentVariant?.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID) ? controller.getSnapshot().decisions.find(decision => decision.decisionId === receptionRecordId) : undefined;
+    const receiptDraft = receiptDecision ? receiptDecision.selectedValue as unknown as RequestTriageDraft : undefined;
+    const routingRecord = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === routingRecordId) : undefined;
+    const searchRecord = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === searchRecordId) : undefined;
+    const searchRecoveryRecord = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === searchRecoveryRecordId) : undefined;
+    const routingForSearch = mode === 'PRACTICE' ? routingRecord : submittedDecision('mesa1-area-routing');
+    const receptionForRouting = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === receptionRecordId) : controller.getSnapshot().decisions.filter(decision => decision.caseId === currentVariant?.caseDefinition.caseId && decision.decisionPointId === 'mesa1-request-triage').at(-1);
+
+    let stationView: React.JSX.Element;
+
+    if (activeScreen === 'FEEDBACK' && practiceResult && activePoint === 'INBOX' && receiptDraft && currentVariant) {
+      stationView = (
+        <div className="mesa1-desk-overlay" data-scene-id="INBOX">
+          <main className="mesa1-experience mesa1-experience--overlay">
+            <RequestTriageTask pointId="INBOX" documentary registered introductoryCue={introductoryPhase === 'RETURN_TO_OFFICE' || introductoryPhase === 'EXPERIMENT_RETURN_TO_OFFICE' ? 'REGISTERED_NEXT' : undefined} experimentalWorkbench={introductoryPhase === 'EXPERIMENT' || introductoryPhase === 'EXPERIMENT_RETURN_TO_OFFICE' || introductoryPhase === 'EXPERIMENT_NEXT_TURNADO' || introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} onReceptionEvidenceChange={setReceptionEvidence} receptionWorkbenchLevel={receptionWorkbenchLevel} onReceptionWorkbenchLevelChange={setReceptionWorkbenchLevel} variant={currentVariant} mode="PRACTICE" draft={receiptDraft} locked documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => undefined} onReturnToOffice={introductoryPhase === 'RETURN_TO_OFFICE' || introductoryPhase === 'EXPERIMENT_RETURN_TO_OFFICE' ? returnFromIntroReception : returnToOffice} />
+          </main>
+        </div>
+      );
+    } else if (activeScreen === 'FEEDBACK' && practiceResult) {
+      const practiceDecisions = controller.getSnapshot().decisions.filter(({ caseId }) => caseId === currentVariant?.caseDefinition.caseId);
+      const completedPracticeDecisionIds = new Set(practiceDecisions.map(({ decisionPointId }) => decisionPointId));
+      const stageDecisionIds = ['mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment', 'mesa1-response-outcome'];
+      const completedStageCount = stageDecisionIds.filter((decisionPointId) => completedPracticeDecisionIds.has(decisionPointId)).length;
+      if (activePoint === 'ARCHIVE' && searchRecord && currentVariant) {
+        stationView = <div className="mesa1-desk-overlay"><SceneShell sceneId="PRACTICE_FEEDBACK_ARCHIVE" eyebrow="Práctica · Búsqueda" title="Revisar actuación" instruction="Consulta lo registrado y decide si quieres revisar el recorrido." reducedMotion={reducedMotion}><main className="mesa1-experience"><SearchAssessmentTask documentary readerState={searchReaderState} onReaderStateChange={setSearchReaderState} variant={currentVariant} seed={attempt.seed} mode="PRACTICE" draft={{...(searchRecord.selectedValue as unknown as SearchAssessmentDraft),recoveryActionId:(searchRecoveryRecord?.selectedValue as {actionId?:string}|undefined)?.actionId??searchDraft.recoveryActionId}} locked={false} submitted searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(searchRecoveryRecord)} submittedRecoveryActionId={(searchRecoveryRecord?.selectedValue as {actionId?:string}|undefined)?.actionId} receptionDecision={receptionForRouting} routingDecision={routingForSearch} onPrepareNewAssessment={prepareAnotherSearch} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} practiceFeedback={<PracticeFeedback appearance="DESK" result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={prepareAnotherSearch} onReviewWalkthrough={returnToOffice} onRetryEquivalent={retryEquivalent} />} /></main></SceneShell></div>;
+      } else if (activePoint === 'AREA_DIRECTORY' && routingRecord && currentVariant) {
+        stationView = <div className="mesa1-desk-overlay"><SceneShell sceneId="PRACTICE_FEEDBACK_ROUTING" eyebrow="Práctica · Turnado" title="Revisar actuación" instruction="Consulta lo registrado y decide si quieres revisar el recorrido." reducedMotion={reducedMotion}><main className="mesa1-experience"><RoutingTask documentary experimentalWorkbench={introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} seed={attempt.seed} variant={currentVariant} mode="PRACTICE" draft={{selectedAreaIds:(routingRecord.selectedValue as unknown as RoutingDraft).selectedAreaIds}} locked submitted receptionDecision={receptionForRouting} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} practiceFeedback={<PracticeFeedback appearance="DESK" result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={returnToOffice} onReviewWalkthrough={returnToOffice} onRetryEquivalent={retryEquivalent} />} /></main></SceneShell></div>;
+      } else {
+        stationView = (
+          <div className="mesa1-desk-overlay">
+            <SceneShell sceneId="PRACTICE_FEEDBACK" eyebrow="Práctica · cierre de misión" title="Expediente revisado" instruction="Consulta la retroalimentación o vuelve al expediente registrado." reducedMotion={reducedMotion}>
+              <main className="mesa1-experience">
+                <PracticeFeedback result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={() => setScreen('TASK')} onReviewWalkthrough={() => setScreen('OFFICE')} onRetryEquivalent={retryEquivalent} />
+                {status && <p role="status" data-decision-point-id={lastDecisionPointId ?? undefined}>{status}</p>}
+                <button type="button" onClick={returnToOffice}>Volver al diorama</button>
+              </main>
+            </SceneShell>
+          </div>
+        );
+      }
+    } else if (activeScreen === 'EVALUATION_COMPLETE') {
+      const finalizedPoints = new Set((finalizedReview?.record.decisions ?? []).flatMap(({ decisionPointId }) => {
+        if (decisionPointId === 'mesa1-request-triage') return ['INBOX'];
+        if (decisionPointId === 'mesa1-area-routing') return ['AREA_DIRECTORY'];
+        if (decisionPointId === 'mesa1-search-assessment') return ['ARCHIVE'];
+        if (decisionPointId === 'mesa1-response-outcome') return ['OUTPUT'];
+        return [];
+      }));
+      stationView = <div className="mesa1-desk-overlay"><SceneShell sceneId="EVALUATION_COMPLETE" eyebrow="Evaluación · misión cerrada" title="Resultado del expediente" instruction="La evaluación está cerrada. Consulta el resultado y las decisiones registradas." reducedMotion={reducedMotion} progress={MESA1_PRACTICE_STEPS.map(({ id, label }) => ({ label, complete: finalizedPoints.has(id) }))}><main className="mesa1-experience"><ResultReview review={finalizedReview} onReviewStage={openReviewStage} /><div className="mesa1-task__actions"><button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('OFFICE')}>Volver a la oficina</button></div>{pendingFinalization && <p role="alert">El resultado aún no pudo guardarse. <button type="button" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>Reintentar guardar resultado</button></p>}</main></SceneShell></div>;
+    } else if (activeScreen === 'LIBRARY') {
+      stationView = (
+        <div className="mesa1-desk-overlay">
+          <SceneShell sceneId="LIBRARY" eyebrow="Práctica · herramientas" title="Biblioteca normativa" instruction="Esta herramienta no tiene fuentes verificadas disponibles para este caso." reducedMotion={reducedMotion}>
+            <main className="mesa1-experience">
+              <section className="mesa1-task" aria-label="Biblioteca normativa">
+                <header className="mesa1-task__header"><div><p className="mesa1-task__eyebrow">Mesa 1 · disponibilidad de consulta</p><h1>Biblioteca normativa</h1></div><button type="button" className="mesa1-button mesa1-button--quiet" onClick={returnToOffice}>Volver a la oficina</button></header>
+                <p role="status">Esta estación no tiene fuentes normativas Mesa 1 verificadas para consulta. Puedes continuar con el expediente desde la oficina.</p>
+              </section>
+            </main>
+          </SceneShell>
+        </div>
+      );
+    } else if (!currentVariant) {
+      stationView = <main><p role="alert">No se encontró un caso activo.</p></main>;
+    } else {
+      const facts = currentVariant.caseDefinition.facts;
+      const caseState = facts.substantiveAnalysisRequired === true
+        ? 'SUBSTANTIVE_ANALYSIS_REQUIRED' as const
+        : typeof facts.systemsSpecified === 'number' && typeof facts.systemsVerified === 'number' && facts.systemsVerified < facts.systemsSpecified
+          ? 'SEARCH_IN_PROGRESS' as const
+          : 'RESPONSE_READY' as const;
+      const nextTimestamp = (): string => {
+        submissionSequence.current += 1;
+        return new Date(Date.now() + submissionSequence.current).toISOString();
+      };
+      const savedReception = mode === 'EVALUATION' ? submittedDecision('mesa1-request-triage') : undefined;
+      const savedRouting = mode === 'EVALUATION' ? submittedDecision('mesa1-area-routing') : undefined;
+      const savedSearch = mode === 'EVALUATION' ? submittedDecision('mesa1-search-assessment') : searchRecord;
+      const savedSearchRecovery = mode === 'EVALUATION' ? submittedDecision('mesa1-search-recovery') : searchRecoveryRecord;
+      const savedResponse = mode === 'EVALUATION' ? submittedDecision('mesa1-response-outcome') : undefined;
+      const savedReceptionValue = (savedReception?.selectedValue ?? {}) as { readonly requestedInformationIds?: RequestTriageDraft['requestedInformationIds']; readonly clarificationAssessment?: RequestTriageDraft['clarificationAssessment']; readonly competence?: RequestTriageDraft['competence']; readonly alreadyPublic?: RequestTriageDraft['alreadyPublic'] };
+      const savedRoutingValue = (savedRouting?.selectedValue ?? {}) as { readonly selectedAreaIds?: RoutingDraft['selectedAreaIds'] };
+      const savedSearchValue = (savedSearch?.selectedValue ?? {}) as { readonly assessment?: SearchAssessmentDraft['assessment']; readonly searchGapIds?: SearchAssessmentDraft['searchGapIds']; readonly requestedAction?: SearchAssessmentDraft['requestedAction'] };
+      const savedSearchRecoveryValue = (savedSearchRecovery?.selectedValue ?? {}) as { readonly actionId?: string };
+      const savedResponseValue = (savedResponse?.selectedValue ?? {}) as { readonly outcome?: ResponseDecisionDraft['outcome'] };
+      const nominaOutputRecord = mode === 'PRACTICE' && currentVariant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID
+        ? controller.getSnapshot().decisions.filter((decision) => decision.caseId === currentVariant.caseDefinition.caseId && decision.decisionPointId === 'mesa1-response-outcome').at(-1)
+        : undefined;
+      const nominaOutputWorkflow = getExperimentalNominaOutputState(searchRecord?.selectedValue as { readonly assessment?: string; readonly requestedAction?: string } | undefined ?? null);
+      const activeRequestDraft: RequestTriageDraft = savedReception ? {
+        requestedInformationIds: savedReceptionValue.requestedInformationIds ?? [], clarificationAssessment: savedReceptionValue.clarificationAssessment ?? '',
+        competence: savedReceptionValue.competence ?? '', alreadyPublic: savedReceptionValue.alreadyPublic ?? '',
+      } : requestDraft;
+      const activeRoutingDraft: RoutingDraft = routingRecord ? { selectedAreaIds: (routingRecord.selectedValue as unknown as RoutingDraft).selectedAreaIds } : savedRouting ? { selectedAreaIds: savedRoutingValue.selectedAreaIds ?? [] } : routingDraft;
+      const activeSearchDraft: SearchAssessmentDraft = savedSearch ? {
+        assessment: savedSearchValue.assessment ?? '', searchGapIds: savedSearchValue.searchGapIds ?? [], requestedAction: savedSearchValue.requestedAction ?? '',
+        ...((savedSearchRecoveryValue.actionId ?? searchDraft.recoveryActionId) ? { recoveryActionId: savedSearchRecoveryValue.actionId ?? searchDraft.recoveryActionId } : {}),
+      } : searchDraft;
+      const activeResponseDraft: ResponseDecisionDraft = savedResponse ? { outcome: savedResponseValue.outcome ?? '' } : responseDraft;
+      const evaluationAttemptLocked = mode === 'EVALUATION' && controller.getSnapshot().attempt.session.attempts.at(-1)?.state !== 'ACTIVE';
+      const sceneSteps = [
+        { id: 'INBOX', label: 'Recepción', complete: Boolean(savedReception) },
+        { id: 'AREA_DIRECTORY', label: 'Turnado', complete: Boolean(savedRouting) },
+        { id: 'ARCHIVE', label: 'Búsqueda', complete: Boolean(savedSearch) },
+        { id: 'OUTPUT', label: 'Salida', complete: Boolean(savedResponse) },
+      ] as const;
+      const taskTitle = sceneSteps.find(({ id }) => id === activePoint)?.label ?? 'Herramienta';
+      const taskInstruction = activePoint === 'INBOX'
+        ? 'Examina la solicitud y prepara las valoraciones que registrarás.'
+        : activePoint === 'AREA_DIRECTORY'
+          ? 'Consulta el expediente y asigna conscientemente las áreas destinatarias.'
+          : activePoint === 'ARCHIVE'
+            ? 'Examina la evidencia disponible y prepara la valoración de búsqueda.'
+            : 'Revisa el expediente y prepara una decisión con las opciones disponibles.';
+
+      if (activePoint === 'INBOX') {
+        stationView = (
+          <div className="mesa1-desk-overlay" data-scene-id="INBOX">
+            <main className="mesa1-experience mesa1-experience--overlay">
+              <RequestTriageTask pointId="INBOX" documentary={mode === 'PRACTICE'} registered={Boolean(receiptDraft)} introductoryCue={introductoryPhase === 'MISSION' ? 'FIRST_MISSION' : introductoryPhase === 'RETURN_TO_OFFICE' || introductoryPhase === 'EXPERIMENT_RETURN_TO_OFFICE' ? 'REGISTERED_NEXT' : undefined} experimentalWorkbench={introductoryPhase === 'EXPERIMENT' || introductoryPhase === 'EXPERIMENT_RETURN_TO_OFFICE' || introductoryPhase === 'EXPERIMENT_NEXT_TURNADO' || introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} onReceptionEvidenceChange={setReceptionEvidence} receptionWorkbenchLevel={receptionWorkbenchLevel} onReceptionWorkbenchLevelChange={setReceptionWorkbenchLevel} documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} variant={currentVariant} seed={attempt.seed} mode={mode} draft={receiptDraft ?? activeRequestDraft} locked={Boolean(receiptDraft) || Boolean(savedReception) || evaluationAttemptLocked} submitted={Boolean(savedReception)} showSearchEvidence={currentVariant.variantId !== NOMINA_FULL_PROCESS_PRACTICE_ID && mode !== 'EVALUATION'} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: compara lo solicitado con los hechos y documentos disponibles.')} guidance={mode === 'PRACTICE' && status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />
+            </main>
+          </div>
+        );
+      } else {
+        stationView = (
+          <div className="mesa1-desk-overlay">
+            <SceneShell sceneId={activePoint ?? 'TASK'} eyebrow={`${mode === 'EVALUATION' ? 'Evaluación' : 'Práctica'} · ${currentVariant.caseDefinition.title}`} title={taskTitle} instruction={taskInstruction} reducedMotion={reducedMotion} progress={sceneSteps.map(({ label, id, complete }) => ({ label, complete, active: id === activePoint }))}>
+              <main className="mesa1-experience">
+                {activePoint === 'DESK' && mode === 'PRACTICE' && <RequestTriageTask pointId="DESK" variant={currentVariant} seed={attempt.seed} mode={mode} draft={requestDraft} locked={false} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: registra por separado cada componente de información.')} guidance={status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+                {activePoint === 'AREA_DIRECTORY' && <RoutingTask documentary experimentalWorkbench={mode === 'PRACTICE' && introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} receptionDecision={receptionForRouting} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeRoutingDraft} locked={Boolean(routingRecord) || Boolean(savedRouting) || evaluationAttemptLocked} submitted={Boolean(routingRecord) || Boolean(savedRouting)} showSearchEvidence={currentVariant.variantId !== NOMINA_FULL_PROCESS_PRACTICE_ID && mode !== 'EVALUATION'} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+                {activePoint === 'ARCHIVE' && <SearchAssessmentTask documentary readerState={searchReaderState} onReaderStateChange={setSearchReaderState} receptionDecision={receptionForRouting} routingDecision={routingForSearch} onPrepareNewAssessment={mode === 'PRACTICE' ? prepareAnotherSearch : undefined} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeSearchDraft} locked={evaluationAttemptLocked} submitted={Boolean(savedSearch)} searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(savedSearchRecovery)} submittedRecoveryActionId={savedSearchRecoveryValue.actionId} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+                {activePoint === 'OUTPUT' && mode === 'PRACTICE' && currentVariant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID && searchRecord && <ExperimentalNominaOutputDesk variant={currentVariant} workflow={nominaOutputWorkflow} receptionDecision={receptionForRouting} routingDecision={routingForSearch} searchDecision={searchRecord} registeredDecision={nominaOutputRecord} onRegister={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+                {activePoint === 'OUTPUT' && !(mode === 'PRACTICE' && currentVariant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID) && <ResponseDecisionTask variant={currentVariant} mode={mode} caseState={caseState} searchRecoveryEnabled={Boolean(attempt.bundle.searchRecovery)} draft={activeResponseDraft} locked={Boolean(savedResponse) || evaluationAttemptLocked} submitted={Boolean(savedResponse)} onDraftChange={setResponseDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+              </main>
+            </SceneShell>
+          </div>
+        );
+      }
+    }
+    overlayContent = stationView;
   }
-  const receiptDecision = mode === 'PRACTICE' && (currentVariant?.variantId === 'NOMINA_DIRECT_ROUTING_V1' || currentVariant?.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID) ? controller.getSnapshot().decisions.find(decision => decision.decisionId === receptionRecordId) : undefined;
-  const receiptDraft = receiptDecision ? receiptDecision.selectedValue as unknown as RequestTriageDraft : undefined;
-  if (screen === 'FEEDBACK' && practiceResult && activePoint === 'INBOX' && receiptDraft && currentVariant) {
-    return <SceneShell sceneId="INBOX" eyebrow="Práctica · Recepción" title="Primera actuación" instruction="Revisa la solicitud y prepara su identificación documental." reducedMotion={reducedMotion}><main className="mesa1-experience"><RequestTriageTask documentary registered introductoryCue={introductoryPhase === 'RETURN_TO_OFFICE' || introductoryPhase === 'EXPERIMENT_RETURN_TO_OFFICE' ? 'REGISTERED_NEXT' : undefined} experimentalWorkbench={introductoryPhase === 'EXPERIMENT' || introductoryPhase === 'EXPERIMENT_RETURN_TO_OFFICE' || introductoryPhase === 'EXPERIMENT_NEXT_TURNADO' || introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} onReceptionEvidenceChange={setReceptionEvidence} receptionWorkbenchLevel={receptionWorkbenchLevel} onReceptionWorkbenchLevelChange={setReceptionWorkbenchLevel} variant={currentVariant} mode="PRACTICE" draft={receiptDraft} locked documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => undefined} onReturnToOffice={introductoryPhase === 'RETURN_TO_OFFICE' || introductoryPhase === 'EXPERIMENT_RETURN_TO_OFFICE' ? returnFromIntroReception : returnToOffice} /></main></SceneShell>;
-  }
-  const routingRecord = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === routingRecordId) : undefined;
-  const searchRecord = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === searchRecordId) : undefined;
-  const searchRecoveryRecord = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === searchRecoveryRecordId) : undefined;
-  const routingForSearch = mode === 'PRACTICE' ? routingRecord : submittedDecision('mesa1-area-routing');
-  const receptionForRouting = mode === 'PRACTICE' ? controller.getSnapshot().decisions.find(decision => decision.decisionId === receptionRecordId) : controller.getSnapshot().decisions.filter(decision => decision.caseId === currentVariant?.caseDefinition.caseId && decision.decisionPointId === 'mesa1-request-triage').at(-1);
-  if (screen === 'FEEDBACK' && practiceResult) {
-    const practiceDecisions = controller.getSnapshot().decisions.filter(({ caseId }) => caseId === currentVariant?.caseDefinition.caseId);
-    const completedPracticeDecisionIds = new Set(practiceDecisions.map(({ decisionPointId }) => decisionPointId));
-    const stageDecisionIds = ['mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment', 'mesa1-response-outcome'];
-    const completedStageCount = stageDecisionIds.filter((decisionPointId) => completedPracticeDecisionIds.has(decisionPointId)).length;
-    if (activePoint === 'ARCHIVE' && searchRecord && currentVariant) return <SceneShell sceneId="PRACTICE_FEEDBACK_ARCHIVE" eyebrow="Práctica · Búsqueda" title="Revisar actuación" instruction="Consulta lo registrado y decide si quieres revisar el recorrido." reducedMotion={reducedMotion}><main className="mesa1-experience"><SearchAssessmentTask documentary readerState={searchReaderState} onReaderStateChange={setSearchReaderState} variant={currentVariant} seed={attempt.seed} mode="PRACTICE" draft={{...(searchRecord.selectedValue as unknown as SearchAssessmentDraft),recoveryActionId:(searchRecoveryRecord?.selectedValue as {actionId?:string}|undefined)?.actionId??searchDraft.recoveryActionId}} locked={false} submitted searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(searchRecoveryRecord)} submittedRecoveryActionId={(searchRecoveryRecord?.selectedValue as {actionId?:string}|undefined)?.actionId} receptionDecision={receptionForRouting} routingDecision={routingForSearch} onPrepareNewAssessment={prepareAnotherSearch} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} practiceFeedback={<PracticeFeedback appearance="DESK" result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={prepareAnotherSearch} onReviewWalkthrough={returnToOffice} onRetryEquivalent={retryEquivalent} />} /></main></SceneShell>;
-    if (activePoint === 'AREA_DIRECTORY' && routingRecord && currentVariant) return <SceneShell sceneId="PRACTICE_FEEDBACK_ROUTING" eyebrow="Práctica · Turnado" title="Revisar actuación" instruction="Consulta lo registrado y decide si quieres revisar el recorrido." reducedMotion={reducedMotion}><main className="mesa1-experience"><RoutingTask documentary experimentalWorkbench={introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} seed={attempt.seed} variant={currentVariant} mode="PRACTICE" draft={{selectedAreaIds:(routingRecord.selectedValue as unknown as RoutingDraft).selectedAreaIds}} locked submitted receptionDecision={receptionForRouting} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} practiceFeedback={<PracticeFeedback appearance="DESK" result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={returnToOffice} onReviewWalkthrough={returnToOffice} onRetryEquivalent={retryEquivalent} />} /></main></SceneShell>;
-
-    return (
-      <SceneShell sceneId="PRACTICE_FEEDBACK" eyebrow="Práctica · cierre de misión" title="Expediente revisado" instruction="Consulta la retroalimentación o vuelve al expediente registrado." reducedMotion={reducedMotion}>
-      <main className="mesa1-experience">
-        <PracticeFeedback result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={() => setScreen('TASK')} onReviewWalkthrough={() => setScreen('OFFICE')} onRetryEquivalent={retryEquivalent} />
-        {status && <p role="status" data-decision-point-id={lastDecisionPointId ?? undefined}>{status}</p>}
-        <button type="button" onClick={returnToOffice}>Volver al diorama</button>
-      </main>
-      </SceneShell>
-    );
-  }
-
-  if (screen === 'EVALUATION_COMPLETE') {
-    const finalizedPoints = new Set((finalizedReview?.record.decisions ?? []).flatMap(({ decisionPointId }) => {
-      if (decisionPointId === 'mesa1-request-triage') return ['INBOX'];
-      if (decisionPointId === 'mesa1-area-routing') return ['AREA_DIRECTORY'];
-      if (decisionPointId === 'mesa1-search-assessment') return ['ARCHIVE'];
-      if (decisionPointId === 'mesa1-response-outcome') return ['OUTPUT'];
-      return [];
-    }));
-    return <SceneShell sceneId="EVALUATION_COMPLETE" eyebrow="Evaluación · misión cerrada" title="Resultado del expediente" instruction="La evaluación está cerrada. Consulta el resultado y las decisiones registradas." reducedMotion={reducedMotion} progress={MESA1_PRACTICE_STEPS.map(({ id, label }) => ({ label, complete: finalizedPoints.has(id) }))}><main className="mesa1-experience"><ResultReview review={finalizedReview} onReviewStage={openReviewStage} /><div className="mesa1-task__actions"><button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('OFFICE')}>Volver a la oficina</button></div>{pendingFinalization && <p role="alert">El resultado aún no pudo guardarse. <button type="button" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>Reintentar guardar resultado</button></p>}</main></SceneShell>;
-  }
-
-  if (screen === 'LIBRARY') {
-    return (
-      <SceneShell sceneId="LIBRARY" eyebrow="Práctica · herramientas" title="Biblioteca normativa" instruction="Esta herramienta no tiene fuentes verificadas disponibles para este caso." reducedMotion={reducedMotion}>
-      <main className="mesa1-experience">
-        <section className="mesa1-task" aria-label="Biblioteca normativa">
-          <header className="mesa1-task__header"><div><p className="mesa1-task__eyebrow">Mesa 1 · disponibilidad de consulta</p><h1>Biblioteca normativa</h1></div><button type="button" className="mesa1-button mesa1-button--quiet" onClick={returnToOffice}>Volver a la oficina</button></header>
-          <p role="status">Esta estación no tiene fuentes normativas Mesa 1 verificadas para consulta. Puedes continuar con el expediente desde la oficina.</p>
-        </section>
-      </main>
-      </SceneShell>
-    );
-  }
-
-  if (!currentVariant) return <main><p role="alert">No se encontró un caso activo.</p></main>;
-  const facts = currentVariant.caseDefinition.facts;
-  const caseState = facts.substantiveAnalysisRequired === true
-    ? 'SUBSTANTIVE_ANALYSIS_REQUIRED' as const
-    : typeof facts.systemsSpecified === 'number' && typeof facts.systemsVerified === 'number' && facts.systemsVerified < facts.systemsSpecified
-      ? 'SEARCH_IN_PROGRESS' as const
-      : 'RESPONSE_READY' as const;
-
-  const nextTimestamp = (): string => {
-    submissionSequence.current += 1;
-    return new Date(Date.now() + submissionSequence.current).toISOString();
-  };
-
-  const savedReception = mode === 'EVALUATION' ? submittedDecision('mesa1-request-triage') : undefined;
-  const savedRouting = mode === 'EVALUATION' ? submittedDecision('mesa1-area-routing') : undefined;
-  const savedSearch = mode === 'EVALUATION' ? submittedDecision('mesa1-search-assessment') : searchRecord;
-  const savedSearchRecovery = mode === 'EVALUATION' ? submittedDecision('mesa1-search-recovery') : searchRecoveryRecord;
-  const savedResponse = mode === 'EVALUATION' ? submittedDecision('mesa1-response-outcome') : undefined;
-  const savedReceptionValue = (savedReception?.selectedValue ?? {}) as { readonly requestedInformationIds?: RequestTriageDraft['requestedInformationIds']; readonly clarificationAssessment?: RequestTriageDraft['clarificationAssessment']; readonly competence?: RequestTriageDraft['competence']; readonly alreadyPublic?: RequestTriageDraft['alreadyPublic'] };
-  const savedRoutingValue = (savedRouting?.selectedValue ?? {}) as { readonly selectedAreaIds?: RoutingDraft['selectedAreaIds'] };
-  const savedSearchValue = (savedSearch?.selectedValue ?? {}) as { readonly assessment?: SearchAssessmentDraft['assessment']; readonly searchGapIds?: SearchAssessmentDraft['searchGapIds']; readonly requestedAction?: SearchAssessmentDraft['requestedAction'] };
-  const savedSearchRecoveryValue = (savedSearchRecovery?.selectedValue ?? {}) as { readonly actionId?: string };
-  const savedResponseValue = (savedResponse?.selectedValue ?? {}) as { readonly outcome?: ResponseDecisionDraft['outcome'] };
-  const nominaOutputRecord = mode === 'PRACTICE' && currentVariant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID
-    ? controller.getSnapshot().decisions.filter((decision) => decision.caseId === currentVariant.caseDefinition.caseId && decision.decisionPointId === 'mesa1-response-outcome').at(-1)
-    : undefined;
-  const nominaOutputWorkflow = getExperimentalNominaOutputState(searchRecord?.selectedValue as { readonly assessment?: string; readonly requestedAction?: string } | undefined ?? null);
-  const activeRequestDraft: RequestTriageDraft = savedReception ? {
-    requestedInformationIds: savedReceptionValue.requestedInformationIds ?? [], clarificationAssessment: savedReceptionValue.clarificationAssessment ?? '',
-    competence: savedReceptionValue.competence ?? '', alreadyPublic: savedReceptionValue.alreadyPublic ?? '',
-  } : requestDraft;
-  const activeRoutingDraft: RoutingDraft = routingRecord ? { selectedAreaIds: (routingRecord.selectedValue as unknown as RoutingDraft).selectedAreaIds } : savedRouting ? { selectedAreaIds: savedRoutingValue.selectedAreaIds ?? [] } : routingDraft;
-  const activeSearchDraft: SearchAssessmentDraft = savedSearch ? {
-    assessment: savedSearchValue.assessment ?? '', searchGapIds: savedSearchValue.searchGapIds ?? [], requestedAction: savedSearchValue.requestedAction ?? '',
-    ...((savedSearchRecoveryValue.actionId ?? searchDraft.recoveryActionId) ? { recoveryActionId: savedSearchRecoveryValue.actionId ?? searchDraft.recoveryActionId } : {}),
-  } : searchDraft;
-  const activeResponseDraft: ResponseDecisionDraft = savedResponse ? { outcome: savedResponseValue.outcome ?? '' } : responseDraft;
-  const evaluationAttemptLocked = mode === 'EVALUATION' && controller.getSnapshot().attempt.session.attempts.at(-1)?.state !== 'ACTIVE';
-
-  const sceneSteps = [
-    { id: 'INBOX', label: 'Recepción', complete: Boolean(savedReception) },
-    { id: 'AREA_DIRECTORY', label: 'Turnado', complete: Boolean(savedRouting) },
-    { id: 'ARCHIVE', label: 'Búsqueda', complete: Boolean(savedSearch) },
-    { id: 'OUTPUT', label: 'Salida', complete: Boolean(savedResponse) },
-  ] as const;
-  const taskTitle = sceneSteps.find(({ id }) => id === activePoint)?.label ?? 'Herramienta';
-  const taskInstruction = activePoint === 'INBOX'
-    ? 'Examina la solicitud y prepara las valoraciones que registrarás.'
-    : activePoint === 'AREA_DIRECTORY'
-      ? 'Consulta el expediente y asigna conscientemente las áreas destinatarias.'
-      : activePoint === 'ARCHIVE'
-        ? 'Examina la evidencia disponible y prepara la valoración de búsqueda.'
-        : 'Revisa el expediente y prepara una decisión con las opciones disponibles.';
 
   return (
-    <SceneShell sceneId={activePoint ?? 'TASK'} eyebrow={`${mode === 'EVALUATION' ? 'Evaluación' : 'Práctica'} · ${currentVariant.caseDefinition.title}`} title={taskTitle} instruction={taskInstruction} reducedMotion={reducedMotion} progress={sceneSteps.map(({ label, id, complete }) => ({ label, complete, active: id === activePoint }))}>
-    <main className="mesa1-experience">
-      {activePoint === 'INBOX' && <RequestTriageTask documentary={mode === 'PRACTICE'} registered={Boolean(receiptDraft)} introductoryCue={introductoryPhase === 'MISSION' ? 'FIRST_MISSION' : introductoryPhase === 'RETURN_TO_OFFICE' || introductoryPhase === 'EXPERIMENT_RETURN_TO_OFFICE' ? 'REGISTERED_NEXT' : undefined} experimentalWorkbench={introductoryPhase === 'EXPERIMENT' || introductoryPhase === 'EXPERIMENT_RETURN_TO_OFFICE' || introductoryPhase === 'EXPERIMENT_NEXT_TURNADO' || introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} onReceptionEvidenceChange={setReceptionEvidence} receptionWorkbenchLevel={receptionWorkbenchLevel} onReceptionWorkbenchLevelChange={setReceptionWorkbenchLevel} documentAnnotations={receptionAnnotations} onDocumentAnnotationsChange={setReceptionAnnotations} variant={currentVariant} seed={attempt.seed} mode={mode} draft={receiptDraft ?? activeRequestDraft} locked={Boolean(receiptDraft) || Boolean(savedReception) || evaluationAttemptLocked} submitted={Boolean(savedReception)} showSearchEvidence={currentVariant.variantId !== NOMINA_FULL_PROCESS_PRACTICE_ID && mode !== 'EVALUATION'} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: compara lo solicitado con los hechos y documentos disponibles.')} guidance={mode === 'PRACTICE' && status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-      {activePoint === 'DESK' && mode === 'PRACTICE' && <RequestTriageTask variant={currentVariant} seed={attempt.seed} mode={mode} draft={requestDraft} locked={false} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: registra por separado cada componente de información.')} guidance={status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-      {activePoint === 'AREA_DIRECTORY' && <RoutingTask documentary experimentalWorkbench={mode === 'PRACTICE' && introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} receptionDecision={receptionForRouting} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeRoutingDraft} locked={Boolean(routingRecord) || Boolean(savedRouting) || evaluationAttemptLocked} submitted={Boolean(routingRecord) || Boolean(savedRouting)} showSearchEvidence={currentVariant.variantId !== NOMINA_FULL_PROCESS_PRACTICE_ID && mode !== 'EVALUATION'} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-      {activePoint === 'ARCHIVE' && <SearchAssessmentTask documentary readerState={searchReaderState} onReaderStateChange={setSearchReaderState} receptionDecision={receptionForRouting} routingDecision={routingForSearch} onPrepareNewAssessment={mode === 'PRACTICE' ? prepareAnotherSearch : undefined} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeSearchDraft} locked={evaluationAttemptLocked} submitted={Boolean(savedSearch)} searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(savedSearchRecovery)} submittedRecoveryActionId={savedSearchRecoveryValue.actionId} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-      {activePoint === 'OUTPUT' && mode === 'PRACTICE' && currentVariant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID && searchRecord && <ExperimentalNominaOutputDesk variant={currentVariant} workflow={nominaOutputWorkflow} receptionDecision={receptionForRouting} routingDecision={routingForSearch} searchDecision={searchRecord} registeredDecision={nominaOutputRecord} onRegister={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-      {activePoint === 'OUTPUT' && !(mode === 'PRACTICE' && currentVariant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID) && <ResponseDecisionTask variant={currentVariant} mode={mode} caseState={caseState} searchRecoveryEnabled={Boolean(attempt.bundle.searchRecovery)} draft={activeResponseDraft} locked={Boolean(savedResponse) || evaluationAttemptLocked} submitted={Boolean(savedResponse)} onDraftChange={setResponseDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-    </main>
-    </SceneShell>
-  );}
+    <div className="mesa1-game-viewport" data-game-screen={activeScreen}>
+      {renderOfficeBackdrop()}
+      {overlayContent}
+    </div>
+  );
+}

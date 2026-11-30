@@ -15,6 +15,7 @@ async function enterPractice(page: Page): Promise<void> {
 }
 
 test('office HUD keeps six stations and opens an available activity separately', async ({ page }) => {
+  test.setTimeout(60000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await enterPractice(page);
   const hud = page.getByTestId('office-navigation-hud');

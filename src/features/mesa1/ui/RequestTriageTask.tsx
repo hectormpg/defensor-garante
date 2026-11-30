@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { createMesa1Decision, type Mesa1Decision, type Mesa1Mode } from '../foundationAdapter';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { deriveRequestSummary, orderMesa1CaseOptions, type ClarificationAssessment, type CompetenceAssessment, type PublicationAssessment, type RequestedInformationId } from '../content/caseVariants/structuredOptions';
@@ -6,9 +6,7 @@ import { CaseFacts } from './CaseFacts';
 import { TaskWorkspace } from './TaskWorkspace';
 import { isSearchEvidenceDocument } from './isSearchEvidenceDocument';
 import { DocumentAnnotations } from './DocumentAnnotations';
-import { ReceptionDocumentDesk } from './ReceptionDocumentDesk';
-import { NOMINA_FULL_PROCESS_PRACTICE_ID } from '../content/caseVariants/nominaFullProcessPractice';
-import type { ReceptionEvidenceItem, ReceptionWorkbenchLevel } from './ReceptionEvidenceWorkbench';
+import { ReceptionEvidenceWorkbench, type ReceptionEvidenceItem, type ReceptionWorkbenchLevel } from './ReceptionEvidenceWorkbench';
 import type { DocumentAnnotation } from '../../documents/DocumentAnnotations';
 
 export type TriageCompetence = '' | CompetenceAssessment;
@@ -20,6 +18,7 @@ export interface RequestTriageDraft {
   readonly alreadyPublic: PublicInformationAssessment;
 }
 export interface RequestTriageTaskProps {
+  readonly pointId?: 'INBOX' | 'DESK';
   readonly variant: Mesa1CaseVariant; readonly mode: Mesa1Mode; readonly draft: RequestTriageDraft; readonly locked: boolean;
   readonly submitted?: boolean; readonly showSearchEvidence?: boolean;
   readonly onDraftChange: (draft: RequestTriageDraft) => void; readonly onSubmitDecision: (decision: Mesa1Decision) => void;
@@ -72,9 +71,45 @@ export function ChoiceGroup<Id extends string>({ label, options, value, multiple
     })}
   </div></fieldset>;
 }
-function RequestTriageDocument({ variant, locked, showSearchEvidence }: { readonly variant: Mesa1CaseVariant; readonly locked: boolean; readonly showSearchEvidence: boolean }): React.JSX.Element {
+function selectParagraphRange(button: HTMLButtonElement): void {
+  const paragraph = button.previousElementSibling;
+  if (!paragraph) return;
+  const range = document.createRange();
+  range.selectNodeContents(paragraph);
+  const selection = window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+  document.dispatchEvent(new Event('selectionchange'));
+}
+
+function RequestTriageDocument({
+  variant,
+  locked,
+  submitted = false,
+  showSearchEvidence,
+  enableAnnotations,
+  annotations,
+  onAnnotationsChange,
+}: {
+  readonly variant: Mesa1CaseVariant;
+  readonly locked: boolean;
+  readonly submitted?: boolean;
+  readonly showSearchEvidence: boolean;
+  readonly enableAnnotations: boolean;
+  readonly annotations?: readonly DocumentAnnotation[];
+  readonly onAnnotationsChange?: (annotations: readonly DocumentAnnotation[]) => void;
+}): React.JSX.Element {
   const documentRoot = useRef<HTMLElement>(null);
-  return <article ref={documentRoot} className="mesa1-task__case" aria-label="Solicitud y hechos del expediente"><h2>{variant.caseDefinition.title}</h2><p>{variant.caseDefinition.narrative}</p><CaseFacts facts={variant.caseDefinition.facts} />{variant.caseDefinition.documents.filter((document) => showSearchEvidence || !isSearchEvidenceDocument(document.documentId)).map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}{variant.variantId === 'SERVICIOS_CONTRATO_GOLDEN_V1' && <DocumentAnnotations documentRoot={documentRoot} locked={locked} />}</article>;
+  return <article ref={documentRoot} className="mesa1-task__case" aria-label="Solicitud y hechos del expediente">
+    <h2>{variant.caseDefinition.title}</h2>
+    <p className="reception-document__narrative">{variant.caseDefinition.narrative}</p>
+    {enableAnnotations && !locked && (
+      <button type="button" className="mesa1-passage-select" aria-label="Seleccionar párrafo de la solicitud" title="Seleccionar párrafo de la solicitud" onClick={(event) => selectParagraphRange(event.currentTarget)}>[≡]</button>
+    )}
+    <CaseFacts facts={variant.caseDefinition.facts} />
+    {variant.caseDefinition.documents.filter((document) => showSearchEvidence || !isSearchEvidenceDocument(document.documentId)).map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}
+    {enableAnnotations && <DocumentAnnotations documentRoot={documentRoot} locked={locked} allowLocateWhenLocked={submitted} value={annotations} onChange={onAnnotationsChange} />}
+  </article>;
 }
 function summarizeDecision(variant: Mesa1CaseVariant, draft: RequestTriageDraft) {
   return [
@@ -91,61 +126,47 @@ function submitTriageDecision(props: RequestTriageTaskProps, event: React.FormEv
 }
 
 export function RequestTriageTask(props: RequestTriageTaskProps): React.JSX.Element {
-  const progressive = props.documentary && props.mode === 'PRACTICE' && props.variant.variantId === 'NOMINA_DIRECT_ROUTING_V1' && props.introductoryCue === 'FIRST_MISSION';
-  if (progressive) return <IntroductoryRequestTriageTask {...props} />;
-
-  const { variant, mode, draft } = props;
-  const documentary = props.documentary && mode === 'PRACTICE' && (variant.variantId === 'NOMINA_DIRECT_ROUTING_V1' || variant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID);
+  const { variant, mode, draft, pointId = 'INBOX' } = props;
+  const experimental = props.experimentalWorkbench === true;
   const summary = summarizeDecision(variant, draft);
   const form = <form className="mesa1-task__form" onSubmit={(event) => submitTriageDecision(props, event)}>
     <ChoiceGroup label="¿Qué información se solicita?" options={orderMesa1CaseOptions(variant.requestedInformationOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'request')} value={draft.requestedInformationIds} multiple disabled={props.locked} onChange={(requestedInformationIds) => props.onDraftChange({ ...draft, requestedInformationIds: requestedInformationIds as readonly RequestedInformationId[] })} />
     <ChoiceGroup label="Valoración de aclaración" options={orderMesa1CaseOptions(variant.options.clarification, props.seed ?? 0, variant.caseDefinition.caseId, 'clarification')} value={draft.clarificationAssessment} disabled={props.locked} onChange={(clarificationAssessment) => props.onDraftChange({ ...draft, clarificationAssessment: clarificationAssessment as ClarificationAssessment })} />
     <ChoiceGroup label="Valoración de competencia" options={orderMesa1CaseOptions(variant.options.competence, props.seed ?? 0, variant.caseDefinition.caseId, 'competence')} value={draft.competence} disabled={props.locked} onChange={(competence) => props.onDraftChange({ ...draft, competence: competence as TriageCompetence })} />
     <ChoiceGroup label="¿La información ya está publicada?" options={orderMesa1CaseOptions(variant.options.publication, props.seed ?? 0, variant.caseDefinition.caseId, 'publication')} value={draft.alreadyPublic} disabled={props.locked} onChange={(alreadyPublic) => props.onDraftChange({ ...draft, alreadyPublic: alreadyPublic as PublicationAssessment })} />
-    {variant.variantId !== 'SERVICIOS_CONTRATO_GOLDEN_V1' && <p className="mesa1-task__note">Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.</p>}
-    {mode === 'PRACTICE' && !props.experimentalWorkbench && <div className="mesa1-task__guidance"><button type="button" disabled={props.locked} onClick={props.onRequestGuidance}>Solicitar pista</button>{props.guidance && <p role="status">{props.guidance}</p>}</div>}
-    {variant.variantId === 'SERVICIOS_CONTRATO_GOLDEN_V1' ? null : props.submitted ? <p className="mesa1-task__note" role="status">Respuesta registrada</p> : <button type="submit" disabled={props.locked || !isRequestTriageDraftValid(draft)}>Registrar decisión</button>}
+    {pointId === 'DESK' && <p className="mesa1-task__note">Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.</p>}
+    {mode === 'PRACTICE' && !experimental && <div className="mesa1-task__guidance"><button type="button" disabled={props.locked} onClick={props.onRequestGuidance}>Solicitar pista</button>{props.guidance && <p role="status">{props.guidance}</p>}</div>}
+    {(pointId === 'DESK' || experimental) && (props.submitted ? <p className="mesa1-task__note" role="status">Respuesta registrada</p> : <button type="submit" disabled={props.locked || !isRequestTriageDraftValid(draft)}>Registrar decisión</button>)}
   </form>;
 
-  if (documentary) return <ReceptionDocumentDesk registered={props.registered} introductoryCue={props.introductoryCue} experimentalWorkbench={props.experimentalWorkbench} receptionEvidence={props.receptionEvidence ?? []} onReceptionEvidenceChange={props.onReceptionEvidenceChange ?? (() => undefined)} receptionWorkbenchLevel={props.receptionWorkbenchLevel ?? 'FAMILIARIZATION'} onReceptionWorkbenchLevelChange={props.onReceptionWorkbenchLevelChange ?? (() => undefined)} variant={variant} summary={summary} canRegister={isRequestTriageDraftValid(draft)} locked={props.locked} annotations={props.documentAnnotations ?? []} onAnnotationsChange={props.onDocumentAnnotationsChange ?? (() => undefined)} onReturnToOffice={props.onReturnToOffice}>{form}</ReceptionDocumentDesk>;
-  return <TaskWorkspace pointId="INBOX" title="Comprender la solicitud" caseTitle={variant.caseDefinition.title} caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={variant.caseDefinition.caseId} decisionSummary={summary} mode={mode} submitted={props.submitted} canRegister={isRequestTriageDraftValid(draft)} draft={draft} onReturnToOffice={props.onReturnToOffice}>
-    <RequestTriageDocument variant={variant} locked={props.locked} showSearchEvidence={props.showSearchEvidence !== false} />
+  if (experimental) return <ReceptionEvidenceWorkbench registered={Boolean(props.registered)} variant={variant} summary={summary} canRegister={isRequestTriageDraftValid(draft)} locked={props.locked} evidence={props.receptionEvidence ?? []} onEvidenceChange={props.onReceptionEvidenceChange ?? (() => undefined)} level={props.receptionWorkbenchLevel ?? 'FAMILIARIZATION'} onLevelChange={props.onReceptionWorkbenchLevelChange ?? (() => undefined)} onReturnToOffice={props.onReturnToOffice}>{form}</ReceptionEvidenceWorkbench>;
+  const enableAnnotations = pointId === 'INBOX' && (variant.variantId === 'SERVICIOS_CONTRATO_GOLDEN_V1' || Boolean(props.documentary));
+  const isSubmitted = Boolean(props.submitted || props.registered);
+  return <TaskWorkspace
+    pointId={pointId}
+    title="Comprender la solicitud"
+    caseTitle={variant.caseDefinition.title}
+    caseContextLabel={mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente de evaluación'}
+    caseId={variant.caseDefinition.caseId}
+    decisionSummary={summary}
+    mode={mode}
+    submitted={isSubmitted}
+    canRegister={isRequestTriageDraftValid(draft)}
+    guidance={mode === 'PRACTICE' ? props.guidance : undefined}
+    onRequestGuidance={mode === 'PRACTICE' ? props.onRequestGuidance : undefined}
+    practiceOutcomeCue={props.introductoryCue === 'REGISTERED_NEXT' ? 'Actuación registrada en el expediente. Siguiente actividad disponible: Turnado.' : undefined}
+    draft={draft}
+    onReturnToOffice={props.onReturnToOffice}
+  >
+    <RequestTriageDocument
+      variant={variant}
+      locked={props.locked || isSubmitted}
+      submitted={mode === 'PRACTICE' && isSubmitted}
+      showSearchEvidence={props.showSearchEvidence !== false}
+      enableAnnotations={enableAnnotations}
+      annotations={mode === 'PRACTICE' ? props.documentAnnotations : undefined}
+      onAnnotationsChange={mode === 'PRACTICE' ? props.onDocumentAnnotationsChange : undefined}
+    />
     {form}
   </TaskWorkspace>;
-}
-
-function IntroductoryRequestTriageTask(props: RequestTriageTaskProps): React.JSX.Element {
-  const { variant, draft } = props;
-  const [activeValuationIndex, setActiveValuationIndex] = useState<number | null>(null);
-  const [committedValuations, setCommittedValuations] = useState<ReadonlySet<number>>(() => new Set());
-  const summary = summarizeDecision(variant, draft);
-  const update = (changes: Partial<RequestTriageDraft>, index: number): void => {
-    props.onDraftChange({ ...draft, ...changes });
-    setCommittedValuations((current) => {
-      if (!current.has(index)) return current;
-      const next = new Set(current);
-      next.delete(index);
-      return next;
-    });
-  };
-  const nextValuationIndex = summary.findIndex((_, index) => !committedValuations.has(index));
-  const canRegister = isRequestTriageDraftValid(draft) && committedValuations.size === summary.length;
-  const options = (index: number) => {
-    if (index === 0) return <ChoiceGroup label="¿Qué información se solicita?" options={orderMesa1CaseOptions(variant.requestedInformationOptions, props.seed ?? 0, variant.caseDefinition.caseId, 'request')} value={draft.requestedInformationIds} multiple disabled={props.locked} onChange={(requestedInformationIds) => update({ requestedInformationIds: requestedInformationIds as readonly RequestedInformationId[] }, 0)} />;
-    if (index === 1) return <ChoiceGroup label="Valoración de aclaración" options={orderMesa1CaseOptions(variant.options.clarification, props.seed ?? 0, variant.caseDefinition.caseId, 'clarification')} value={draft.clarificationAssessment} disabled={props.locked} onChange={(clarificationAssessment) => update({ clarificationAssessment: clarificationAssessment as ClarificationAssessment }, 1)} />;
-    if (index === 2) return <ChoiceGroup label="Valoración de competencia" options={orderMesa1CaseOptions(variant.options.competence, props.seed ?? 0, variant.caseDefinition.caseId, 'competence')} value={draft.competence} disabled={props.locked} onChange={(competence) => update({ competence: competence as TriageCompetence }, 2)} />;
-    return <ChoiceGroup label="¿La información ya está publicada?" options={orderMesa1CaseOptions(variant.options.publication, props.seed ?? 0, variant.caseDefinition.caseId, 'publication')} value={draft.alreadyPublic} disabled={props.locked} onChange={(alreadyPublic) => update({ alreadyPublic: alreadyPublic as PublicationAssessment }, 3)} />;
-  };
-  const form = <form className="mesa1-task__form" onSubmit={(event) => {
-    event.preventDefault();
-    if (!props.locked && canRegister) props.onSubmitDecision(createTriageDecision(props));
-  }}>
-    {activeValuationIndex === null ? <p className="mesa1-task__note">Selecciona un pasaje del documento para abrir la siguiente valoración.</p> : <section className="reception-desk__active-valuation" aria-label={`Preparar ${summary[activeValuationIndex]?.label.toLowerCase()}`}>
-      <p className="reception-desk__active-step">Valoración {activeValuationIndex + 1} de 4</p>
-      {options(activeValuationIndex)}
-      <button type="button" className="desk-button desk-button--gold" disabled={!summary[activeValuationIndex]?.values.length} onClick={() => { setCommittedValuations((current) => new Set(current).add(activeValuationIndex)); setActiveValuationIndex(null); }}>Asentar valoración</button>
-      <button type="button" className="desk-button desk-button--quiet" onClick={() => setActiveValuationIndex(null)}>Dejar para después</button>
-    </section>}
-  </form>;
-  return <ReceptionDocumentDesk registered={props.registered} introductoryCue={props.introductoryCue} variant={variant} summary={summary} canRegister={canRegister} locked={props.locked} annotations={props.documentAnnotations ?? []} onAnnotationsChange={props.onDocumentAnnotationsChange ?? (() => undefined)} onReturnToOffice={props.onReturnToOffice} activeValuationIndex={activeValuationIndex} nextValuationIndex={nextValuationIndex < 0 ? null : nextValuationIndex} committedValuations={committedValuations} onBeginValuation={setActiveValuationIndex}>{form}</ReceptionDocumentDesk>;
 }

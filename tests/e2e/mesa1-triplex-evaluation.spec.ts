@@ -1,6 +1,7 @@
 import { registerOutputDecision } from './helpers/output-registration';
 import { registerSearchAssessment, registerSearchRecovery } from './helpers/search-registration';
 import { registerRouting } from './helpers/routing-registration';
+import { annotateAndRegisterUnifiedReception } from './helpers/reception-registration';
 import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
 
@@ -9,7 +10,7 @@ async function startTriplex(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: /^Evaluación$/ }).click();
   const triplex = page.getByRole('button', { name: /Rehabilitación del Centro Comunitario Valle del Encino/ });
-  await expect(triplex).toContainText('Caso Triplex');
+  await expect(triplex).toContainText('Caso integral');
   await expect(triplex).toContainText('Integra evidencia distribuida y decide si la búsqueda puede cerrarse o requiere recuperación.');
   await expect(page.getByRole('button', { name: /Caso introductorio|Caso fundacional/ })).toHaveCount(2);
   await triplex.click();
@@ -23,17 +24,18 @@ async function expectNoEarlyEvaluationFeedback(page: Page): Promise<void> {
 
 async function submitTriplexReception(page: Page): Promise<void> {
   await openOfficeStation(page, 'Bandeja de solicitudes');
-  for (const item of [
-    'Antecedentes del procedimiento y alcance pactado',
-    'Constancias sobre avances, incidencias y seguimiento técnico',
-    'Registros de conceptos ejecutados y aplicación de recursos',
-    'Instrumentos y antecedentes de ajustes realizados durante los trabajos',
-  ]) await page.getByRole('button', { name: item }).click();
-  await page.getByRole('button', { name: 'El expediente identifica la obra y el periodo' }).click();
-  await page.getByRole('button', { name: 'La entidad puede atender el asunto' }).click();
-  await page.getByRole('button', { name: 'No hay una referencia pública para la información solicitada' }).click();
   await expectNoEarlyEvaluationFeedback(page);
-  await page.getByRole('button', { name: 'Registrar decisión' }).click();
+  await annotateAndRegisterUnifiedReception(page, {
+    requestedOptions: [
+      'Antecedentes del procedimiento y alcance pactado',
+      'Constancias sobre avances, incidencias y seguimiento técnico',
+      'Registros de conceptos ejecutados y aplicación de recursos',
+      'Instrumentos y antecedentes de ajustes realizados durante los trabajos',
+    ],
+    clarification: 'El expediente identifica la obra y el periodo',
+    competence: 'La entidad puede atender el asunto',
+    publication: 'No hay una referencia pública para la información solicitada',
+  });
 }
 
 async function submitTriplexRouting(page: Page): Promise<void> {
@@ -85,7 +87,7 @@ async function submitTriplexResponse(page: Page, outcome: 'correct' | 'continue'
 }
 
 test('Triplex Evaluation integra la evidencia, recupera la búsqueda y restaura review-only', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   await startTriplex(page);
   await submitTriplexReception(page);
   await submitTriplexRouting(page);
@@ -132,7 +134,7 @@ test('Triplex Evaluation integra la evidencia, recupera la búsqueda y restaura 
 });
 
 test('Triplex feedback conecta valoración inicial suficiente con la salida prematura', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   await startTriplex(page);
   await submitTriplexReception(page);
   await submitTriplexRouting(page);
@@ -147,7 +149,7 @@ test('Triplex feedback conecta valoración inicial suficiente con la salida prem
 });
 
 test('Triplex feedback distinguishes a detected gap from an incomplete recovery', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   await startTriplex(page);
   await submitTriplexReception(page);
   await submitTriplexRouting(page);

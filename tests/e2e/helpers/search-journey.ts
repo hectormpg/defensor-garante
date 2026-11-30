@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { openOfficeStation } from './office-navigation';
-import { registerReception } from './reception-registration';
+import { annotateAndRegisterUnifiedReception } from './reception-registration';
 import { registerRouting } from './routing-registration';
 
 export async function reachTriplexSearch(page: Page): Promise<void> {
@@ -10,9 +10,17 @@ export async function reachTriplexSearch(page: Page): Promise<void> {
   await page.getByRole('button', { name: /Rehabilitación del Centro Comunitario Valle del Encino/ }).click();
   await page.getByRole('button', { name: /Iniciar evaluación/ }).click();
   await openOfficeStation(page, 'Bandeja de solicitudes');
-  for (const name of ['Antecedentes del procedimiento y alcance pactado', 'Constancias sobre avances, incidencias y seguimiento técnico', 'Registros de conceptos ejecutados y aplicación de recursos', 'Instrumentos y antecedentes de ajustes realizados durante los trabajos']) await page.getByRole('button', { name, exact: true }).click();
-  for (const name of ['El expediente identifica la obra y el periodo', 'La entidad puede atender el asunto', 'No hay una referencia pública para la información solicitada']) await page.getByRole('button', { name, exact: true }).click();
-  await registerReception(page);
+  await annotateAndRegisterUnifiedReception(page, {
+    requestedOptions: [
+      'Antecedentes del procedimiento y alcance pactado',
+      'Constancias sobre avances, incidencias y seguimiento técnico',
+      'Registros de conceptos ejecutados y aplicación de recursos',
+      'Instrumentos y antecedentes de ajustes realizados durante los trabajos',
+    ],
+    clarification: 'El expediente identifica la obra y el periodo',
+    competence: 'La entidad puede atender el asunto',
+    publication: 'No hay una referencia pública para la información solicitada',
+  });
   await openOfficeStation(page, 'Directorio y turnado');
   for (const name of ['Dirección de Obras Públicas', 'Supervisión de Obra', 'Tesorería y Finanzas']) await page.getByRole('button', { name, exact: true }).click();
   await registerRouting(page);

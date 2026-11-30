@@ -65,19 +65,29 @@ export function GoldenReceptionDesk({
   documentContent,
   formContent,
   caseLabel = '',
+  caseContextLabel,
+  caseId,
   summary = [],
   mode = 'PRACTICE',
   submitted = false,
   canRegister = false,
+  guidance,
+  onRequestGuidance,
+  practiceOutcomeCue,
   onReturnToOffice = () => undefined,
 }: {
   readonly documentContent: ReactNode;
   readonly formContent: ReactNode;
   readonly caseLabel?: string;
+  readonly caseContextLabel?: string;
+  readonly caseId?: string;
   readonly summary?: readonly ReceptionDecisionSummaryItem[];
   readonly mode?: 'PRACTICE' | 'EVALUATION';
   readonly submitted?: boolean;
   readonly canRegister?: boolean;
+  readonly guidance?: string;
+  readonly onRequestGuidance?: () => void;
+  readonly practiceOutcomeCue?: string;
   readonly onReturnToOffice?: () => void;
 }): React.JSX.Element {
   const root = useRef<HTMLDivElement>(null);
@@ -156,8 +166,10 @@ export function GoldenReceptionDesk({
   const focusCurrentChoice = (index: number): void => {
     window.requestAnimationFrame(() => {
       const fieldsets = form.current?.querySelectorAll<HTMLElement>('fieldset');
-      const firstChoice = fieldsets?.[index]?.querySelector<HTMLButtonElement>('.mesa1-choice:not(:disabled)');
-      firstChoice?.focus({ preventScroll: true });
+      const fieldset = fieldsets?.[index];
+      const targetChoice = fieldset?.querySelector<HTMLButtonElement>('.mesa1-choice.is-selected:not(:disabled)')
+        ?? fieldset?.querySelector<HTMLButtonElement>('.mesa1-choice:not(:disabled)');
+      targetChoice?.focus({ preventScroll: true });
     });
   };
 
@@ -194,31 +206,59 @@ export function GoldenReceptionDesk({
     form.current.requestSubmit();
   };
 
+  const editingFromReview = useRef(false);
+
   const selectForCorrection = (index: number): void => {
     if (submitted) return;
+    editingFromReview.current = true;
     dialog.current?.close();
     openValuation(index);
   };
 
   const dataState = submitted ? 'registered' : allAnnotated ? 'ready' : 'draft';
   const activeFieldset = activeIndex;
+  const resolvedContextLabel = caseContextLabel ?? (mode === 'EVALUATION' ? 'Expediente de evaluación' : 'Expediente de práctica');
+  const practiceCanRequestGuidance = mode === 'PRACTICE' && !submitted && Boolean(onRequestGuidance);
 
-  return <div ref={root} className="golden-desk" data-active-task={activeIndex} data-mobile-focus={mobileFocus} data-status={dataState} onSubmitCapture={(event) => {
+  return <div ref={root} className="golden-desk mesa1-task" data-point-id="INBOX" data-active-task={activeIndex} data-mobile-focus={mobileFocus} data-status={dataState} onSubmitCapture={(event) => {
     if (confirmed.current) { confirmed.current = false; return; }
     event.preventDefault();
     event.stopPropagation();
     form.current = event.target as HTMLFormElement;
     if (allAnnotated) setConfirming(true);
   }}>
-    <header className="golden-desk__file-context">
-      <div><span>Expediente de evaluación</span><strong>{caseLabel}</strong></div>
-      <button type="button" className="golden-desk__return" onClick={onReturnToOffice}>Volver a la oficina</button>
-    </header>
+    <header className="golden-desk__header-strip">
+      <div className="golden-desk__file-context">
+        <div className="mesa1-task__case-context" data-case-id={caseId}>
+          <span>{resolvedContextLabel}</span>
+          <strong>{caseLabel}</strong>
+        </div>
+        <div className="golden-desk__header-actions">
+          {practiceCanRequestGuidance && (
+            <button type="button" className="golden-desk__hint-button" onClick={onRequestGuidance}>
+              Solicitar pista
+            </button>
+          )}
+          <button type="button" className="golden-desk__return" onClick={onReturnToOffice}>Volver a la oficina</button>
+        </div>
+      </div>
 
-    <section className="golden-desk__mission" aria-label="Misión de Recepción">
-      <div><span className="golden-desk__mission-mark" aria-hidden="true">✦</span><div><strong>{submitted ? 'Actuación registrada' : 'Misión · Recepción'}</strong><p aria-live="polite">{missionText}</p></div></div>
-      <span className="golden-desk__mission-progress" aria-live="polite">{submitted ? '4 de 4 registradas' : `${annotatedCount} de 4 anotadas`}</span>
-    </section>
+      <section className="golden-desk__mission" aria-label="Misión de Recepción">
+        <div>
+          <span className="golden-desk__mission-mark" aria-hidden="true">✦</span>
+          <div>
+            <strong>{submitted ? 'Actuación registrada' : 'Misión · Recepción'}</strong>
+            <p
+              aria-live="polite"
+              role={submitted && mode === 'PRACTICE' ? 'status' : undefined}
+              data-decision-point-id={submitted && mode === 'PRACTICE' ? 'mesa1-request-triage' : undefined}
+            >{practiceOutcomeCue ?? missionText}</p>
+          </div>
+        </div>
+        <span className="golden-desk__mission-progress" aria-live="polite">{submitted ? '4 de 4 registradas' : `${annotatedCount} de 4 anotadas`}</span>
+      </section>
+      {mode === 'PRACTICE' && guidance && <p className="golden-desk__guidance-banner" role="status">{guidance}</p>}
+    </header>
 
     <nav className="golden-desk__focus" aria-label="Cambiar enfoque de la mesa">
       <button type="button" aria-pressed={mobileFocus === 'request'} onClick={() => setMobileFocus('request')}>Solicitud</button>
@@ -232,7 +272,14 @@ export function GoldenReceptionDesk({
 
     <section className="golden-desk__acting-sheet" data-testid="golden-reception-acting-sheet" aria-label="Hoja de actuación">
       {submitted && <div className="golden-desk__registered-stamp" aria-label="Actuación registrada. Solo lectura"><span>ACTUACIÓN</span><strong>REGISTRADA</strong><small>Solo lectura</small></div>}
-      <header className="golden-desk__clipboard-head"><span className="golden-desk__clip" aria-hidden="true"/><span>HOJA DE ACTUACIÓN</span><strong>{submitted ? 'Registro documental' : 'Borrador de Recepción'}</strong><small>{submitted ? 'Las decisiones registradas no se editan aquí.' : 'Incorpora cada valoración antes de revisar.'}</small></header>
+      <header className="golden-desk__clipboard-head">
+        <span className="golden-desk__clip" aria-hidden="true"/>
+        <div className="golden-desk__clipboard-title">
+          <span>HOJA DE ACTUACIÓN</span>
+          <strong>{submitted ? 'Registro documental' : 'Borrador de Recepción'}</strong>
+        </div>
+        <small>{submitted ? 'Las decisiones registradas no se editan aquí.' : 'Incorpora cada valoración antes de revisar.'}</small>
+      </header>
       <ol className="golden-desk__tasks" aria-label="Valoraciones de Recepción">
         {rows.map((row) => <li key={row.label} data-latest={lastAnnotatedIndex === row.index} className={row.index === activeIndex ? 'is-active' : ''}>
           <button type="button" disabled={submitted} aria-current={row.index === activeIndex ? 'step' : undefined} aria-label={`${row.label} · ${row.status}`} onClick={() => openValuation(row.index)}>
@@ -244,24 +291,31 @@ export function GoldenReceptionDesk({
       </ol>
 
       <section ref={activeWork} className="golden-desk__active-work" aria-label={`Preparar ${activeRow?.label.toLocaleLowerCase() ?? 'valoración'}`}>
-        <div className="golden-desk__active-title"><span>PASO {Math.min(activeIndex + 1, 4)} / 4</span><strong>{activeRow?.label}</strong></div>
-        <button type="button" className="golden-desk__source-reference" onClick={openSourceDocument} aria-label="Ver documento fuente: solicitud del expediente">
-          <span>DOCUMENTO FUENTE</span><strong>Solicitud del expediente</strong><span className="golden-desk__source-open">Ver solicitud ↗</span>
-        </button>
+        <div className="golden-desk__active-title">
+          <div>
+            <span>PASO {Math.min(activeIndex + 1, 4)} / 4</span>
+            <strong>{activeRow?.label}</strong>
+          </div>
+          <button type="button" className="golden-desk__source-reference" onClick={openSourceDocument} aria-label="Ver documento fuente: solicitud del expediente">
+            <span>DOCUMENTO FUENTE</span><strong>Solicitud del expediente</strong><span className="golden-desk__source-open">Ver solicitud ↗</span>
+          </button>
+        </div>
         <div className="golden-desk__form-stage" data-active-fieldset={activeFieldset}>{formContent}</div>
       </section>
-      {!submitted && <button type="button" className="golden-desk__annotate" disabled={!activeHasSelection} onClick={annotateActiveValuation}>Anotar valoración</button>}
 
       <footer className="golden-desk__sheet-footer">
         {!submitted && <>
+          <div className="golden-desk__action-row">
+            <button type="button" className="golden-desk__annotate" disabled={!activeHasSelection} onClick={annotateActiveValuation}>Anotar valoración</button>
+            <button ref={reviewButton} type="button" className="golden-desk__review-button" disabled={!allAnnotated} onClick={beginReview}>Revisar y registrar</button>
+          </div>
           <p className="golden-desk__register-note">Anotar mantiene tus selecciones en este borrador. El expediente cambia solo al confirmar el registro.</p>
-          <button ref={reviewButton} type="button" className="golden-desk__review-button" disabled={!allAnnotated} onClick={beginReview}>Revisar y registrar</button>
         </>}
         {announcement && <p className="golden-desk__announcement" role="status">{announcement}</p>}
       </footer>
     </section>
 
-    <dialog ref={dialog} className="golden-desk__review-sheet" tabIndex={-1} onCancel={() => setConfirming(false)} onClose={() => { setConfirming(false); if (!submitted) reviewButton.current?.focus(); }} aria-labelledby="golden-confirm-title">
+    <dialog ref={dialog} className="golden-desk__review-sheet" tabIndex={-1} onCancel={() => setConfirming(false)} onClose={() => { setConfirming(false); const returningToEdit = editingFromReview.current; editingFromReview.current = false; if (!submitted && !returningToEdit) reviewButton.current?.focus(); }} aria-labelledby="golden-confirm-title">
       <div className="golden-desk__review-tab" aria-hidden="true"><span className="golden-desk__review-clip"/><span>DOCUMENTO EN REVISIÓN</span></div>
       <h2 id="golden-confirm-title">Revisar y registrar</h2>
       <p>Comprueba cada valoración y su contenido antes del registro. Esta revisión no califica tus respuestas.</p>

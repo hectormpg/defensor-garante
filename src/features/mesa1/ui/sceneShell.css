@@ -11,7 +11,12 @@
   color: var(--scene-ink);
   background: radial-gradient(ellipse at 52% -15%, #f6efe0 0%, #e4d8c2 54%, #c7b69a 100%);
 }
-body:has(.scene-shell) { margin:0; overflow:hidden; }
+body:has(.scene-shell),
+body:has(.mesa1-game-viewport) { margin:0; overflow:hidden; }
+
+.mesa1-desk-overlay > .scene-shell > .scene-shell__stage {
+  background: radial-gradient(ellipse at 52% -15%, #f6efe0 0%, #e4d8c2 54%, #c7b69a 100%);
+}
 .scene-shell__mission {
   z-index: 2;
   display: grid;

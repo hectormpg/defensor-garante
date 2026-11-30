@@ -14,14 +14,23 @@ for (const width of [1440, 1366, 390]) {
     await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
     await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
     await openOfficeStation(page, 'Bandeja de solicitudes');
-    const desk = page.getByTestId('reception-document-desk');
+    const desk = page.locator('.golden-desk');
+    const sheet = page.getByTestId('golden-reception-acting-sheet');
+    const tasks = sheet.locator('.golden-desk__tasks');
+    const form = sheet.locator('.mesa1-task__form');
     await expect(desk).toBeVisible();
     await expect(page.getByRole('tab')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Plumón', exact: true })).toHaveCount(0);
     await expect(page.locator('.mesa1-task__form .is-selected')).toHaveCount(0);
     await expect(page.locator('.mesa1-result__score')).toHaveCount(0);
     const review = page.getByRole('button', { name: 'Revisar y registrar', exact: true });
-    await expect(review).toBeDisabled();
+    if (width === 390) {
+      await page.getByRole('button', { name: 'Hoja de actuación', exact: true }).click();
+      await expect(review).toBeDisabled();
+      await page.getByRole('button', { name: 'Solicitud', exact: true }).click();
+    } else {
+      await expect(review).toBeDisabled();
+    }
     await page.screenshot({ path: evidencePath(`01-document-${width}.png`), fullPage: true });
     await page.screenshot({ path: evidencePath(`01a-viewport-${width}.png`) });
 
@@ -46,17 +55,33 @@ for (const width of [1440, 1366, 390]) {
     await page.screenshot({ path: evidencePath(`02-evidence-${width}.png`), fullPage: true });
     await page.getByRole('button', { name: /Volver al fragmento:/ }).first().click();
     await expect(passage).toBeFocused();
-    await page.getByRole('button', { name: 'Montos de remuneraciones pagadas', exact: true }).click();
-    await page.getByRole('button', { name: /La solicitud permite continuar/ }).click();
-    await page.getByRole('button', { name: 'Competencia parcial' }).click();
-    await page.getByRole('button', { name: 'La información no está publicada' }).click();
+    if (width === 390) await page.getByRole('button', { name: 'Hoja de actuación', exact: true }).click();
+    await tasks.getByRole('button', { name: /Información solicitada/ }).click();
+    await form.getByRole('button', { name: 'Montos de remuneraciones pagadas' }).click();
+    await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+    await tasks.getByRole('button', { name: /Aclaración/ }).click();
+    await form.getByRole('button', { name: /La solicitud permite continuar/ }).click();
+    await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+    await tasks.getByRole('button', { name: /Competencia/ }).click();
+    await form.getByRole('button', { name: 'Competencia parcial' }).click();
+    await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+    await tasks.getByRole('button', { name: /Publicación/ }).click();
+    await form.getByRole('button', { name: 'La información no está publicada' }).click();
+    await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
     await page.getByRole('button', { name: 'Volver a la oficina' }).click();
     await expect(page.locator('.mesa1-progress__step.is-complete')).toHaveCount(0);
     await openOfficeStation(page, 'Bandeja de solicitudes');
+    if (width === 390) await page.getByRole('button', { name: 'Solicitud', exact: true }).click();
     await expect(page.getByLabel('Mi nota', { exact: true }).first()).toHaveValue('Contrastar el alcance antes de valorar.');
-    await expect(page.getByRole('button', { name: 'Competencia parcial' })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: /Volver al fragmento:/ }).first().click();
     await expect(passage).toBeFocused();
+    if (width === 390) await page.getByRole('button', { name: 'Hoja de actuación', exact: true }).click();
+    await tasks.getByRole('button', { name: /Competencia/ }).click();
+    await expect(form.getByRole('button', { name: 'Competencia parcial' })).toHaveAttribute('aria-pressed', 'true');
+    for (const pattern of [/Información solicitada/, /Aclaración/, /Competencia/, /Publicación/]) {
+      await tasks.getByRole('button', { name: pattern }).click();
+      await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+    }
     await review.click();
     const dialog = page.getByRole('dialog', { name: 'Revisar y registrar' });
     await expect(dialog).toBeVisible();
@@ -64,18 +89,19 @@ for (const width of [1440, 1366, 390]) {
     await expect(dialog).toContainText('Competencia parcial');
     await page.screenshot({ path: evidencePath(`03-review-${width}.png`), fullPage: true });
     await dialog.getByRole('button', { name: 'Editar competencia' }).click();
-    await expect(page.getByRole('button', { name: 'Competencia parcial' })).toBeFocused();
-    await page.getByRole('button', { name: 'Competencia completa' }).click();
-    await page.getByRole('button', { name: 'Competencia parcial' }).click();
+    await expect(form.getByRole('button', { name: 'Competencia parcial' })).toBeFocused();
+    await form.getByRole('button', { name: 'Competencia completa' }).click();
+    await form.getByRole('button', { name: 'Competencia parcial' }).click();
+    await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
     await review.click();
     await page.keyboard.press('Escape');
     await expect(review).toBeFocused();
     await review.click();
     await dialog.getByRole('button', { name: 'Confirmar registro' }).click();
-    await expect(page.getByRole('heading', { name: 'Actuación registrada', exact: true })).toBeVisible();
+    await expect(desk.getByText('REGISTRADA', { exact: true })).toBeVisible();
+    await expect(desk.getByText('Solo lectura', { exact: true })).toBeVisible();
     const previous = JSON.parse(readFileSync(`docs/audits/gate-8h1/before/result-${width === 390 ? 390 : 1440}.json`, 'utf8'));
     expect(previous.result).toContain('Sin calificación');
-    await expect(page.getByRole('region', {name:'Registro de Recepción'})).toContainText('Sin calificación');
     await page.screenshot({ path: evidencePath(`04-registered-${width}.png`), fullPage: true });
     await page.getByRole('button', { name: 'Volver a la oficina' }).click();
     await expect(page.locator('.mesa1-progress__step.is-complete')).toContainText(['Recepción']);

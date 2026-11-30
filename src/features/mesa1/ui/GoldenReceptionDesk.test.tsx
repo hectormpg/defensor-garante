@@ -34,6 +34,19 @@ it('opens with a clear document-first mission and two physical work objects, wit
   expect(html).not.toContain('Herramientas de recepción');
 });
 
+it('preserves strict mode separation: renders hint action only in Practice and omits it in Evaluation', () => {
+  const practiceHtml = renderDesk({ mode: 'PRACTICE', onRequestGuidance: vi.fn(), guidance: 'Pista: revisa los montos.' });
+  expect(practiceHtml).toContain('Expediente de práctica');
+  expect(practiceHtml).toContain('Solicitar pista');
+  expect(practiceHtml).toContain('Pista: revisa los montos.');
+
+  const evalHtml = renderDesk({ mode: 'EVALUATION', onRequestGuidance: undefined, guidance: undefined });
+  expect(evalHtml).toContain('Expediente de evaluación');
+  expect(evalHtml).not.toContain('Solicitar pista');
+  expect(evalHtml).not.toContain('Correcto');
+  expect(evalHtml).not.toContain('Incorrecto');
+});
+
 it('shows provisional selected data, status per valuation, and a single registration path', () => {
   const html = renderDesk({
     summary: [

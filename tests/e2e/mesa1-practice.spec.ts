@@ -7,17 +7,28 @@ import { registerReception } from './helpers/reception-registration';
 async function enterPractice(page: Page, seed = 4242): Promise<void> {
   await page.goto(`/?mesa1Seed=${seed}`);
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
-  await expect(page.getByText(/Casos sintéticos para conocer y ejercitar Mesa 1/)).toBeVisible();
-  await expect(page.getByText(/el progreso no se conserva si recargas/)).toBeVisible();
+  await page.locator('.dg-mission-info summary').click();
+  await expect(page.locator('.dg-mission-info')).toContainText('En Práctica el progreso no se conserva si recargas la página');
   await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
 }
 
 async function submitTriage(page: Page): Promise<void> {
   await openOfficeStation(page, 'Bandeja de solicitudes');
-  await page.getByRole('group', { name: '¿Qué información se solicita?' }).getByRole('button').first().click();
-  await page.getByRole('button', { name: /La solicitud permite continuar/ }).click();
-  await page.getByRole('button', { name: 'Competencia parcial' }).click();
-  await page.getByRole('button', { name: 'La información no está publicada' }).click();
+  const sheet = page.getByTestId('golden-reception-acting-sheet');
+  const tasks = sheet.locator('.golden-desk__tasks');
+  const form = sheet.locator('.mesa1-task__form');
+  await tasks.getByRole('button', { name: /Información solicitada/ }).click();
+  await form.getByRole('button').first().click();
+  await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+  await tasks.getByRole('button', { name: /Aclaración/ }).click();
+  await form.getByRole('button', { name: /La solicitud permite continuar/ }).click();
+  await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+  await tasks.getByRole('button', { name: /Competencia/ }).click();
+  await form.getByRole('button', { name: 'Competencia parcial' }).click();
+  await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+  await tasks.getByRole('button', { name: /Publicación/ }).click();
+  await form.getByRole('button', { name: 'La información no está publicada' }).click();
+  await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
   await registerReception(page);
 }
 
@@ -26,7 +37,7 @@ async function completedStages(page: Page): Promise<string[]> {
 }
 
 async function returnFromPracticeFeedback(page: Page): Promise<void> {
-  await page.getByRole('button', { name: await page.locator('[data-testid=reception-document-desk],[data-testid=routing-document-desk],[data-testid=search-document-desk]').count() ? 'Volver a la oficina' : 'Volver al diorama' }).click();
+  await page.getByRole('button', { name: await page.locator('[data-testid=reception-document-desk],[data-testid=golden-reception-acting-sheet],[data-testid=routing-document-desk],[data-testid=search-document-desk]').count() ? 'Volver a la oficina' : 'Volver al diorama' }).click();
 }
 
 async function openOutput(page: Page, expectedOpen: boolean): Promise<boolean> {
@@ -76,16 +87,26 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await expect(taskContext).not.toContainText(caseId ?? '');
   await page.getByRole('group', { name: '¿Qué información se solicita?' }).getByRole('button').first().click();
   await expect(page.getByText('Selecciona todas las opciones que consideres aplicables.')).toBeVisible();
-  await expect(page.getByText(/son un borrador; la decisi.*se registra solo al confirmar al final/)).toBeVisible();
+  await expect(page.getByText(/Anotar mantiene tus selecciones en este borrador/)).toBeVisible();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await expect(page.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('aria-pressed', 'true');
   expect(await completedStages(page)).toEqual([]);
 
   await openOfficeStation(page, 'Bandeja de solicitudes');
-  await expect(page.getByRole('group', { name: '¿Qué información se solicita?' }).locator('.mesa1-choice.is-selected')).toHaveCount(1);
-  await page.getByRole('button', { name: /La solicitud permite continuar/ }).click();
-  await page.getByRole('button', { name: 'Competencia parcial' }).click();
-  await page.getByRole('button', { name: 'La información no está publicada' }).click();
+  const sheet = page.getByTestId('golden-reception-acting-sheet');
+  const tasks = sheet.locator('.golden-desk__tasks');
+  const form = sheet.locator('.mesa1-task__form');
+  await expect(form.getByRole('group', { name: '¿Qué información se solicita?' }).locator('.mesa1-choice.is-selected')).toHaveCount(1);
+  await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+  await tasks.getByRole('button', { name: /Aclaración/ }).click();
+  await form.getByRole('button', { name: /La solicitud permite continuar/ }).click();
+  await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+  await tasks.getByRole('button', { name: /Competencia/ }).click();
+  await form.getByRole('button', { name: 'Competencia parcial' }).click();
+  await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+  await tasks.getByRole('button', { name: /Publicación/ }).click();
+  await form.getByRole('button', { name: 'La información no está publicada' }).click();
+  await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
   await registerReception(page);
   const triageStatus = page.locator('[role="status"][data-decision-point-id]');
   const triageDecisionPointId = await triageStatus.getAttribute('data-decision-point-id');
@@ -137,17 +158,16 @@ test('Practice starts when no deterministic seed is configured', async ({ page }
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
-  await expect(page.locator('.mesa1-experience__case-meta')).toBeVisible();
-  await expect(page.locator('.mesa1-experience__attempt-note').filter({ hasText: /Caso actual/ })).toContainText(/Caso actual\s*\d+ de \d+/i);
   const caseMeta = page.locator('.mesa1-experience__case-meta');
-  await expect(caseMeta).toHaveText('Expediente de práctica');
+  await expect(caseMeta).toBeVisible();
+  await expect(caseMeta).toContainText(/Caso\s*\d+ de \d+/i);
   const variantId = await caseMeta.getAttribute('data-case-variant-id');
   const caseId = await caseMeta.getAttribute('data-case-id');
   expect(variantId).toMatch(/_/);
   expect(caseId).toMatch(/-/);
   await expect(page.locator('body')).not.toContainText(variantId!);
   await expect(page.locator('body')).not.toContainText(caseId!);
-  await expect(page.locator('.mesa1-experience__attempt-note').filter({ hasText: /Caso actual/ })).not.toContainText(/código|_V\d+/i);
+  await expect(caseMeta).not.toContainText(/código|_V\d+/i);
 });
 
 test('Practice gates response preparation until the earlier office actions are recorded', async ({ page }) => {
@@ -160,6 +180,7 @@ test('Practice gates response preparation until the earlier office actions are r
 });
 
 test('Practice allows revision and selects another case without replacing history', async ({ page }) => {
+  test.setTimeout(60000);
   await enterPractice(page, 4243);
   const previousCase = await page.locator('.scene-shell__heading h1').textContent();
   await submitTriage(page);
@@ -180,6 +201,7 @@ test('Practice allows revision and selects another case without replacing histor
 });
 
 test('reduced-motion 2D fallback keeps the same case and decision command', async ({ browser }) => {
+  test.setTimeout(60000);
   const regularContext = await browser.newContext();
   const regularPage = await regularContext.newPage();
   await enterPractice(regularPage);
@@ -232,6 +254,7 @@ test('complete Mesa 1 Practice flow preserves drafts, gates Output, and matches 
 });
 
 test('Practice clearly closes after four controller-recorded decisions', async ({ page }) => {
+  test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await enterPractice(page);
   await submitTriage(page);

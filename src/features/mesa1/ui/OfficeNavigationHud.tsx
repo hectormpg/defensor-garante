@@ -9,6 +9,7 @@ export interface OfficeNavigationHudProps {
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
   readonly onOpenPoint: (pointId: InteractionPointId) => void;
   readonly transition?: boolean;
+  readonly queuedOpenPoint?: InteractionPointId | null;
 }
 
 const shortLabels: Readonly<Record<InteractionPointId, string>> = Object.freeze({
@@ -88,14 +89,40 @@ function OfficeHudScroll({ activePoint, children }: { readonly activePoint: Inte
   );
 }
 
-export function OfficeNavigationHud({ activePoint, states, onSelectPoint, onOpenPoint, transition = false }: OfficeNavigationHudProps): React.JSX.Element {
+export function OfficeNavigationHud({ activePoint, states, onSelectPoint, onOpenPoint, transition = false, queuedOpenPoint = null }: OfficeNavigationHudProps): React.JSX.Element {
   const active = activePoint ? INTERACTION_POINTS[activePoint] : null;
   const activeState = activePoint ? states[activePoint] : null;
   const activeAvailable = activeState !== null && activeState.unavailableReason === null;
-  const activeStatus = activeState?.completed ? 'Registrada' : activeAvailable ? 'Disponible' : 'No disponible';
+  const isComingSoon = Boolean(activeState?.unavailableReason?.startsWith('Próximamente'));
+  const isQueued = Boolean(activePoint && queuedOpenPoint === activePoint && activeAvailable);
+  const activeStatus = activeState?.completed ? 'Registrada' : activeAvailable ? 'Disponible' : isComingSoon ? 'Próximamente' : 'No disponible';
 
   return (
     <div className="mesa1-office-hud" data-testid="office-navigation-hud">
+      {active && activeState && activePoint && (
+        <details key={activePoint} open className="mesa1-office-hud__context" aria-label={'Estación seleccionada: ' + active.label}>
+          <summary className="mesa1-office-hud__context-summary">
+            <span className="mesa1-office-hud__context-label">Estación seleccionada</span>
+            <span className="mesa1-office-hud__context-heading" aria-live="polite">
+              <span className="mesa1-office-hud__context-title">{active.label}</span>
+              <span className={'mesa1-office-hud__status' + (activeAvailable ? ' is-available' : ' is-blocked') + (isComingSoon ? ' is-coming-soon' : '') + (activeState.completed ? ' is-complete' : '')}>{activeStatus}</span>
+            </span>
+            <svg className="mesa1-office-hud__disclosure" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </summary>
+          <div className="mesa1-office-hud__context-body">
+            <p>{activeState.unavailableReason ?? active.purpose}</p>
+            <button
+              type="button"
+              className="mesa1-office-hud__open"
+              data-queued={isQueued ? 'true' : undefined}
+              disabled={!activeAvailable}
+              onClick={() => { if (activeAvailable) onOpenPoint(activePoint); }}
+            >
+              {isQueued ? 'Abrir actividad · al llegar…' : 'Abrir actividad'}
+            </button>
+          </div>
+        </details>
+      )}
       <OfficeHudScroll activePoint={activePoint}>
         <nav className="mesa1-office-hud__stations" aria-label="Estaciones de la oficina">
           {INTERACTION_POINT_IDS.map((pointId) => {
@@ -127,29 +154,6 @@ export function OfficeNavigationHud({ activePoint, states, onSelectPoint, onOpen
           })}
         </nav>
       </OfficeHudScroll>
-      {active && activeState && activePoint && (
-        <details key={activePoint} open className="mesa1-office-hud__context" aria-label={'Estación seleccionada: ' + active.label}>
-          <summary className="mesa1-office-hud__context-summary">
-            <span className="mesa1-office-hud__context-label">Estación seleccionada</span>
-            <span className="mesa1-office-hud__context-heading" aria-live="polite">
-              <span className="mesa1-office-hud__context-title">{active.label}</span>
-              <span className={'mesa1-office-hud__status' + (activeAvailable ? ' is-available' : ' is-blocked') + (activeState.completed ? ' is-complete' : '')}>{activeStatus}</span>
-            </span>
-            <svg className="mesa1-office-hud__disclosure" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-          </summary>
-          <div className="mesa1-office-hud__context-body">
-            <p>{activeState.unavailableReason ?? active.purpose}</p>
-            <button
-              type="button"
-              className="mesa1-office-hud__open"
-              disabled={!activeAvailable || transition}
-              onClick={() => { if (activeAvailable && !transition) onOpenPoint(activePoint); }}
-            >
-              Abrir actividad
-            </button>
-          </div>
-        </details>
-      )}
     </div>
   );
 }

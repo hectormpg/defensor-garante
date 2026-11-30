@@ -1,6 +1,7 @@
 import { registerOutputDecision } from './helpers/output-registration';
 import { registerSearchAssessment } from './helpers/search-registration';
 import { registerRouting } from './helpers/routing-registration';
+import { annotateAndRegisterUnifiedReception } from './helpers/reception-registration';
 import { expect, test, type Page } from '@playwright/test';
 import { openOfficeStation } from './helpers/office-navigation';
 
@@ -8,7 +9,7 @@ async function startFoundationalEvaluation(page: Page): Promise<void> {
   await page.goto('/?mesa1Seed=20261030');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: /^Evaluación$/ }).click();
-  await expect(page.getByText('Las decisiones registradas quedan bloqueadas; recibirás retroalimentación después de finalizar el caso.')).toBeVisible();
+  await expect(page.getByText('Cada actuación queda bloqueada al confirmarse; al finalizar obtendrás tu evaluación por competencias.')).toBeVisible();
   const foundational = page.getByRole('button', { name: /Apoyos estudiantiles en dos ciclos/ });
   await expect(foundational).toContainText('Caso fundacional');
   await expect(foundational).toContainText('Aplica criterios profesionales para interpretar, turnar, valorar una búsqueda y decidir la salida.');
@@ -29,19 +30,20 @@ async function submitFoundationalReception(page: Page): Promise<void> {
   await expect(page.getByText('No se solicitan datos personales', { exact: true })).toBeVisible();
   await expect(page.getByText('Dato del expediente', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Selecciona todas las opciones que consideres aplicables.')).toBeVisible();
-  await expect(page.getByText('Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.')).toBeVisible();
-  for (const option of [
-    'Instrumentos de aprobación y convocatorias de cada ciclo',
-    'Cortes agregados de apoyos efectivamente entregados',
-    'Conciliación global de recursos aplicados',
-    'Ciclos 2024–2025 y 2025–2026',
-  ]) await page.getByRole('button', { name: option }).click();
-  await page.getByRole('button', { name: 'Los documentos y ciclos pueden identificarse' }).click();
-  await page.getByRole('button', { name: 'La institución puede atender la solicitud' }).click();
-  await page.getByRole('button', { name: 'La referencia cubre sólo una parte' }).click();
+  await expect(page.getByText(/Anotar mantiene tus selecciones en este borrador/)).toBeVisible();
   await expect(page.getByText(/consultó la vista electrónica sintética/)).toHaveCount(0);
   await expectNoEarlyEvaluationFeedback(page);
-  await page.getByRole('button', { name: 'Registrar decisión' }).click();
+  await annotateAndRegisterUnifiedReception(page, {
+    requestedOptions: [
+      'Instrumentos de aprobación y convocatorias de cada ciclo',
+      'Cortes agregados de apoyos efectivamente entregados',
+      'Conciliación global de recursos aplicados',
+      'Ciclos 2024–2025 y 2025–2026',
+    ],
+    clarification: 'Los documentos y ciclos pueden identificarse',
+    competence: 'La institución puede atender la solicitud',
+    publication: 'La referencia cubre sólo una parte',
+  });
 }
 
 async function submitFoundationalRouting(page: Page): Promise<void> {
@@ -63,7 +65,7 @@ test('Foundational Evaluation completa el expediente, conserva el resultado al r
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toBeEnabled();
   await openOfficeStation(page, 'Bandeja de solicitudes');
-  await expect(page.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Revisar y registrar' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Instrumentos de aprobación y convocatorias de cada ciclo' })).toBeDisabled();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
 

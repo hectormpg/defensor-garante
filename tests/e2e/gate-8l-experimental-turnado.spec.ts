@@ -36,7 +36,7 @@ test('experimental Turnado creates and registers a document from the immutable R
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/?mesa1Seed=4242');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
-  await page.getByRole('button', { name: 'Probar mesa documental experimental' }).click();
+  await page.getByRole('button', { name: 'Abrir taller documental' }).click();
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
   await page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' }).click();
   const reception = page.getByTestId('reception-evidence-workbench');

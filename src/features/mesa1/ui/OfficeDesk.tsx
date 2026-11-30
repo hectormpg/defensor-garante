@@ -89,6 +89,20 @@ export function OfficeDesk(): React.JSX.Element {
         <boxGeometry args={[0.36, 0.012, 0.28]} />
         <meshStandardMaterial color="#f4efe2" roughness={0.9} />
       </mesh>
+      <group name="desk-pencil-cup" position={[0.74, 1.04, -0.22]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[0.065, 0.058, 0.12, 16]} />
+          <meshStandardMaterial color={GOLD} metalness={0.58} roughness={0.32} />
+        </mesh>
+        <mesh position={[-0.015, 0.09, 0.01]} rotation={[0.12, 0, 0.14]} castShadow>
+          <cylinderGeometry args={[0.01, 0.01, 0.14, 8]} />
+          <meshStandardMaterial color="#1a3e5c" roughness={0.5} />
+        </mesh>
+        <mesh position={[0.02, 0.095, -0.01]} rotation={[-0.1, 0, -0.16]} castShadow>
+          <cylinderGeometry args={[0.01, 0.01, 0.15, 8]} />
+          <meshStandardMaterial color="#b28b45" roughness={0.4} />
+        </mesh>
+      </group>
     </group>
   );
 }

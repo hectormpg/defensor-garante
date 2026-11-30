@@ -49,9 +49,21 @@ describe('OfficeNavigationHud accessible presentation', () => {
     expect(markup).toContain('Registrada');
   });
 
-  it('disables opening while a camera transition is in progress', () => {
-    const markup = renderHud({ activePoint: 'INBOX', transition: true });
-    expect(markup).toMatch(/data-point-id="INBOX"[^>]*aria-disabled="true"/);
-    expect(markup).toMatch(/class="mesa1-office-hud__open" disabled=""/);
+  it('queues opening an available station while walking and keeps blocked or coming-soon stations disabled', () => {
+    const transitionMarkup = renderHud({ activePoint: 'INBOX', transition: true, queuedOpenPoint: 'INBOX' });
+    expect(transitionMarkup).toMatch(/data-point-id="INBOX"[^>]*aria-disabled="true"/);
+    expect(transitionMarkup).toContain('data-queued="true"');
+    expect(transitionMarkup).toContain('Abrir actividad · al llegar…');
+    expect(transitionMarkup).not.toMatch(/class="mesa1-office-hud__open"[^>]*disabled=""/);
+
+    const blockedTransitionMarkup = renderHud({ activePoint: 'OUTPUT', transition: true });
+    expect(blockedTransitionMarkup).toMatch(/class="mesa1-office-hud__open" disabled=""/);
+
+    const librarySoonMarkup = renderHud({
+      activePoint: 'LEGAL_LIBRARY',
+      states: { ...states, LEGAL_LIBRARY: { completed: false, unavailableReason: 'Próximamente: la biblioteca normativa aún está en preparación.' } },
+    });
+    expect(librarySoonMarkup).toContain('Próximamente');
+    expect(librarySoonMarkup).toMatch(/class="mesa1-office-hud__open" disabled=""/);
   });
 });

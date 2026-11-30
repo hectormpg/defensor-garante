@@ -69,10 +69,12 @@ test('Recepción orienta, anota, rectifica, registra y continúa a Turnado', asy
   await expect(request).toBeVisible();
   await page.getByRole('button', { name: 'Hoja de actuación', exact: true }).click();
   await expect(sheet).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 568 });
   await activeWork.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await expect.poll(() => activeWork.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   await sheet.locator('.golden-desk__tasks').getByRole('button', { name: /Aclaración/ }).click();
   await expect.poll(() => activeWork.evaluate((element) => element.scrollTop)).toBe(0);
+  await page.setViewportSize({ width: 390, height: 844 });
   await informationTask.click();
   await capturePair(page, '03-seleccion-pendiente-de-anotar', 'Hoja de actuación');
   await page.getByRole('button', { name: 'Anotar valoración' }).click();

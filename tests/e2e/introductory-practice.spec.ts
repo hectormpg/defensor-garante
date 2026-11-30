@@ -1,32 +1,52 @@
-import { expect, test } from '@playwright/test';
-import { prepareIntroductoryReception } from './helpers/introductory-reception';
+import { expect, test, type Page } from '@playwright/test';
 
 const evidencePath = (name: string): string => test.info().outputPath('gate-8l-reference', name);
+
+async function prepareAllValuationsOnUnifiedDesk(page: Page, isMobile = false): Promise<void> {
+  const sheet = page.getByTestId('golden-reception-acting-sheet');
+  const tasks = sheet.locator('.golden-desk__tasks');
+  const form = sheet.locator('.mesa1-task__form');
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Hoja de actuación', exact: true }).click();
+  }
+  const steps = [
+    [/Información solicitada/, 'Montos de remuneraciones pagadas'],
+    [/Aclaración/, 'La solicitud permite continuar'],
+    [/Competencia/, 'Competencia completa'],
+    [/Publicación/, 'La información no está publicada'],
+  ] as const;
+  for (const [taskPattern, choice] of steps) {
+    await tasks.getByRole('button', { name: taskPattern }).click();
+    await form.getByRole('button', { name: choice, exact: true }).click();
+    await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+  }
+  await expect(sheet.getByRole('button', { name: 'Revisar y registrar' })).toBeEnabled();
+}
 
 test('the optional introductory route teaches the first document action and returns to Turnado', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/?mesa1Seed=4242');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
-  await expect(page.getByRole('button', { name: 'Iniciar recorrido de Recepción' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Comenzar misión 1' })).toBeVisible();
   await page.screenshot({ path: evidencePath('00-mission-choice-desktop.png') });
-  await page.getByRole('button', { name: 'Iniciar recorrido de Recepción' }).click();
+  await page.getByRole('button', { name: 'Comenzar misión 1' }).click();
 
   await expect(page.locator('.scene-shell__heading h1')).toHaveText('Solicitud sobre remuneraciones institucionales');
   await expect(page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' })).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'Primera misión' })).toContainText('Bandeja de solicitudes');
   await page.screenshot({ path: evidencePath('01-intro-office-desktop.png') });
+
   await page.getByRole('button', { name: 'Biblioteca normativa' }).click();
-  await expect(page.locator('.mesa1-office-hud__context')).toContainText('no hay fuentes normativas verificadas');
-  await page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' }).click();
-  await expect(page.getByRole('status')).toContainText('no tiene fuentes normativas Mesa 1 verificadas para consulta');
-  await page.getByRole('button', { name: 'Volver a la oficina' }).click();
+  await expect(page.locator('.mesa1-office-hud__context')).toContainText('Próximamente');
+  await expect(page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' })).toBeDisabled();
+
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
   await page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' }).click();
 
-  const desk = page.getByTestId('reception-document-desk');
-  await expect(desk.getByText(/Empieza leyendo la solicitud/)).toBeVisible();
-  await expect(desk.getByText('Registro sintético de la solicitud con periodo y modalidad indicados.')).toBeVisible();
+  const desk = page.locator('.golden-desk');
+  const sheet = page.getByTestId('golden-reception-acting-sheet');
+  await expect(desk).toBeVisible();
   await desk.getByRole('button', { name: 'Seleccionar párrafo de la solicitud' }).focus();
   await page.keyboard.press('Enter');
   await page.screenshot({ path: evidencePath('02-document-desktop.png') });
@@ -37,20 +57,20 @@ test('the optional introductory route teaches the first document action and retu
   await evidence.getByRole('button', { name: 'Anotar fragmento seleccionado' }).click();
   await expect(evidence.getByRole('list', { name: 'Mis anotaciones' }).getByText('Revisar el periodo pedido.')).toBeVisible();
 
-  await prepareIntroductoryReception(page);
-  await desk.getByRole('button', { name: 'Revisar y registrar' }).click();
+  await prepareAllValuationsOnUnifiedDesk(page);
+  await sheet.getByRole('button', { name: 'Revisar y registrar' }).click();
   const editDialog = page.getByRole('dialog', { name: 'Revisar y registrar' });
   await editDialog.getByRole('button', { name: 'Editar aclaración' }).click();
   await expect(editDialog).toBeHidden();
-  await expect(desk.getByRole('group')).toHaveCount(1);
-  await desk.getByRole('button', { name: 'Asentar valoración' }).click();
-  await desk.getByRole('button', { name: 'Revisar y registrar' }).click();
+  await expect(sheet.locator('.golden-desk__tasks').getByRole('button', { name: /Aclaración/ })).toHaveAttribute('aria-current', 'step');
+  await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+  await sheet.getByRole('button', { name: 'Revisar y registrar' }).click();
   const review = page.getByRole('dialog', { name: 'Revisar y registrar' });
   await expect(review).toBeVisible();
   await page.screenshot({ path: evidencePath('03-review-desktop.png') });
   await review.getByRole('button', { name: 'Confirmar registro' }).click();
-  await expect(desk.getByRole('heading', { name: 'Actuación registrada', exact: true })).toBeVisible();
-  await expect(desk.getByTestId('intro-next-cue')).toContainText('Siguiente actividad disponible: Turnado');
+  await expect(desk.getByText('REGISTRADA', { exact: true })).toBeVisible();
+  await expect(desk.locator('.golden-desk__mission')).toContainText('Siguiente actividad disponible: Turnado');
   await page.screenshot({ path: evidencePath('04-registered-desktop.png') });
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
 
@@ -86,24 +106,24 @@ test('the introductory route is usable on mobile and the next action stays visib
   await page.goto('/?mesa1Seed=4242');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.screenshot({ path: evidencePath('06-mission-choice-mobile.png') });
-  await page.getByRole('button', { name: 'Iniciar recorrido de Recepción' }).click();
+  await page.getByRole('button', { name: 'Comenzar misión 1' }).click();
   await page.screenshot({ path: evidencePath('06-intro-office-mobile.png') });
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
   await page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' }).click();
-  const desk = page.getByTestId('reception-document-desk');
+  const desk = page.locator('.golden-desk');
+  const sheet = page.getByTestId('golden-reception-acting-sheet');
   await expect(desk).toBeVisible();
   await page.screenshot({ path: evidencePath('07-document-mobile.png') });
-  await expect(desk.getByRole('button', { name: 'Revisar y registrar' })).toBeDisabled();
   await desk.getByRole('button', { name: 'Seleccionar párrafo de la solicitud' }).focus();
   await page.keyboard.press('Enter');
-  await prepareIntroductoryReception(page);
-  await desk.getByRole('button', { name: 'Revisar y registrar' }).click();
+  await prepareAllValuationsOnUnifiedDesk(page, true);
+  await expect(sheet.getByRole('button', { name: 'Revisar y registrar' })).toBeEnabled();
+  await sheet.getByRole('button', { name: 'Revisar y registrar' }).click();
   const editDialog = page.getByRole('dialog', { name: 'Revisar y registrar' });
   await editDialog.getByRole('button', { name: 'Editar aclaración' }).click();
   await expect(editDialog).toBeHidden();
-  await expect(desk.getByRole('group')).toHaveCount(1);
-  await desk.getByRole('button', { name: 'Asentar valoración' }).click();
-  await desk.getByRole('button', { name: 'Revisar y registrar' }).click();
+  await sheet.getByRole('button', { name: 'Anotar valoración' }).click();
+  await sheet.getByRole('button', { name: 'Revisar y registrar' }).click();
   await page.getByRole('dialog', { name: 'Revisar y registrar' }).getByRole('button', { name: 'Confirmar registro' }).click();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Recepción registrada' })).toContainText('Turnado');

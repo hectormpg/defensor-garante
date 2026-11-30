@@ -9,7 +9,7 @@ import { getOfficeAvatarPosition, getOfficeCameraPose, getOfficeObjectPosition, 
 import { OfficeNavigationHud, type OfficeNavigationHudProps } from './OfficeNavigationHud';
 import { InteractionOverlay } from './InteractionOverlay';
 
-vi.mock('@react-three/fiber', () => ({ Canvas: () => null }));
+vi.mock('@react-three/fiber', () => ({ Canvas: () => null, useFrame: () => undefined, useThree: () => () => undefined }));
 afterEach(() => vi.useRealTimers());
 
 function findElements(node: ReactNode): React.ReactElement[] {
@@ -94,11 +94,14 @@ describe('OfficeScene', () => {
     ]);
   });
 
-  it('adds a ground accent only to the selected 3D station', () => {
-    const activeTree = findElements(OfficePointObject({ pointId: 'ARCHIVE', activePoint: 'ARCHIVE' }));
-    const inactiveTree = findElements(OfficePointObject({ pointId: 'INBOX', activePoint: 'ARCHIVE' }));
+  it('adds a ground accent only to the selected 3D station and renders floor halos for available stations', () => {
+    const activeTree = findElements(OfficePointObject({ pointId: 'ARCHIVE', activePoint: 'ARCHIVE', available: true }));
+    const inactiveTree = findElements(OfficePointObject({ pointId: 'INBOX', activePoint: 'ARCHIVE', available: true }));
+    const unavailableTree = findElements(OfficePointObject({ pointId: 'LEGAL_LIBRARY', activePoint: null, available: false }));
     expect(activeTree.some(({ type, props: itemProps }) => type === 'mesh' && (itemProps as { name?: string }).name === 'active-point-marker')).toBe(true);
     expect(inactiveTree.some(({ type, props: itemProps }) => type === 'mesh' && (itemProps as { name?: string }).name === 'active-point-marker')).toBe(false);
+    expect(activeTree.some(({ type, props: itemProps }) => type === 'mesh' && (itemProps as { name?: string }).name === 'station-halo-ring')).toBe(true);
+    expect(unavailableTree.some(({ type, props: itemProps }) => type === 'mesh' && (itemProps as { name?: string }).name === 'station-halo-ring')).toBe(false);
   });
 
   it('emits the selected interaction point ID', () => {

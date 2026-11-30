@@ -57,7 +57,7 @@ async function tap(page: Page, locator: Locator): Promise<void> {
 async function enterMission(page: Page): Promise<Locator> {
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
-  await page.getByRole('button', { name: 'Iniciar misión experimental NÓMINA 2/C2' }).click();
+  await page.getByRole('button', { name: 'Abrir expediente de nómina' }).click();
   await expect(page.getByTestId('office-navigation-hud')).toBeVisible();
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
   await page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' }).click();

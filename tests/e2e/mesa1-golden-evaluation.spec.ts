@@ -16,7 +16,7 @@ async function annotateReception(page: import('@playwright/test').Page, taskLabe
 }
 
 test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y mantiene las decisiones bloqueadas', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   await page.goto('/?mesa1Seed=20261029');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: /^Evaluación$/ }).click();

@@ -28,7 +28,11 @@ export function OfficeOutput(): React.JSX.Element {
     <group position={[0, 1.36, -0.16]} rotation={[-0.3, 0, 0]}>
       <Box at={[0, 0, 0]} size={[0.55, 0.53, 0.025]} color={M.paper} />
       {[0.1, 0, -0.1].map(y => <Box key={y} at={[0, y, 0.018]} size={[0.35, 0.022, 0.012]} color="#879c91" />)}
+      <Box at={[0, 0.17, 0.02]} size={[0.14, 0.032, 0.012]} color="#4e9b6e" />
     </group>
-    <Box at={[0.36, 1.25, 0.15]} size={[0.07, 0.025, 0.07]} color="#719475" />
+    <mesh position={[0.36, 1.25, 0.15]} castShadow>
+      <boxGeometry args={[0.075, 0.028, 0.075]} />
+      <meshStandardMaterial color="#58b97c" emissive="#42a866" emissiveIntensity={0.9} roughness={0.3} />
+    </mesh>
   </group>;
 }

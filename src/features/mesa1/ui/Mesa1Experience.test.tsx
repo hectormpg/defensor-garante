@@ -34,6 +34,7 @@ describe('Mesa1Experience presentation parity', () => {
     expect(getMesa1NextAction(new Set(['INBOX']), ['ARCHIVE'])).toBe('Búsqueda');
     expect(getMesa1StationUnavailableReason('OUTPUT', 'PRACTICE', new Set(['INBOX']))).toContain('Turnado y Búsqueda');
     expect(getMesa1StationUnavailableReason('DESK', 'EVALUATION', new Set(), [])).toContain('Práctica');
+    expect(getMesa1StationUnavailableReason('LEGAL_LIBRARY', 'PRACTICE', new Set())).toContain('Próximamente');
   });
 
   it('derives the visually focused office station from the next registered-available step', () => {
@@ -74,15 +75,19 @@ describe('Mesa1Experience presentation parity', () => {
     expect(chooseMesa1Presentation('3D', false, true)).toBe('3D');
   });
 
-  it('presents Practice and Evaluation as explicit mode choices while keeping Practice immediately playable', () => {
+  it('presents Practice and Evaluation inside a diegetic mission overlay over the 3D/2D office without dev jargon', () => {
     const markup = renderToStaticMarkup(createElement(Mesa1Experience, { presentation: '2D', webglAvailable: false }));
+    expect(markup).toContain('data-testid="diegetic-mission-overlay"');
+    expect(markup).toContain('class="mesa1-map"');
     expect(markup).toContain('aria-label="Seleccionar modo"');
     expect(markup).toContain('>Práctica</button>');
     expect(markup).toContain('>Evaluación</button>');
-    expect(markup).toContain('Iniciar recorrido de Recepción');
+    expect(markup).toContain('Comenzar misión 1');
+    expect(markup).toContain('Abrir expediente de nómina');
     expect(markup).toContain('Iniciar Práctica');
-    expect(markup).toContain('El expediente muestra una ficha sintética; no contiene respuesta de área.');
-    expect(markup).toContain('el progreso no se conserva si recargas.');
+    expect(markup).not.toContain('NÓMINA 2/C2');
+    expect(markup).not.toContain('roster habitual');
+    expect(markup).not.toContain('mesa documental experimental');
   });
 
   it('restores a submitted Golden Reception as read-only with only Routing available', () => {

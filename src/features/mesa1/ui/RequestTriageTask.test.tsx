@@ -39,17 +39,22 @@ describe('RequestTriageTask', () => {
     expect(compared).toBe(224);
   });
 
-  it('limits the documentary desk to the requested Practice variant and leaves Golden and Evaluation compatible', () => {
+  it('unifies standard Practice and Evaluation INBOX receptions on the 2.5D desk while keeping the experimental workbench isolated', () => {
     const remuneration = createMesa1CaseVariants(createFoundationBundle()).find(item => item.variantId === 'NOMINA_DIRECT_ROUTING_V1')!;
-    const newMarkup = renderToStaticMarkup(RequestTriageTask(props({ variant: remuneration, mode: 'PRACTICE', documentary: true })));
-    expect(newMarkup).toContain('data-testid="reception-document-desk"');
-    expect(newMarkup).not.toContain('expected');
-    expect(newMarkup).not.toContain('Plumón');
-    expect(newMarkup).not.toContain('role="tab"');
-    expect(renderToStaticMarkup(RequestTriageTask(props({ variant: remuneration, documentary: true })))).not.toContain('reception-document-desk');
+    const practiceMarkup = renderToStaticMarkup(RequestTriageTask(props({ variant: remuneration, mode: 'PRACTICE', documentary: true })));
+    expect(practiceMarkup).toContain('golden-desk');
+    expect(practiceMarkup).toContain('Expediente de práctica');
+    expect(practiceMarkup).toContain('Solicitar pista');
+    expect(practiceMarkup).not.toContain('expected');
+    expect(practiceMarkup).not.toContain('Plumón');
+    const evalMarkup = renderToStaticMarkup(RequestTriageTask(props({ variant: remuneration, mode: 'EVALUATION', documentary: false })));
+    expect(evalMarkup).toContain('golden-desk');
+    expect(evalMarkup).toContain('Expediente de evaluación');
+    expect(evalMarkup).not.toContain('Solicitar pista');
     const golden = createMesa1GoldenVariant(createGoldenKnowledgeBundle());
     expect(renderToStaticMarkup(RequestTriageTask(props({ variant: golden, documentary: true })))).toContain('golden-desk');
-    expect(renderToStaticMarkup(RequestTriageTask(props({ variant: golden, documentary: true })))).not.toContain('reception-document-desk');
+    const experimentalMarkup = renderToStaticMarkup(RequestTriageTask(props({ variant: remuneration, mode: 'PRACTICE', experimentalWorkbench: true })));
+    expect(experimentalMarkup).not.toContain('golden-desk');
   });
   it('offers a distinct partial publication decision', () => {
     const markup = renderToStaticMarkup(RequestTriageTask(props()));
@@ -64,7 +69,7 @@ describe('RequestTriageTask', () => {
   it('explains multiple selection and separates selection from registration', () => {
     const markup = renderToStaticMarkup(RequestTriageTask(props()));
     expect(markup).toContain('Selecciona todas las opciones que consideres aplicables.');
-    expect(markup).toContain('Las tarjetas seleccionadas son un borrador; la decisión se registra solo al confirmar al final.');
+    expect(markup).toContain('Anotar mantiene tus selecciones en este borrador. El expediente cambia solo al confirmar el registro.');
     expect(markup).not.toMatch(/\d+ opciones correctas/i);
   });
   it('uses specific requested information labels supported by case facts', () => {
