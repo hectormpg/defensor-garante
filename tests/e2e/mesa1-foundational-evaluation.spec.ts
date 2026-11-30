@@ -1,3 +1,4 @@
+import { registerOutputDecision } from './helpers/output-registration';
 import { registerSearchAssessment } from './helpers/search-registration';
 import { registerRouting } from './helpers/routing-registration';
 import { expect, test, type Page } from '@playwright/test';
@@ -68,12 +69,16 @@ test('Foundational Evaluation completa el expediente, conserva el resultado al r
 
   await submitFoundationalRouting(page);
   await openOfficeStation(page, 'Archivo');
+  const openedDocument = page.getByRole('article', { name: 'Documento abierto' });
   await page.getByRole('button', { name: 'Respuesta de la unidad que definió los instrumentos', exact: true }).click();
-  await expect(page.getByText(/La unidad revisó el registro sintético de instrumentos/)).toBeVisible();
+  await expect(openedDocument.getByRole('heading', { name: 'Respuesta de la unidad que definió los instrumentos', exact: true })).toBeVisible();
+  await expect(openedDocument).toContainText(/La unidad revisó el registro sintético de instrumentos/);
   await page.getByRole('button', { name: 'Respuesta del equipo que registra los lotes de apoyo', exact: true }).click();
-  await expect(page.getByText(/La constancia no indica si se aplicó un filtro al ciclo 2024–2025/)).toBeVisible();
+  await expect(openedDocument.getByRole('heading', { name: 'Respuesta del equipo que registra los lotes de apoyo', exact: true })).toBeVisible();
+  await expect(openedDocument).toContainText(/La constancia no indica si se aplicó un filtro al ciclo 2024–2025/);
   await page.getByRole('button', { name: 'Respuesta de la unidad que concilia transferencias', exact: true }).click();
-  await expect(page.getByText(/La unidad consultó las conciliaciones sintéticas/)).toBeVisible();
+  await expect(openedDocument.getByRole('heading', { name: 'Respuesta de la unidad que concilia transferencias', exact: true })).toBeVisible();
+  await expect(openedDocument).toContainText(/La unidad consultó las conciliaciones sintéticas/);
   await page.getByRole('button', { name: 'Falta acreditar una parte material de la búsqueda' }).click();
   await page.getByRole('button', { name: 'No se acredita la revisión del ciclo anterior' }).click();
   await page.getByRole('button', { name: 'No se documenta consulta de los paquetes de cierre' }).click();
@@ -85,7 +90,7 @@ test('Foundational Evaluation completa el expediente, conserva el resultado al r
   await page.getByRole('button', { name: 'Mantener abierto el expediente y solicitar búsqueda adicional' }).click();
   await expect(page.getByRole('button', { name: 'Continuar con análisis documental' })).toBeVisible();
   await expectNoEarlyEvaluationFeedback(page);
-  await page.getByRole('button', { name: 'Registrar salida' }).click();
+  await registerOutputDecision(page);
   await expect(page.getByTestId('finalize-evaluation')).toBeEnabled();
   await page.getByTestId('finalize-evaluation').click();
 
@@ -102,7 +107,12 @@ test('Foundational Evaluation completa el expediente, conserva el resultado al r
   await expect(page.getByRole('button', { name: 'Revisar búsqueda' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Revisar búsqueda' }).click();
-  await expect(page.locator('.search-record')).toContainText('Falta acreditar una parte material de la búsqueda');
+  const searchTray = page.getByRole('region', { name: 'Bandeja de valoración' });
+  await expect(searchTray).toContainText('Solo lectura · selección propia');
+  await expect(searchTray).toContainText('Falta acreditar una parte material de la búsqueda');
+  await expect(searchTray).toContainText('No se acredita la revisión del ciclo anterior');
+  await expect(searchTray).toContainText('No se documenta consulta de los paquetes de cierre');
+  await expect(searchTray).toContainText('Solicitar búsqueda adicional');
   await expect(page.getByRole('button', { name: 'Registrar valoración' })).toHaveCount(0);
   await page.reload();
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
@@ -124,7 +134,7 @@ test('Foundational feedback presenta Search como causa principal y Salida como c
   await registerSearchAssessment(page);
   await openOfficeStation(page, 'Salida y notificación');
   await page.getByRole('button', { name: 'Continuar con análisis documental' }).click();
-  await page.getByRole('button', { name: 'Registrar salida' }).click();
+  await registerOutputDecision(page);
   await page.getByTestId('finalize-evaluation').click();
 
   await expect(page.getByRole('heading', { name: 'Error profesional principal' })).toBeVisible();

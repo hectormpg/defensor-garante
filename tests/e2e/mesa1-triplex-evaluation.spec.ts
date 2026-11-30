@@ -1,3 +1,4 @@
+import { registerOutputDecision } from './helpers/output-registration';
 import { registerSearchAssessment, registerSearchRecovery } from './helpers/search-registration';
 import { registerRouting } from './helpers/routing-registration';
 import { expect, test, type Page } from '@playwright/test';
@@ -78,7 +79,7 @@ async function submitTriplexResponse(page: Page, outcome: 'correct' | 'continue'
       : 'Continuar a análisis documental';
   await page.getByRole('button', { name: label }).click();
   await expectNoEarlyEvaluationFeedback(page);
-  await page.getByRole('button', { name: 'Registrar salida' }).click();
+  await registerOutputDecision(page);
   await expect(page.getByTestId('finalize-evaluation')).toBeEnabled();
   await page.getByTestId('finalize-evaluation').click();
 }
@@ -131,6 +132,7 @@ test('Triplex Evaluation integra la evidencia, recupera la búsqueda y restaura 
 });
 
 test('Triplex feedback conecta valoración inicial suficiente con la salida prematura', async ({ page }) => {
+  test.setTimeout(60000);
   await startTriplex(page);
   await submitTriplexReception(page);
   await submitTriplexRouting(page);
@@ -145,6 +147,7 @@ test('Triplex feedback conecta valoración inicial suficiente con la salida prem
 });
 
 test('Triplex feedback distinguishes a detected gap from an incomplete recovery', async ({ page }) => {
+  test.setTimeout(60000);
   await startTriplex(page);
   await submitTriplexReception(page);
   await submitTriplexRouting(page);

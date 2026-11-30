@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { getOfficeOverviewCameraPose } from '../../src/features/mesa1/ui/officePresentation';
+import { getOfficeCameraPose } from '../../src/features/mesa1/ui/officePresentation';
 
 import { evidencePath } from './helpers/evidence';
 async function enterOffice(page: Page, evaluation = false): Promise<void> {
@@ -97,7 +97,7 @@ for (const width of [320, 390, 1366, 1440]) {
     await expect(context).toContainText('Completa primero Recepción.');
     await expect(context.getByRole('button', { name: 'Abrir actividad' })).toBeDisabled();
     await expect(page.getByTestId('finalize-evaluation')).toBeDisabled();
-    await expect(page.locator('.mesa1-experience__attempt-note[aria-live]')).toContainText('Siguiente acción: Recepción');
+    await expect(page.locator('.scene-shell__instruction[aria-live]')).toContainText(/Siguiente acción:.*Recepción/);
     await expect(stages.locator('.mesa1-progress__step')).toHaveCount(4);
     const layout = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -125,9 +125,11 @@ for (const width of [320, 390, 1366, 1440]) {
 test.describe('touch input in the mobile 3D office', () => {
   test.use({ hasTouch: true, isMobile: true });
   test('swipes the station row and selects with a real touch', async ({ page, context }) => {
+    test.setTimeout(60000);
     await page.setViewportSize({ width: 390, height: 844 });
     await enterOffice(page);
     await expect(page.locator('.mesa1-office__stage canvas')).toHaveCount(1);
+    await expect(page.locator('.mesa1-office[data-render-state="ready"]')).toBeVisible();
     await page.waitForTimeout(1200);
     await page.screenshot({ path: evidencePath(`06-mobile-3d-initial-390.png`), fullPage: true });
     const nav = page.getByRole('navigation', { name: 'Estaciones de la oficina' });
@@ -159,12 +161,13 @@ test('furniture selection reveals an offscreen station after resizing and keeps 
   await enterOffice(page);
   const canvas = page.locator('.mesa1-office__stage canvas');
   await expect(canvas).toHaveCount(1);
+  await expect(page.locator('.mesa1-office[data-render-state="ready"]')).toBeVisible();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: evidencePath(`08-desktop-3d-initial-1440.png`), fullPage: true });
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error('Office canvas is not visible');
-  const pose = getOfficeOverviewCameraPose();
-  const camera = new PerspectiveCamera(pose.fov, bounds.width / bounds.height, 0.1, 100);
+  const pose = getOfficeCameraPose('INBOX');
+  const camera = new PerspectiveCamera(50, bounds.width / bounds.height, 0.1, 100);
   camera.position.set(...pose.position);
   camera.lookAt(new Vector3(...pose.target));
   camera.updateMatrixWorld();

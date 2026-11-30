@@ -79,7 +79,7 @@ for (const width of [1440, 1366, 390]) {
     await page.screenshot({ path: evidencePath(`04-registered-${width}.png`), fullPage: true });
     await page.getByRole('button', { name: 'Volver a la oficina' }).click();
     await expect(page.locator('.mesa1-progress__step.is-complete')).toContainText(['Recepción']);
-    await expect(page.locator('.mesa1-experience__attempt-note[aria-live]')).toContainText('Turnado');
+    await expect(page.locator('.scene-shell__instruction[aria-live]')).toContainText('Turnado');
     await page.screenshot({ path: evidencePath(`05-office-${width}.png`), fullPage: true });
   });
 }

@@ -34,7 +34,7 @@ for (const width of [1440,390]) test(`Reception registered desk roundtrip ${widt
   await capture('05-source-consultation');
   await page.getByRole('button',{name:'Volver a la oficina',exact:true}).click();
   await expect(page.locator('.mesa1-progress__step.is-complete')).toContainText(['Recepción']);
-  await expect(page.locator('.mesa1-experience__attempt-note[aria-live]')).toContainText('Turnado');
+  await expect(page.locator('.scene-shell__instruction[aria-live]')).toContainText('Turnado');
   await capture('06-office-return');
   await openOfficeStation(page,'Bandeja de solicitudes');
   await expect(page.getByRole('heading',{name:'Actuación registrada',exact:true})).toBeVisible();

@@ -48,7 +48,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
 }> {
   await enterPractice(page);
   await expect(page.locator('.mesa1-experience__office')).toBeVisible();
-  await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toContainText('Siguiente acción: Recepción');
+  await expect(page.locator('.scene-shell__instruction')).toContainText('Siguiente acción: abre la estación Recepción');
   const canvas = page.locator('.mesa1-office__stage canvas');
   if (renderer === 'WEBGL_3D') {
     await expect(canvas).toHaveCount(1);
@@ -67,7 +67,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   const outputInitiallyOpened = await openOutput(page, false);
   expect(outputInitiallyOpened).toBe(false);
   const caseId = await page.locator('.mesa1-experience__case-meta').getAttribute('data-case-id');
-  const caseTitle = await page.locator('.mesa1-experience__topbar h1').textContent();
+  const caseTitle = await page.locator('.scene-shell__heading h1').textContent();
   await openOfficeStation(page, 'Bandeja de solicitudes');
   const taskContext = page.locator('.mesa1-task__case-context');
   await expect(taskContext).toHaveAttribute('data-case-id', caseId ?? '');
@@ -94,7 +94,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await returnFromPracticeFeedback(page);
   const afterTriage = await completedStages(page);
   expect(afterTriage).toEqual(['Recepción']);
-  await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toContainText('Siguiente acción: Turnado');
+  await expect(page.locator('.scene-shell__instruction')).toContainText('Recepción quedó registrada. Siguiente acción: continúa en Turnado.');
   expect(await openOutput(page, false)).toBe(false);
   await openOfficeStation(page, 'Directorio y turnado');
   await page.getByRole('list', {name:'Áreas del expediente'}).getByRole('button', { name: /Área responsable de la información/ }).click();
@@ -112,7 +112,7 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await returnFromPracticeFeedback(page);
   const afterRouting = await completedStages(page);
   expect(afterRouting).toEqual(['Recepción', 'Turnado']);
-  await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toContainText('Siguiente acción: Búsqueda');
+  await expect(page.locator('.scene-shell__instruction')).toContainText('Siguiente acción: abre la estación Búsqueda');
   expect(await openOutput(page, false)).toBe(false);
 
   await openOfficeStation(page, 'Archivo');
@@ -125,11 +125,11 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await returnFromPracticeFeedback(page);
   const afterSearch = await completedStages(page);
   expect(afterSearch).toEqual(['Recepción', 'Turnado', 'Búsqueda']);
-  await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toContainText('Siguiente acción: Salida');
+  await expect(page.locator('.scene-shell__instruction')).toContainText('Siguiente acción: abre la estación Salida');
 
   const outputOpenedAfterPrerequisites = await openOutput(page, true);
   expect(outputOpenedAfterPrerequisites).toBe(true);
-  await expect(page.getByRole('heading', { name: 'Preparar la salida del expediente' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Preparación de salida', exact: true })).toBeVisible();
   return { renderer, afterTriage, afterRouting, afterSearch, decisions, outputInitiallyOpened, outputOpenedAfterPrerequisites };
 }
 
@@ -161,7 +161,7 @@ test('Practice gates response preparation until the earlier office actions are r
 
 test('Practice allows revision and selects another case without replacing history', async ({ page }) => {
   await enterPractice(page, 4243);
-  const previousCase = await page.locator('.mesa1-experience__topbar h1').textContent();
+  const previousCase = await page.locator('.scene-shell__heading h1').textContent();
   await submitTriage(page);
 
   await expect(page.getByRole('heading', { name: /Decisión registrada|Revisa tu actuación/ })).toBeVisible();
@@ -174,8 +174,8 @@ test('Practice allows revision and selects another case without replacing histor
   await expect(page.getByRole('heading', { name: /Decisión registrada|Revisa tu actuación/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Intentar otro caso de práctica' }).click();
-  await expect(page.locator('.mesa1-experience__topbar h1')).toBeVisible();
-  await expect(page.locator('.mesa1-experience__topbar h1')).not.toHaveText(previousCase ?? '');
+  await expect(page.locator('.scene-shell__heading h1')).toBeVisible();
+  await expect(page.locator('.scene-shell__heading h1')).not.toHaveText(previousCase ?? '');
   await expect(page.getByRole('status').filter({ hasText: 'Historial conservado: 1' })).toContainText('Historial conservado: 1');
 });
 
@@ -183,7 +183,7 @@ test('reduced-motion 2D fallback keeps the same case and decision command', asyn
   const regularContext = await browser.newContext();
   const regularPage = await regularContext.newPage();
   await enterPractice(regularPage);
-  const regularCase = await regularPage.locator('.mesa1-experience__topbar h1').textContent();
+  const regularCase = await regularPage.locator('.scene-shell__heading h1').textContent();
   await submitTriage(regularPage);
   const regularCommand = await regularPage.locator('[role=status][data-decision-point-id]').textContent();
   await regularContext.close();
@@ -191,7 +191,7 @@ test('reduced-motion 2D fallback keeps the same case and decision command', asyn
   const reducedContext = await browser.newContext({ reducedMotion: 'reduce' });
   const reducedPage = await reducedContext.newPage();
   await enterPractice(reducedPage);
-  const reducedCase = await reducedPage.locator('.mesa1-experience__topbar h1').textContent();
+  const reducedCase = await reducedPage.locator('.scene-shell__heading h1').textContent();
   await submitTriage(reducedPage);
   const reducedCommand = await reducedPage.locator('[role=status][data-decision-point-id]').textContent();
 
@@ -250,10 +250,12 @@ test('Practice clearly closes after four controller-recorded decisions', async (
   await openOfficeStation(page, 'Salida y notificación');
   await page.getByRole('group', { name: 'Actuación de salida' }).getByRole('button').first().click();
   await page.getByRole('button', { name: 'Registrar salida' }).click();
+  await expect(page.getByRole('dialog', { name: 'Revisar y registrar' })).toBeVisible();
+  await page.getByRole('button', { name: 'Confirmar registro' }).click();
   await expect(page.getByRole('heading', { name: 'Práctica completada' })).toBeVisible();
   await expect(page.getByText('4 etapas realizadas · 4 decisiones registradas.')).toBeVisible();
   await expect(page.getByText('Completar el flujo no implica validación jurídica de tus decisiones.')).toBeVisible();
   await page.getByRole('button', { name: 'Revisar recorrido' }).click();
-  await expect(page.locator('.mesa1-experience__attempt-note[aria-live="polite"]')).toHaveText('Práctica completada');
+  await expect(page.locator('.scene-shell__instruction')).toContainText('La misión está completa');
   await expect(page.getByRole('button', { name: 'Iniciar otra práctica' })).toHaveCount(0);
 });

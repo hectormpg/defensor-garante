@@ -78,15 +78,18 @@ test('Evaluation routing uses submitted Reception and keeps feedback deferred af
  await page.getByRole('button',{name:/Solicitud de contrato de servicios profesionales/}).click();
  await page.getByRole('button',{name:/Iniciar evaluación/}).click();
  await openOfficeStation(page,'Bandeja de solicitudes');
- await page.getByRole('button',{name:'Herramientas',exact:true}).click();
- await page.getByRole('button',{name:'Copia del contrato',exact:true}).click();
- await page.getByRole('button',{name:/Valorar aclaración/}).click();
- await page.getByRole('button',{name:'La solicitud permite continuar',exact:true}).click();
- await page.getByRole('button',{name:/Valorar competencia/}).click();
- await page.getByRole('button',{name:'Competencia parcial',exact:true}).click();
- await page.getByRole('button',{name:/Revisar publicación/}).click();
- await page.getByRole('button',{name:'La información no está publicada',exact:true}).click();
- await registerReception(page);
+ const receptionSheet=page.getByTestId('golden-reception-acting-sheet');
+ const annotateReception=async(taskLabel:string,optionLabel:string)=>{
+  await receptionSheet.locator('.golden-desk__tasks').getByRole('button',{name:new RegExp(taskLabel)}).click();
+  await page.locator('.mesa1-task__form').getByRole('button',{name:optionLabel,exact:true}).click();
+  await page.getByRole('button',{name:'Anotar valoración'}).click();
+ };
+ await annotateReception('Información solicitada','Copia del contrato');
+ await annotateReception('Aclaración','La solicitud permite continuar');
+ await annotateReception('Competencia','Competencia parcial');
+ await annotateReception('Publicación','La información no está publicada');
+ await page.getByRole('button',{name:'Revisar y registrar'}).click();
+ await page.getByRole('button',{name:'Confirmar registro'}).click();
  await openOfficeStation(page,'Directorio y turnado');
  const desk=page.getByTestId('routing-document-desk');
  await expect(desk.locator('.routing-prior')).toContainText('Copia del contrato');

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { getOfficeOverviewCameraPose } from '../../src/features/mesa1/ui/officePresentation';
+import { getOfficeCameraPose } from '../../src/features/mesa1/ui/officePresentation';
 import { evidencePath } from './helpers/evidence';
 
 async function capture(page: Page, name: string): Promise<void> {
@@ -52,12 +52,13 @@ test('direct furniture click selects the same HUD station through the directed 3
   await enterPractice(page);
   const canvas = page.locator('.mesa1-office__stage canvas');
   await expect(canvas).toHaveCount(1);
+  await expect(page.locator('.mesa1-office[data-render-state="ready"]')).toBeVisible();
   await page.waitForTimeout(1200);
 
   const canvasBounds = await canvas.boundingBox();
   if (!canvasBounds) throw new Error('Office canvas has no visible bounds');
-  const pose = getOfficeOverviewCameraPose();
-  const camera = new PerspectiveCamera(pose.fov, canvasBounds.width / canvasBounds.height, 0.1, 100);
+  const pose = getOfficeCameraPose('INBOX');
+  const camera = new PerspectiveCamera(50, canvasBounds.width / canvasBounds.height, 0.1, 100);
   camera.position.set(...pose.position);
   camera.lookAt(new Vector3(...pose.target));
   camera.updateMatrixWorld();
