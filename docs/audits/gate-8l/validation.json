@@ -1,0 +1,79 @@
+{
+  "gate": "8L",
+  "status": {
+    "INTRODUCTORY_INTERACTION": "PASS",
+    "PROGRESSIVE_VALUATIONS": "PASS",
+    "RECEPTION_TO_TURNADO": "PASS",
+    "AUTOMATED_VERIFICATION": "PASS",
+    "HUMAN_GAMEPLAY_APPROVAL": "PENDING",
+    "GATE_8L": "READY_FOR_HUMAN_REVIEW"
+  },
+  "verification": {
+    "unit": {
+      "command": "npm test",
+      "status": "PASS",
+      "files": 67,
+      "tests": 368
+    },
+    "e2e": {
+      "command": "npm run test:e2e -- --workers=1",
+      "status": "PASS",
+      "tests": 69,
+      "browser": "Chromium",
+      "mode": "serial"
+    },
+    "touch": {
+      "command": "npm run test:e2e -- --grep 'real touch input'",
+      "status": "PASS",
+      "tests": 1,
+      "input": "Playwright touchscreen.tap"
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "status": "PASS"
+    },
+    "build": {
+      "command": "npm run build",
+      "status": "PASS",
+      "officeSceneChunkBytes": 938290,
+      "note": "Existing 3D office chunk size; unchanged from Gate 8K."
+    }
+  },
+  "scope": {
+    "caseVariant": "NOMINA_DIRECT_ROUTING_V1",
+    "workflows": [
+      "Recepción",
+      "Turnado"
+    ],
+    "generatedAreaResponses": false,
+    "domainRulesScoringAndEvaluationModified": false,
+    "masterArtModified": false
+  },
+  "masterReference": {
+    "id": "DG-OFFICE-ART-LOCK-001",
+    "path": "docs/art/reference/defensor-garante-office-v1.png",
+    "sha256": "6efe92971fa86b03811d653a30bd6ef7025d42a54a07869242905878cbcb2d3",
+    "matchesGate8K": true
+  },
+  "previousEvidence": {
+    "manifests": [
+      "gate-8g1",
+      "gate-8h1",
+      "gate-8h2",
+      "gate-8i1",
+      "gate-8i2",
+      "gate-8j1",
+      "gate-8k"
+    ],
+    "captures": 116,
+    "sha256Mismatches": 0
+  },
+  "humanObservationPending": [
+    "Identifies first action without verbal instructions",
+    "Uses the document and contextual tool without continuous help",
+    "Distinguishes an unregistered draft from a recorded action",
+    "Understands the office transition from Reception to Turnado",
+    "Records hesitation and input method across mouse, keyboard, and a physical touch device"
+  ],
+  "captures": 16
+}

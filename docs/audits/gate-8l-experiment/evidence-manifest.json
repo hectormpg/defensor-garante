@@ -1,0 +1,39 @@
+{
+  "captures": [
+    {
+      "file": "00-escena-inicial.png",
+      "width": 1440,
+      "height": 1029,
+      "bytes": 84021,
+      "sha256": "c00f6ff5e1ada2da454217447168235efac4d04aabd46e42f6b95956450fa2df"
+    },
+    {
+      "file": "01-extraccion-independiente.png",
+      "width": 1440,
+      "height": 1029,
+      "bytes": 88011,
+      "sha256": "6c0bcff3160c1d2a4b01ce3bf9b931eedccacaf99081bbf31d7854ca1bbf0171"
+    },
+    {
+      "file": "02-ficha-construida.png",
+      "width": 1440,
+      "height": 1029,
+      "bytes": 89336,
+      "sha256": "cfdf6eee7c741d93815c9b2983a7cbf356159b4ae2f1b486da78a23f2d014d0b"
+    },
+    {
+      "file": "03-expediente-con-actuacion.png",
+      "width": 1440,
+      "height": 1364,
+      "bytes": 116950,
+      "sha256": "3bf50cf2d4f669e7227b26c4f09b0006586bde03f2cb45559246e570bdbbe7b8"
+    },
+    {
+      "file": "04-extraccion-movil.png",
+      "width": 390,
+      "height": 1393,
+      "bytes": 65385,
+      "sha256": "8225689fbbaf4637cb7355cf4fb8d637813abd60c79bcbde9aa7704abfdfa703"
+    }
+  ]
+}

@@ -1,0 +1,439 @@
+{
+  "count": 107,
+  "distribution": {
+    "png": 30,
+    "documents": 14,
+    "source": 63,
+    "other": 0
+  },
+  "files": [
+    {
+      "path": "docs/audits/gate-8l/evidence/00-mission-choice-desktop.png",
+      "sha256": "ca9146161621002f0d5dda96b7418a07f7e0c35395f7727e22428b4ac3690c08"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/01-intro-office-desktop.png",
+      "sha256": "8b9e66cbdedda2ada07cb91b1437722e2c62ebea68bb8224d538b6beda4c57f0"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/02-document-desktop.png",
+      "sha256": "c6411e05cacc825cd397c7f6556ca35172d18a260606251e461503cc97508655"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/03-review-desktop.png",
+      "sha256": "12ae880cca0e84102664825c926eedbb5edeeddc61087385e91bf218b20fae85"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/04-registered-desktop.png",
+      "sha256": "c8ad3f5dca9e915605fdb5c527a0a819d8e1c30d654b4c064ffb44f36d8fb770"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/05-next-station-desktop.png",
+      "sha256": "e52311ca3d1ac0e63713847502738904dce89c530582aa537ed52fea30aaff78"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/06-directory-assignment-desktop.png",
+      "sha256": "1e5c069534acdb87c40b2639d86511b32685b2c208d030d999c45874aa1d03aa"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/06-intro-office-mobile.png",
+      "sha256": "05378fd6627f7ffb5d2f543db2981743ac41f57b076da6873e859f8ef27a2b89"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/06-mission-choice-mobile.png",
+      "sha256": "01e87c3ae0d9cef918b6643921dc53d7ed67853ff0e88218113f1acf24a43a9f"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/07-document-mobile.png",
+      "sha256": "cdb4291bba68e619e53704fae7cc28bb2fb06c9af284d49acdb2dd6ae1ab0a49"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/07-turnado-registered-desktop.png",
+      "sha256": "d1bf29f313d75112043a2467408fde202e91db03cc052d815bf7492f515d8021"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/08-next-station-mobile.png",
+      "sha256": "f5ea3691e62bfe7701bbe25bf8883f100500bd8f3d53bbee3f9916a433127261"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/09-first-visit-office.png",
+      "sha256": "8b9e66cbdedda2ada07cb91b1437722e2c62ebea68bb8224d538b6beda4c57f0"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/10-contextual-valuation.png",
+      "sha256": "1384290ecd0406899b26be05379737eec432a9731bad1db9ce5c3682dbaa7fc9"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/11-first-action-on-dossier.png",
+      "sha256": "46834dee5d9ee6cfa856e38a9bab16747c58e1cfd108dc8fe01497baf67b322b"
+    },
+    {
+      "path": "docs/audits/gate-8l/evidence/12-touch-prepared-action.png",
+      "sha256": "ca6c85d0d20ee7470551843dd96ca49c78ac95f93fe112e6ecc50afafd377560"
+    },
+    {
+      "path": "docs/audits/gate-8l-evolution/evidence/00-familiarizacion-inicial.png",
+      "sha256": "dc191bd0282c0d764d2752629dc1c0589b1633156e5fdad4d195c0a8b5f410ec"
+    },
+    {
+      "path": "docs/audits/gate-8l-evolution/evidence/01-extraccion-con-procedencia.png",
+      "sha256": "577593c2efc32032d3d499d0d1992be55326812f0eba6ee436409e5c0a0fd547"
+    },
+    {
+      "path": "docs/audits/gate-8l-evolution/evidence/02-ficha-corregida.png",
+      "sha256": "fb7010d186c07827d756968f9250a20088773500927ac3319a72a531c75e945b"
+    },
+    {
+      "path": "docs/audits/gate-8l-evolution/evidence/03-practica-documento-completo.png",
+      "sha256": "40e310d727e839d5ab4adb9939c1c4e740b3d47291d30dc72829c4237295d8fe"
+    },
+    {
+      "path": "docs/audits/gate-8l-evolution/evidence/04-practica-extraccion-por-corregir.png",
+      "sha256": "aa98f97af9fca9f27b1ce3a3a5e60dc8054993e868702df1b1b5f7172ddef9ac"
+    },
+    {
+      "path": "docs/audits/gate-8l-evolution/evidence/05-ficha-practica.png",
+      "sha256": "647f46ea2357a258eef484c39af8f42e0a393fcb44305d5412b4ade59243657d"
+    },
+    {
+      "path": "docs/audits/gate-8l-evolution/evidence/06-expediente-registrado.png",
+      "sha256": "11ad6d9704c92132635f2c668e610455ee2ec02b4ee8cc9b3e0172673e232b4d"
+    },
+    {
+      "path": "docs/audits/gate-8l-evolution/evidence/07-familiarizacion-movil.png",
+      "sha256": "99e49a5bc4a679faa21c4637ab879ce5ac81e43be12c26e74f240d706ae5b8d8"
+    },
+    {
+      "path": "docs/audits/gate-8l-evolution/evidence/08-retroalimentacion-tras-error.png",
+      "sha256": "c290fe55d2d3e7b991de9606d24de619eaf5c4dffeec2e487f0f79db23408b3b"
+    },
+    {
+      "path": "docs/audits/gate-8l-experiment/evidence/00-escena-inicial.png",
+      "sha256": "c00f6ff5e1ada2da454217447168235efac4d04aabd46e42f6b95956450fa2df"
+    },
+    {
+      "path": "docs/audits/gate-8l-experiment/evidence/01-extraccion-independiente.png",
+      "sha256": "6c0bcff3160c1d2a4b01ce3bf9b931eedccacaf99081bbf31d7854ca1bbf0171"
+    },
+    {
+      "path": "docs/audits/gate-8l-experiment/evidence/02-ficha-construida.png",
+      "sha256": "cfdf6eee7c741d93815c9b2983a7cbf356159b4ae2f1b486da78a23f2d014d0b"
+    },
+    {
+      "path": "docs/audits/gate-8l-experiment/evidence/03-expediente-con-actuacion.png",
+      "sha256": "3bf50cf2d4f669e7227b26c4f09b0006586bde03f2cb45559246e570bdbbe7b8"
+    },
+    {
+      "path": "docs/audits/gate-8l-experiment/evidence/04-extraccion-movil.png",
+      "sha256": "8225689fbbaf4637cb7355cf4fb8d637813abd60c79bcbde9aa7704abfdfa703"
+    },
+    {
+      "path": "docs/usability/gate-8d/README.md",
+      "sha256": "f1cbbe3cba460adf52ef5e94f6b192321e4dd7d8c1d284ee44a7c4140f4e1313"
+    },
+    {
+      "path": "docs/usability/gate-8d/execution-guide.md",
+      "sha256": "f7793a9a19f114d5be7301b1ffdccf621193fe2fd6f4457c67da734539897c82"
+    },
+    {
+      "path": "docs/usability/gate-8d/findings.csv",
+      "sha256": "2df5e058902e291dfe83cecacd709916840b7e7f0d9bb72447841deec8994dba"
+    },
+    {
+      "path": "docs/usability/gate-8d/moderator-guide.md",
+      "sha256": "12ada1f15c784f3d73d7d4fab6560c4b782e48d4d884898f4a1839ec75c6a235"
+    },
+    {
+      "path": "docs/usability/gate-8d/observation-sheet.md",
+      "sha256": "c59d611d21f051354677592490091793794f3d34d5f31702c964aa0742230bd8"
+    },
+    {
+      "path": "docs/usability/gate-8d/participant-plan.csv",
+      "sha256": "37227dd4aa82536f2c989d05974cadd1799f018b6e1ced0b26b3334e36efcd78"
+    },
+    {
+      "path": "docs/usability/gate-8d/participant-tasks.md",
+      "sha256": "1150a2652bed36051dff641db58714905ff905031738b41b0db63d0a9000a279"
+    },
+    {
+      "path": "docs/usability/gate-8d/post-session-questionnaire.md",
+      "sha256": "4e1ab6173378919c94cc65fc8515782125092bccdb119187bc476c37e1395a5f"
+    },
+    {
+      "path": "docs/usability/gate-8d/preparation-review.md",
+      "sha256": "ac5aabdbab754b6eff2b12af7f37969e17ce8a78eb338a871b22de31bb3a8595"
+    },
+    {
+      "path": "docs/usability/gate-8d/protocol-manifest.json",
+      "sha256": "7b64774e4b0602362199a41a8689f6bbaaf2316f7b162883c2be84ede6fb3aa3"
+    },
+    {
+      "path": "docs/usability/gate-8d/protocol-version.md",
+      "sha256": "a2b80215f315bf45032072a9611653a64afb27c5c16fe7bee816b07ae514ddef"
+    },
+    {
+      "path": "docs/usability/gate-8d/questionnaire-results.csv",
+      "sha256": "bfe961c79e04cf86ad00ecd2ef689fbf9298945175ba5664735ef8bc41ab1f4b"
+    },
+    {
+      "path": "docs/usability/gate-8d/results-matrix.md",
+      "sha256": "650390472b3bd1b64f1f05ffacb82066b07bf95854ff63c31a86d3bf48818982"
+    },
+    {
+      "path": "docs/usability/gate-8d/task-results.csv",
+      "sha256": "f7dd1d930aa28994e4d53e07c731def222aaaba18bf9a844a51a4674b83a7df6"
+    },
+    {
+      "path": "src/cases/case-definition.ts",
+      "sha256": "53bde74aa4fff18323e7aab1337c46ca444945627ff03de2e54742ca4fed4851"
+    },
+    {
+      "path": "src/cases/case-snapshot.ts",
+      "sha256": "920bf2f13b747d84c1a969027d8b4703da742259ec6f49ed33dc8a476a8cf3e1"
+    },
+    {
+      "path": "src/cases/fixtures/foundation-golden-case.ts",
+      "sha256": "0fd8814df7e72af038e67108bd8ac40422a07c1e5568155863e6e1c3c1f296fa"
+    },
+    {
+      "path": "src/cases/validate-case.ts",
+      "sha256": "4408bece588967b6a43de1aabb826dfcc85893582122d30a2d5c65374f775eef"
+    },
+    {
+      "path": "src/domain/case-state.ts",
+      "sha256": "16e513ba62f000a032e6e5992d434ed9aa7a115cc6fbb77e0380a6c60a60a012"
+    },
+    {
+      "path": "src/domain/competencies.ts",
+      "sha256": "ec9b6146f4ed91acecf1072421ffce86b5956c6bec9f3ab7abb59edca70389e6"
+    },
+    {
+      "path": "src/domain/decisions.ts",
+      "sha256": "c508f82da8d4d46901d2e637109764769532cfbd11d04513aec2bfe8e4b19431"
+    },
+    {
+      "path": "src/domain/identifiers.ts",
+      "sha256": "1ab7c8f1a6a3be11e42563da858147f0ab261bde755774806654d680bf0dde45"
+    },
+    {
+      "path": "src/domain/modes.ts",
+      "sha256": "fe398ef68a8645a58e2537a6da9b1595866ad2cdd940d00ef6be353797f0e13f"
+    },
+    {
+      "path": "src/domain/session.ts",
+      "sha256": "94ccfd909cca180a92cbd036c388159454f899f8bda1c2c69d5b36c616adab3a"
+    },
+    {
+      "path": "src/domain/submission-state.ts",
+      "sha256": "a5489d978688f7d2d08717b7bfff9bca197e106e99c5dd0e6074f544d2b0bbba"
+    },
+    {
+      "path": "src/domain/version.ts",
+      "sha256": "f96ab210f0ab6e2f6ab57c1c163963a63ca9cecd87da83a809d26092f5fe3764"
+    },
+    {
+      "path": "src/engine/cross-stage-evaluation.ts",
+      "sha256": "427ed6b87318431ad0eaae710c1e21e01e875df1b66bb0d2028ce397acaeaf6f"
+    },
+    {
+      "path": "src/engine/evaluate-decision.ts",
+      "sha256": "76623ad24c7123f77bbd34632947c9d39eaf0ecddaa1762e935ad3921d7ec6d5"
+    },
+    {
+      "path": "src/engine/evaluate-session.ts",
+      "sha256": "be075db745391cc13fb520d8c0e68e6cf89c0c7b3c90c812786aa23b4f87d865"
+    },
+    {
+      "path": "src/engine/rule-evaluator.ts",
+      "sha256": "0ec45652b342507c7156ff2ff39d3830f20012db66f7d42e3b0b1e84ebf397f1"
+    },
+    {
+      "path": "src/engine/scoring.ts",
+      "sha256": "11604e7f63774c67d2decb31682410a7474aa4897fc5c4135c46813d123962f1"
+    },
+    {
+      "path": "src/engine/seed.ts",
+      "sha256": "17d5984df883ba2cfcc70f0d73856cb0d5f65f2b36500b0df7dfcf71c8501d3a"
+    },
+    {
+      "path": "src/engine/state-machine.ts",
+      "sha256": "b8405be1b7156f5e7bb518da7a48cd6449d0be2bd45791b1d94bb1e53470ff01"
+    },
+    {
+      "path": "src/features/mesa1/application/Mesa1Controller.ts",
+      "sha256": "908e8365af338ce8dbb0eb96d4072af7065ac7df6dfc51bbd9f7e31fa6a954cd"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/becaApoyo.ts",
+      "sha256": "d724b3e4c3bbbee71135ac61b321a46cabf80e9c7086d943df4ddc072875bb5b"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/caseVariants.test.ts",
+      "sha256": "14f989c47681f1049855ecf820901d7c8673d22e60d9c19ff477885c0c0ba4ad"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/index.ts",
+      "sha256": "5ebf5da2349dda6fdb15e16c5993e5df56e4189f090fc12b354f8dfdc47ae248"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/nomina.ts",
+      "sha256": "ead897fcdf0e8d720295e9666ece8284c48e7f753980e38f20424cb3e18b8678"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/serviciosProfesionales.ts",
+      "sha256": "e50d46b8e17b070dc010328d24fcdfd8c21c7218b15c87a5611db0af2c1167ea"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/structuredOptions.test.ts",
+      "sha256": "a7c79bcd4549d2594995a2af046a8d486acb383ff58d07bca75156d4a5d8d402"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/structuredOptions.ts",
+      "sha256": "bc216d9256a6b67a0768b98fc31fa34acabe63c4ee9c476b843eeab37cbaa841"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/types.ts",
+      "sha256": "0868d18337e6b4e1326d263028139cebbe1ea610c717cb186272475c5ea49d2e"
+    },
+    {
+      "path": "src/features/mesa1/content/evaluationBundles.ts",
+      "sha256": "e3a7d0a637b5bf52324af3e5aa43be938aa0a6b4f51913a55eb9662cd7f7410f"
+    },
+    {
+      "path": "src/features/mesa1/content/foundationalScholarshipKnowledgeBundle.ts",
+      "sha256": "843478c01d0bf8e70f4a5ea3e5bdc0ce6f3203afd8576e2ec702f08de39a37d2"
+    },
+    {
+      "path": "src/features/mesa1/content/goldenKnowledgeBundle.ts",
+      "sha256": "685abc3e947c825d40c48428c67dea05202a191335017e5fc5b96d69874cb961"
+    },
+    {
+      "path": "src/features/mesa1/content/transparencyLaw2026.ts",
+      "sha256": "31c35f7793136bbcfa290ee65dc5b52506b7d6478b696b9f4ecfbc412f7cbd2d"
+    },
+    {
+      "path": "src/features/mesa1/content/triplexWorksKnowledgeBundle.ts",
+      "sha256": "6ce8b4e37e4f0fdb675f867a437dd27c3213e9963e28efa5126e8e9617443af7"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeDesk.tsx",
+      "sha256": "60e5e46109d04050598d99b2a4de51a262d377cdb7629ead4b8679b5c9082b44"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeDirectory.tsx",
+      "sha256": "24193084668512100e853a0acb65d8ef7156a4721520bebad18dc160659559d2"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeDocumentStations.tsx",
+      "sha256": "100c9efe09bf46b30151078c2b619974b27d7fae1bc6a781800125bda6c371a2"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeEnvironment.tsx",
+      "sha256": "02898c01a29e6e4651db9b41f6079a9227db2ce0b09c31da669b9c7dca268b09"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeHotspots.tsx",
+      "sha256": "2a1a9d3553458a9f549a6a62dedc4389ce5f9c118ffb8f4f983deb856af37578"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeNavigationHud.tsx",
+      "sha256": "76c02c2330052260a8d75827225e0a0a1182b6ffedd1edb4b43811f27140f45a"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeObjects.tsx",
+      "sha256": "aa4c8c3bb3474be7a3c7164e0bcc93b49db144f73de24362a1e9d43a083d7e8e"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeScene.tsx",
+      "sha256": "55dcfe4476295576467db31fb0a2da2affd0680d033a53e78b48a5bc58da7da6"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeSceneContent.tsx",
+      "sha256": "653bf3c6e0982739fb4c08fadbe81a195a4ebff8ed80489b832e0c5dae7df391"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeStationGeometry.tsx",
+      "sha256": "10de9ee33e454ba965a9cff2e2324f83112a22e9bdb5057dc113bfa6c228ca6b"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeStorageStations.tsx",
+      "sha256": "8407abe2af8b3fb456170ce896776a16bbff0cc8887276595e20f61410014165"
+    },
+    {
+      "path": "src/features/testado/TestadoDesk.tsx",
+      "sha256": "059e468b3f97eb56d0625646963f6b6f16ceeacac4d9955f19948fe5b1ac0645"
+    },
+    {
+      "path": "src/features/testado/payroll.ts",
+      "sha256": "d1a573e7d93a7f249a962e6f26151a8cdb9027b078560da574e6db00ca8558b5"
+    },
+    {
+      "path": "src/features/testado/state.test.ts",
+      "sha256": "a8577e09d2e949bff0c8715c2ac89451dec182d8285ac7fca7fa9deccf17b0ee"
+    },
+    {
+      "path": "src/features/testado/state.ts",
+      "sha256": "4b8cfddcec38228bf8884335cf8e78beb98fed7f9d1eb121aad2bc04a11ab2b9"
+    },
+    {
+      "path": "src/features/testado/testado.css",
+      "sha256": "b1570c2b76a5ffcb1409d52e812cbaf30d5093cf7d89cfac0f999c86edad0dc6"
+    },
+    {
+      "path": "src/knowledge/bundle.ts",
+      "sha256": "fcf096368aa8c603b01786400277ae7bebc6171cc8aa5f6dd6c75a5193b28636"
+    },
+    {
+      "path": "src/knowledge/criteria.ts",
+      "sha256": "f67680e3518a653d4fbd465ad123591773affb1c25c80eea4a56c79890a5721f"
+    },
+    {
+      "path": "src/knowledge/cross-stage-rules.ts",
+      "sha256": "6bc9093cf7001b9d94addb7d59b3207f858ee6e2da3c57579ad107bc77795597"
+    },
+    {
+      "path": "src/knowledge/fixtures/foundation-bundle.ts",
+      "sha256": "086e721d6af4f4da61c482c18f9290810a6b4f11163bb585a2bf8bbbccb45ee4"
+    },
+    {
+      "path": "src/knowledge/legal-references.ts",
+      "sha256": "e524277cca72b2551e2919508b573162e5fa340d6231a398f132605cf317c0f0"
+    },
+    {
+      "path": "src/knowledge/rules.ts",
+      "sha256": "9606a233c33997af9a60bac83cd27a2cf427c6bd1c4924b93da8b74ac835bb92"
+    },
+    {
+      "path": "src/knowledge/sources.ts",
+      "sha256": "01beb848e0e4002abad88d93ae6bdd05a0afcc0cbabdf456197b47f128bed936"
+    },
+    {
+      "path": "src/knowledge/validate-bundle.ts",
+      "sha256": "3dd47984302e52f9d67cb9760abaa03617091924dfe9ae775239b9f2fa76939c"
+    },
+    {
+      "path": "src/knowledge/validated-bundle.ts",
+      "sha256": "0262092e91dd7a75b9755d8daf4a6ead5d95d18688082d89abe85ee0dd77d069"
+    },
+    {
+      "path": "src/persistence/browser-session-store.ts",
+      "sha256": "d0deafe8a7b797dddd9c6a291facf8cdd55ca06147ea5b48addf24d0afbf3ca2"
+    },
+    {
+      "path": "src/persistence/evaluation-record.ts",
+      "sha256": "c905c28b960c94d1df510c8f64873927404c23e4ce55b43d2fd3fede613a3b75"
+    },
+    {
+      "path": "src/persistence/mesa1-attempt-store.ts",
+      "sha256": "75d4f06cf078eac3d11c63da3e5fb0083e1d8565abf5d6910de147a8e5fba527"
+    },
+    {
+      "path": "src/persistence/session-schema.ts",
+      "sha256": "9f7fba53b802b8e80ffc101ae240640296a476846e19684cde84b97e782babfe"
+    },
+    {
+      "path": "src/persistence/session-store.ts",
+      "sha256": "3bada0ac49615953e2b35022cd327324128a925f1cf0b24144fd90874ea99fb6"
+    }
+  ]
+}

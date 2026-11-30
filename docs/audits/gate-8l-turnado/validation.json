@@ -1,0 +1,49 @@
+{
+  "TECHNICAL_VALIDATION": "PASS",
+  "RECEPTION_TURNADO_CONTINUITY": "PASS",
+  "DOCUMENT_CREATION": "PASS",
+  "EVIDENCE_CAUSALITY": "PASS",
+  "CONTROLLER_PARITY": "PASS",
+  "OFFICE_INTEGRITY": "PASS",
+  "HUMAN_GAMEPLAY_APPROVAL": "PENDING",
+  "checks": {
+    "unit": {
+      "status": "PASS",
+      "files": 68,
+      "tests": 371
+    },
+    "e2e": {
+      "status": "PASS",
+      "tests": 75
+    },
+    "typecheck": {
+      "status": "PASS",
+      "command": "tsc --noEmit"
+    },
+    "build": {
+      "status": "PASS",
+      "tool": "Vite",
+      "note": "Existing large-chunk advisory remains."
+    }
+  },
+  "controller": {
+    "decision_payload": {
+      "selectedAreaIds": "unchanged existing contract"
+    },
+    "no_instruction_field_persisted": true,
+    "domain_scoring_case_bank_legal_rules_modified": false
+  },
+  "scope": {
+    "experimental_turnado_desk_only_for_experimental_reception": true,
+    "standard_turnado_preserved": true,
+    "evaluation_route_preserved": true,
+    "search_or_output_implemented": false,
+    "office_3d_or_master_art_modified": false
+  },
+  "protected_artifacts": {
+    "baseline_count": 107,
+    "unchanged": 107,
+    "missing": 0,
+    "refreshed_by_legacy_e2e": []
+  }
+}

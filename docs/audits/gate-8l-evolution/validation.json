@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-11",
+  "scope": "Experimental Reception workbench, first-mission vertical slice only",
+  "automated_checks": {
+    "unit": "PASS — 67 files, 368 tests",
+    "e2e": "PASS — 74 browser tests, one worker",
+    "typecheck": "PASS",
+    "production_build": "PASS; OfficeScene retains its existing chunk-size advisory"
+  },
+  "targeted_acceptance": {
+    "mouse_drag_selection": "PASS",
+    "keyboard_selection_and_immutability": "PASS — navigation, Backspace, Delete, Ctrl+X, defensive restoration",
+    "wrong_identification_and_rectification": "PASS — incorrect fragments are retained in the draft, can be replaced, and corrected evidence flows into preparation and registration",
+    "evidence_in_preparation_and_registered_record": "PASS",
+    "practice_level_survives_office_roundtrip": "PASS",
+    "practice_has_no_tutorial_hint": "PASS",
+    "practice_scope_and_preferences": "PASS — prior-year comparison removed; presentation and notification preferences are distinct and explicitly outside scope",
+    "familiarization_post_attempt_feedback": "PASS — appears after all three identifications, identifies a mismatched citation, updates after rectification, and states it is not legal assessment"
+  },
+  "touch": "PARTIAL — touch association control verified with a preselected range; native OS long-press text selection remains for human device review",
+  "preservation": {
+    "historical_captures_checked": 132,
+    "changed": 0
+  },
+  "controller_contract_options_scoring_evaluation": "No controller, option, scoring, validated case, or Evaluation changes made for this evolution",
+  "legal_sources": "No legal sources or automatic legal conclusions were added; source-dependent items remain pending",
+  "human_gameplay_approval": "PENDING",
+  "gate_status": "READY_FOR_HUMAN_REVIEW_NOT_APPROVED",
+  "screenshots": 9
+}

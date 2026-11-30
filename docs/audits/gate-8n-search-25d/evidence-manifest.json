@@ -1,0 +1,43 @@
+{
+  "gate": "8N Gate8M corrections",
+  "captureSource": "Playwright Chromium",
+  "directory": "gate8m-corrections/evidence",
+  "captures": [
+    {
+      "file": "gate8m-corrections/evidence/01-recepcion-movil-inicial-320.png",
+      "state": "Recepción · solicitud enfocada",
+      "viewport": "320x780 mobile/touch",
+      "image": "320x2066 PNG",
+      "sha256": "9f6374976b7ee5bf4057e07aa22009c2926b2ea293e45931705f069907389b68"
+    },
+    {
+      "file": "gate8m-corrections/evidence/02-recepcion-movil-ficha-320.png",
+      "state": "Recepción · ficha enfocada",
+      "viewport": "320x780 mobile/touch",
+      "image": "320x2042 PNG",
+      "sha256": "7156b0abd718497df12f80127d8113d147b09abdbef5a7d5ed0b55f82cc196db"
+    },
+    {
+      "file": "gate8m-corrections/evidence/03-recepcion-desktop-inicial.png",
+      "state": "Recepción · solicitud completa",
+      "viewport": "1440x900 desktop",
+      "image": "1440x1690 PNG",
+      "sha256": "f9049b6aa64db262c052c38f5f2f899d6e7dfd9047d872e7e60e8dc501cc413b"
+    },
+    {
+      "file": "gate8m-corrections/evidence/04-turnado-desktop-revision-periodo.png",
+      "state": "Turnado · revisión previa con comparación de cita literal",
+      "viewport": "1440x900 desktop",
+      "image": "1440x900 PNG",
+      "sha256": "d75eb29f59397074e4a0bd3b3fd7ab0660f61e227b6e604626eea3d3012fe8af"
+    },
+    {
+      "file": "gate8m-corrections/evidence/05-turnado-movil-revision-periodo-390.png",
+      "state": "Turnado · revisión móvil con ambos periodos literales visibles",
+      "viewport": "390x844 mobile/touch",
+      "image": "390x844 PNG",
+      "sha256": "543956609885f53e4ad43e8b94c164a331e835576bd68a02b62567dcdf67b1e1"
+    }
+  ],
+  "historicalEvidenceOverwritten": false
+}

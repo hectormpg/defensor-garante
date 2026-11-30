@@ -1,0 +1,127 @@
+{
+  "browser": "Playwright Chromium",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "captures": [
+    {
+      "path": "evidence/00-mission-choice-desktop.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 63100,
+      "sha256": "ca9146161621002f0d5dda96b7418a07f7e0c35395f7727e22428b4ac3690c08"
+    },
+    {
+      "path": "evidence/01-intro-office-desktop.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 138699,
+      "sha256": "8b9e66cbdedda2ada07cb91b1437722e2c62ebea68bb8224d538b6beda4c57f0"
+    },
+    {
+      "path": "evidence/02-document-desktop.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 83929,
+      "sha256": "c6411e05cacc825cd397c7f6556ca35172d18a260606251e461503cc97508655"
+    },
+    {
+      "path": "evidence/03-review-desktop.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 121637,
+      "sha256": "12ae880cca0e84102664825c926eedbb5edeeddc61087385e91bf218b20fae85"
+    },
+    {
+      "path": "evidence/04-registered-desktop.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 81841,
+      "sha256": "c8ad3f5dca9e915605fdb5c527a0a819d8e1c30d654b4c064ffb44f36d8fb770"
+    },
+    {
+      "path": "evidence/05-next-station-desktop.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 141720,
+      "sha256": "e52311ca3d1ac0e63713847502738904dce89c530582aa537ed52fea30aaff78"
+    },
+    {
+      "path": "evidence/06-directory-assignment-desktop.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 92137,
+      "sha256": "1e5c069534acdb87c40b2639d86511b32685b2c208d030d999c45874aa1d03aa"
+    },
+    {
+      "path": "evidence/06-intro-office-mobile.png",
+      "width": 390,
+      "height": 844,
+      "sizeBytes": 65210,
+      "sha256": "05378fd6627f7ffb5d2f543db2981743ac41f57b076da6873e859f8ef27a2b89"
+    },
+    {
+      "path": "evidence/06-mission-choice-mobile.png",
+      "width": 390,
+      "height": 844,
+      "sizeBytes": 40785,
+      "sha256": "01e87c3ae0d9cef918b6643921dc53d7ed67853ff0e88218113f1acf24a43a9f"
+    },
+    {
+      "path": "evidence/07-document-mobile.png",
+      "width": 390,
+      "height": 844,
+      "sizeBytes": 43783,
+      "sha256": "cdb4291bba68e619e53704fae7cc28bb2fb06c9af284d49acdb2dd6ae1ab0a49"
+    },
+    {
+      "path": "evidence/07-turnado-registered-desktop.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 92176,
+      "sha256": "d1bf29f313d75112043a2467408fde202e91db03cc052d815bf7492f515d8021"
+    },
+    {
+      "path": "evidence/08-next-station-mobile.png",
+      "width": 390,
+      "height": 844,
+      "sizeBytes": 66266,
+      "sha256": "f5ea3691e62bfe7701bbe25bf8883f100500bd8f3d53bbee3f9916a433127261"
+    },
+    {
+      "path": "evidence/09-first-visit-office.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 138699,
+      "sha256": "8b9e66cbdedda2ada07cb91b1437722e2c62ebea68bb8224d538b6beda4c57f0"
+    },
+    {
+      "path": "evidence/10-contextual-valuation.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 80350,
+      "sha256": "1384290ecd0406899b26be05379737eec432a9731bad1db9ce5c3682dbaa7fc9"
+    },
+    {
+      "path": "evidence/11-first-action-on-dossier.png",
+      "width": 1440,
+      "height": 900,
+      "sizeBytes": 85286,
+      "sha256": "46834dee5d9ee6cfa856e38a9bab16747c58e1cfd108dc8fe01497baf67b322b"
+    },
+    {
+      "path": "evidence/12-touch-prepared-action.png",
+      "width": 390,
+      "height": 844,
+      "sizeBytes": 28603,
+      "sha256": "ca6c85d0d20ee7470551843dd96ca49c78ac95f93fe112e6ecc50afafd377560"
+    }
+  ]
+}
