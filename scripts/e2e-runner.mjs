@@ -28,7 +28,15 @@ async function portIsFree(port) {
 
 export async function runManaged({ serverArgs, testArgs }) {
   const port = await reservePort();
-  const env = { ...process.env, PLAYWRIGHT_PORT: String(port), E2E_EXTERNAL_SERVER: '1' };
+  const captureGoldenScenes = testArgs.some((argument) => argument.includes('golden-scene-capture.spec.ts'));
+  const captureGoldenReception = testArgs.some((argument) => argument.includes('golden-reception-gameplay.spec.ts'));
+  const env = {
+    ...process.env,
+    ...(captureGoldenScenes ? { GOLDEN_SCENE_CAPTURE: '1' } : {}),
+    ...(captureGoldenReception ? { GOLDEN_RECEPTION_CAPTURE: '1' } : {}),
+    PLAYWRIGHT_PORT: String(port),
+    E2E_EXTERNAL_SERVER: '1',
+  };
   const server = spawn(process.execPath, serverArgs.map(arg => arg === '{port}' ? String(port) : arg), { env, stdio: 'inherit', windowsHide: true });
   const serverDone = completion(server);
   let serverExited = false;
