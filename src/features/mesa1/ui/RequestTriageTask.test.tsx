@@ -127,7 +127,7 @@ describe('RequestTriageTask', () => {
     const golden = createMesa1GoldenVariant(createGoldenKnowledgeBundle());
     const lockedProps = { ...props({ variant: golden, locked: true }), submitted: true, showSearchEvidence: false } as unknown as RequestTriageTaskProps;
     const markup = renderToStaticMarkup(RequestTriageTask(lockedProps));
-    expect(markup).toContain('Respuesta registrada');
+    expect(markup).toContain('Solo lectura');
     expect(markup).not.toContain('Registrar decisión');
     expect(markup).not.toContain('Búsqueda: DRH_CONTRATOS');
     expect(markup).not.toContain('Búsqueda: DEPENDENCIA_SOLICITANTE');

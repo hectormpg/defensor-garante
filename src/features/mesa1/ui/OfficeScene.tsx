@@ -1,4 +1,6 @@
 import { Canvas } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
+import { useRef } from 'react';
 import type { InteractionPointId } from '../domain/interactionGraph';
 import { INTERACTION_POINTS } from '../content/interactionPoints';
 import { getOfficeOverviewCameraPose } from './officePresentation';
@@ -22,6 +24,16 @@ export interface OfficeSceneProps {
   readonly reducedMotion: boolean;
 }
 
+function FirstOfficeFrame({ onReady }: { readonly onReady: () => void }): null {
+  const announced = useRef(false);
+  useFrame(() => {
+    if (announced.current) return;
+    announced.current = true;
+    window.requestAnimationFrame(() => window.requestAnimationFrame(onReady));
+  });
+  return null;
+}
+
 export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
   const { activePoint, availablePoints, stationStates, transition, onSelectPoint, onOpenPoint, onTransitionChange, avatarAppearance, reducedMotion } = props;
   const overviewCamera = getOfficeOverviewCameraPose();
@@ -36,9 +48,10 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
   };
   const pointLabel = activePoint ? INTERACTION_POINTS[activePoint].label : 'la oficina';
   return (
-    <section className="mesa1-office" aria-label="Oficina de la Unidad de Transparencia" aria-busy={transition}>
+    <section className="mesa1-office" data-render-state="loading" aria-label="Oficina de la Unidad de Transparencia" aria-busy={transition}>
       <div className="mesa1-office__stage">
         <Canvas camera={{ position: overviewCamera.position, fov: overviewCamera.fov }} shadows="percentage" dpr={[1, 1.5]}>
+          <FirstOfficeFrame onReady={() => document.querySelector('.mesa1-office[data-render-state="loading"]')?.setAttribute('data-render-state', 'ready')} />
           <OfficeSceneContent
             activePoint={activePoint}
             availablePoints={availablePoints}

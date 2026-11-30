@@ -7,6 +7,7 @@ import { createEvaluationRecord } from '../persistence/evaluation-record';
 import { evaluateSession } from '../engine/evaluate-session';
 import { recordDecisionSubmitted } from '../audit/audit-event';
 import { Mesa1Experience } from '../features/mesa1/ui/Mesa1Experience';
+import './productEntry.css';
 
 const fixture = createFoundationGoldenCase();
 const storageKey = 'defensor-garante:foundation-shell-session-id';
@@ -163,19 +164,24 @@ export default function App(): React.JSX.Element {
     <main className="dg-home">
       <div className="dg-home__inner">
         <header className="dg-home__masthead">
-          <span className="dg-home__wordmark">SIMULADOR PROFESIONAL</span>
+          <div className="product-entry__topline"><span className="dg-home__wordmark">SIMULADOR PROFESIONAL</span><span className="product-entry__seal" aria-hidden="true">DG</span><span className="product-entry__location">GUANAJUATO · MESA 1</span></div>
           <h1>Defensor Garante</h1>
           <span className="dg-home__rule" aria-hidden="true" />
-          <p className="dg-home__intro">Trabaja expedientes y toma decisiones profesionales desde la oficina virtual.</p>
+          <p className="dg-home__intro">Unidad de Transparencia · prepara una misión documental desde la oficina virtual.</p>
         </header>
         <div className="dg-home__entries" aria-label="Espacios de trabajo">
           <section className="dg-home__entry" aria-labelledby="product-entry-mesa1">
             <div>
               <span className="dg-home__entry-label">UNIDAD DE TRANSPARENCIA</span>
-              <h2 id="product-entry-mesa1">Mesa 1</h2>
-              <p>Revisa una solicitud, organiza el turnado, valora la búsqueda y prepara la salida del expediente.</p>
+              <h2 id="product-entry-mesa1">Expediente de Mesa 1</h2>
+              <p>Abre la oficina, examina la solicitud y registra las actuaciones del procedimiento. En Evaluación, el resultado se presenta al cierre.</p>
             </div>
-            <button type="button" className="dg-home__button" onClick={() => setShowMesa1(true)}>Entrar a Mesa 1 <span aria-hidden="true">→</span></button>
+            <div className="product-entry__folder" aria-label="Recorrido documental de cuatro etapas">
+              <span className="product-entry__folder-tab">EXPEDIENTE DISPONIBLE</span>
+              <ol><li>Recepción</li><li>Turnado</li><li>Búsqueda</li><li>Salida</li></ol>
+              <span className="product-entry__folder-meta">Misión de aprendizaje · modo seleccionable al entrar</span>
+            </div>
+            <button type="button" className="dg-home__button" onClick={() => setShowMesa1(true)}>Entrar a Mesa 1 · Abrir expediente <span aria-hidden="true">→</span></button>
           </section>
         </div>
       </div>

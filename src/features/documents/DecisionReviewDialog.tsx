@@ -1,11 +1,12 @@
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 export interface DecisionSummaryItem {
   readonly label: string;
   readonly values: readonly string[];
 }
 
-export function DecisionReviewDialog({ dialogRef, summary, editNames, onEdit, onConfirm, onClose, introduction = 'Comprueba tus cuatro valoraciones antes de registrar. Este resumen muestra tus selecciones, no su corrección.', notice = 'Se registrará la actuación con las reglas existentes del expediente. Las citas y notas personales no forman parte de la decisión.', titleId = 'reception-confirm-title' }: {
+export function DecisionReviewDialog({ dialogRef, summary, editNames, onEdit, onConfirm, onClose, children, introduction = 'Comprueba tus cuatro valoraciones antes de registrar. Este resumen muestra tus selecciones, no su corrección.', notice = 'Se registrará la actuación con las reglas existentes del expediente. Las citas y notas personales no forman parte de la decisión.', titleId = 'reception-confirm-title' }: {
+  readonly children?: ReactNode;
   readonly introduction?: string;
   readonly notice?: string;
   readonly titleId?: string;
@@ -23,6 +24,7 @@ export function DecisionReviewDialog({ dialogRef, summary, editNames, onEdit, on
       <div><strong>{label}</strong>{values.length ? <ul>{values.map(value => <li key={value}>{value}</li>)}</ul> : <p>Pendiente</p>}</div>
       <button type="button" className="desk-button desk-button--quiet" aria-label={`Editar ${editNames[index]}`} onClick={() => onEdit(index)}>Editar</button>
     </li>)}</ol>
+    {children && <div className="document-review__content">{children}</div>}
     <p>{notice}</p>
     <div className="document-review__actions">
       <button type="button" className="desk-button" onClick={() => dialogRef.current?.close()}>Seguir revisando</button>

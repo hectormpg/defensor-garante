@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import type { InteractionPointId } from '../domain/interactionGraph';
 import '../styles/mesa1.css';
 import { GoldenReceptionDesk, type ReceptionDecisionSummaryItem } from './GoldenReceptionDesk';
@@ -26,8 +26,24 @@ export interface TaskWorkspaceProps {
 }
 
 export function TaskWorkspace({ pointId, title, caseTitle, caseContextLabel = 'Expediente activo', caseId, decisionSummary = [], mode = 'PRACTICE', submitted = false, canRegister = false, onReturnToOffice, children }: TaskWorkspaceProps): React.JSX.Element {
+  if (pointId === 'INBOX' && caseId === 'servicios-contrato-golden-v1') {
+    const documentAndForm = Children.toArray(children);
+    if (documentAndForm.length >= 2) {
+      return <GoldenReceptionDesk
+        caseLabel={caseTitle ?? title}
+        documentContent={documentAndForm[0]}
+        formContent={documentAndForm[1]}
+        summary={decisionSummary}
+        mode={mode}
+        submitted={submitted}
+        canRegister={canRegister}
+        onReturnToOffice={onReturnToOffice}
+      />;
+    }
+  }
+
   const stage = WORKFLOW_STAGE_BY_POINT[pointId];
-  const workspace = (
+  return (
     <section className="mesa1-task" data-point-id={pointId} aria-label={title}>
       <header className="mesa1-task__header">
         <div>
@@ -41,7 +57,4 @@ export function TaskWorkspace({ pointId, title, caseTitle, caseContextLabel = 'E
       {children}
     </section>
   );
-  return pointId === 'INBOX' && caseId === 'servicios-contrato-golden-v1'
-    ? <GoldenReceptionDesk caseLabel={caseTitle ?? title} summary={decisionSummary} mode={mode} submitted={submitted} canRegister={canRegister}>{workspace}</GoldenReceptionDesk>
-    : workspace;
 }

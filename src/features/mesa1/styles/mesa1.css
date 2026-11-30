@@ -1141,3 +1141,7 @@
     scroll-behavior: auto;
   }
 }
+
+.mesa1-experience__intro-actions { display:grid; flex:0 0 min(19rem,38%); gap:.55rem; }
+.mesa1-experience__intro-actions .mesa1-button { width:100%; }
+@media (max-width:720px) { .mesa1-experience__entry--intro { align-items:stretch; flex-direction:column; } .mesa1-experience__intro-actions { flex:1 1 auto; width:100%; } }

@@ -6,6 +6,8 @@ import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import type { ReactNode } from 'react';
 import type { EvidenceReaderState } from '../../documents/EvidenceReader';
 import { SearchDocumentDesk } from './SearchDocumentDesk';
+import { ExperimentalNominaSearchDesk, selectTurnedNominaDocuments } from './ExperimentalNominaSearchDesk';
+import { NOMINA_FULL_PROCESS_PRACTICE_ID } from '../content/caseVariants/nominaFullProcessPractice';
 import { CaseFacts } from './CaseFacts';
 import { TaskWorkspace } from './TaskWorkspace';
 
@@ -83,6 +85,10 @@ export function SearchAssessmentTask(props: SearchAssessmentTaskProps): React.JS
       <fieldset className="mesa1-task__choices"><legend>Recuperación de la búsqueda</legend><div className="mesa1-choice-grid">{orderMesa1CaseOptions(recoveryOptions, props.seed ?? 0, definition.caseId, 'search-recovery').map(({ id, label }) => <button key={id} type="button" className={`mesa1-choice${draft.recoveryActionId === id ? ' is-selected' : ''}`} aria-pressed={draft.recoveryActionId === id} disabled={locked || recoveryActionSubmitted} onClick={() => onDraftChange({ ...draft, recoveryActionId: id })}><strong>{label}</strong></button>)}</div></fieldset>
       {recoveryActionSubmitted ? <p className="mesa1-task__note" role="status">Recuperación registrada</p> : <button type="submit" disabled={locked || !recoveryIsValid}>Registrar recuperación</button>}
     </form>);
+  if (props.documentary && variant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID && props.mode === 'PRACTICE') {
+    const selectedAreaIds = ((props.routingDecision?.selectedValue as { readonly selectedAreaIds?: readonly string[] } | undefined)?.selectedAreaIds ?? []);
+    return <ExperimentalNominaSearchDesk {...props} documents={selectTurnedNominaDocuments(documents, selectedAreaIds)} canRegisterAssessment={!locked && !props.submitted && isSearchAssessmentDraftValid(draft)} canRegisterRecovery={false}>{[assessmentForm, recoveryForm]}</ExperimentalNominaSearchDesk>;
+  }
   if (props.documentary) return <SearchDocumentDesk {...props} documents={documents} canRegisterAssessment={!locked && !props.submitted && isSearchAssessmentDraftValid(draft)} canRegisterRecovery={!locked && recoveryIsRequired && !recoveryActionSubmitted && recoveryIsValid}>{assessmentForm}{recoveryForm}</SearchDocumentDesk>;
   return <TaskWorkspace pointId="ARCHIVE" title="Valorar la búsqueda recibida" caseTitle={definition.title} caseContextLabel={props.mode === 'PRACTICE' ? 'Expediente de práctica' : 'Expediente activo'} caseId={definition.caseId} draft={draft} onReturnToOffice={onReturnToOffice}>
     <article className="mesa1-task__case" aria-label="Respuesta del área y evidencia de búsqueda"><h2>{definition.title}</h2><p>{definition.narrative}</p>{documents.map((document) => <section key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}<CaseFacts facts={definition.facts} /></article>

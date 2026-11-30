@@ -113,3 +113,33 @@
 .reception-desk__record-item:focus { outline:3px solid #8c6e39; outline-offset:3px; }
 .reception-desk__record-item ul { padding-left:18px; margin-top:8px; }
 .reception-desk .mesa1-task__form button[type=submit], .reception-desk .mesa1-task__guidance button { border:1px solid #8c6e39; border-radius:3px; padding:10px 14px; background:#12334b; color:#fffefa; }
+
+/* Gate 8L: introductory reception is a document action loop, not a standing form. */
+.reception-desk--progressive .reception-desk__tools-valuation { display: block; }
+.reception-desk--progressive .reception-desk__valuation-progress { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+.reception-desk--progressive .reception-desk__valuation-progress li { display: grid; gap: 2px; padding: 5px 9px; border-left: 2px solid #647887; color: #edf0f1; font-size: 11px; }
+.reception-desk--progressive .reception-desk__valuation-progress li[aria-current="step"] { border-color: #ffd300; background: #1b394f; }
+.reception-desk--progressive .reception-desk__valuation-progress small { color: #c0ced7; font-size: 10px; }
+.reception-desk__selection-action { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 16px; align-items: center; max-width: 900px; margin: 12px auto; padding: 14px 18px; border-left: 3px solid #b8963f; background: #f0ede5; color: #172c3b; }
+.reception-desk__selection-action p { grid-column: 1/-1; margin: 0; color: #52616d; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+.reception-desk__selection-action blockquote { margin: 0; font: 14px/1.5 Georgia,serif; }
+.reception-desk__selection-action .desk-button { grid-column: 2; grid-row: 2; }
+.reception-desk__draft-actions { display: grid; gap: 6px; list-style: none; margin: 14px 0 18px; padding: 0; }
+.reception-desk__draft-actions > li { display: flex; align-items: start; justify-content: space-between; gap: 8px; padding: 11px 0; border-bottom: 1px solid #c5c3ba; }
+.reception-desk__draft-actions > li[data-state="active"] { border-left: 3px solid #8c6e39; padding-left: 10px; background: #e9e5da; }
+.reception-desk__draft-actions > li > div { display: grid; gap: 4px; min-width: 0; }
+.reception-desk__draft-actions small { color: #52616d; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.reception-desk__draft-actions strong { font-size: 13px; }
+.reception-desk__draft-actions > li > div > span { color: #65727a; font-size: 12px; }
+.reception-desk__draft-actions ul { margin: 3px 0; padding-left: 18px; font-size: 12px; }
+.reception-desk__draft-actions blockquote { margin: 2px 0; padding-left: 8px; border-left: 2px solid #b8963f; color: #52616d; font: italic 11px/1.4 Georgia,serif; }
+.reception-desk__active-valuation { display: grid; gap: 10px; padding-top: 8px; }
+.reception-desk__active-step { margin: 0; color: #52616d; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+.reception-desk__active-valuation .mesa1-choice-grid { display: grid; }
+.reception-desk__active-valuation .desk-button--quiet { border: 0; color: #425566; background: transparent; text-decoration: underline; }
+@media (max-width: 600px) {
+  .reception-desk__selection-action { grid-template-columns: minmax(0,1fr); }
+  .reception-desk__selection-action .desk-button { grid-column: 1; grid-row: auto; width: 100%; }
+}
+
+.reception-desk--progressive .reception-desk__register .desk-button:disabled { border-color: #647887; color: #d4dde2; background: #405464; opacity: 1; }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { canOpenMesa1Response, chooseMesa1Presentation, getMesa1NextAction, getMesa1StationUnavailableReason, normalizeMesa1PracticeSeed, selectMesa1PracticeCaseIndex } from './Mesa1Experience';
+import { canOpenMesa1Response, chooseMesa1Presentation, getMesa1NextAction, getMesa1NextAvailablePoint, getMesa1StationUnavailableReason, normalizeMesa1PracticeSeed, selectMesa1PracticeCaseIndex } from './Mesa1Experience';
 import { Mesa1Experience } from './Mesa1Experience';
 import { createInteractionTransitionScheduler } from './InteractionOverlay';
 import { createGoldenEvaluationAttempt } from '../application/goldenEvaluation';
@@ -34,6 +34,13 @@ describe('Mesa1Experience presentation parity', () => {
     expect(getMesa1NextAction(new Set(['INBOX']), ['ARCHIVE'])).toBe('Búsqueda');
     expect(getMesa1StationUnavailableReason('OUTPUT', 'PRACTICE', new Set(['INBOX']))).toContain('Turnado y Búsqueda');
     expect(getMesa1StationUnavailableReason('DESK', 'EVALUATION', new Set(), [])).toContain('Práctica');
+  });
+
+  it('derives the visually focused office station from the next registered-available step', () => {
+    expect(getMesa1NextAvailablePoint(new Set())).toBe('INBOX');
+    expect(getMesa1NextAvailablePoint(new Set(['INBOX']))).toBe('AREA_DIRECTORY');
+    expect(getMesa1NextAvailablePoint(new Set(['INBOX']), ['ARCHIVE'])).toBe('ARCHIVE');
+    expect(getMesa1NextAvailablePoint(new Set(['INBOX', 'AREA_DIRECTORY', 'ARCHIVE', 'OUTPUT']))).toBeNull();
   });
 
   it('uses the attempt seed to move practice retries through the available roster', () => {
