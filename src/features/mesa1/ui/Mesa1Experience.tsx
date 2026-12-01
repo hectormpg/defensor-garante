@@ -33,6 +33,7 @@ import { ResultReview } from './ResultReview';
 import { finalizeMesa1Evaluation, restoreMesa1EvaluationReview, type Mesa1EvaluationReview } from '../application/goldenEvaluationResult';
 import { createBrowserSessionStore } from '../../../persistence/browser-session-store';
 import type { SessionStore } from '../../../persistence/session-store';
+import type { Mesa1ToMesa2Handoff } from '../../mesa2/domain/longitudinalCase';
 import { FallbackOffice } from './FallbackOffice';
 import { TestadoDesk } from '../../testado/TestadoDesk';
 import type { OfficeNavigationHudProps } from './OfficeNavigationHud';
@@ -157,13 +158,14 @@ export interface Mesa1ExperienceProps {
   readonly reducedMotion?: boolean;
   readonly attemptStore?: ActiveMesa1AttemptStore;
   readonly evaluationStore?: SessionStore;
+  readonly onContinueToMesa2?: (handoff: Mesa1ToMesa2Handoff) => void;
 }
 
 function readReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 }
 
-export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reducedMotion = readReducedMotion(), attemptStore: suppliedAttemptStore, evaluationStore: suppliedEvaluationStore }: Mesa1ExperienceProps): React.JSX.Element {
+export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reducedMotion = readReducedMotion(), attemptStore: suppliedAttemptStore, evaluationStore: suppliedEvaluationStore, onContinueToMesa2 }: Mesa1ExperienceProps): React.JSX.Element {
   const bundle = useMemo(() => createMesa1FoundationBundle(), []);
   const variants = useMemo(() => createMesa1CaseVariants(bundle), [bundle]);
   const [attemptStore] = useState<ActiveMesa1AttemptStore | null>(() => {
@@ -798,6 +800,26 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       const completedPracticeDecisionIds = new Set(practiceDecisions.map(({ decisionPointId }) => decisionPointId));
       const stageDecisionIds = ['mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment', 'mesa1-response-outcome'];
       const completedStageCount = stageDecisionIds.filter((decisionPointId) => completedPracticeDecisionIds.has(decisionPointId)).length;
+      const canContinueToMesa2 = Boolean(onContinueToMesa2) && practiceDecisions.some(
+        ({ decisionPointId, selectedValue }) =>
+          decisionPointId === 'mesa1-response-outcome' &&
+          (selectedValue as { readonly outcome?: string } | undefined)?.outcome === 'CONTINUE_TO_MESA2',
+      );
+      const launchMesa2FromPractice = (): void => {
+        if (!onContinueToMesa2 || !currentVariant) return;
+        const routingSel = practiceDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-area-routing').at(-1)?.selectedValue as { readonly selectedAreaIds?: readonly string[] } | undefined;
+        const searchSel = practiceDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-search-assessment').at(-1)?.selectedValue as { readonly assessment?: string } | undefined;
+        onContinueToMesa2({
+          handoffVersion: 1,
+          origin: 'MESA1_CONTINUITY',
+          sourceCaseId: currentVariant.caseDefinition.caseId,
+          sourceMode: 'PRACTICE',
+          routingAreaIds: routingSel?.selectedAreaIds ?? [],
+          searchOutcome: searchSel?.assessment ?? 'REGISTERED',
+          resolutionOutcome: 'CONTINUE_TO_MESA2',
+          handedOffAt: new Date().toISOString(),
+        });
+      };
       if (activePoint === 'ARCHIVE' && searchRecord && currentVariant) {
         stationView = <div className="mesa1-desk-overlay" data-scene-id="ARCHIVE"><main className="mesa1-experience mesa1-experience--overlay"><SearchAssessmentTask documentary readerState={searchReaderState} onReaderStateChange={setSearchReaderState} variant={currentVariant} seed={attempt.seed} mode="PRACTICE" draft={{...(searchRecord.selectedValue as unknown as SearchAssessmentDraft),recoveryActionId:(searchRecoveryRecord?.selectedValue as {actionId?:string}|undefined)?.actionId??searchDraft.recoveryActionId}} locked={false} submitted searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(searchRecoveryRecord)} submittedRecoveryActionId={(searchRecoveryRecord?.selectedValue as {actionId?:string}|undefined)?.actionId} receptionDecision={receptionForRouting} routingDecision={routingForSearch} onPrepareNewAssessment={prepareAnotherSearch} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} practiceFeedback={<PracticeFeedback appearance="DESK" result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={prepareAnotherSearch} onReviewWalkthrough={returnToOffice} onRetryEquivalent={retryEquivalent} />} /></main></div>;
       } else if (activePoint === 'AREA_DIRECTORY' && routingRecord && currentVariant) {
@@ -810,6 +832,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
                 <PracticeFeedback result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={() => setScreen('TASK')} onReviewWalkthrough={() => setScreen('OFFICE')} onRetryEquivalent={retryEquivalent} />
                 {status && <p role="status" data-decision-point-id={lastDecisionPointId ?? undefined}>{status}</p>}
                 <div className="mesa1-task__actions mesa1-feedback-footer">
+                  {canContinueToMesa2 && <button type="button" className="mesa1-button mesa1-button--primary" onClick={launchMesa2FromPractice}>Continuar a Mesa 2 (UG-2026-0142)</button>}
                   <button type="button" className="mesa1-button mesa1-button--desk-return" onClick={returnToOffice}>Volver a la oficina</button>
                 </div>
               </main>
@@ -818,14 +841,35 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
         );
       }
     } else if (activeScreen === 'EVALUATION_COMPLETE') {
-      const finalizedPoints = new Set((finalizedReview?.record.decisions ?? []).flatMap(({ decisionPointId }) => {
+      const finalizedDecisions = finalizedReview?.record.decisions ?? [];
+      const finalizedPoints = new Set(finalizedDecisions.flatMap(({ decisionPointId }) => {
         if (decisionPointId === 'mesa1-request-triage') return ['INBOX'];
         if (decisionPointId === 'mesa1-area-routing') return ['AREA_DIRECTORY'];
         if (decisionPointId === 'mesa1-search-assessment') return ['ARCHIVE'];
         if (decisionPointId === 'mesa1-response-outcome') return ['OUTPUT'];
         return [];
       }));
-      stationView = <div className="mesa1-desk-overlay"><SceneShell sceneId="EVALUATION_COMPLETE" eyebrow="Evaluación · misión cerrada" title="Resultado del expediente" instruction="La evaluación está cerrada. Consulta el resultado y las decisiones registradas." reducedMotion={reducedMotion} progress={MESA1_PRACTICE_STEPS.map(({ id, label }) => ({ label, complete: finalizedPoints.has(id) }))}><main className="mesa1-experience"><ResultReview review={finalizedReview} onReviewStage={openReviewStage} /><div className="mesa1-task__actions"><button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('OFFICE')}>Volver a la oficina</button></div>{pendingFinalization && <p role="alert">El resultado aún no pudo guardarse. <button type="button" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>Reintentar guardar resultado</button></p>}</main></SceneShell></div>;
+      const canContinueEvalToMesa2 = Boolean(onContinueToMesa2) && finalizedDecisions.some(
+        ({ decisionPointId, selectedValue }) =>
+          decisionPointId === 'mesa1-response-outcome' &&
+          (selectedValue as { readonly outcome?: string } | undefined)?.outcome === 'CONTINUE_TO_MESA2',
+      );
+      const launchMesa2FromEvaluation = (): void => {
+        if (!onContinueToMesa2 || !finalizedReview) return;
+        const routingSel = finalizedDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-area-routing').at(-1)?.selectedValue as { readonly selectedAreaIds?: readonly string[] } | undefined;
+        const searchSel = finalizedDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-search-assessment').at(-1)?.selectedValue as { readonly assessment?: string } | undefined;
+        onContinueToMesa2({
+          handoffVersion: 1,
+          origin: 'MESA1_CONTINUITY',
+          sourceCaseId: finalizedReview.record.snapshot.caseId,
+          sourceMode: 'EVALUATION',
+          routingAreaIds: routingSel?.selectedAreaIds ?? [],
+          searchOutcome: searchSel?.assessment ?? 'EVALUATION_SUBMITTED',
+          resolutionOutcome: 'CONTINUE_TO_MESA2',
+          handedOffAt: new Date().toISOString(),
+        });
+      };
+      stationView = <div className="mesa1-desk-overlay"><SceneShell sceneId="EVALUATION_COMPLETE" eyebrow="Evaluación · misión cerrada" title="Resultado del expediente" instruction="La evaluación está cerrada. Consulta el resultado y las decisiones registradas." reducedMotion={reducedMotion} progress={MESA1_PRACTICE_STEPS.map(({ id, label }) => ({ label, complete: finalizedPoints.has(id) }))}><main className="mesa1-experience"><ResultReview review={finalizedReview} onReviewStage={openReviewStage} /><div className="mesa1-task__actions mesa1-feedback-footer">{canContinueEvalToMesa2 && <button type="button" className="mesa1-button mesa1-button--primary" onClick={launchMesa2FromEvaluation}>Continuar a Mesa 2 (UG-2026-0142)</button>}<button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('OFFICE')}>Volver a la oficina</button></div>{pendingFinalization && <p role="alert">El resultado aún no pudo guardarse. <button type="button" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>Reintentar guardar resultado</button></p>}</main></SceneShell></div>;
     } else if (activeScreen === 'LIBRARY') {
       stationView = (
         <div className="mesa1-desk-overlay">

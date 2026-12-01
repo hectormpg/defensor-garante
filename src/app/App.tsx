@@ -7,6 +7,8 @@ import { createEvaluationRecord } from '../persistence/evaluation-record';
 import { evaluateSession } from '../engine/evaluate-session';
 import { recordDecisionSubmitted } from '../audit/audit-event';
 import { Mesa1Experience } from '../features/mesa1/ui/Mesa1Experience';
+import type { Mesa1ToMesa2Handoff } from '../features/mesa2/domain/longitudinalCase';
+import { Mesa2Experience } from '../features/mesa2/ui/Mesa2Experience';
 import './productEntry.css';
 
 const fixture = createFoundationGoldenCase();
@@ -141,33 +143,51 @@ function FoundationHarness({ onEnterMesa1 }: { readonly onEnterMesa1: () => void
 }
 
 export default function App(): React.JSX.Element {
-  const [showMesa1, setShowMesa1] = useState(false);
+  const [activeView, setActiveView] = useState<'HOME' | 'MESA1' | 'MESA2'>('HOME');
+  const [mesa2Handoff, setMesa2Handoff] = useState<Mesa1ToMesa2Handoff | null>(null);
   const pathname = typeof window === 'undefined' ? '/' : window.location.pathname;
   const foundationHarness = shouldShowFoundationHarness(pathname, import.meta.env.DEV);
 
-  if (showMesa1) {
+  if (activeView === 'MESA1') {
     return (
       <div className="mesa1-shell">
         <nav className="mesa1-shell__nav" aria-label="Navegación de Mesa 1">
-          <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setShowMesa1(false)}>
+          <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setActiveView('HOME')}>
             {foundationHarness ? 'Volver a Foundation' : 'Volver a Defensor Garante'}
           </button>
         </nav>
-        <Mesa1Experience />
+        <Mesa1Experience
+          onContinueToMesa2={(handoff) => {
+            setMesa2Handoff(handoff);
+            setActiveView('MESA2');
+          }}
+        />
       </div>
     );
   }
 
-  if (foundationHarness) return <FoundationHarness onEnterMesa1={() => setShowMesa1(true)} />;
+  if (activeView === 'MESA2') {
+    return (
+      <Mesa2Experience
+        initialHandoff={mesa2Handoff}
+        onBack={() => {
+          setMesa2Handoff(null);
+          setActiveView('HOME');
+        }}
+      />
+    );
+  }
+
+  if (foundationHarness) return <FoundationHarness onEnterMesa1={() => setActiveView('MESA1')} />;
 
   return (
     <main className="dg-home">
       <div className="dg-home__inner">
         <header className="dg-home__masthead">
-          <div className="product-entry__topline"><span className="dg-home__wordmark">SIMULADOR PROFESIONAL</span><span className="product-entry__seal" aria-hidden="true">DG</span><span className="product-entry__location">GUANAJUATO · MESA 1</span></div>
+          <div className="product-entry__topline"><span className="dg-home__wordmark">SIMULADOR PROFESIONAL</span><span className="product-entry__seal" aria-hidden="true">DG</span><span className="product-entry__location">GUANAJUATO · MESA 1 Y MESA 2</span></div>
           <h1>Defensor Garante</h1>
           <span className="dg-home__rule" aria-hidden="true" />
-          <p className="dg-home__intro">Unidad de Transparencia · prepara una misión documental desde la oficina virtual.</p>
+          <p className="dg-home__intro">Unidad de Transparencia y Comité de Transparencia UG · elige la etapa documental del expediente.</p>
         </header>
         <div className="dg-home__entries" aria-label="Espacios de trabajo">
           <section className="dg-home__entry" aria-labelledby="product-entry-mesa1">
@@ -181,7 +201,30 @@ export default function App(): React.JSX.Element {
               <ol><li>Recepción</li><li>Turnado</li><li>Búsqueda</li><li>Salida</li></ol>
               <span className="product-entry__folder-meta">Misión de aprendizaje · modo seleccionable al entrar</span>
             </div>
-            <button type="button" className="dg-home__button" onClick={() => setShowMesa1(true)}>Entrar a Mesa 1 · Abrir expediente <span aria-hidden="true">→</span></button>
+            <button type="button" className="dg-home__button" onClick={() => setActiveView('MESA1')}>Entrar a Mesa 1 · Abrir expediente <span aria-hidden="true">→</span></button>
+          </section>
+
+          <section className="dg-home__entry" aria-labelledby="product-entry-mesa2">
+            <div>
+              <span className="dg-home__entry-label">ANÁLISIS, TESTADO Y COMITÉ UG</span>
+              <h2 id="product-entry-mesa2">Expediente de Mesa 2</h2>
+              <p>Elabora la versión pública sobre documento limpio sin pistas y delibera en el Comité de Transparencia UG con Prueba de Daño y criterios obligatorios.</p>
+            </div>
+            <div className="product-entry__folder" aria-label="Recorrido de Mesa 2">
+              <span className="product-entry__folder-tab">CASO PILOTO UG-2026-0142</span>
+              <ol><li>Testado</li><li>Prueba Daño</li><li>Comité UG</li><li>Mesa 3</li></ol>
+              <span className="product-entry__folder-meta">Versión pública irreversible y acuerdo colegiado</span>
+            </div>
+            <button
+              type="button"
+              className="dg-home__button"
+              onClick={() => {
+                setMesa2Handoff(null);
+                setActiveView('MESA2');
+              }}
+            >
+              Entrar a Mesa 2 · Testado y Comité UG <span aria-hidden="true">→</span>
+            </button>
           </section>
         </div>
       </div>

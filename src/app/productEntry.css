@@ -8,7 +8,7 @@
 .product-entry__location { color:#c3d0d6; font:700 .58rem system-ui,sans-serif; letter-spacing:.15em; }
 .dg-home__masthead { margin-bottom:1.4rem; }
 .dg-home__masthead h1 { text-shadow:0 3px 14px #0007; }
-.dg-home__entries { display:flex; justify-content:center; margin-top:1.5rem; border:0; }
+.dg-home__entries { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr)); gap:1.5rem; margin-top:1.5rem; border:0; }
 .dg-home__entry { position:relative; display:grid; grid-template-columns:minmax(0,.85fr) minmax(17rem,1fr); align-items:center; gap:1.1rem 2rem; width:min(100%,820px); min-height:260px; padding:1.7rem clamp(1rem,4vw,2.5rem); background:linear-gradient(145deg,#3d5260,#253c4d 42%,#192f41); border:1px solid #b89755; border-radius:.65rem; box-shadow:0 12px 0 #0b1b29,0 18px 30px #0006,inset 0 1px #ffffff38; }
 .dg-home__entry::before { position:absolute; top:-.65rem; left:1.8rem; width:6rem; height:1rem; content:""; background:linear-gradient(#d2c6ae,#95856c); border:1px solid #776951; border-radius:1rem; box-shadow:0 3px 4px #0004; }
 .dg-home__entry > div:first-child { grid-row:1 / span 2; }
