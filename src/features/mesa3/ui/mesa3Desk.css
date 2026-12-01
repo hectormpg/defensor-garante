@@ -1,0 +1,458 @@
+/* Chasis visual 2.5D de Mesa 3 — Autoridad Garante Universitaria (creada en mayo de 2026) */
+@import '../../mesa1/ui/mesa1DeskChassis.css';
+
+.mesa3-shell {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: clamp(8px, 1vw, 12px);
+  color: #f8f2e4;
+  background: radial-gradient(ellipse at 50% 0%, #241932 0%, #101e31 60%, #08121f 100%);
+  background-color: #101e31;
+  font-family: system-ui, sans-serif;
+}
+
+.mesa3-desk {
+  box-sizing: border-box;
+  width: min(100%, 1540px);
+  margin: 0 auto;
+  padding: clamp(8px, 1vw, 13px);
+  color: #102b43;
+  border: 1px solid #d5ab59;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 48% 0%, #b78d52 0%, #825c36 58%, #593e24 100%);
+  background-color: #7c5832;
+  box-shadow: 0 22px 48px #08182870, inset 0 1px #f8e3b175, inset 0 0 0 5px #38261128;
+}
+
+.mesa3-desk *,
+.mesa3-desk *::before,
+.mesa3-desk *::after {
+  box-sizing: border-box;
+}
+
+.mesa3-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 auto 8px;
+  padding: 7px 14px;
+  color: #102b43;
+  background: linear-gradient(#fffdf8, #f2e5c9);
+  background-color: #f8eed9;
+  border: 1px solid #b9965b;
+  border-radius: 9px;
+  box-shadow: 0 3px 8px #0a263d1c;
+}
+
+.mesa3-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #6b242a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.mesa3-brand > span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #ffe8a3;
+  background: linear-gradient(#5a1b24, #3d1018);
+  background-color: #4b151e;
+  border: 1px solid #d5ab59;
+  border-radius: 50%;
+  font: 800 11px Georgia, serif;
+}
+
+.mesa3-brand strong {
+  display: block;
+  color: #102b43;
+  font: 700 13px/1.25 Georgia, serif;
+  letter-spacing: 0.01em;
+}
+
+.mesa3-header h1 {
+  margin: 0;
+  color: #102b43;
+  font: 700 clamp(17px, 1.8vw, 22px)/1.18 Georgia, serif;
+}
+
+.mesa3-header__sub {
+  margin: 2px 0 0;
+  color: #2b4052;
+  font-size: 12.5px;
+}
+
+.mesa3-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mesa3-mission {
+  margin: 0 auto 8px;
+  padding: 7px 12px;
+  color: #fff6dc;
+  background: linear-gradient(90deg, #3a141d, #152b44);
+  background-color: #241e33;
+  border: 1px solid #bd9850;
+  border-left: 4px solid #efc34f;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.mesa3-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mesa3-tab {
+  min-height: 38px;
+  padding: 7px 14px;
+  color: #102b43;
+  background: #f5ebd5;
+  border: 1px solid #9e7521;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mesa3-tab[aria-selected='true'] {
+  color: #fffdf7;
+  background: #4b151e;
+  border-color: #efc34f;
+  box-shadow: 0 2px 0 #1f080c;
+}
+
+.mesa3-tab:disabled {
+  color: #566066;
+  background: #d8d1c2;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.mesa3-btn-quiet {
+  min-height: 38px;
+  padding: 7px 13px;
+  color: #fffdf7;
+  background: linear-gradient(#183c55, #102b43);
+  background-color: #102b43;
+  border: 1px solid #bd9850;
+  border-radius: 7px;
+  box-shadow: 0 2px 0 #071b2a;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.mesa3-btn-gold {
+  min-height: 42px;
+  padding: 8px 15px;
+  color: #102b43;
+  background: linear-gradient(#ffd644, #efc34f);
+  background-color: #efc34f;
+  border: 1px solid #9e7521;
+  border-radius: 7px;
+  box-shadow: 0 2px 0 #9e7521;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mesa3-btn-gold:disabled,
+.mesa3-btn-quiet:disabled {
+  color: #566066;
+  background: #e7e0cf;
+  background-color: #e7e0cf;
+  border: 1px dashed #b2a791;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.mesa3-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.mesa3-sheet {
+  display: grid;
+  gap: 12px;
+  padding: clamp(16px, 2vw, 24px);
+  color: #102b43;
+  background: repeating-linear-gradient(180deg, #fffdf7 0, #fffdf7 28px, #f7f1e3 29px);
+  background-color: #fffdf7;
+  border: 1px solid #8a6c40;
+  border-radius: 8px;
+  box-shadow: 0 10px 22px #2b1d0c3a;
+}
+
+.mesa3-sheet h2,
+.mesa3-tray h2,
+.mesa3-tray h3,
+.mesa3-panel h3 {
+  margin: 0;
+  color: #102b43;
+  font-family: Georgia, serif;
+}
+
+.mesa3-tray {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  color: #102b43;
+  background: linear-gradient(#faf5e8, #f1e6ce);
+  background-color: #f4ead2;
+  border: 1px solid #967740;
+  border-radius: 10px;
+  box-shadow: 0 10px 20px #2b1d0c35;
+}
+
+.mesa3-panel {
+  display: grid;
+  gap: 9px;
+  padding: 13px;
+  background: #fffdf7;
+  border: 1px solid #bfa97a;
+  border-radius: 8px;
+}
+
+.mesa3-panel label {
+  display: grid;
+  gap: 4px;
+  color: #102b43;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mesa3-panel input[type='number'],
+.mesa3-panel input[type='text'],
+.mesa3-panel select,
+.mesa3-panel textarea {
+  width: 100%;
+  padding: 7px 9px;
+  color: #102b43;
+  background: #ffffff;
+  border: 1px solid #8a6c40;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.mesa3-check {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+
+.mesa3-clock {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #f8eed9;
+  border: 1px solid #b9965b;
+  border-radius: 8px;
+}
+
+.mesa3-clock__bar {
+  height: 10px;
+  overflow: hidden;
+  background: #e1d4b9;
+  border-radius: 999px;
+}
+
+.mesa3-clock__fill {
+  height: 100%;
+  background: #245441;
+  transition: width 140ms ease;
+}
+
+.mesa3-clock__fill.is-late {
+  background: #9e2a20;
+}
+
+.mesa3-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mesa3-metric {
+  padding: 8px 10px;
+  background: #fffdf7;
+  border: 1px solid #c5b48f;
+  border-radius: 7px;
+}
+
+.mesa3-metric span {
+  display: block;
+  color: #4b5c6b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mesa3-metric strong {
+  color: #102b43;
+  font-size: 17px;
+}
+
+.mesa3-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mesa3-list li {
+  padding: 8px 10px;
+  background: #fffdf7;
+  border: 1px solid #cbb994;
+  border-radius: 6px;
+  font-size: 12.5px;
+}
+
+.mesa3-list li.is-error {
+  border-left: 4px solid #9e2a20;
+}
+
+.mesa3-list li.is-ok {
+  border-left: 4px solid #245441;
+}
+
+.mesa3-sense-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.mesa3-sense-btn {
+  min-height: 36px;
+  padding: 6px 11px;
+  color: #102b43;
+  background: #f5ebd5;
+  border: 1px solid #967740;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mesa3-sense-btn[aria-pressed='true'] {
+  color: #fffdf7;
+  background: #4b151e;
+  border-color: #efc34f;
+}
+
+.mesa3-alert {
+  padding: 10px 12px;
+  color: #6b140d;
+  background: #fdeae8;
+  border: 1px solid #b8372c;
+  border-left: 4px solid #9e2a20;
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+
+.mesa3-alert ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.mesa3-stamp {
+  display: inline-grid;
+  gap: 1px;
+  justify-items: center;
+  justify-self: end;
+  padding: 6px 12px;
+  color: #5a1b24;
+  background: #fff9f2f2;
+  border: 2px double #5a1b24;
+  border-radius: 5px;
+  font: 800 9.5px/1.15 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-2.5deg);
+}
+
+.mesa3-stamp strong {
+  font-size: 12px;
+  letter-spacing: 0.09em;
+}
+
+.mesa3-stamp small {
+  color: #3d1018;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.mesa3-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mesa3-deadline-card {
+  padding: 8px 10px;
+  background: #f8eed9;
+  border: 1px solid #b9965b;
+  border-radius: 7px;
+  text-align: center;
+}
+
+.mesa3-deadline-card strong {
+  display: block;
+  color: #4b151e;
+  font-size: 17px;
+}
+
+.mesa3-deadline-card span {
+  font-size: 11px;
+  color: #2b4052;
+  font-weight: 700;
+}
+
+@media (min-width: 921px) {
+  .mesa3-tray {
+    position: sticky;
+    top: 10px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 920px) {
+  .mesa3-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .mesa3-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .mesa3-brand {
+    display: none;
+  }
+
+  .mesa3-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

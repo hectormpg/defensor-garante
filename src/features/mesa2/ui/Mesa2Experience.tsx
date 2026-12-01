@@ -25,6 +25,7 @@ import './mesa2Desk.css';
 
 export interface Mesa2ExperienceProps {
   readonly initialHandoff?: Mesa1ToMesa2Handoff | null;
+  readonly onContinueToMesa3?: (handoff: Mesa2ToMesa3Handoff) => void;
   readonly onBack: () => void;
 }
 
@@ -36,7 +37,7 @@ function loadStoredExpediente(): Mesa2ToMesa3Handoff | null {
   }
 }
 
-export function Mesa2Experience({ initialHandoff = null, onBack }: Mesa2ExperienceProps): React.JSX.Element {
+export function Mesa2Experience({ initialHandoff = null, onContinueToMesa3, onBack }: Mesa2ExperienceProps): React.JSX.Element {
   const [stored] = useState<Mesa2ToMesa3Handoff | null>(() => loadStoredExpediente());
   const [phase, setPhase] = useState<'TESTADO' | 'COMITE'>('TESTADO');
   const [mesa1Handoff, setMesa1Handoff] = useState<Mesa1ToMesa2Handoff>(
@@ -153,6 +154,9 @@ export function Mesa2Experience({ initialHandoff = null, onBack }: Mesa2Experien
           sealedEvaluation={sealedHandoff?.comiteResult ?? null}
           onSealAgreement={handleSealComiteAgreement}
           onBackToTestado={() => setPhase('TESTADO')}
+          onContinueToMesa3={
+            onContinueToMesa3 && sealedHandoff ? () => onContinueToMesa3(sealedHandoff) : undefined
+          }
           onReturnHome={onBack}
         />
       )}

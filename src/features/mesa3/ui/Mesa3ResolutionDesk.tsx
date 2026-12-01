@@ -1,0 +1,346 @@
+import { useMemo, useState } from 'react';
+import { PILOT_UG_2026_0142_CASE } from '../../mesa2/content/pilotCaseUG20260142';
+import type { Mesa2ToMesa3Handoff } from '../../mesa2/domain/longitudinalCase';
+import type { AdmissibilityEvaluationResult } from '../domain/admissibilityEngine';
+import type { LongitudinalGrievanceAnalysis, SubstantiveDefectCode } from '../domain/longitudinalGrievanceAnalyzer';
+import {
+  validatePublicInterestTest,
+  type PublicInterestTestInput,
+  type PublicInterestTestResult,
+} from '../domain/publicInterestTestValidator';
+import {
+  MESA3_RESOLUTION_SENSES,
+  validateMesa3Resolution,
+  type Mesa3ResolutionEvaluation,
+  type Mesa3ResolutionSense,
+} from '../domain/resolutionAndComplianceEngine';
+import './mesa3Desk.css';
+
+const DEFECT_LABELS: Readonly<Record<SubstantiveDefectCode, string>> = {
+  OVER_REDACTION_PUBLIC_OBLIGATION: 'Sobretestado de obligación de transparencia',
+  UNDER_REDACTION_PERSONAL_DATA_LEAK: 'Subtestado con fuga de datos personales',
+  CLASSIFICATION_OR_TEMPORALITY_ERROR: 'Imprecisión de plumón o temporalidad',
+  INVALID_COMITE_RESOLUTION: 'Incompatibilidad en acuerdo del Comité UG',
+};
+
+const FIELD_LABELS = new Map(
+  PILOT_UG_2026_0142_CASE.cleanDocument.fields.map((field) => [field.fieldId, field.label] as const),
+);
+
+export interface Mesa3ResolutionDeskProps {
+  readonly handoff: Mesa2ToMesa3Handoff;
+  readonly admissibility: AdmissibilityEvaluationResult;
+  readonly grievanceAnalysis: LongitudinalGrievanceAnalysis;
+  readonly initialSense?: Mesa3ResolutionSense;
+  readonly initialMotivation?: string;
+  readonly initialPublicInterest?: PublicInterestTestInput | null;
+  readonly sealedResolution?: Mesa3ResolutionEvaluation | null;
+  readonly onSealResolution: (input: {
+    readonly motivation: string;
+    readonly publicInterestInput: PublicInterestTestInput | null;
+    readonly publicInterestResult: PublicInterestTestResult | null;
+    readonly resolutionResult: Mesa3ResolutionEvaluation;
+  }) => void;
+  readonly onBackToAdmissibility: () => void;
+  readonly onContinueToCompliance: () => void;
+  readonly onReturnHome: () => void;
+}
+
+export function Mesa3ResolutionDesk({
+  handoff,
+  admissibility,
+  grievanceAnalysis,
+  initialSense,
+  initialMotivation,
+  initialPublicInterest = null,
+  sealedResolution = null,
+  onSealResolution,
+  onBackToAdmissibility,
+  onContinueToCompliance,
+  onReturnHome,
+}: Mesa3ResolutionDeskProps): React.JSX.Element {
+  const locked = Boolean(sealedResolution?.valid);
+
+  const defaultSense: Mesa3ResolutionSense = initialSense ?? 'CONFIRMAR';
+
+  const [sense, setSense] = useState<Mesa3ResolutionSense>(defaultSense);
+  const [motivation, setMotivation] = useState<string>(
+    initialMotivation ??
+      'Con fundamento en los artículos de transparencia y protección de datos aplicables y en suplencia de la queja, esta Autoridad Garante Universitaria analiza el expediente longitudinal y emite la resolución vinculante correspondiente.',
+  );
+
+  const [usePublicInterestTest, setUsePublicInterestTest] = useState<boolean>(Boolean(initialPublicInterest));
+  const [collidingRights, setCollidingRights] = useState<string>(
+    initialPublicInterest?.collidingRights ??
+      'Derecho de acceso a remuneraciones públicas vs protección de datos personales en recibo de nómina',
+  );
+  const [suitability, setSuitability] = useState<string>(
+    initialPublicInterest?.suitability ??
+      'Entregar versión pública corrigiendo el sobretestado permite verificar objetivamente el ejercicio presupuestal.',
+  );
+  const [necessity, setNecessity] = useState<string>(
+    initialPublicInterest?.necessity ??
+      'No existe alternativa menos intrusiva que mantener públicos nombre y remuneración mientras se testan identificadores privados.',
+  );
+  const [proportionality, setProportionality] = useState<string>(
+    initialPublicInterest?.proportionality ??
+      'El interés público en la rendición de cuentas supera la afectación mínima al proteger íntegramente CURP, RFC y cuentas.',
+  );
+
+  const [attemptResult, setAttemptResult] = useState<Mesa3ResolutionEvaluation | null>(sealedResolution);
+
+  const publicInterestInput: PublicInterestTestInput | null = usePublicInterestTest
+    ? { collidingRights, suitability, necessity, proportionality }
+    : null;
+
+  const publicInterestResult = useMemo(
+    () => (publicInterestInput ? validatePublicInterestTest(publicInterestInput) : null),
+    [publicInterestInput],
+  );
+
+  const handleEmitResolution = (): void => {
+    if (locked) return;
+    const evaluation = validateMesa3Resolution({
+      resourceFolio: grievanceAnalysis.resourceFolio,
+      sense,
+      motivation,
+      admissibility,
+      grievanceAnalysis,
+      publicInterestTest: publicInterestResult,
+    });
+    setAttemptResult(evaluation);
+    if (evaluation.valid) {
+      onSealResolution({
+        motivation,
+        publicInterestInput,
+        publicInterestResult,
+        resolutionResult: evaluation,
+      });
+    }
+  };
+
+  const activeResult = sealedResolution ?? attemptResult;
+
+  return (
+    <section
+      className="mesa3-desk"
+      data-testid="mesa3-resolution-desk"
+      aria-label="Mesa 3 · Estudio de Fondo y Resolución Vinculante"
+    >
+      <header className="mesa3-header">
+        <div className="mesa3-brand">
+          <span aria-hidden="true">AGU</span>
+          <div>
+            AUTORIDAD GARANTE UG
+            <strong>Resolución Vinculante</strong>
+          </div>
+        </div>
+        <div>
+          <h1>Fase 2 · Estudio de Fondo y Resolución</h1>
+          <p className="mesa3-header__sub">
+            Recurso <strong>{grievanceAnalysis.resourceFolio}</strong> · Origen:{' '}
+            {grievanceAnalysis.origin === 'MESA2_STORED'
+              ? 'Expediente longitudinal real de Mesa 1/Mesa 2'
+              : 'Snapshot piloto UG-2026-0142'}
+          </p>
+        </div>
+        <div className="mesa3-header__actions">
+          <button type="button" className="mesa3-btn-quiet" onClick={onBackToAdmissibility}>
+            Ver Admisibilidad
+          </button>
+          <button type="button" className="mesa3-btn-quiet" onClick={onReturnHome}>
+            Volver al inicio
+          </button>
+        </div>
+      </header>
+
+      <p className="mesa3-mission">
+        <strong>Revisión longitudinal:</strong> Contrasta el agravio real derivado de las actuaciones de Mesa 1 y Mesa 2,
+        aplica en su caso la Prueba de Interés Público y emite la resolución definitiva de la Autoridad Garante Universitaria.
+      </p>
+
+      <div className="mesa3-workspace">
+        <div className="mesa3-sheet">
+          <h2>Expediente longitudinal heredado (Mesa 1 + Mesa 2)</h2>
+          <div className="mesa3-metrics" data-testid="mesa3-longitudinal-metrics">
+            <div className="mesa3-metric">
+              <span>Subtestado en Mesa 2 (fuga personal)</span>
+              <strong data-testid="mesa3-inherited-under">{grievanceAnalysis.underRedactionsCount}</strong>
+            </div>
+            <div className="mesa3-metric">
+              <span>Sobretestado en Mesa 2 (oculta pública)</span>
+              <strong data-testid="mesa3-inherited-over">{grievanceAnalysis.overRedactionsCount}</strong>
+            </div>
+            <div className="mesa3-metric">
+              <span>Acuerdo Comité UG</span>
+              <strong>{handoff.comiteResult.sealText ?? 'Sin sello'}</strong>
+            </div>
+            {locked ? (
+              <div className="mesa3-metric" data-testid="mesa3-post-seal-suggested-sense">
+                <span>Sentido técnico de referencia</span>
+                <strong>{grievanceAnalysis.suggestedBackgroundSense}</strong>
+              </div>
+            ) : (
+              <div className="mesa3-metric">
+                <span>Estado del recurso</span>
+                <strong>En deliberación</strong>
+              </div>
+            )}
+          </div>
+
+          <div className="mesa3-panel">
+            <h3>Agravio del recurrente y suplencia técnica</h3>
+            <p data-testid="mesa3-appellant-grievance">{grievanceAnalysis.appellantGrievance}</p>
+            <h3>Informe justificado del Sujeto Obligado</h3>
+            <p>{grievanceAnalysis.justifiedReportSummary}</p>
+
+            {grievanceAnalysis.defects.length > 0 && (
+              <ul className="mesa3-list" aria-label="Hallazgos de fondo en Mesa 2">
+                {grievanceAnalysis.defects.map((defect) => (
+                  <li key={defect.code} className="is-error">
+                    <strong>{DEFECT_LABELS[defect.code]}</strong>
+                    <div>{defect.summary}</div>
+                    {defect.affectedFields.length > 0 && (
+                      <div>
+                        <small>
+                          Campos afectados:{' '}
+                          {defect.affectedFields.map((fieldId) => FIELD_LABELS.get(fieldId) ?? fieldId).join(', ')}
+                        </small>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="mesa3-panel">
+            <h3>Prueba de Interés Público (Idoneidad, Necesidad y Proporcionalidad)</h3>
+            <label className="mesa3-check">
+              <input
+                type="checkbox"
+                checked={usePublicInterestTest}
+                disabled={locked}
+                onChange={(event) => setUsePublicInterestTest(event.currentTarget.checked)}
+              />
+              Aplicar Prueba de Interés Público ante colisión de derechos
+            </label>
+
+            {usePublicInterestTest && publicInterestResult && (
+              <div className="mesa3-panel" data-testid="mesa3-public-interest-builder">
+                <p>
+                  <strong>Principios acreditados:</strong> {publicInterestResult.completedPrinciples}/3 ·{' '}
+                  {publicInterestResult.valid ? 'Prueba válida' : 'Incompleta'}
+                </p>
+                <label>
+                  Derechos o bienes en colisión
+                  <input
+                    type="text"
+                    disabled={locked}
+                    value={collidingRights}
+                    onChange={(event) => setCollidingRights(event.currentTarget.value)}
+                  />
+                </label>
+                <label>
+                  1. Idoneidad
+                  <textarea
+                    rows={2}
+                    disabled={locked}
+                    value={suitability}
+                    onChange={(event) => setSuitability(event.currentTarget.value)}
+                  />
+                </label>
+                <label>
+                  2. Necesidad
+                  <textarea
+                    rows={2}
+                    disabled={locked}
+                    value={necessity}
+                    onChange={(event) => setNecessity(event.currentTarget.value)}
+                  />
+                </label>
+                <label>
+                  3. Proporcionalidad
+                  <textarea
+                    rows={2}
+                    disabled={locked}
+                    value={proportionality}
+                    onChange={(event) => setProportionality(event.currentTarget.value)}
+                  />
+                </label>
+                {!publicInterestResult.valid && (
+                  <div className="mesa3-alert" role="alert">
+                    <ul>
+                      {publicInterestResult.issues.map((issue) => (
+                        <li key={issue.code}>{issue.message}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <aside className="mesa3-tray" aria-label="Resolución vinculante">
+          {locked && activeResult?.bindingSeal && (
+            <div className="mesa3-stamp" data-testid="mesa3-resolution-seal">
+              <span>RESOLUCIÓN VINCULANTE</span>
+              <strong>{activeResult.bindingSeal}</strong>
+              <small>Mayo 2026 · Notificada</small>
+            </div>
+          )}
+
+          <h2>Sentido de la resolución</h2>
+          <div className="mesa3-sense-row" role="group" aria-label="Sentido de resolución de Mesa 3">
+            {MESA3_RESOLUTION_SENSES.map((option) => (
+              <button
+                key={option}
+                type="button"
+                className="mesa3-sense-btn"
+                aria-pressed={sense === option}
+                disabled={locked}
+                onClick={() => setSense(option)}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+
+          <div className="mesa3-panel">
+            <label>
+              Considerandos y puntos resolutivos
+              <textarea
+                rows={4}
+                disabled={locked}
+                value={motivation}
+                onChange={(event) => setMotivation(event.currentTarget.value)}
+              />
+            </label>
+
+            {!locked ? (
+              <button type="button" className="mesa3-btn-gold" onClick={handleEmitResolution}>
+                Emitir resolución vinculante
+              </button>
+            ) : (
+              <button type="button" className="mesa3-btn-gold" onClick={onContinueToCompliance}>
+                Continuar a Fase de Cumplimiento →
+              </button>
+            )}
+          </div>
+
+          {activeResult && !activeResult.valid && (
+            <div className="mesa3-alert" role="alert" data-testid="mesa3-resolution-errors">
+              <strong>Observaciones normativas que impiden resolver así:</strong>
+              <ul>
+                {activeResult.issues.map((issue) => (
+                  <li key={`${issue.code}:${issue.message}`}>{issue.message}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
+    </section>
+  );
+}

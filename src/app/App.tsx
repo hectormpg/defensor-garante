@@ -7,8 +7,9 @@ import { createEvaluationRecord } from '../persistence/evaluation-record';
 import { evaluateSession } from '../engine/evaluate-session';
 import { recordDecisionSubmitted } from '../audit/audit-event';
 import { Mesa1Experience } from '../features/mesa1/ui/Mesa1Experience';
-import type { Mesa1ToMesa2Handoff } from '../features/mesa2/domain/longitudinalCase';
+import type { Mesa1ToMesa2Handoff, Mesa2ToMesa3Handoff } from '../features/mesa2/domain/longitudinalCase';
 import { Mesa2Experience } from '../features/mesa2/ui/Mesa2Experience';
+import { Mesa3Experience } from '../features/mesa3/ui/Mesa3Experience';
 import './productEntry.css';
 
 const fixture = createFoundationGoldenCase();
@@ -143,8 +144,9 @@ function FoundationHarness({ onEnterMesa1 }: { readonly onEnterMesa1: () => void
 }
 
 export default function App(): React.JSX.Element {
-  const [activeView, setActiveView] = useState<'HOME' | 'MESA1' | 'MESA2'>('HOME');
+  const [activeView, setActiveView] = useState<'HOME' | 'MESA1' | 'MESA2' | 'MESA3'>('HOME');
   const [mesa2Handoff, setMesa2Handoff] = useState<Mesa1ToMesa2Handoff | null>(null);
+  const [mesa3Handoff, setMesa3Handoff] = useState<Mesa2ToMesa3Handoff | null>(null);
   const pathname = typeof window === 'undefined' ? '/' : window.location.pathname;
   const foundationHarness = shouldShowFoundationHarness(pathname, import.meta.env.DEV);
 
@@ -170,8 +172,24 @@ export default function App(): React.JSX.Element {
     return (
       <Mesa2Experience
         initialHandoff={mesa2Handoff}
+        onContinueToMesa3={(handoff) => {
+          setMesa3Handoff(handoff);
+          setActiveView('MESA3');
+        }}
         onBack={() => {
           setMesa2Handoff(null);
+          setActiveView('HOME');
+        }}
+      />
+    );
+  }
+
+  if (activeView === 'MESA3') {
+    return (
+      <Mesa3Experience
+        initialHandoff={mesa3Handoff}
+        onBack={() => {
+          setMesa3Handoff(null);
           setActiveView('HOME');
         }}
       />
@@ -184,10 +202,10 @@ export default function App(): React.JSX.Element {
     <main className="dg-home">
       <div className="dg-home__inner">
         <header className="dg-home__masthead">
-          <div className="product-entry__topline"><span className="dg-home__wordmark">SIMULADOR PROFESIONAL</span><span className="product-entry__seal" aria-hidden="true">DG</span><span className="product-entry__location">GUANAJUATO · MESA 1 Y MESA 2</span></div>
+          <div className="product-entry__topline"><span className="dg-home__wordmark">SIMULADOR PROFESIONAL</span><span className="product-entry__seal" aria-hidden="true">DG</span><span className="product-entry__location">GUANAJUATO · MESAS 1, 2 Y 3</span></div>
           <h1>Defensor Garante</h1>
           <span className="dg-home__rule" aria-hidden="true" />
-          <p className="dg-home__intro">Unidad de Transparencia y Comité de Transparencia UG · elige la etapa documental del expediente.</p>
+          <p className="dg-home__intro">Unidad de Transparencia, Comité de Transparencia UG y Autoridad Garante Universitaria.</p>
         </header>
         <div className="dg-home__entries" aria-label="Espacios de trabajo">
           <section className="dg-home__entry" aria-labelledby="product-entry-mesa1">
@@ -224,6 +242,29 @@ export default function App(): React.JSX.Element {
               }}
             >
               Entrar a Mesa 2 · Testado y Comité UG <span aria-hidden="true">→</span>
+            </button>
+          </section>
+
+          <section className="dg-home__entry" aria-labelledby="product-entry-mesa3">
+            <div>
+              <span className="dg-home__entry-label">AUTORIDAD GARANTE UNIVERSITARIA · MAYO 2026</span>
+              <h2 id="product-entry-mesa3">Expediente de Mesa 3</h2>
+              <p>Sustancia el recurso de revisión en admisibilidad (15 días), resuelve agravios longitudinales de Mesa 2 y verifica cumplimiento o medidas de apremio.</p>
+            </div>
+            <div className="product-entry__folder" aria-label="Recorrido de Mesa 3">
+              <span className="product-entry__folder-tab">RECURSO RR-AGU-UG-2026-0142</span>
+              <ol><li>Admisibilidad</li><li>Fondo</li><li>Interés Púb.</li><li>Cumplimiento</li></ol>
+              <span className="product-entry__folder-meta">Resolución vinculante, 10/3/5 días y apremio</span>
+            </div>
+            <button
+              type="button"
+              className="dg-home__button"
+              onClick={() => {
+                setMesa3Handoff(null);
+                setActiveView('MESA3');
+              }}
+            >
+              Entrar a Mesa 3 · Autoridad Garante <span aria-hidden="true">→</span>
             </button>
           </section>
         </div>

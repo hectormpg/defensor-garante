@@ -27,6 +27,7 @@ export interface Mesa2ComiteDeskProps {
     readonly pruebaDeDanoResult: PruebaDeDanoValidationResult | null;
   }) => void;
   readonly onBackToTestado: () => void;
+  readonly onContinueToMesa3?: () => void;
   readonly onReturnHome: () => void;
 }
 
@@ -46,6 +47,7 @@ export function Mesa2ComiteDesk({
   sealedEvaluation = null,
   onSealAgreement,
   onBackToTestado,
+  onContinueToMesa3,
   onReturnHome,
 }: Mesa2ComiteDeskProps): React.JSX.Element {
   const locked = Boolean(sealedEvaluation?.valid);
@@ -507,6 +509,11 @@ export function Mesa2ComiteDesk({
                 <strong>Registro longitudinal de Testado conservado:</strong>{' '}
                 {redactionResult.underRedactions} subtestados · {redactionResult.overRedactions} sobretestados.
               </p>
+              {onContinueToMesa3 && (
+                <button type="button" className="mesa2-btn-gold" onClick={onContinueToMesa3}>
+                  Continuar a Mesa 3 (Autoridad Garante) →
+                </button>
+              )}
             </div>
           )}
         </aside>
