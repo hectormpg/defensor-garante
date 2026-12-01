@@ -408,6 +408,24 @@
   color: var(--mesa1-navy);
 }
 
+.mesa1-feedback-footer {
+  margin-top: 1rem;
+  justify-content: flex-end;
+}
+
+.mesa1-button--desk-return {
+  color: #fffdf7;
+  background: linear-gradient(#183c55, #102b43);
+  background-color: #102b43;
+  border: 1px solid #bd9850;
+  border-radius: 7px;
+  box-shadow: 0 2px 0 #071b2a;
+}
+
+.mesa1-button--desk-return:hover {
+  background: #173e5a;
+}
+
 .mesa1-button:focus-visible,
 .mesa1-experience__evaluation summary:focus-visible {
   outline: 3px solid #d2a734;

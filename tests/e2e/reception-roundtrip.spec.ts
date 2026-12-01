@@ -58,7 +58,7 @@ test('Reception receipt stays tied to its INBOX registration when Mesa is used s
   await page.getByRole('button', { name: 'Competencia parcial', exact: true }).click();
   await page.getByRole('button', { name: 'La información no está publicada', exact: true }).click();
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
-  await page.getByRole('button', { name: 'Volver al diorama' }).click();
+  await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await openOfficeStation(page, 'Bandeja de solicitudes');
   await expect(page.locator('.golden-desk')).toBeVisible();
   await annotateAndRegisterUnifiedReception(page, {
@@ -72,7 +72,7 @@ test('Reception receipt stays tied to its INBOX registration when Mesa is used s
   await openOfficeStation(page, 'Mesa de expediente');
   await page.getByRole('button', { name: 'Competencia completa', exact: true }).click();
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
-  await page.getByRole('button', { name: 'Volver al diorama' }).click();
+  await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await openOfficeStation(page, 'Bandeja de solicitudes');
   const receiptList = page.getByRole('list', { name: 'Valoraciones de Recepción' });
   await expect(receiptList).toContainText('Competencia parcial');

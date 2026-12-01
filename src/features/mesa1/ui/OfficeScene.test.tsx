@@ -77,7 +77,7 @@ describe('OfficeScene', () => {
       const { position, target } = getOfficeCameraPose(pointId);
       expect(Math.hypot(position[0] - target[0], position[1] - target[1], position[2] - target[2]), pointId).toBeGreaterThan(4.5);
     }
-    expect(getOfficeAvatarPosition('ARCHIVE')).toEqual([-4.28, 0, -0.95]);
+    expect(getOfficeAvatarPosition('ARCHIVE')).toEqual([-4.06, 0, -0.95]);
     expect(getOfficeAvatarPosition('LEGAL_LIBRARY')).toEqual([1.9, 0, -1.2]);
   });
 

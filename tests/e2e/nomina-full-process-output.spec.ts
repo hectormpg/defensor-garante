@@ -344,10 +344,10 @@ async function playSearch(page: Page, desk: Locator, touch = false, unclear = fa
   await hud.getByRole('button', { name: 'Abrir actividad' }).click();
   const output = page.getByTestId('experimental-nomina-output-desk');
   await expect(output).toBeVisible();
-  await expect(output).toContainText('NÓMINA 2/C2');
+  await expect(output).toContainText('Expediente de práctica · Nómina');
   await expect(output).toContainText('Solicitud recibida');
   await expect(output).toContainText(periodQuote);
-  await expect(output).toContainText('MATERIAL FICTICIO');
+  await expect(output).toContainText('EXPEDIENTE DE PRÁCTICA');
   await expect(output).toContainText(unclear ? 'Aclaración pendiente' : 'Búsqueda adicional solicitada');
   if (touch) {
     const outputWidth = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
@@ -358,7 +358,7 @@ async function playSearch(page: Page, desk: Locator, touch = false, unclear = fa
   const outputFocus = output.getByRole('navigation', { name: 'Enfocar zona de Salida' });
   const documentsFocus = outputFocus.getByRole('button', { name: /Documentos/ });
   if (touch) await tap(page, documentsFocus); else await documentsFocus.click();
-  await expect(output.getByRole('region', { name: 'Documentos sintéticos disponibles' })).toBeVisible();
+  await expect(output.getByRole('region', { name: 'Documentos disponibles' })).toBeVisible();
   await expect(output).toContainText('reporte de Liquidación de Pagos');
   await expect(output).toContainText('La exportación consultada no desglosa los importes por concepto general');
   await page.screenshot({ path: capturePath(`09b-salida-documentos-${viewport}.png`), fullPage: true });

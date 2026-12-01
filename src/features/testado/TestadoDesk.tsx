@@ -64,7 +64,7 @@ export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.
 
       <section className="testado-context" aria-label="Alcance del ejercicio">
         <span className="testado-context__seal" aria-hidden="true">F</span>
-        <p><strong>Familiarización documental.</strong> Este expediente es sintético; el registro documenta tus actuaciones y no constituye valoración jurídica ni certificación. Los cambios se conservan sólo mientras esta sesión permanezca abierta.</p>
+        <p><strong>Práctica de Testado.</strong> El registro documenta tus actuaciones en el expediente y no constituye valoración jurídica ni certificación. Los cambios se conservan sólo mientras esta sesión permanezca abierta.</p>
       </section>
 
       <nav className="desk-toolbar" aria-label="Herramientas de Testado">
@@ -95,7 +95,7 @@ export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.
 
       <div className="testado-workspace">
         <DocumentViewport stageRef={stageRef} label="DOCUMENTO EN INTERVENCIÓN" pageLabel="RECIBO · PÁGINA 1 DE 1">
-          <article ref={documentRef} className={`payroll-document${pageView === 'width' ? ' payroll-document--width' : ''}`} aria-label="Recibo de Nómina sintético" style={{ '--document-zoom': zoom / 100 } as React.CSSProperties}>
+          <article ref={documentRef} className={`payroll-document${pageView === 'width' ? ' payroll-document--width' : ''}`} aria-label="Recibo de Nómina" style={{ '--document-zoom': zoom / 100 } as React.CSSProperties}>
             <header className="payroll-document__header">
               <div className="payroll-document__institution">
                 <span className="payroll-document__wordmark">UNIVERSIDAD DE GUANAJUATO</span>
@@ -133,7 +133,7 @@ export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.
             </section>
 
             <footer className="payroll-document__footer">
-              <div className="payroll-signature-block"><span>Firma de la persona servidora pública</span>{field('nom_firma')}<small>Acuse de recibo digital · representación sintética</small></div>
+              <div className="payroll-signature-block"><span>Firma de la persona servidora pública</span>{field('nom_firma')}<small>Acuse de recibo digital</small></div>
               <div className="payroll-document__validation">{locked && <span className="validation-stamp">REGISTRO<br />FORMATIVO<br />CONFIRMADO</span>}<p>Documento para familiarización. Los campos punteados pueden manipularse; no expresan criterios jurídicos.</p></div>
             </footer>
           </article>

@@ -312,7 +312,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     setIntroductoryPhase(introductory ? experimentalWorkbench ? 'EXPERIMENT' : 'MISSION' : null);
     setActivePoint('INBOX');
     setScreen('OFFICE');
-    setStatus(introductory ? 'Recorrido inicial iniciado.' : 'Práctica iniciada. Los casos disponibles aún son sintéticos y no forman parte de Evaluación.');
+    setStatus(introductory ? 'Recorrido inicial iniciado.' : 'Práctica iniciada. Explora las estaciones y registra tus actuaciones con retroalimentación inmediata.');
   };
 
   const startNominaFullProcessPractice = (): void => {
@@ -340,7 +340,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     setIntroductoryPhase('EXPERIMENT');
     setActivePoint('INBOX');
     setScreen('OFFICE');
-    setStatus('Misión sintética de Nómina iniciada. La misma ruta de Práctica y el mismo controller registran cada actuación.');
+    setStatus('Expediente de nómina iniciado. Recorre Recepción, Turnado, Búsqueda y Salida desde la oficina.');
   };
 
   const startEvaluation = (): void => {
@@ -729,7 +729,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
           <div className="mesa1-experience__office-actions">
             {mode === 'PRACTICE' && introductoryPhase === null && (
               <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => setScreen('TESTADO')}>
-                Abrir ejercicio sintético de Testado
+                Práctica de Testado
               </button>
             )}
             {mode === 'EVALUATION' && (
@@ -799,9 +799,9 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       const stageDecisionIds = ['mesa1-request-triage', 'mesa1-area-routing', 'mesa1-search-assessment', 'mesa1-response-outcome'];
       const completedStageCount = stageDecisionIds.filter((decisionPointId) => completedPracticeDecisionIds.has(decisionPointId)).length;
       if (activePoint === 'ARCHIVE' && searchRecord && currentVariant) {
-        stationView = <div className="mesa1-desk-overlay"><SceneShell sceneId="PRACTICE_FEEDBACK_ARCHIVE" eyebrow="Práctica · Búsqueda" title="Revisar actuación" instruction="Consulta lo registrado y decide si quieres revisar el recorrido." reducedMotion={reducedMotion}><main className="mesa1-experience"><SearchAssessmentTask documentary readerState={searchReaderState} onReaderStateChange={setSearchReaderState} variant={currentVariant} seed={attempt.seed} mode="PRACTICE" draft={{...(searchRecord.selectedValue as unknown as SearchAssessmentDraft),recoveryActionId:(searchRecoveryRecord?.selectedValue as {actionId?:string}|undefined)?.actionId??searchDraft.recoveryActionId}} locked={false} submitted searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(searchRecoveryRecord)} submittedRecoveryActionId={(searchRecoveryRecord?.selectedValue as {actionId?:string}|undefined)?.actionId} receptionDecision={receptionForRouting} routingDecision={routingForSearch} onPrepareNewAssessment={prepareAnotherSearch} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} practiceFeedback={<PracticeFeedback appearance="DESK" result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={prepareAnotherSearch} onReviewWalkthrough={returnToOffice} onRetryEquivalent={retryEquivalent} />} /></main></SceneShell></div>;
+        stationView = <div className="mesa1-desk-overlay" data-scene-id="ARCHIVE"><main className="mesa1-experience mesa1-experience--overlay"><SearchAssessmentTask documentary readerState={searchReaderState} onReaderStateChange={setSearchReaderState} variant={currentVariant} seed={attempt.seed} mode="PRACTICE" draft={{...(searchRecord.selectedValue as unknown as SearchAssessmentDraft),recoveryActionId:(searchRecoveryRecord?.selectedValue as {actionId?:string}|undefined)?.actionId??searchDraft.recoveryActionId}} locked={false} submitted searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(searchRecoveryRecord)} submittedRecoveryActionId={(searchRecoveryRecord?.selectedValue as {actionId?:string}|undefined)?.actionId} receptionDecision={receptionForRouting} routingDecision={routingForSearch} onPrepareNewAssessment={prepareAnotherSearch} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} practiceFeedback={<PracticeFeedback appearance="DESK" result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={prepareAnotherSearch} onReviewWalkthrough={returnToOffice} onRetryEquivalent={retryEquivalent} />} /></main></div>;
       } else if (activePoint === 'AREA_DIRECTORY' && routingRecord && currentVariant) {
-        stationView = <div className="mesa1-desk-overlay"><SceneShell sceneId="PRACTICE_FEEDBACK_ROUTING" eyebrow="Práctica · Turnado" title="Revisar actuación" instruction="Consulta lo registrado y decide si quieres revisar el recorrido." reducedMotion={reducedMotion}><main className="mesa1-experience"><RoutingTask documentary experimentalWorkbench={introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} seed={attempt.seed} variant={currentVariant} mode="PRACTICE" draft={{selectedAreaIds:(routingRecord.selectedValue as unknown as RoutingDraft).selectedAreaIds}} locked submitted receptionDecision={receptionForRouting} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} practiceFeedback={<PracticeFeedback appearance="DESK" result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={returnToOffice} onReviewWalkthrough={returnToOffice} onRetryEquivalent={retryEquivalent} />} /></main></SceneShell></div>;
+        stationView = <div className="mesa1-desk-overlay" data-scene-id="AREA_DIRECTORY"><main className="mesa1-experience mesa1-experience--overlay"><RoutingTask documentary experimentalWorkbench={introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} seed={attempt.seed} variant={currentVariant} mode="PRACTICE" draft={{selectedAreaIds:(routingRecord.selectedValue as unknown as RoutingDraft).selectedAreaIds}} locked submitted receptionDecision={receptionForRouting} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} practiceFeedback={<PracticeFeedback appearance="DESK" result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={returnToOffice} onReviewWalkthrough={returnToOffice} onRetryEquivalent={retryEquivalent} />} /></main></div>;
       } else {
         stationView = (
           <div className="mesa1-desk-overlay">
@@ -809,7 +809,9 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
               <main className="mesa1-experience">
                 <PracticeFeedback result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={() => setScreen('TASK')} onReviewWalkthrough={() => setScreen('OFFICE')} onRetryEquivalent={retryEquivalent} />
                 {status && <p role="status" data-decision-point-id={lastDecisionPointId ?? undefined}>{status}</p>}
-                <button type="button" onClick={returnToOffice}>Volver al diorama</button>
+                <div className="mesa1-task__actions mesa1-feedback-footer">
+                  <button type="button" className="mesa1-button mesa1-button--desk-return" onClick={returnToOffice}>Volver a la oficina</button>
+                </div>
               </main>
             </SceneShell>
           </div>
@@ -898,16 +900,23 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
             </main>
           </div>
         );
+      } else if (activePoint === 'AREA_DIRECTORY' || activePoint === 'ARCHIVE' || activePoint === 'OUTPUT') {
+        stationView = (
+          <div className="mesa1-desk-overlay" data-scene-id={activePoint}>
+            <main className="mesa1-experience mesa1-experience--overlay">
+              {activePoint === 'AREA_DIRECTORY' && <RoutingTask documentary experimentalWorkbench={mode === 'PRACTICE' && introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} receptionDecision={receptionForRouting} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeRoutingDraft} locked={Boolean(routingRecord) || Boolean(savedRouting) || evaluationAttemptLocked} submitted={Boolean(routingRecord) || Boolean(savedRouting)} showSearchEvidence={currentVariant.variantId !== NOMINA_FULL_PROCESS_PRACTICE_ID && mode !== 'EVALUATION'} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+              {activePoint === 'ARCHIVE' && <SearchAssessmentTask documentary readerState={searchReaderState} onReaderStateChange={setSearchReaderState} receptionDecision={receptionForRouting} routingDecision={routingForSearch} onPrepareNewAssessment={mode === 'PRACTICE' ? prepareAnotherSearch : undefined} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeSearchDraft} locked={evaluationAttemptLocked} submitted={Boolean(savedSearch)} searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(savedSearchRecovery)} submittedRecoveryActionId={savedSearchRecoveryValue.actionId} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+              {activePoint === 'OUTPUT' && mode === 'PRACTICE' && currentVariant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID && searchRecord && <ExperimentalNominaOutputDesk variant={currentVariant} workflow={nominaOutputWorkflow} receptionDecision={receptionForRouting} routingDecision={routingForSearch} searchDecision={searchRecord} registeredDecision={nominaOutputRecord} onRegister={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+              {activePoint === 'OUTPUT' && !(mode === 'PRACTICE' && currentVariant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID) && <ResponseDecisionTask variant={currentVariant} mode={mode} caseState={caseState} searchRecoveryEnabled={Boolean(attempt.bundle.searchRecovery)} draft={activeResponseDraft} locked={Boolean(savedResponse) || evaluationAttemptLocked} submitted={Boolean(savedResponse)} onDraftChange={setResponseDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+            </main>
+          </div>
+        );
       } else {
         stationView = (
           <div className="mesa1-desk-overlay">
-            <SceneShell sceneId={activePoint ?? 'TASK'} eyebrow={`${mode === 'EVALUATION' ? 'Evaluación' : 'Práctica'} · ${currentVariant.caseDefinition.title}`} title={taskTitle} instruction={taskInstruction} reducedMotion={reducedMotion} progress={sceneSteps.map(({ label, id, complete }) => ({ label, complete, active: id === activePoint }))}>
+            <SceneShell sceneId={activePoint ?? 'TASK'} eyebrow={`${mode === 'EVALUATION' ? 'Evaluación' : 'Práctica'} · ${currentVariant.caseDefinition.title}`} title={taskTitle} instruction={taskInstruction} reducedMotion={reducedMotion} progress={sceneSteps.map(({ label, complete }) => ({ label, complete, active: false }))}>
               <main className="mesa1-experience">
                 {activePoint === 'DESK' && mode === 'PRACTICE' && <RequestTriageTask pointId="DESK" variant={currentVariant} seed={attempt.seed} mode={mode} draft={requestDraft} locked={false} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: registra por separado cada componente de información.')} guidance={status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-                {activePoint === 'AREA_DIRECTORY' && <RoutingTask documentary experimentalWorkbench={mode === 'PRACTICE' && introductoryPhase === 'EXPERIMENT_TURNADO'} receptionEvidence={receptionEvidence} receptionDecision={receptionForRouting} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeRoutingDraft} locked={Boolean(routingRecord) || Boolean(savedRouting) || evaluationAttemptLocked} submitted={Boolean(routingRecord) || Boolean(savedRouting)} showSearchEvidence={currentVariant.variantId !== NOMINA_FULL_PROCESS_PRACTICE_ID && mode !== 'EVALUATION'} onDraftChange={setRoutingDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-                {activePoint === 'ARCHIVE' && <SearchAssessmentTask documentary readerState={searchReaderState} onReaderStateChange={setSearchReaderState} receptionDecision={receptionForRouting} routingDecision={routingForSearch} onPrepareNewAssessment={mode === 'PRACTICE' ? prepareAnotherSearch : undefined} variant={currentVariant} seed={attempt.seed} mode={mode} draft={activeSearchDraft} locked={evaluationAttemptLocked} submitted={Boolean(savedSearch)} searchRecovery={attempt.bundle.searchRecovery} recoverySubmitted={Boolean(savedSearchRecovery)} submittedRecoveryActionId={savedSearchRecoveryValue.actionId} onDraftChange={setSearchDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-                {activePoint === 'OUTPUT' && mode === 'PRACTICE' && currentVariant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID && searchRecord && <ExperimentalNominaOutputDesk variant={currentVariant} workflow={nominaOutputWorkflow} receptionDecision={receptionForRouting} routingDecision={routingForSearch} searchDecision={searchRecord} registeredDecision={nominaOutputRecord} onRegister={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-                {activePoint === 'OUTPUT' && !(mode === 'PRACTICE' && currentVariant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID) && <ResponseDecisionTask variant={currentVariant} mode={mode} caseState={caseState} searchRecoveryEnabled={Boolean(attempt.bundle.searchRecovery)} draft={activeResponseDraft} locked={Boolean(savedResponse) || evaluationAttemptLocked} submitted={Boolean(savedResponse)} onDraftChange={setResponseDraft} onSubmitDecision={submitPracticeDecision} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
               </main>
             </SceneShell>
           </div>

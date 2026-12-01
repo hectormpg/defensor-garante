@@ -27,7 +27,7 @@ test('Testado formativo abre desde la oficina, registra y vuelve a la misma sesi
   const stageState = await page.getByRole('navigation', { name: 'Etapas del expediente' }).locator('.mesa1-progress__step').evaluateAll((steps) => steps.map((step) => step.getAttribute('aria-label')));
   await expect(page.getByRole('navigation', { name: 'Etapas del expediente' }).locator('.mesa1-progress__step')).toHaveCount(4);
   await expect(page.getByRole('navigation', { name: 'Estaciones de la oficina' }).getByRole('button')).toHaveCount(6);
-  await expect(page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Práctica de Testado' })).toBeVisible();
   await page.screenshot({ path: evidencePath('01-office.png') });
 
   await openOfficeStation(page, 'Bandeja de solicitudes');
@@ -38,7 +38,7 @@ test('Testado formativo abre desde la oficina, registra y vuelve a la misma sesi
   await page.waitForTimeout(1200);
   await page.screenshot({ path: evidencePath('02-testado-contextual-access.png') });
 
-  await page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' }).click();
+  await page.getByRole('button', { name: 'Práctica de Testado' }).click();
   await expect(page.getByRole('heading', { name: 'Recibo de Nómina' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Navegación de Mesa 1' })).toBeHidden();
   await expect(page.getByText(/no constituye valoración jurídica ni certificación/)).toBeVisible();
@@ -70,7 +70,7 @@ test('Testado también vuelve a la oficina 2D sin modificar el flujo de etapas',
   await expect(page.locator('.mesa1-office__stage canvas')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Estaciones de la oficina' }).getByRole('button')).toHaveCount(6);
   const stageState = await page.getByRole('navigation', { name: 'Etapas del expediente' }).locator('.mesa1-progress__step').evaluateAll((steps) => steps.map((step) => step.getAttribute('aria-label')));
-  await page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' }).click();
+  await page.getByRole('button', { name: 'Práctica de Testado' }).click();
   await expect(page.getByRole('heading', { name: 'Recibo de Nómina' })).toBeVisible();
   await page.getByRole('button', { name: 'Volver a la mesa' }).click();
   await expect(page.locator('.mesa1-map')).toBeVisible();

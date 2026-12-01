@@ -3,6 +3,7 @@ import type { SearchAssessmentTaskProps } from './SearchAssessmentTask';
 import { DecisionReviewDialog, type DecisionSummaryItem } from '../../documents/DecisionReviewDialog';
 import { NOMINA_FULL_PROCESS_AREA_IDS, NOMINA_FULL_PROCESS_DOCUMENT_AREAS } from '../content/caseVariants/nominaFullProcessPractice';
 import './experimentalNominaSearchDesk.css';
+import './mesa1DeskChassis.css';
 
 type FindingInterpretation = 'EXPRESS' | 'READING' | 'PENDING';
 type DeskView = 'FILE' | 'DOCUMENTS' | 'TOOLS';
@@ -228,8 +229,8 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
 
   return <section ref={root} className="nomina-search" data-testid="experimental-nomina-search-desk" data-point-id="ARCHIVE" aria-label="Investigación documental de Práctica" onSubmitCapture={interceptSubmit}>
     <header className="nomina-search__header">
-      <div className="nomina-search__brand"><span aria-hidden="true">DG</span><div>DEFENSOR GARANTE<strong>Expediente sintético · Búsqueda</strong></div></div>
-      <div><p className="nomina-search__eyebrow">MISIÓN DE PRÁCTICA · NÓMINA 2/C2</p><h1>Investiga las constancias turnadas</h1><p>Compara cada texto con la solicitud y prepara tu actuación.</p></div>
+      <div className="nomina-search__brand"><span aria-hidden="true">DG</span><div>DEFENSOR GARANTE<strong>Mesa 1 · Búsqueda</strong></div></div>
+      <div><p className="nomina-search__eyebrow">MISIÓN DE PRÁCTICA · NÓMINA</p><h1>Investiga las constancias turnadas</h1><p>Compara cada texto con la solicitud y prepara tu actuación.</p></div>
       <button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}>Volver a la oficina</button>
     </header>
 

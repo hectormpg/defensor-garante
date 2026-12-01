@@ -28,5 +28,5 @@ test('Evaluation lista sólo casos elegibles y comienza el Golden en Recepción'
   await expect(page.getByRole('button', { name: 'Archivo' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Salida y notificación' })).toBeEnabled();
   await expect(page.getByTestId('finalize-evaluation')).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Práctica de Testado' })).toHaveCount(0);
 });

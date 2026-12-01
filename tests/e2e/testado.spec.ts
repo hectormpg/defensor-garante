@@ -11,7 +11,7 @@ for (const viewport of [{width:1440,height:900},{width:1366,height:768},{width:3
   await capture('00-inicio');
   await page.getByRole('button',{name:'Entrar a Mesa 1'}).click();
   await page.getByRole('button',{name:'Iniciar Práctica'}).click();
-  await page.getByRole('button',{name:'Abrir ejercicio sintético de Testado'}).click();
+  await page.getByRole('button',{name:'Práctica de Testado'}).click();
   await expect(page.getByRole('heading',{name:'Recibo de Nómina'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Datos de la persona servidora pública'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Percepciones y deducciones'})).toBeVisible();
@@ -87,7 +87,7 @@ test('Testado touch produces one intervention per tap',async({browser})=>{
  await page.goto('/');
  await page.getByRole('button',{name:'Entrar a Mesa 1'}).tap();
  await page.getByRole('button',{name:'Iniciar Práctica'}).tap();
- await page.getByRole('button',{name:'Abrir ejercicio sintético de Testado'}).tap();
+ await page.getByRole('button',{name:'Práctica de Testado'}).tap();
  await expect(page.getByRole('heading',{name:'Recibo de Nómina'})).toBeVisible();
  await page.getByRole('button',{name:/Plumón/}).tap();
  const field=page.getByRole('button',{name:'RFC',exact:true});

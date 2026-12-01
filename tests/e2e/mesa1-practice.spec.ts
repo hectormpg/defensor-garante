@@ -37,7 +37,7 @@ async function completedStages(page: Page): Promise<string[]> {
 }
 
 async function returnFromPracticeFeedback(page: Page): Promise<void> {
-  await page.getByRole('button', { name: await page.locator('[data-testid=reception-document-desk],[data-testid=golden-reception-acting-sheet],[data-testid=routing-document-desk],[data-testid=search-document-desk]').count() ? 'Volver a la oficina' : 'Volver al diorama' }).click();
+  await page.getByRole('button', { name: 'Volver a la oficina' }).click();
 }
 
 async function openOutput(page: Page, expectedOpen: boolean): Promise<boolean> {

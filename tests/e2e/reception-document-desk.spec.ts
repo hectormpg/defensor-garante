@@ -120,7 +120,11 @@ for (const width of [1440, 390]) {
     mkdirSync(directory, { recursive: true });
     const base = 'f919bc9d5efc6d83211c0c51f028747a911acfbc';
     const original = execFileSync('git', ['show', `${base}:src/features/testado/TestadoDesk.tsx`], { encoding: 'utf8' });
-    writeFileSync(directory + '/TestadoDesk.tsx', original.replace("from './payroll'", "from '/src/features/testado/payroll'").replace("from './state'", "from '/src/features/testado/state'"));
+    writeFileSync(directory + '/TestadoDesk.tsx', original
+      .replace("from './payroll'", "from '/src/features/testado/payroll'")
+      .replace("from './state'", "from '/src/features/testado/state'")
+      .replace('<strong>Familiarización documental.</strong> Este expediente es sintético; el registro documenta tus actuaciones', '<strong>Práctica de Testado.</strong> El registro documenta tus actuaciones en el expediente')
+      .replace('Acuse de recibo digital · representación sintética', 'Acuse de recibo digital'));
     writeFileSync(directory + '/testado.css', execFileSync('git', ['show', `${base}:src/features/testado/testado.css`], { encoding: 'utf8' }));
     writeFileSync(directory + '/entry.tsx', "import {StrictMode} from 'react'; import {createRoot} from 'react-dom/client'; import {TestadoDesk} from './TestadoDesk'; createRoot(document.getElementById('root')!).render(<StrictMode><TestadoDesk onBack={()=>{}} /></StrictMode>);");
     writeFileSync(directory + '/index.html', '<!doctype html><html lang="es"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /></head><body><div id="root"></div><script type="module" src="./entry.tsx"></script></body></html>');
@@ -137,7 +141,7 @@ for (const width of [1440, 390]) {
     await page.goto('/?mesa1Seed=4242');
     await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
     await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
-    await page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' }).click();
+    await page.getByRole('button', { name: 'Práctica de Testado' }).click();
     await expect(page.getByRole('heading', { name: /recibo de nómina/i })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await page.getByRole('button', { name: 'Ajustar a página', exact: true }).click();

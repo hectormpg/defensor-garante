@@ -5,6 +5,7 @@ import { DecisionReviewDialog, type DecisionSummaryItem } from '../../documents/
 import { CaseFacts } from './CaseFacts';
 import './receptionDocumentDesk.css';
 import './searchDocumentDesk.css';
+import './mesa1DeskChassis.css';
 
 interface SearchDocumentDeskProps extends SearchAssessmentTaskProps {
   readonly documents: readonly { readonly documentId: string; readonly title: string; readonly content: string }[];
@@ -62,7 +63,7 @@ export function SearchDocumentDesk(props: SearchDocumentDeskProps): React.JSX.El
     {submitted && <section className="reception-desk__receipt search-receipt" tabIndex={-1}><h2>{recoverySubmitted ? 'Recuperación registrada' : 'Valoración registrada'}</h2><p role="status" data-decision-point-id="mesa1-search-assessment">{props.mode === 'PRACTICE' ? 'Decisión registrada en el expediente de práctica.' : 'Respuesta registrada'}</p><p>La valoración inicial se conserva en solo lectura.{recoverySubmitted ? ' Puedes comparar la evidencia inicial con los textos incorporados por la actuación registrada.' : ''}</p></section>}
     <EvidenceReader documents={documents} state={props.readerState} onStateChange={props.onReaderStateChange} valuationActionLabel={submitted ? (props.children[1] && !recoverySubmitted ? 'Recuperación' : 'Consultar actuación') : 'Preparar valoración'}>
       <details className="search-background"><summary>Antecedentes disponibles</summary><h3>Recepción registrada</h3>{prior ? <ul>{variant.requestedInformationOptions.filter(option => prior.requestedInformationIds?.includes(option.id)).map(option => <li key={option.id}>{option.label}</li>)}</ul> : <p>No hay actuación de Recepción registrada para este expediente.</p>}<h3>Turnos registrados</h3>{routing ? <ul>{variant.options.areas.filter(option => routing.selectedAreaIds?.includes(option.id)).map(option => <li key={option.id}>{option.label}</li>)}</ul> : <p>No hay turnos registrados para este expediente.</p>}<h3>Datos incorporados al expediente</h3><CaseFacts facts={variant.caseDefinition.facts} /></details>
-      <section className="search-valuation" tabIndex={-1} aria-label="Bandeja de valoración"><h2>{submitted ? 'Valoración registrada' : 'Bandeja de valoración'}</h2><p>{submitted ? 'Solo lectura · selección propia' : 'Borrador modificable'}</p>
+      <section className="search-valuation" tabIndex={-1} aria-label="Bandeja de valoración">{submitted && <div className="mesa1-desk-stamp" aria-hidden="true"><span>ACTUACIÓN</span><strong>REGISTRADA</strong><small>Solo lectura</small></div>}<h2>{submitted ? 'Valoración registrada' : 'Bandeja de valoración'}</h2><p>{submitted ? 'Solo lectura · selección propia' : 'Borrador modificable'}</p>
         {submitted ? <><dl className="search-record">{assessmentSummary.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.values.join('; ') || 'Sin selección'}</dd></div>)}</dl>{props.mode === 'PRACTICE' && props.onPrepareNewAssessment && <button type="button" className="desk-button" onClick={props.onPrepareNewAssessment}>Preparar otra valoración</button>}</> : props.children[0]}
         {props.children[1]}
       </section>

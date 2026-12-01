@@ -33,7 +33,7 @@ test('the optional introductory route teaches the first document action and retu
   await page.getByRole('button', { name: 'Comenzar misión 1' }).click();
 
   await expect(page.locator('.scene-shell__heading h1')).toHaveText('Solicitud sobre remuneraciones institucionales');
-  await expect(page.getByRole('button', { name: 'Abrir ejercicio sintético de Testado' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Práctica de Testado' })).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'Primera misión' })).toContainText('Bandeja de solicitudes');
   await page.screenshot({ path: evidencePath('01-intro-office-desktop.png') });
 

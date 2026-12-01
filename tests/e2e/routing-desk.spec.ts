@@ -14,9 +14,9 @@ for(const width of [1440,390]) test(`routing directory and tray roundtrip ${widt
  await expect(desk).toBeVisible();
  if(width===1440){
   const paper=desk.getByRole('article',{name:'Hechos para valorar el turnado'});
-  const initial=(await paper.boundingBox())!.width;
-  await page.getByRole('button',{name:'Ajustar al ancho',exact:true}).click();
-  await expect.poll(async()=> (await paper.boundingBox())!.width).toBeGreaterThan(initial);
+  const paperWidth=(await paper.boundingBox())!.width;
+  expect(paperWidth).toBeGreaterThanOrEqual(500);
+  await expect(page.getByRole('button',{name:'Ajustar al ancho',exact:true})).toHaveCount(0);
  }
  const capture=async(name:string)=>page.screenshot({path:evidencePath(`${name}-${width}.png`),fullPage:true});
  await capture('01-directory');
@@ -58,7 +58,7 @@ test('Practice prior Reception comes from INBOX rather than a Mesa draft or subm
  await page.getByRole('button',{name:/La solicitud permite continuar/}).click();
  await page.getByRole('button',{name:'Competencia parcial',exact:true}).click();
  await page.getByRole('button',{name:'La información no está publicada',exact:true}).click();
- await registerReception(page);await page.getByRole('button',{name:'Volver al diorama'}).click();
+ await registerReception(page);await page.getByRole('button',{name:'Volver a la oficina'}).click();
  await openOfficeStation(page,'Directorio y turnado');
  await expect(page.locator('.routing-prior')).toHaveCount(0);
  await page.getByRole('button',{name:'Volver a la oficina',exact:true}).click();

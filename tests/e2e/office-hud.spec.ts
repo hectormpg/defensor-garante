@@ -39,9 +39,9 @@ test('office HUD keeps six stations and opens an available activity separately',
   await page.waitForTimeout(1200);
   await capture(page, '07-return-to-office-1440.png');
 
-  await expect(page.getByRole('button', { name: /Abrir ejercicio sint.*Testado/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Práctica de Testado' })).toBeVisible();
   await capture(page, '06-testado-context-1440.png');
-  await page.getByRole('button', { name: /Abrir ejercicio sint/ }).click();
+  await page.getByRole('button', { name: 'Práctica de Testado' }).click();
   await expect(page.getByText(/Recibo de N/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Volver a la mesa' }).click();
   await expect(hud).toBeVisible();

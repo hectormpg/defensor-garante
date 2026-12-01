@@ -8,6 +8,7 @@ import { RECEPTION_EXPERIMENTAL_PRACTICE_REQUEST, type ReceptionEvidenceId, type
 import type { RoutingDraft } from './RoutingTask';
 import { DecisionReviewDialog } from '../../documents/DecisionReviewDialog';
 import './experimentalTurnadoDesk.css';
+import './mesa1DeskChassis.css';
 
 export interface ExperimentalTurnadoDeskProps {
   readonly variant: Mesa1CaseVariant;
@@ -56,7 +57,7 @@ function getAreaResearchMaterial(variant: Mesa1CaseVariant, id: AreaId): AreaRes
   if (variant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID) {
     const area = variant.options.areas.find(({ id: areaId }) => areaId === id);
     return Object.freeze({
-      documents: area?.description ?? 'La carpeta no incluye una descripción sintética adicional.',
+      documents: area?.description ?? 'La carpeta no incluye una descripción adicional.',
       relevance: 'Descripción ficticia del ejercicio; no confirma custodia, existencia de documentos ni competencia real.',
     });
   }
@@ -215,7 +216,7 @@ export function ExperimentalTurnadoDesk({ variant, seed = 0, receptionDecision, 
           <section className="experimental-turnado__pending" aria-label="Cuestiones pendientes de investigación"><h3>Pendiente de fuente verificada</h3><ul>{pendingSources.map(item => <li key={item.label}><strong>{item.label}</strong><span>{item.status}</span></li>)}</ul></section>
         </section>
 
-        <article className={`experimental-turnado__document${submitted ? ' is-registered' : ''}`} id="turnado-draft-document" data-focus-panel="document" data-testid="experimental-turnado-document" aria-label="Documento sintético de Turnado">
+        <article className={`experimental-turnado__document${submitted ? ' is-registered' : ''}`} id="turnado-draft-document" data-focus-panel="document" data-testid="experimental-turnado-document" aria-label="Documento de Turnado">
           <header><span>DOCUMENTO DE ENTRENAMIENTO · NO OFICIAL</span><h2>Turnado para búsqueda</h2><p>Referencia del caso: {variant.caseDefinition.caseId}</p></header>
           <p className="experimental-turnado__document-status">Estado: {submitted ? 'Registrado · solo lectura' : 'Borrador'}</p>
           {instructionSections}
