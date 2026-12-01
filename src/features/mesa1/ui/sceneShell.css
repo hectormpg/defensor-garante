@@ -1,0 +1,60 @@
+.scene-shell {
+  --scene-ink: #162638;
+  --scene-gold: #bd9850;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--scene-ink);
+  background: radial-gradient(ellipse at 52% -15%, #f6efe0 0%, #e4d8c2 54%, #c7b69a 100%);
+}
+body:has(.scene-shell),
+body:has(.mesa1-game-viewport) { margin:0; overflow:hidden; }
+
+.mesa1-desk-overlay > .scene-shell > .scene-shell__stage {
+  background: radial-gradient(ellipse at 52% -15%, #f6efe0 0%, #e4d8c2 54%, #c7b69a 100%);
+}
+.scene-shell__mission {
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 0.65rem clamp(0.8rem, 2vw, 1.6rem);
+  color: #f7f0e2;
+  background: linear-gradient(145deg, #1b2d40, #263b50 72%, #34485a);
+  border-bottom: 2px solid var(--scene-gold);
+  box-shadow: 0 5px 18px #101d2a55;
+}
+.scene-shell__heading { display: flex; align-items: baseline; gap: 0.75rem; min-width: 0; }
+.scene-shell__eyebrow { margin: 0; color: #dcc48f; font: 700 0.68rem/1.2 system-ui, sans-serif; letter-spacing: 0.13em; text-transform: uppercase; }
+.scene-shell__heading h1 { margin: 0; overflow: hidden; color: inherit; font: 700 clamp(1rem, 1.7vw, 1.3rem)/1.2 Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
+.scene-shell__back { min-height: 40px; padding: 0.4rem 0.8rem; color: #fff7e9; background: #ffffff12; border: 1px solid #bba16b; border-radius: 0.45rem; font: 650 0.8rem system-ui, sans-serif; cursor: pointer; }
+.scene-shell__back:hover, .scene-shell__back:focus-visible { background: #ffffff28; outline: 2px solid #e6ca83; outline-offset: 2px; }
+.scene-shell__instruction { grid-column: 1 / -1; display: flex; gap: 0.55rem; align-items: center; margin: 0; padding: 0.4rem 0.65rem; color: #fff6e5; background: #ffffff10; border-left: 3px solid var(--scene-gold); border-radius: 0.15rem 0.45rem 0.45rem 0.15rem; font: 650 0.85rem/1.25 system-ui, sans-serif; }
+.scene-shell__instruction > span { color: #e6c978; }
+.scene-shell__progress { grid-column: 1 / -1; display: flex; gap: 0.4rem; margin: 0; padding: 0; overflow-x: auto; list-style: none; scrollbar-width: thin; }
+.scene-shell__progress li { display: flex; flex: 1 0 max-content; gap: 0.35rem; align-items: center; min-height: 26px; padding: 0.15rem 0.5rem; color: #d5d9dd; background: #0c1d2d55; border: 1px solid #ffffff18; border-radius: 999px; font: 650 0.68rem/1 system-ui, sans-serif; }
+.scene-shell__progress li.is-complete { color: #fff1c9; border-color: #bea25c; }
+.scene-shell__progress li.is-active { color: #15273a; background: #e8ce8e; border-color: #f5dfa5; }
+.scene-shell__stage { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.scene-shell__stage > .mesa1-experience { min-height: 100%; }
+.scene-shell__stage.is-arriving { animation: scene-arrive 240ms ease-out both; }
+@keyframes scene-arrive { from { opacity: .45; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+.mesa1-shell:has(> .scene-shell) { display: grid; grid-template-rows: auto minmax(0,1fr); height: 100dvh; overflow: hidden; }
+.mesa1-shell:has(> .scene-shell) > .scene-shell { height: 100%; min-height: 0; }
+.mesa1-shell:has(> .scene-shell:not([data-scene-id="WELCOME"])) > .mesa1-shell__nav { display: none; }
+.scene-shell .reception-desk.mesa1-task { min-height: 100%; }
+  .scene-shell--reduced-motion *, .scene-shell--reduced-motion *::before, .scene-shell--reduced-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+@media (max-width: 720px) {
+  .scene-shell__mission { gap: 0.35rem 0.55rem; padding: 0.5rem 0.65rem; }
+  .scene-shell__heading { display: grid; gap: 0.15rem; }
+  .scene-shell__eyebrow { font-size: 0.57rem; }
+  .scene-shell__heading h1 { font-size: 1.05rem; }
+  .scene-shell__back { min-height: 44px; padding-inline: 0.55rem; font-size: 0.72rem; }
+  .scene-shell__instruction { padding: 0.45rem; font-size: 0.76rem; }
+  .scene-shell__progress li { min-height: 30px; font-size: 0.64rem; }
+}

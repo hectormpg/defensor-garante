@@ -5,6 +5,7 @@ import { createBrowserSessionStore } from '../../src/persistence/browser-session
 import { createSessionEnvelope } from '../../src/persistence/session-schema';
 import { createEvaluationRecord } from '../../src/persistence/evaluation-record';
 import { createFoundationGoldenCase } from '../../src/cases/fixtures/foundation-golden-case';
+import { evaluateSession } from '../../src/engine/evaluate-session';
 import { recordDecisionSubmitted } from '../../src/audit/audit-event';
 
 class MemoryStorage implements Storage {
@@ -56,13 +57,18 @@ describe('browser session store', () => {
     session = transitionSession(session, 'LOCK');
     const fixture = createFoundationGoldenCase();
     const decision = fixture.decisions[0]!;
+    const submittedAt = '2026-10-22T12:01:00.000Z';
+    const awardedResult = evaluateSession({ snapshot: fixture.snapshot, session: transitionSession(transitionSession(session, 'VIEW_RESULTS'), 'COMPLETE'), decisions: [decision], bundle: fixture.bundle, completedAt: submittedAt });
+    if (!awardedResult) throw new Error('Evaluation store fixture did not produce an award');
     await store.saveEvaluation(createEvaluationRecord({
       session,
       snapshot: fixture.snapshot,
       bundle: fixture.bundle,
       decisions: [decision],
-      auditTrail: recordDecisionSubmitted([], session.sessionId, decision, '2026-10-22T12:01:00.000Z'),
-      submittedAt: '2026-10-22T12:01:00.000Z',
+      auditTrail: recordDecisionSubmitted([], session.sessionId, decision, submittedAt),
+      submittedAt,
+      evaluatorVersion: 'foundation-evaluator-v1',
+      awardedResult,
     }));
 
     const restored = await store.loadEvaluation(session.sessionId);

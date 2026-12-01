@@ -31,6 +31,35 @@ function makeDecision(selectedValue: string) {
 }
 
 describe('rule evaluator', () => {
+  it('scores partial publication only against the matching semantic value', () => {
+    const rule = createRule({ ...makeRule(), outcome: { alreadyPublic: 'PARTIAL' } });
+    const decide = (alreadyPublic: string, summary: string) => createDecision({
+      decisionId: 'publication', caseId: createCaseId('case-evaluator'), decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION',
+      selectedValue: { alreadyPublic, requestSummary: summary }, timestamp: '2026-10-26T12:00:00.000Z', submissionState: 'SUBMITTED',
+    });
+    expect(evaluateRule(rule, { phase: 'TEST' }, decide('PARTIAL', 'un label'), 'EVALUATION').outcome).toBe('CORRECT');
+    expect(evaluateRule(rule, { phase: 'TEST' }, decide('PARTIAL', 'otro label'), 'EVALUATION').outcome).toBe('CORRECT');
+    for (const other of ['YES', 'NO', 'UNCERTAIN']) expect(evaluateRule(rule, { phase: 'TEST' }, decide(other, 'un label'), 'EVALUATION').outcome).toBe('INCORRECT');
+  });
+  it('evaluates combined reception outcomes without presentation text or ID order', () => {
+    const expected = { requestedInformationIds: ['A', 'B'], clarificationAssessment: 'REQUEST_SUFFICIENT', competence: 'FULL', alreadyPublic: 'PARTIAL' };
+    const rule = createRule({ ...makeRule(), outcome: expected });
+    const decision = (ids: string[], summary: string, alreadyPublic = 'PARTIAL') => createDecision({ decisionId: 'combined', caseId: createCaseId('case-evaluator'), decisionPointId: 'mesa1-request-triage', decisionType: 'CLASSIFICATION', selectedValue: { ...expected, requestedInformationIds: ids, requestSummary: summary, alreadyPublic }, timestamp: '2026-10-26T12:00:00.000Z', submissionState: 'SUBMITTED' });
+    expect(evaluateRule(rule, { phase: 'TEST' }, decision(['B', 'A'], 'other label'), 'EVALUATION').outcome).toBe('CORRECT');
+    expect(evaluateRule(rule, { phase: 'TEST' }, decision(['A', 'C'], 'other label'), 'EVALUATION').outcome).toBe('INCORRECT');
+    for (const value of ['YES', 'NO', 'UNCERTAIN']) expect(evaluateRule(rule, { phase: 'TEST' }, decision(['A', 'B'], 'same', value), 'EVALUATION').outcome).toBe('INCORRECT');
+  });
+  it('evaluates request selections by IDs independent of labels, summaries and ordering', () => {
+    const rule = createRule({ ...makeRule(), outcome: { requestedInformationIds: ['contract', 'amount'] } });
+    const makeRequest = (ids: string[], summary: string) => createDecision({
+      decisionId: 'request', caseId: createCaseId('case-evaluator'), decisionPointId: 'mesa1-request-triage',
+      decisionType: 'CLASSIFICATION', selectedValue: { requestedInformationIds: ids, requestSummary: summary },
+      timestamp: '2026-10-26T12:00:00.000Z', submissionState: 'SUBMITTED',
+    });
+    expect(evaluateRule(rule, { phase: 'TEST' }, makeRequest(['amount', 'contract'], 'Primer texto'), 'EVALUATION').outcome).toBe('CORRECT');
+    expect(evaluateRule(rule, { phase: 'TEST' }, makeRequest(['contract', 'amount'], 'Otro texto'), 'EVALUATION').outcome).toBe('CORRECT');
+    expect(evaluateRule(rule, { phase: 'TEST' }, makeRequest(['other', 'amount'], 'Primer texto'), 'EVALUATION').outcome).toBe('INCORRECT');
+  });
   it('returns a neutral result when the rule conditions do not apply', () => {
     const result = evaluateRule(makeRule(), { phase: 'OTHER' }, makeDecision('APPROVE'), 'EVALUATION');
 

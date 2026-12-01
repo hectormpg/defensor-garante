@@ -1,0 +1,67 @@
+{
+  "captures": [
+    {
+      "file": "00-familiarizacion-inicial.png",
+      "width": 1440,
+      "height": 1354,
+      "bytes": 106476,
+      "sha256": "dc191bd0282c0d764d2752629dc1c0589b1633156e5fdad4d195c0a8b5f410ec"
+    },
+    {
+      "file": "01-extraccion-con-procedencia.png",
+      "width": 1440,
+      "height": 1390,
+      "bytes": 109156,
+      "sha256": "577593c2efc32032d3d499d0d1992be55326812f0eba6ee436409e5c0a0fd547"
+    },
+    {
+      "file": "02-ficha-corregida.png",
+      "width": 1440,
+      "height": 1588,
+      "bytes": 127171,
+      "sha256": "fb7010d186c07827d756968f9250a20088773500927ac3319a72a531c75e945b"
+    },
+    {
+      "file": "03-practica-documento-completo.png",
+      "width": 1440,
+      "height": 1285,
+      "bytes": 139666,
+      "sha256": "40e310d727e839d5ab4adb9939c1c4e740b3d47291d30dc72829c4237295d8fe"
+    },
+    {
+      "file": "04-practica-extraccion-por-corregir.png",
+      "width": 1440,
+      "height": 1338,
+      "bytes": 145015,
+      "sha256": "aa98f97af9fca9f27b1ce3a3a5e60dc8054993e868702df1b1b5f7172ddef9ac"
+    },
+    {
+      "file": "05-ficha-practica.png",
+      "width": 1440,
+      "height": 1465,
+      "bytes": 156727,
+      "sha256": "647f46ea2357a258eef484c39af8f42e0a393fcb44305d5412b4ade59243657d"
+    },
+    {
+      "file": "06-expediente-registrado.png",
+      "width": 1440,
+      "height": 1617,
+      "bytes": 180682,
+      "sha256": "11ad6d9704c92132635f2c668e610455ee2ec02b4ee8cc9b3e0172673e232b4d"
+    },
+    {
+      "file": "07-familiarizacion-movil.png",
+      "width": 390,
+      "height": 1905,
+      "bytes": 81085,
+      "sha256": "99e49a5bc4a679faa21c4637ab879ce5ac81e43be12c26e74f240d706ae5b8d8"
+    },
+    {
+      "file": "08-retroalimentacion-tras-error.png",
+      "width": 1440,
+      "height": 1588,
+      "bytes": 127500,
+      "sha256": "c290fe55d2d3e7b991de9606d24de619eaf5c4dffeec2e487f0f79db23408b3b"
+    }
+  ]
+}

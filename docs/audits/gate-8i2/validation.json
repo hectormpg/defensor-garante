@@ -1,0 +1,41 @@
+{
+  "baseHead": "cd7afd872e7758d5926532642bec5ea0467d0e2b",
+  "implementationHead": "963ab119de7edad7b47f02fd392ee6a6a815d477",
+  "GATE_8I2": "PASS",
+  "VISUAL_CONSISTENCY": "PASS",
+  "DIRECTORY_USABILITY": "PASS",
+  "PRACTICE_FEEDBACK": "PASS",
+  "DOMAIN_PARITY": "PASS",
+  "OFFICE_INTEGRITY": "PASS",
+  "HUMAN_GAMEPLAY_APPROVAL": "PENDING",
+  "unit": {
+    "files": 66,
+    "passed": 363,
+    "exitCode": 0
+  },
+  "e2e": {
+    "passed": 60,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "typecheck": {
+    "exitCode": 0
+  },
+  "build": {
+    "exitCode": 0
+  },
+  "diffCheck": "PASS",
+  "integrity": {
+    "protectedFiles": 549,
+    "mismatches": []
+  },
+  "contrast": {
+    "before": 1.1592740258990744,
+    "after": 13.223,
+    "minimum": 4.5
+  },
+  "newScreenshots": 12,
+  "beforeScreenshots": 2,
+  "preexistingModifiedScreenshotsPreserved": 20,
+  "independentReview": "No important findings outstanding; short-viewport focus finding fixed and verified"
+}

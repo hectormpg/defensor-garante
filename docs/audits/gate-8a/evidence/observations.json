@@ -1,0 +1,163 @@
+[
+  {
+    "screen": "entry",
+    "words": 43,
+    "height": 1086
+  },
+  {
+    "screen": "mode-practice",
+    "words": 57,
+    "height": 1086
+  },
+  {
+    "screen": "mode-evaluation",
+    "words": 108,
+    "height": 1272
+  },
+  {
+    "screen": "golden-office-locked",
+    "words": 67,
+    "height": 1196
+  },
+  {
+    "station": "Bandeja de solicitudes",
+    "clickToTaskMs": 1642
+  },
+  {
+    "screen": "golden-reception",
+    "words": 192,
+    "height": 1399
+  },
+  {
+    "screen": "golden-selected",
+    "words": 192,
+    "height": 1403
+  },
+  {
+    "screen": "golden-restored",
+    "words": 76,
+    "height": 1086
+  },
+  {
+    "screen": "golden-routing",
+    "words": 158,
+    "height": 1086
+  },
+  {
+    "screen": "golden-search",
+    "words": 189,
+    "height": 1261
+  },
+  {
+    "screen": "golden-output",
+    "words": 88,
+    "height": 1086
+  },
+  {
+    "screen": "golden-finalize",
+    "words": 64,
+    "height": 1196
+  },
+  {
+    "screen": "golden-result",
+    "words": 571,
+    "height": 5077
+  },
+  {
+    "screen": "golden-review-only",
+    "words": 192,
+    "height": 1384
+  },
+  {
+    "station": "Bandeja de solicitudes",
+    "clickToTaskMs": 994
+  },
+  {
+    "screen": "foundational-reception",
+    "words": 229,
+    "height": 1465
+  },
+  {
+    "screen": "foundational-selected",
+    "words": 229,
+    "height": 1469
+  },
+  {
+    "screen": "foundational-routing",
+    "words": 183,
+    "height": 1086
+  },
+  {
+    "screen": "foundational-search",
+    "words": 293,
+    "height": 1422
+  },
+  {
+    "screen": "foundational-output",
+    "words": 99,
+    "height": 1086
+  },
+  {
+    "screen": "foundational-error-result",
+    "words": 732,
+    "height": 5391
+  },
+  {
+    "screen": "foundational-restored-review",
+    "words": 293,
+    "height": 1403
+  },
+  {
+    "screen": "practice-office",
+    "words": 65,
+    "height": 1164
+  },
+  {
+    "screen": "practice-output-blocked",
+    "words": 68,
+    "height": 1164
+  },
+  {
+    "screen": "practice-library",
+    "words": 32,
+    "height": 1086
+  },
+  {
+    "station": "Mesa de expediente",
+    "clickToTaskMs": 1066
+  },
+  {
+    "screen": "practice-desk",
+    "words": 146,
+    "height": 1332
+  },
+  {
+    "station": "Bandeja de solicitudes",
+    "clickToTaskMs": 967
+  },
+  {
+    "screen": "practice-hint",
+    "words": 156,
+    "height": 1357
+  },
+  {
+    "screen": "practice-feedback",
+    "words": 47,
+    "height": 1086
+  },
+  {
+    "screen": "practice-output-open",
+    "words": 75,
+    "height": 1086
+  },
+  {
+    "screen": "practice-end",
+    "words": 47,
+    "height": 1086
+  },
+  {
+    "screen": "practice-completed-office",
+    "words": 58,
+    "height": 1164
+  }
+]

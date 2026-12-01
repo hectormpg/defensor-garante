@@ -1,0 +1,78 @@
+{
+  "TECHNICAL_VALIDATION": "PASS",
+  "AREA_RESEARCH_CARDS": "PASS",
+  "PERIOD_TEXTUAL_INTEGRITY": "PASS",
+  "COMPLETE_PREREGISTRATION_REVIEW": "PASS",
+  "CONTROLLER_PARITY": "PASS",
+  "STANDARD_AND_EVALUATION_REGRESSIONS": "PASS",
+  "MOBILE_REVIEW": "PASS",
+  "REAL_OFFICE_3D_CAPTURE": "PASS",
+  "HUMAN_GAMEPLAY_APPROVAL": "PENDING",
+  "checks": {
+    "unit": {
+      "status": "PASS",
+      "files": 68,
+      "tests": 375
+    },
+    "e2e": {
+      "status": "PASS",
+      "tests": 75,
+      "includes": [
+        "experimental Turnado",
+        "standard Practice Turnado",
+        "Evaluation Turnado",
+        "Turnado polish"
+      ],
+      "scope": "Full E2E suite"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "command": "tsc --noEmit"
+    },
+    "build": {
+      "status": "PASS",
+      "tool": "Vite",
+      "note": "Existing chunk-size advisory remains."
+    }
+  },
+  "behavior": {
+    "case_bank_area_details": "Only labels are present for this variant; the three fictional area briefs are isolated to NOMINA_DIRECT_ROUTING_V1 experimental Turnado.",
+    "no_recommended_area": true,
+    "period_quote_preserved": "el trimestre",
+    "request_source_period": "del 1 de enero al 31 de marzo de 2025",
+    "integrity_note_is_legal_assessment": false,
+    "review_contains_document_destinations_instruction_integrity_note_references_and_provenance": true,
+    "assignment_edit_from_review_updates_preview": true,
+    "registered_document_read_only": true,
+    "controller_selected_value_keys": [
+      "selectedAreaIds"
+    ],
+    "office_3d_art_modified": false
+  },
+  "baseline_107": {
+    "inventory": "baseline-107.json",
+    "scope": "Mixed prior artifact inventory, not a screenshot-only inventory and does not enumerate the newly added Turnado adjustment files.",
+    "count": 107,
+    "distribution": {
+      "png": 30,
+      "documents": 14,
+      "source": 63,
+      "other": 0
+    },
+    "unchanged": 107,
+    "changed": [],
+    "missing": []
+  },
+  "historical_captures_132": {
+    "prior_report": "../gate-8l-evolution/validation.json",
+    "prior_reported_count": 132,
+    "prior_reported_changed": 0,
+    "scope": "Historical screenshots only; distinct scope from the mixed 107-artifact baseline. The checked-in prior report does not provide a matching per-file hash inventory.",
+    "overlap_with_107": "Not determined; no equivalence or subset relationship is asserted.",
+    "rehash_in_this_adjustment": false,
+    "notes": "This adjustment E2E writes its captures under this audit folder and does not target the historical Gate 8L evidence folders."
+  },
+  "MOBILE_REVIEW_EDIT_AND_CONFIRM": "PASS",
+  "search_or_output_changed": false,
+  "screenshots": 9
+}

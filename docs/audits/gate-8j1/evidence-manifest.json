@@ -1,0 +1,102 @@
+{
+  "browser": "Chromium",
+  "captures": 16,
+  "files": [
+    {
+      "path": "evidence/01-practice-reader-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "18b4b5335b1eecbb552bded5a03ec0616ca4ec8f994aa3e52bca2d7ab73ceac7"
+    },
+    {
+      "path": "evidence/01-practice-reader-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "4f378cb0024d963cd3c198d74f58e91bb41b290f42ca78a8021fdc64d7f3e156"
+    },
+    {
+      "path": "evidence/02-practice-comparison-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "9904b75debe1986fb3d6f67d027130fded92b1aea70cb3ea00b152ead89d6ad0"
+    },
+    {
+      "path": "evidence/02-practice-comparison-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "9d9578b22d34a24ae9c1a8e9a33701e3c112bb278eee7aa230073f441211a6a3"
+    },
+    {
+      "path": "evidence/03-practice-review-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "a09f3c2ef625a3ee2a1e58dbaa4a7ea58eb1027ddf73d63aa2d96161568ac3a1"
+    },
+    {
+      "path": "evidence/03-practice-review-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "8bda475cfae6910bae65ef60fbd709b4eab45698a1c006c902adb433824ee863"
+    },
+    {
+      "path": "evidence/04-practice-registered-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "12b739b7092adaa88a46002bfbd484858dba14275a7512cf96f2ea1238c4b5d3"
+    },
+    {
+      "path": "evidence/04-practice-registered-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a3cc2841126f8746cebafa8e9946a04062622680d738d4543445087c53066eb4"
+    },
+    {
+      "path": "evidence/05-triplex-initial-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "a3cfbdbaf54ae6690e04793b1624980394f2c814c77fa2923972a134459b5eee"
+    },
+    {
+      "path": "evidence/05-triplex-initial-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "cd3d4ebddb305c369fe6218981334ef4eed41870467995b7a496a5d9a43b9d4f"
+    },
+    {
+      "path": "evidence/06-triplex-recovery-review-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "dbc68e8c78b0b4f61140e64b17139731922b4dcfdb617478de3aaaeda58eb891"
+    },
+    {
+      "path": "evidence/06-triplex-recovery-review-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "f2e6828fd58c061301655a860e4e35bfc24cf6d2380dc087b4654cb7b7cc3d52"
+    },
+    {
+      "path": "evidence/07-triplex-recovered-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "7320c4ee55b925635eda5e5ae5caa897c65efe6c69281536ca6aeb42bb3a3c3a"
+    },
+    {
+      "path": "evidence/07-triplex-recovered-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a7b7a84de2116cb270380a764cf6c1404428db5a1ad16c828fd5c58454191866"
+    },
+    {
+      "path": "evidence/08-triplex-office-1440.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "4cc55bd5955bdb303c1a42aa4c7a9b6a0f14440a4362a09d000d772a88d108e0"
+    },
+    {
+      "path": "evidence/08-triplex-office-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "cfa7d0d777951f02b484e2de2b37d05fb546e497116b50ab8f7ddd5cb7556e28"
+    }
+  ]
+}

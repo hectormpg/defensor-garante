@@ -1,0 +1,1651 @@
+{
+  "baseHead": "f919bc9d5efc6d83211c0c51f028747a911acfbc",
+  "pilotHead": "d66b6cb571d4bcb662aa02e49e03add785f0b064",
+  "pilotProtocol": "DG-G8D-1.0.0",
+  "files": [
+    {
+      "path": "docs/art/evidence/gate-7a-desk-comparison.md",
+      "sha256": "712258914be3520a58f20d62e065f342464f946a5e04abfad291e10a763f9f01"
+    },
+    {
+      "path": "docs/art/evidence/gate-7b/README.md",
+      "sha256": "c7a614c5998477ae8f4b0fadf2937e8fe748c0d93227ee474526a2f869b60649"
+    },
+    {
+      "path": "docs/art/evidence/gate-7b/after.png",
+      "sha256": "4e45c65f0a657af9980d5e39a2539998344fe31fa4d5acf6a2f60de1c601edca"
+    },
+    {
+      "path": "docs/art/evidence/gate-7b/before.png",
+      "sha256": "307cb72c3e29d1489299aab12daedca8feaaa2ac2e5d3370a5ae2fad1e961fec"
+    },
+    {
+      "path": "docs/art/evidence/gate-7b/capture.mjs",
+      "sha256": "165cee53a6cfb23fbe52a4aaadf892d484227bde43f4ae4a48d0007e6832d3a1"
+    },
+    {
+      "path": "docs/art/evidence/gate-7c/README.md",
+      "sha256": "2a243b7069f34898f03236d701649d83baa72c0daa38a3f9f7f48079e4721c12"
+    },
+    {
+      "path": "docs/art/evidence/gate-7c/archive.png",
+      "sha256": "14fac92c70b8fc72ba2832858980a5274787de26b165312a09e769852d07d08f"
+    },
+    {
+      "path": "docs/art/evidence/gate-7c/capture.mjs",
+      "sha256": "7ac9b76076c8c7cbd42e54f84a831442e6264b62e455b02ab3c5a6fc95628111"
+    },
+    {
+      "path": "docs/art/evidence/gate-7c/desk.png",
+      "sha256": "c93f3ebfe3a21c7e54ca3ccad1242dec315a2c6ed3e2aeda4a4b341c6ed6b958"
+    },
+    {
+      "path": "docs/art/evidence/gate-7c/directory.png",
+      "sha256": "e729acb98760d571e36d02e8e212f8951347be1f70a6ca75fbf55e0dfca52850"
+    },
+    {
+      "path": "docs/art/evidence/gate-7c/inbox.png",
+      "sha256": "10349f25a41115b78c365705696419ea2e6ac3ca7f8261172f232a54606e13e5"
+    },
+    {
+      "path": "docs/art/evidence/gate-7c/library.png",
+      "sha256": "d20b2452ac45b1c55f6c1179cd7c5ed6143d1d90a9356d05c80b340bd4a5d020"
+    },
+    {
+      "path": "docs/art/evidence/gate-7c/office.png",
+      "sha256": "8b9a9ed020b1b0a2695e157a4f04d9bdb4a9c3df04b3c418054899b437dec6ad"
+    },
+    {
+      "path": "docs/art/evidence/gate-7c/output.png",
+      "sha256": "40ba426f7423d719f4c753e5b33e16751bde027496dc8b363f6893a652780bdf"
+    },
+    {
+      "path": "docs/art/evidence/gate-7d/README.md",
+      "sha256": "e38c72dd8af85b13b9ffe4c95ae275c0be42dfd8f2ab39307e70154766c992ea"
+    },
+    {
+      "path": "docs/art/evidence/gate-7d/archive.png",
+      "sha256": "7cc946bf85cb36dfe40408d791cd963c5b86f2339def55f0178c8a3667d9d7d4"
+    },
+    {
+      "path": "docs/art/evidence/gate-7d/avatar.png",
+      "sha256": "ed1adf869247758a30426ae641e87e9841712d9de9307f9e51f59ec4f10abf9b"
+    },
+    {
+      "path": "docs/art/evidence/gate-7d/capture.mjs",
+      "sha256": "8a3467f17047468165a7bbee78e4c59c6a6ea3326c3331ec15d0b13aebc06ead"
+    },
+    {
+      "path": "docs/art/evidence/gate-7d/desk.png",
+      "sha256": "f265e3108429d29b72fe5f6fdb0c9eb771d637175884255973b7a84c74235690"
+    },
+    {
+      "path": "docs/art/evidence/gate-7d/directory.png",
+      "sha256": "806fe090d3c84e8a362e0eb077c6fdd754507df8042839ee17a38da60e8dd46e"
+    },
+    {
+      "path": "docs/art/evidence/gate-7d/inbox.png",
+      "sha256": "194794e7d9ed7fb1fdb2ead86888c6181243d419016a1c5379901263d7bb5fc5"
+    },
+    {
+      "path": "docs/art/evidence/gate-7d/library.png",
+      "sha256": "916ca4e81b47faaf642e3e62d40414bd105da858aa1c26d68db704230a00126f"
+    },
+    {
+      "path": "docs/art/evidence/gate-7d/office.png",
+      "sha256": "cea6c4ca9302ea01e281a8f5f7603a5ec36f65addf5bdda2697d55d7b6395739"
+    },
+    {
+      "path": "docs/art/evidence/gate-7d/output.png",
+      "sha256": "c6aed3a8e6e97c6b632be972acd78128ec7de178baddf1831fcbabee7890d2a7"
+    },
+    {
+      "path": "docs/art/evidence/office-after.png",
+      "sha256": "c7c812476f816ff5068d07347999f9133f9fb8c58f4ae624b2d43700496e87b4"
+    },
+    {
+      "path": "docs/art/evidence/office-before.png",
+      "sha256": "3901f39bf10b4ac62c0f895d3f50ec1cbbb0e735691289a110b217f4bbc9f69d"
+    },
+    {
+      "path": "docs/art/reference/defensor-garante-office-v1.png",
+      "sha256": "6efe92971fa86b03811d653a30bd6ef7025d42a54a07869242905878cbcb2d3d"
+    },
+    {
+      "path": "docs/art/reference/manifest.json",
+      "sha256": "60a139947ebc81f327989519514a5a91e502df7ccc108c68b335c23879072d8c"
+    },
+    {
+      "path": "docs/audits/gate-8a/README.md",
+      "sha256": "4af609131e2666a6d640c91aed0d531bf85e8f108462136551bd228b1cedf77d"
+    },
+    {
+      "path": "docs/audits/gate-8a/capture.mjs",
+      "sha256": "d0f07e23451fa9718f147d1a4f84d959ebb400ff1b0bc609a5e2663ddb601355"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/entry.png",
+      "sha256": "dab8a12f8fedb193fbcf21e024dcb4037893518a7cfad879eeda1518280a2e2f"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/entry.txt",
+      "sha256": "71e2860edf0b3ca24b3f4323faf6ff7dd58fd1ebb5518e1c1eb4aa2ff53f98e6"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-error-result.png",
+      "sha256": "844f7718f8ca0f54d81caca96fa32108e0760f7a1fb4a870d25dbbabf93e929c"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-error-result.txt",
+      "sha256": "7ba79c5c28806ef71f4065a153228bde26f312e2fc6427ca417d6412fb73847b"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-output.png",
+      "sha256": "63f72c8534c3d42591b70568adf7487ecb9072a8399ecb34ed40cf6ea74d4d39"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-output.txt",
+      "sha256": "9bcbdcda3977ece1d1462dc1842a666714e5c62453669fb1b5c6ab66556f4732"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-reception.png",
+      "sha256": "8402e1ae956467e224130e2baefed57b8e3f25802df1b0daea34b1568bb39e65"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-reception.txt",
+      "sha256": "78922c6df7e7ed4a4b5ce0a10e731cab6317400a0e212a7f535328ab53d2d998"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-restored-review.png",
+      "sha256": "5fbbf872f4832c47aecaac2c34d929f95402173193f38f1592d25533177a2d67"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-restored-review.txt",
+      "sha256": "5ee7169e9e856fefa7c80a934494da91ef65874a7d1f0f4efaa94834b584bde7"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-routing.png",
+      "sha256": "e07235aa49ba8a1bbeaa518848c2e815e534c5dff7e729235a4d73001b46f7df"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-routing.txt",
+      "sha256": "e860d6382b3fa7845c169640ac917803993cdb9946c816315381949ed860a870"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-search.png",
+      "sha256": "1a3226cc89f40f878419215bea8c46a4f6d9346d8ad18894f4565e195329792e"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-search.txt",
+      "sha256": "c76caa5b0b9e623c1a2d8c7f239fb6bd369ef87e94be6c769450dac02726ce8c"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-selected.png",
+      "sha256": "caca08f8b4c48caf58fd6f8e1e75bb1d3cf1874edfd666b0e495302e0df0683d"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/foundational-selected.txt",
+      "sha256": "5fdbc8837174774169a16e04263c2193e4ed0f65b4a85e39948d8fd86dc8a7a5"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-finalize.png",
+      "sha256": "7886b4fee970ca2511a8960cd7b13412b44afa58e0edc8c3b9d861eb05540f16"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-finalize.txt",
+      "sha256": "fc20e6d0af4a8a792114197a198164c56ec5ae09aa16dec65e3cc0ba0637a2f3"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-office-locked.png",
+      "sha256": "cea6b287d9f33e99010889e5293784be6e02b04802cf718f888f6595f03ba5c1"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-office-locked.txt",
+      "sha256": "f31936461b896f61e0b1b7928118e75d9e0431f1a1f847bda10a3b15d4c737cb"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-output.png",
+      "sha256": "4bb70bde1d5b07666bf0b7435eb97f715ee48998d42582fefe58aad432e5292f"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-output.txt",
+      "sha256": "ab34ced43af1e0113d52198053394d7fcaba5b13c9512e094132cf411bcd3c85"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-reception.png",
+      "sha256": "479045e270bca27eacd80c78c6118cc41f073ea45af2ec41c75519ecfc5a5c58"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-reception.txt",
+      "sha256": "0f0ed0c3401d2ab60d001ada0cb41bc8966ce63ec16b74da0d206fb034d6002a"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-restored.png",
+      "sha256": "9b4d5e7d7c18a68ac58dcf3531ba3509f3a1e5a61db256dba22ec014390dda0f"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-restored.txt",
+      "sha256": "80d6b9aac30c84f03ff8deb4838638679508589ef6dc02f944cab5bfd3240fc7"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-result.png",
+      "sha256": "837185afce059fde5f5797104bf41725984669ec3f4daeeca815d867a0cb154b"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-result.txt",
+      "sha256": "c1f6348f3d706223bfdf5c2e8dfba9c2af2780c8678dd60ac83c785e36075b4d"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-review-only.png",
+      "sha256": "aecf36d784f3c1e9a4cfcc7fe00266f9eae3aa8a2ad7829c25b0f85627d8eb4e"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-review-only.txt",
+      "sha256": "db105e7e5fde02520df643e5371d65782243a4eba9fcf46aae37d53414a8e36a"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-routing.png",
+      "sha256": "5170d9cd9afe29d31e7f37c7501a5d2ae8177c6f2a9d172d2c13cc94d707fd89"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-routing.txt",
+      "sha256": "82a887a84ec36965e3cba964f6de4b47c99e659bb278bf943cad1e50b5aa21ad"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-search.png",
+      "sha256": "6d5c0fdf48796a86789c6d3dbb6b6aec9db72d689fd2b4e108ce81083725f586"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-search.txt",
+      "sha256": "15acd1971546e50124d9e18e6a45c715c7c7dc2afc9ae751544f8221e5dbfcdb"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-selected.png",
+      "sha256": "b5d9f2e2f18c6424fefcce0dc8bf4739ae22ee61daf100f7275d5bfc50addc96"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/golden-selected.txt",
+      "sha256": "45a29a44f5987051e45183890ae9655fc0242a10a491af709721d8b3087c313e"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/mode-evaluation.png",
+      "sha256": "f2b987ed50c88a184e9d72fc0b826cd6c95a3c03e85f0b104d507199a5180db0"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/mode-evaluation.txt",
+      "sha256": "1f880f7de3efe9b178612ef3687bd3eafe0b0d42f4fb59dad9123ad294a2d671"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/mode-practice.png",
+      "sha256": "b53b1f81c2a493bc189e6de9f29e529b0df0a9b6c4d57f299f5e0be59006b6fe"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/mode-practice.txt",
+      "sha256": "d79e2293a6c9ccce8562a7f7b9a0239fbf1ab2afb5268b580880f00c0d871f36"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/observations.json",
+      "sha256": "007b84399f96358b37a113f488ba751125f390a2248448ae2c57e800241eba4d"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/office-laptop-viewport.png",
+      "sha256": "3a041eec4c9a7851b72e0d9eedaf322d26af809231b3aa122ea39245353c3684"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/physical-inbox-click.png",
+      "sha256": "0585b989b4caa8491a95a844f6eed549575609844d9038c32f1b316486e64e5f"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-completed-office.png",
+      "sha256": "5bcc30ef464b478acac745d731242ed2e1de3dae9f53089ffd4890cbbc4fde50"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-completed-office.txt",
+      "sha256": "404fbde88fc4fc5d49555ca6f4421050b72b53716f7b43b4702458b1df6ced06"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-desk.png",
+      "sha256": "0585b989b4caa8491a95a844f6eed549575609844d9038c32f1b316486e64e5f"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-desk.txt",
+      "sha256": "87f3e559b272b78603124842eb314794b80aea5b964eb6e365cc45a09beed730"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-end.png",
+      "sha256": "0a07ce9faae0445f7a55b7b0623540908484454f10c836085c232eb92b027ba3"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-end.txt",
+      "sha256": "c41fcd74ec68bb0f1a6c3f89079c6b5e522c2c9ef70f0ef647ce4e3852fe2c39"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-feedback.png",
+      "sha256": "0a07ce9faae0445f7a55b7b0623540908484454f10c836085c232eb92b027ba3"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-feedback.txt",
+      "sha256": "c41fcd74ec68bb0f1a6c3f89079c6b5e522c2c9ef70f0ef647ce4e3852fe2c39"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-hint.png",
+      "sha256": "16f3f75221d850631360025644f6ad8063b55f9e647f78de689a4c8412c539c4"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-hint.txt",
+      "sha256": "9cefa3f9dc15aa912c734d9b8ee4ccb547c26c1fdc7e91333a3c7e0ce15db50e"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-library.png",
+      "sha256": "e309b233f920f8866e32739ca16d2bf1183a172398d4d423422442a9a799ba63"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-library.txt",
+      "sha256": "0d74be197795732dfbcfaab30378e7b9a816fc1f5df92081393387ed29d5532a"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-office.png",
+      "sha256": "6f487c6cc4d4ba9fd92377b2036453468f6b9d07345cc9949c1b8ccc0822dd13"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-office.txt",
+      "sha256": "af03a2c3a6af312f80dd89de89c1177697b4dec37517856bcc5887c73b6b4e73"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-output-blocked.png",
+      "sha256": "d8ba057b9a8167153a78ebb4fe06bd907fdee7c554590eb2d4b8d35ffe561ed1"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-output-blocked.txt",
+      "sha256": "cd823996a3ec6605f7858b4f464353bc74806a270a1bb758192b4234881dfeea"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-output-open.png",
+      "sha256": "04873e33b7b903f50bb3077b688e6d8ae6ce3880f21471950f453e5e85aabd61"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-output-open.txt",
+      "sha256": "396a4e95cc209b8b2ba7a141a0bf07bb9f1ec95b0148247c6aad6cc04a92dfb2"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/practice-reload.png",
+      "sha256": "b53b1f81c2a493bc189e6de9f29e529b0df0a9b6c4d57f299f5e0be59006b6fe"
+    },
+    {
+      "path": "docs/audits/gate-8a/evidence/probe.json",
+      "sha256": "721f3b6cfd9828e3393c8b4dd7bbed06fb76e88929ec2c4dee32e7fa43ce8fae"
+    },
+    {
+      "path": "docs/audits/gate-8a/probe.mjs",
+      "sha256": "af7057b0072e24a45c8dc1d0a1d4041eb2f2b07d467672003907597dfe44b9c9"
+    },
+    {
+      "path": "docs/audits/gate-8b/README.md",
+      "sha256": "81dbb62d3b3dcf9efd6417fc680154e7298bf8c1593d038e8341d2faf9f07e1c"
+    },
+    {
+      "path": "docs/audits/gate-8b/capture.mjs",
+      "sha256": "9b0c348109fad0caa4ccbb8b24e08610a4a7a0218b14f137f061eb24bda38526"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/foundational-error-result.png",
+      "sha256": "445cf2c6e2369e558618c3facaf80cf08b00af696f50a36f1dbed52eab2beb30"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/foundational-error-result.txt",
+      "sha256": "9528d72cafa582174e23c7aea30ca3b00636e8f76888567d9937d368e740518b"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/foundational-facts.png",
+      "sha256": "c6bf4d882c73642318ecc98994589811e6b40bb17839b686fab42e6497c3da30"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/foundational-facts.txt",
+      "sha256": "de727db7a7bfb7a6192ec360fadc23bf96e2c41bc06ffccb8b3acf24e3b10499"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/legal-detail-expanded.png",
+      "sha256": "bc790f7a609cd618f2aa49583726936f78595d593aa68d86990dec695308312d"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/legal-detail-expanded.txt",
+      "sha256": "a16afb5aca991ea85a251d0622a482196c9e69b3a245af1cae7e7ac7b8ab8e43"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/mode-selection-evaluation.png",
+      "sha256": "2fcc86a6b8de5d75c81f40a9078c379b501f4f0fdeb4bbe2207a353ca4b9481f"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/mode-selection-evaluation.txt",
+      "sha256": "e267e47a0a82b267f1b4a17e0154f5ac3c3061397247e1c88f83d89996e7b711"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/mode-selection-practice.png",
+      "sha256": "489faca93f1bf6402c412333c0e3d3d027a09c979fa5ab123d770260e783adf5"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/mode-selection-practice.txt",
+      "sha256": "3d0a2ce350631f6a4a26bef5b2f2dedb1f2c264ccd4a8531c5b42b6823fc6218"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/multiple-selection.png",
+      "sha256": "d9cd8e79e12846b1cb5917d8ecb4f057b04a65105b691b58adfc1c6ecea9b973"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/multiple-selection.txt",
+      "sha256": "9d5283ea2146834f6a8d0c39063e25050f7c51622b57b593fc925fb6d7974c17"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/office-next-action.png",
+      "sha256": "c4098e7117f6b193ad46f5e9921388d6204a4b45a33e400cc0f43d9f2187196f"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/office-next-action.txt",
+      "sha256": "0137b4a60106cb9776495ed2ce4f828ad647e32e2d611c28a7115e1f0aaf9631"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/practice-completion.png",
+      "sha256": "e071f60702bc2c86a362c6a253dc680a350f3c4b21fe66f2f902a66ba6ea0be1"
+    },
+    {
+      "path": "docs/audits/gate-8b/evidence/practice-completion.txt",
+      "sha256": "394663b9f0253046bd643ad6a56d878faa92c015d3c97dbf7c5ee59023369b60"
+    },
+    {
+      "path": "docs/audits/gate-8c/README.md",
+      "sha256": "2fb3f8cf7e5fee808cf967159f24d5efe51754d224640611b4a4e71519cae1bc"
+    },
+    {
+      "path": "docs/audits/gate-8c/capture.mjs",
+      "sha256": "e9a7753a4e5efa45a360c2e4bd9f50433d8cceaeca60955025871d7e631f660e"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/after-1366.png",
+      "sha256": "cfc5d9df8a062285111100e2b4ae92a20ab9b75683672f592c1237b87ca50838"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/after-1440.png",
+      "sha256": "71f0d00b0f986d282f42b51a62f1bf634f1c5d301e9ba85cea71a5d3976234b2"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/after-390.png",
+      "sha256": "da339d2678f6c59df4b95eb1b631cfffd60809aa6196bc0d646c4499d05b5c58"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/before-1366.png",
+      "sha256": "f1ab3b6a021f644af5fbaa86cffe1c691fb7fc884214f306cd71f36e08402a65"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/before-1440.png",
+      "sha256": "e3d006191064614848f1fe6c5c9d282820ab3bb3eef9ff63360aab663544aac0"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/before-390.png",
+      "sha256": "1b151a31eb2993367a4b36a1111df676e150853683725b058b8097b47a87fe70"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/confirm-1366.png",
+      "sha256": "6ecdf239de7c0e5bfe116873743606d51ff0248faafeab942191878d2eab3ff3"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/confirm-1440.png",
+      "sha256": "6c5a2047bc7063043cbc584b80d07cc9ef43e1326fbcbad92a4f6845f93a9e91"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/confirm-390.png",
+      "sha256": "2858b826238c18cc28f7813a84ae9c52d9cf5a313b4c0648c5f6a7881ffe6b7d"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/document-390.png",
+      "sha256": "cc126a26eb2cbcb0c98f663a9b2ffef19ead85eb5acdd6f72db4c41b87ca0a2b"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/registered-1366.png",
+      "sha256": "3436105a9235a1ceef83cfb160e7be4ad5c3f55c56124040c03fb572fc6a8cbc"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/registered-1440.png",
+      "sha256": "433a0bef34ac2e1e5b6418f29e1a9e9037b6d40510377665b2d510c275b7fae0"
+    },
+    {
+      "path": "docs/audits/gate-8c/evidence/registered-390.png",
+      "sha256": "dd78820ba2fbdfbbaa4e3a1d5ea0115d6d9e6fa542c49d22d7b0f88ab4de3286"
+    },
+    {
+      "path": "docs/audits/gate-8c1/README.md",
+      "sha256": "f6848536c269ddb50b4b68ea775e8656eb2ed0265cf27ebfd88b577c4638f852"
+    },
+    {
+      "path": "docs/audits/gate-8c1/capture.mjs",
+      "sha256": "ec9617d731a398831ca104e303f1b6eab262b3194731d686a77386aa97076464"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/decision-review-1366.png",
+      "sha256": "899e2c87cefd93aa3cadccbef87e170177843c638c1decc7bfacfd859b36cc09"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/decision-review-1440.png",
+      "sha256": "47f4bb94aa388adbf8da501373c57eb977019e79636a97798da6bf4587908fd7"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/decision-review-390.png",
+      "sha256": "3344ac3826fb10e79e7133fa25fcfa13b1ce64a341fb2fefed7ed93836048c30"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/document-annotated-1366.png",
+      "sha256": "feaa6ebc50065f6723c8fba594983b59cba9f1fd115e4e05ad31d1081ddbbb0e"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/document-annotated-1440.png",
+      "sha256": "6b563abcc490f9c98b3b098622e6e8123eb32366829f6b3ddb75fa8560468862"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/document-annotated-390.png",
+      "sha256": "5ae3c5f320532131c245c181d168d544d5a7a682b4a76784b4faae46d23c6b16"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/document-before-1366.png",
+      "sha256": "8ccb490c948894dafe00542619a2e3baf4098559d694085f8a6d634a8734a6b8"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/document-before-1440.png",
+      "sha256": "4fe5b6d71673f9020281ac84883474ff8847ac5075cf63a2c70bd017baedf01e"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/document-before-390.png",
+      "sha256": "8ddefd50d950ad3784cbc28923167cba139defd51fd2bc4245450a47a6dbe392"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/result-1366.png",
+      "sha256": "58cab4e0b2e2d7d102e941b1fc88e54ac7bd75daa80f34b9539a55a25b424810"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/result-1440.png",
+      "sha256": "5befcb5db16121e57e81878c876c9a5520597c45ebe21da5178e88cb3e26d64d"
+    },
+    {
+      "path": "docs/audits/gate-8c1/evidence/result-390.png",
+      "sha256": "6acc5a891829ab295bee7c9ca4040f6acbee5aa4e36f69de5b2b05ab38d7fe56"
+    },
+    {
+      "path": "docs/audits/gate-8c2/README.md",
+      "sha256": "c2fa9eef3fff613011913e90a15ceb584ae338f5f5b0c5c41f260634b2233c9a"
+    },
+    {
+      "path": "docs/audits/gate-8c2/capture-browser.mjs",
+      "sha256": "df7d66b1a7072e6add275f2bba8757730f24494416594835e46266b32e5896db"
+    },
+    {
+      "path": "docs/audits/gate-8c2/capture.mjs",
+      "sha256": "3ece0eeab1598de56805d907d77edc65a551697909b2c896cdbfdac8b2fe9980"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/analysis-tools-1366x768.png",
+      "sha256": "9e442bc71fd3962f0135e175649a4e449f9865bdf3346a921ab0572a68f54915"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/analysis-tools-1440x900.png",
+      "sha256": "5f31355978beb0629bfa7f9f58708bbbb106d74bf957c5e4e8fad97971d6f28a"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/analysis-tools-390x844.png",
+      "sha256": "4d03202a20302162243f2304d5fbeef677ae6e39ac74329bc4c9c22ace5a8e7c"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/confirmation-1366x768.png",
+      "sha256": "b0047b15f696202ccdc28018e4156b8f25c5d76fb354e2122e0255eac7913049"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/confirmation-1440x900.png",
+      "sha256": "4c067775b77ae2c1d53378703a28fe7e57d9903b2ededf02187b74772619db8b"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/confirmation-390x844.png",
+      "sha256": "f19cf452d9041f1104b0ed5e76da02531cad87ffbfd8d507a931d70972cfa699"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/decision-review-1366x768.png",
+      "sha256": "602f7359dd45e7adf7263a35649026241eb8066f469dde8dd94531ecb1130e8a"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/decision-review-1440x900.png",
+      "sha256": "ed217e6b6e20c9ffc57488cf7bac90b766f6a4253777a0ef9446f29e802e21e1"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/decision-review-390x844.png",
+      "sha256": "aae54558f56614059ffb717b9f46c5a0b8a288ab1a464c1d03b41856045c3f06"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/document-1366x768.png",
+      "sha256": "0a2d7f7d4f69a8342c51dd7c6af8ac711833f0b63a179f43fce2baa37c38e4b0"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/document-1440x900.png",
+      "sha256": "a62ecdde1e1187963ccd227ba138ffac0c8acc30d2f794784bcf58f876bd2398"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/document-390x844.png",
+      "sha256": "ee538e05eb6f7a1506124d0d2033f416d47e38cf56a57f9b9380fdf3eded0011"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/document-recovered-1366x768.png",
+      "sha256": "fc5f226714bb7220d3e9550ddf364a18d14c1104b2eb97cde5042f8a7c4a3c98"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/document-recovered-1440x900.png",
+      "sha256": "a1934e77e6f862024e6211068fd34da1338f6895c9b7a2b11410c032f5d18007"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/document-recovered-390x844.png",
+      "sha256": "cb7949fa49d53ef91eade5649e9fbe2f8e8e32afacabf3e4a06ea68d81e3d3de"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/office-after-registration-1366x768.png",
+      "sha256": "1e6928cf09fa7a72e4b7e7b09b7fc25a8767fca636201af1e1626cbefb2a6138"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/office-after-registration-1440x900.png",
+      "sha256": "093c4272e9739a153ed99d6825b46c3faed7b65171bf4e714f54c843703debe4"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/office-after-registration-390x844.png",
+      "sha256": "88dccb16ec5e6656f515964466d3bb0f7fc9305b4dfe51a674192c8595571861"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/personal-evidence-1366x768.png",
+      "sha256": "7a98e425e4129ab84697ca9801d86af68fc7b1e77db3c88af602196427bbda76"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/personal-evidence-1440x900.png",
+      "sha256": "7fd8cb157b8fd04809f1007c781cbb88f4bdf51df232e39d127e644f53952ac8"
+    },
+    {
+      "path": "docs/audits/gate-8c2/evidence/personal-evidence-390x844.png",
+      "sha256": "2251192a25d88ce632497bb247ca209d044d7271ee732d4df7ac49a980879a94"
+    },
+    {
+      "path": "docs/audits/gate-8f/README.md",
+      "sha256": "d29a75031a1d50b26a765901a8866f17bc5f308a8a930be31403ccbb201ec4f1"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/01-expediente-1440.png",
+      "sha256": "51758ace0c5ca3c4758e1acfed5cdde807e4716a921de80fcc97d7a2f9b87b34"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/01-expediente-390.png",
+      "sha256": "a92912b9840a6bba9458e51fdb7d1e1341c68be07e18241b768683c73f9d92bf"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/02-plumon-1440.png",
+      "sha256": "c9bc443a592c058f74814b205e0fb64e925cbc3b53177c5c4de2deceb60c9e6f"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/02-plumon-390.png",
+      "sha256": "42da57c72a3098a3b3979e15f4114802fae5cddfe378a818c38ed3f5cb98a78a"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/03-intervenciones-1440.png",
+      "sha256": "98404616eae7aed991df42576ae4d99d6bf2f84d30c8e0660256ca4c88be9c70"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/03-intervenciones-390.png",
+      "sha256": "100497a66685fb7455977cb721618445d9da94fa7ce443272fb5d657ac447412"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/04-deshacer-1440.png",
+      "sha256": "ad30d78f7faa1e692da38b3f3dca9181a4c37c3cd2bc5bee1e4026847c8eee24"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/04-deshacer-390.png",
+      "sha256": "c139ea839c4dbe72e9cc9550f1ba2b2819b75500181fff36207a2e4de971e842"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/05-revision-1440.png",
+      "sha256": "efa9365bdf64ca15673dafad2e6cbf66f35be1fbddfb2256e0d3258a43dc7e22"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/05-revision-390.png",
+      "sha256": "e9c4a18f7ed6b2b8dc89d9975f4bd3cf6f6eb60b358d782d6b41d4f3208960ce"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/06-registro-1440.png",
+      "sha256": "419de4a270e8160e52aa5074d92573d6921e9733936b18ebba3cd5adbe226f38"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/06-registro-390.png",
+      "sha256": "e6548d69d623aa6ab9de2040e9797eddac22a2321846ff2fb6987cfa18ebfcb1"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/07-consulta-1440.png",
+      "sha256": "f50645bef068179c26753ec43000ff48c51a6ae4647bd24a8e5d705224e0bdce"
+    },
+    {
+      "path": "docs/audits/gate-8f/evidence/07-consulta-390.png",
+      "sha256": "c2708f6ddd5925e7b2280465de8c917cfcb911621cc1494576949842ea12176a"
+    },
+    {
+      "path": "docs/audits/gate-8f/legacy-double-event.mjs",
+      "sha256": "d28c46d2e8730c565009f0f4dc39a1787f015ce84b9844de18c7f8ee6564581e"
+    },
+    {
+      "path": "docs/audits/gate-8f1/README.md",
+      "sha256": "90a397f63b3e0657dc72d05f1fb13dd981276d4bdca27f9407d61024229a0ecf"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/00-inicio-1366.png",
+      "sha256": "e21bce4741ffa48a7eda274735e4b98881d42800e8b5308a1f9fbfbcc4cb4948"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/00-inicio-1440.png",
+      "sha256": "435dc17f4c0658f9bf374e8e2b6996532de866c9c64649bc8220cb0968777feb"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/00-inicio-390.png",
+      "sha256": "dee782a2d56aa836b2f5b4206089dfeaabd29e229c75583b536e9c447c0d862d"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/01-expediente-1366.png",
+      "sha256": "b307056becd1acca069af2cb7ff6680e232071e7b0b77a615e56a220657758f7"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/01-expediente-1440.png",
+      "sha256": "ca7a2e31d8c06f835e0a0ca1c21df15edec0ecddc21ce85f5722cf44914b4fc8"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/01-expediente-390.png",
+      "sha256": "7dc723778aa6d07c475b835cdb6b903a171ae1142f0ef1e2bf603b713603e91a"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/01a-ajuste-ancho-1366.png",
+      "sha256": "64909cb09c808ff9516323abe55095a473a7490d3638e4d05055ea2215c69ed1"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/01a-ajuste-ancho-1440.png",
+      "sha256": "700b3b682c1ed835cc736eceda161241d70b3a9d5cf91f252bfcd8defdd95510"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/01a-ajuste-ancho-390.png",
+      "sha256": "e92badffa06298b5ae6faa2e9f0e4f39d5f7a594a6d08035b19d4964837a1ed5"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/01b-zoom-1366.png",
+      "sha256": "d1145badec6de5327699ed3c8bea94e777a6300341e8a80955e4be9f4185ac0a"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/01b-zoom-1440.png",
+      "sha256": "968d04e684144c357b234dc5772140126e092c8ab72582644a2f6b42311a8c7e"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/01b-zoom-390.png",
+      "sha256": "61a5ad430832190e4a8cf50a92d6c2b7c1e4798129d54a08d1f195bb56edd216"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/02-plumon-1366.png",
+      "sha256": "2a8d61eceb009f512af22e71c67010cd8b8bb5b2dd1ca1c53a7c9fae5f5543ca"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/02-plumon-1440.png",
+      "sha256": "cab33b4875980b187f7b0c78ceb149bf90cbb93bc30db1be8bcaca29fb2829d6"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/02-plumon-390.png",
+      "sha256": "44c3c1ac672e1322881dbe59bd25b714f19357341f5412459639081aa5387b8c"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/03-intervenciones-1366.png",
+      "sha256": "ee028bdf3e6fac6fd3ad968c7510cdc57d372f601bfde374b6c2bfa854c90534"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/03-intervenciones-1440.png",
+      "sha256": "c38790158b0d7309c9af2870a09d28039f4cd6461cc21b6fa346f7cfd21733df"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/03-intervenciones-390.png",
+      "sha256": "ac9580f96a29411200aa4b28bb1b63471003b6f3c99be461c6bde8227340140f"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/04-deshacer-1366.png",
+      "sha256": "612bba14ca79cbf7b0199bb49042a5fa1b0b827aeceb2105ac8fa70110da3808"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/04-deshacer-1440.png",
+      "sha256": "9af6991e58a0cf4af57b663af1db9ea2bf6c2cda8fbf0b698a09fa263988c2fc"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/04-deshacer-390.png",
+      "sha256": "28d19d93e9ca3d26c7e9dc45fc35f9d42536ef9ae02eaec0366b3e2d68291df3"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/05-revision-1366.png",
+      "sha256": "fc2c498fa2654cdf963f793264d8f46593463cbc2983af2f68a0f9766f5ae3cb"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/05-revision-1440.png",
+      "sha256": "e567334b68adb90963c3de50895955f6e9d391990375b04a9c927fbf2c2a69b6"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/05-revision-390.png",
+      "sha256": "49fc8e8da8f9670fdc4550fbbadc6110c52b100e1822f3185c11f4fd168eb796"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/06-registro-1366.png",
+      "sha256": "4b687c1cf05a3b3c0e2a655eb826cf6d2b8fef011da7ba6aec609e63820088a8"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/06-registro-1440.png",
+      "sha256": "e7e844159d894fe8564a512730fba979c25d1f25286b7520d1bd5a7b905fa30c"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/06-registro-390.png",
+      "sha256": "6dbf37f1cd77d0168659ab26e88ce64237b6121fdddda87f114ae7546a577332"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/07-consulta-1366.png",
+      "sha256": "82aa7e923fdfbc322cdabc02318abbefcefe79d936143dabfc6a21957c78131d"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/07-consulta-1440.png",
+      "sha256": "7c9f5519ced2b81ad01d8a624d5bc05eb2a90cfc29c2d54a7d16e2b57691e423"
+    },
+    {
+      "path": "docs/audits/gate-8f1/evidence/07-consulta-390.png",
+      "sha256": "905a06fe82c206b07e6fe97b166a4836c6be2ca5b18290dc3cf7041a47dbe736"
+    },
+    {
+      "path": "docs/audits/gate-8f2/README.md",
+      "sha256": "7009f74a15fc6203226d5ad0042a4c7cab5e371078df001e14ec3cdf3804e999"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/00-inicio-1366.png",
+      "sha256": "24ff40534604be6e4394f3cd901083e2715b9549ac5a93a5363fa5faf4e8f856"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/00-inicio-1440.png",
+      "sha256": "1518d6455c555632f17f983f2cb9d52dfbf900adc655230b3aa51d47de6d8851"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/00-inicio-390.png",
+      "sha256": "7fd4ad430e7b415d5aa120728f83f079058d43987089fecde9a05c9e1d668be6"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/01-expediente-1366.png",
+      "sha256": "6ae036035f39082d1f160b0ff0d9aede7fd34a7916ab9cc80d16fd1668a3f21d"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/01-expediente-1440.png",
+      "sha256": "53c0d7510351032670f8fee84043f4fe0c2b28e624e39999b228e11cd38cf310"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/01-expediente-390.png",
+      "sha256": "324c6b0a8110ca2d4c85f22707b64686f9e0aefcb650d79c084389030ad4ca2d"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/01-office.png",
+      "sha256": "97bf90ef65c972649dcca57f2ddf7b6d02a58f9673a1d7829194c152d6e0d4c7"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/01a-ajuste-ancho-1366.png",
+      "sha256": "2baac6caa844f6103d8a8ed791101aa6ccb93d27b0d722807c2de36cc3bcbc02"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/01a-ajuste-ancho-1440.png",
+      "sha256": "bce46a59ece851d80e22a90f58ff4b076bf0e6540d90340cc7e2154f50639728"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/01a-ajuste-ancho-390.png",
+      "sha256": "e92badffa06298b5ae6faa2e9f0e4f39d5f7a594a6d08035b19d4964837a1ed5"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/01b-zoom-1366.png",
+      "sha256": "d790fc2231d236ca54476effb4baa8ce98cc1e2d7f78b7ed136aa84ee90b5929"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/01b-zoom-1440.png",
+      "sha256": "7603b754b070cb7da7d44b1837d8e3fb4e442799eaa977dc5d360f74b11bdbbe"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/01b-zoom-390.png",
+      "sha256": "d54bfe30718b98cdaed8b42899ced9c1ce7982c1861c64056fcb56aa4a7e445b"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/02-plumon-1366.png",
+      "sha256": "d8507a6dd4254509c1ca57fbc3205098e7920ce62a8c0ac123583b4066c73100"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/02-plumon-1440.png",
+      "sha256": "3b2189058d83dc9082236a7971497c1bcece6e2d8404e6f39c0fe1907e9beaf7"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/02-plumon-390.png",
+      "sha256": "0d9943d8a2fa7291c9f2356ded1fad9baa242792bfe50df5da7086d7d73cb833"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/02-testado-contextual-access.png",
+      "sha256": "045c63ba19273a46f69861513214bdde85e48df86d91e3ab953364da73c4d07e"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/03-intervenciones-1366.png",
+      "sha256": "ee028bdf3e6fac6fd3ad968c7510cdc57d372f601bfde374b6c2bfa854c90534"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/03-intervenciones-1440.png",
+      "sha256": "5406118104dc2f4172805cbcef32a2d6070b02046b0db8ec4ab08c0fb70949f4"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/03-intervenciones-390.png",
+      "sha256": "c221b8d86cda138ec089e2ac6ba4070153e342dc97e4dac965deff8958b832e4"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/03-payroll-desk.png",
+      "sha256": "e0acccabb04f734637417a5282e28d13a6888831cd05bcfbd5c469d3edb48540"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/04-deshacer-1366.png",
+      "sha256": "afb66e4c6f6c7500fbc1e7f6e3fba6ee02b6bf272f1647dd456b8c040ba4aa66"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/04-deshacer-1440.png",
+      "sha256": "88edb517c6e0fdb79d6cc1f154f206eed007975acf05dacbf7330d12c30921b9"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/04-deshacer-390.png",
+      "sha256": "28d19d93e9ca3d26c7e9dc45fc35f9d42536ef9ae02eaec0366b3e2d68291df3"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/04-registered.png",
+      "sha256": "ab8080cb91896c9baa8d19efb50ba268ddef24521eeb09c25229ac9e1321e3da"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/05-return-to-office.png",
+      "sha256": "c201a07ee0d987ffb145501b511c243f6ece97ee615e79c1cf55546abd04dc2b"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/05-revision-1366.png",
+      "sha256": "fc2c498fa2654cdf963f793264d8f46593463cbc2983af2f68a0f9766f5ae3cb"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/05-revision-1440.png",
+      "sha256": "6826c9266166afb260913db4ba5ab7c0d86306a5b6453e9360a375d0930f606d"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/05-revision-390.png",
+      "sha256": "49fc8e8da8f9670fdc4550fbbadc6110c52b100e1822f3185c11f4fd168eb796"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/06-registro-1366.png",
+      "sha256": "4b687c1cf05a3b3c0e2a655eb826cf6d2b8fef011da7ba6aec609e63820088a8"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/06-registro-1440.png",
+      "sha256": "5a2e890c67d1adda2d2bc5bf1388010dd984392b51ae4facf88b15f7061f77ce"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/06-registro-390.png",
+      "sha256": "6dbf37f1cd77d0168659ab26e88ce64237b6121fdddda87f114ae7546a577332"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/07-consulta-1366.png",
+      "sha256": "82aa7e923fdfbc322cdabc02318abbefcefe79d936143dabfc6a21957c78131d"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/07-consulta-1440.png",
+      "sha256": "972166b8fce81ec5470ca7537fa52307039a2263fce0ac24a4a7050c604bf821"
+    },
+    {
+      "path": "docs/audits/gate-8f2/evidence/07-consulta-390.png",
+      "sha256": "905a06fe82c206b07e6fe97b166a4836c6be2ca5b18290dc3cf7041a47dbe736"
+    },
+    {
+      "path": "docs/audits/gate-8g/README.md",
+      "sha256": "1b584e9c36579f71b6a2af6175c7b4c5fdf41d3db8e348c3b4b67f9815145a40"
+    },
+    {
+      "path": "docs/audits/gate-8g/evidence/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/audits/gate-8g/evidence/01-office-initial-1440.png",
+      "sha256": "fc66d1c79034e2ffe987f725ec1ba3348ad4e4459874f36586476407de5531c0"
+    },
+    {
+      "path": "docs/audits/gate-8g/evidence/02-station-selected-1440.png",
+      "sha256": "ce81c431fd5b7d450579738549b18fcf6d85e2fc2e60bf19cd3f7dee7ccdb02a"
+    },
+    {
+      "path": "docs/audits/gate-8g/evidence/03-activity-opened-via-hud-1440.png",
+      "sha256": "5d1e185cd8faa516e45fee28470ed9589c5d46f01b5b35dd098c820e1d20785a"
+    },
+    {
+      "path": "docs/audits/gate-8g/evidence/04-selected-via-furniture-1440.png",
+      "sha256": "805854c843556c996d13351848b26616dc07e6f7caaaea7f5cd756b4feaca0e7"
+    },
+    {
+      "path": "docs/audits/gate-8g/evidence/05-blocked-station-1440.png",
+      "sha256": "6f8ea6cf194a84dbdd66ddfaf157158af05f0c81024dc1aff58cddd2826d4770"
+    },
+    {
+      "path": "docs/audits/gate-8g/evidence/06-testado-context-1440.png",
+      "sha256": "f5914db162a9a8bdf01d23ed96a70f96e046baa695196c0978a07990bb9359a2"
+    },
+    {
+      "path": "docs/audits/gate-8g/evidence/07-return-to-office-1440.png",
+      "sha256": "f35aa6d77838236eec75fd61e4f4c41ff6947a7d5ac4716cb67b84be7a918e5d"
+    },
+    {
+      "path": "docs/audits/gate-8g/evidence/08-office-fallback-390.png",
+      "sha256": "f55e7de8c270aabd98048c32b2e580763db676d8e6993d685b81a0664ea3dd3e"
+    },
+    {
+      "path": "docs/audits/gate-8g/evidence/09-mobile-station-selected-390.png",
+      "sha256": "b2d662c00769d979699a3f7997aa5b254f42e59db2786860ddd1480d66a93a12"
+    },
+    {
+      "path": "docs/audits/gate-8g1/README.md",
+      "sha256": "14266d7171afa00cc523099d527a008408793be879c29604e53f05e307f324f2"
+    },
+    {
+      "path": "docs/audits/gate-8g1/build.log",
+      "sha256": "57e184cdfce7f68e873cf654c3ad751fd43fb474eeadeb2128c648219ce6f529"
+    },
+    {
+      "path": "docs/audits/gate-8g1/e2e.log",
+      "sha256": "d05a8d124f3fbd4f66cc7fb911738f2bc23f17026066772425baa272a4620685"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence-manifest.json",
+      "sha256": "58bc2d53966b0bb8289be4cede68d40fa3f63cf5629ee3972a1899b05680adff"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/01-mobile-scroll-end-390.png",
+      "sha256": "9862a5ad292cf90d88fee1b4b5edc2f63d0adf964e1f9f69b56a207921e2d97e"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/02-mobile-focus-390.png",
+      "sha256": "5c601c3c1e8002ee7f2dbae0b8c70378c17eb9524df2cbd7a4fc1785a166ce74"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/03-mobile-collapsed-390.png",
+      "sha256": "8d80181c81a70d12649953990f4af1a56d5546a6965da8dade5c3a37a9650c50"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/04-mobile-return-fallback-390.png",
+      "sha256": "c7b34cdbc94af6ca39a85748335a61d952d17e24e9be09783123e7d0204f77e3"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/05-locked-evaluation-1366.png",
+      "sha256": "a8c48db88e3b57d4d95f8a9c059a47edb723a8d22c7cb8fe8a47880424d27088"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/05-locked-evaluation-1440.png",
+      "sha256": "6d8676d0a278ed1188b1a77204b6a952538dada1c0bae54db33c997f8a578901"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/05-locked-evaluation-320.png",
+      "sha256": "2fd87653c0d4187eb5f90d69cf2edf1f6482d022469f76433d1d8112260c8d56"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/05-locked-evaluation-390.png",
+      "sha256": "275b6958c83eb3b0ac16d0a83991f13b370c78619113c7102850696c024b5810"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/06-mobile-3d-initial-390.png",
+      "sha256": "75f8d517f021a2ab895449548963658616378623b9c25da3c90481a3a39dbe68"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/07-mobile-3d-touch-selected-390.png",
+      "sha256": "874b357a4cc9da8785771842650c854601a22781571a0b44b3be19ee11b0e6bc"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/08-desktop-3d-initial-1440.png",
+      "sha256": "bd83b3115cd301715a54a23b92b43840ac33569677a15fa4c1d07d57788334c7"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/09-desktop-furniture-selected-1440.png",
+      "sha256": "64b1e4003873c2f8aadb45275d8ad6b3dfbe5a9314f502bc3f12952640cb2b19"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/10-mobile-furniture-selection-revealed-390.png",
+      "sha256": "c3fd7e62e41c26105b854718ea4f2df53b4b730b26547150f32960b98ae2dba8"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/11-desktop-hud-selected-1440.png",
+      "sha256": "ad07d252754fa081b0ebb7b1077891ebf012f447d4ef90f1a6afc8535072b291"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/12-desktop-activity-opened-1440.png",
+      "sha256": "5d1e185cd8faa516e45fee28470ed9589c5d46f01b5b35dd098c820e1d20785a"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/13-desktop-return-office-1440.png",
+      "sha256": "413ca123f16d724edf071863b7e4dbe24603dbef23ed2d0743b70f7ebccf86a6"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/14-desktop-testado-access-1440.png",
+      "sha256": "ea9b03f2019417c0080e5768d0d5bd557794fc49378c0af168073b6829dd5abf"
+    },
+    {
+      "path": "docs/audits/gate-8g1/evidence/15-desktop-furniture-desk-1440.png",
+      "sha256": "59491268ba3d75f6aa6760abf8603156833b452f096a987ab906e2f203ca9b9c"
+    },
+    {
+      "path": "docs/audits/gate-8g1/integrity-baseline.json",
+      "sha256": "e7301a955b2e0586af9b9f2e7bafcd6107bd1d9ff90415c47cd68b94df97dabd"
+    },
+    {
+      "path": "docs/audits/gate-8g1/integrity-result.txt",
+      "sha256": "cc2f516ae2ac3976ea5c21a5a816d7177b9be07f7b6a52140dd5e418b282fc40"
+    },
+    {
+      "path": "docs/audits/gate-8g1/typecheck.log",
+      "sha256": "d4f1eb43d92f05790714e04f4cf4e4edee79bbfb01dcb670e9481cbd656fb00d"
+    },
+    {
+      "path": "docs/audits/gate-8g1/unit-tests.log",
+      "sha256": "aa54cd39027f829fab542814ed364ba19f898a74d23e8102065e2b3a6e56e202"
+    },
+    {
+      "path": "docs/audits/gate-8g1/validation.json",
+      "sha256": "bd9c504143ef2f7773dc1a9947ec3d04aa4be833a0148f1d98b667450bb00683"
+    },
+    {
+      "path": "docs/audits/gate-8g1/verify-integrity.ps1",
+      "sha256": "1150f3a12012a49023b2fd32727ac6581fbb2fac6de18cc126a7bb08af2f0484"
+    },
+    {
+      "path": "docs/specs/2026-10-22-defensor-garante-v1-spec.md",
+      "sha256": "a0dd04d5d52d9cf09b622ba0dbe41ae0acbbcc1bfd81ea8f10326097e038431e"
+    },
+    {
+      "path": "docs/specs/2026-10-28-defensor-garante-mesa-1-design.md",
+      "sha256": "4f2de57ba992aff5a6a875c8872c999ddd63be216ab10e0ad82665d2bb1d983e"
+    },
+    {
+      "path": "docs/specs/2026-10-29-defensor-art-ux-bible-v1.md",
+      "sha256": "56dd048283991bd0afe709c68090b41997bec29357857fc94276f575fc60ab6e"
+    },
+    {
+      "path": "docs/specs/2026-10-29-defensor-game-architecture-v1.md",
+      "sha256": "cd699bda196df6d36381fcaa272fc5443a167108f7090128c774ae2fc563abd5"
+    },
+    {
+      "path": "docs/specs/2026-10-29-golden-content-source-review.md",
+      "sha256": "fc880dbf4ee8fbbf8e362ac84c75872d6a2dbb1c8743edc5a0372d48536c4e0a"
+    },
+    {
+      "path": "docs/specs/2026-10-30-defensor-pedagogy-case-progression-v1.md",
+      "sha256": "284f09faecd773633a51d222782e56fcbe5b5d6884f29a6e1d443bebdb88aa26"
+    },
+    {
+      "path": "docs/specs/2026-10-30-defensor-product-entry-v1.md",
+      "sha256": "53e1378cc3b041b1d0fe40a9e15a52e57246557954710fe552abf13dab7cae4e"
+    },
+    {
+      "path": "docs/specs/2026-10-30-mesa1-triplex-recovery-design.md",
+      "sha256": "7dfb03b71d6530679a425f1e741c7a1e0a9af2dff003eeadeb491976e217abe7"
+    },
+    {
+      "path": "docs/specs/2026-11-03-defensor-art-lock-office-v1.md",
+      "sha256": "7f516857c64eb49dc7d8ad1984d6a3f79997314e5a18044653b702c516043324"
+    },
+    {
+      "path": "docs/usability/gate-8d/README.md",
+      "sha256": "f1cbbe3cba460adf52ef5e94f6b192321e4dd7d8c1d284ee44a7c4140f4e1313"
+    },
+    {
+      "path": "docs/usability/gate-8d/execution-guide.md",
+      "sha256": "f7793a9a19f114d5be7301b1ffdccf621193fe2fd6f4457c67da734539897c82"
+    },
+    {
+      "path": "docs/usability/gate-8d/findings.csv",
+      "sha256": "2df5e058902e291dfe83cecacd709916840b7e7f0d9bb72447841deec8994dba"
+    },
+    {
+      "path": "docs/usability/gate-8d/moderator-guide.md",
+      "sha256": "12ada1f15c784f3d73d7d4fab6560c4b782e48d4d884898f4a1839ec75c6a235"
+    },
+    {
+      "path": "docs/usability/gate-8d/observation-sheet.md",
+      "sha256": "c59d611d21f051354677592490091793794f3d34d5f31702c964aa0742230bd8"
+    },
+    {
+      "path": "docs/usability/gate-8d/participant-plan.csv",
+      "sha256": "37227dd4aa82536f2c989d05974cadd1799f018b6e1ced0b26b3334e36efcd78"
+    },
+    {
+      "path": "docs/usability/gate-8d/participant-tasks.md",
+      "sha256": "1150a2652bed36051dff641db58714905ff905031738b41b0db63d0a9000a279"
+    },
+    {
+      "path": "docs/usability/gate-8d/post-session-questionnaire.md",
+      "sha256": "4e1ab6173378919c94cc65fc8515782125092bccdb119187bc476c37e1395a5f"
+    },
+    {
+      "path": "docs/usability/gate-8d/preparation-review.md",
+      "sha256": "ac5aabdbab754b6eff2b12af7f37969e17ce8a78eb338a871b22de31bb3a8595"
+    },
+    {
+      "path": "docs/usability/gate-8d/protocol-manifest.json",
+      "sha256": "7b64774e4b0602362199a41a8689f6bbaaf2316f7b162883c2be84ede6fb3aa3"
+    },
+    {
+      "path": "docs/usability/gate-8d/protocol-version.md",
+      "sha256": "a2b80215f315bf45032072a9611653a64afb27c5c16fe7bee816b07ae514ddef"
+    },
+    {
+      "path": "docs/usability/gate-8d/questionnaire-results.csv",
+      "sha256": "bfe961c79e04cf86ad00ecd2ef689fbf9298945175ba5664735ef8bc41ab1f4b"
+    },
+    {
+      "path": "docs/usability/gate-8d/results-matrix.md",
+      "sha256": "650390472b3bd1b64f1f05ffacb82066b07bf95854ff63c31a86d3bf48818982"
+    },
+    {
+      "path": "docs/usability/gate-8d/task-results.csv",
+      "sha256": "f7dd1d930aa28994e4d53e07c731def222aaaba18bf9a844a51a4674b83a7df6"
+    },
+    {
+      "path": "src/app/App.tsx",
+      "sha256": "d4ce072dbc53916a39c160b68ed10dcdcda901ef528c0e53bd284a9d41af26e9"
+    },
+    {
+      "path": "src/audit/audit-event.ts",
+      "sha256": "00f8292df54cc9571cc69c30d5351f06e32f20c1d9d64426d4e8869309215377"
+    },
+    {
+      "path": "src/audit/trace-decision.ts",
+      "sha256": "d629e9d5f18e4c4c3687a9ec155b9b27eaa26fe4d86a2303287d49009ff32e4a"
+    },
+    {
+      "path": "src/cases/case-definition.ts",
+      "sha256": "53bde74aa4fff18323e7aab1337c46ca444945627ff03de2e54742ca4fed4851"
+    },
+    {
+      "path": "src/cases/case-snapshot.ts",
+      "sha256": "920bf2f13b747d84c1a969027d8b4703da742259ec6f49ed33dc8a476a8cf3e1"
+    },
+    {
+      "path": "src/cases/fixtures/foundation-golden-case.ts",
+      "sha256": "0fd8814df7e72af038e67108bd8ac40422a07c1e5568155863e6e1c3c1f296fa"
+    },
+    {
+      "path": "src/cases/validate-case.ts",
+      "sha256": "4408bece588967b6a43de1aabb826dfcc85893582122d30a2d5c65374f775eef"
+    },
+    {
+      "path": "src/domain/case-state.ts",
+      "sha256": "16e513ba62f000a032e6e5992d434ed9aa7a115cc6fbb77e0380a6c60a60a012"
+    },
+    {
+      "path": "src/domain/competencies.ts",
+      "sha256": "ec9b6146f4ed91acecf1072421ffce86b5956c6bec9f3ab7abb59edca70389e6"
+    },
+    {
+      "path": "src/domain/decisions.ts",
+      "sha256": "c508f82da8d4d46901d2e637109764769532cfbd11d04513aec2bfe8e4b19431"
+    },
+    {
+      "path": "src/domain/identifiers.ts",
+      "sha256": "1ab7c8f1a6a3be11e42563da858147f0ab261bde755774806654d680bf0dde45"
+    },
+    {
+      "path": "src/domain/modes.ts",
+      "sha256": "fe398ef68a8645a58e2537a6da9b1595866ad2cdd940d00ef6be353797f0e13f"
+    },
+    {
+      "path": "src/domain/session.ts",
+      "sha256": "94ccfd909cca180a92cbd036c388159454f899f8bda1c2c69d5b36c616adab3a"
+    },
+    {
+      "path": "src/domain/submission-state.ts",
+      "sha256": "a5489d978688f7d2d08717b7bfff9bca197e106e99c5dd0e6074f544d2b0bbba"
+    },
+    {
+      "path": "src/domain/version.ts",
+      "sha256": "f96ab210f0ab6e2f6ab57c1c163963a63ca9cecd87da83a809d26092f5fe3764"
+    },
+    {
+      "path": "src/engine/cross-stage-evaluation.ts",
+      "sha256": "427ed6b87318431ad0eaae710c1e21e01e875df1b66bb0d2028ce397acaeaf6f"
+    },
+    {
+      "path": "src/engine/evaluate-decision.ts",
+      "sha256": "76623ad24c7123f77bbd34632947c9d39eaf0ecddaa1762e935ad3921d7ec6d5"
+    },
+    {
+      "path": "src/engine/evaluate-session.ts",
+      "sha256": "be075db745391cc13fb520d8c0e68e6cf89c0c7b3c90c812786aa23b4f87d865"
+    },
+    {
+      "path": "src/engine/rule-evaluator.ts",
+      "sha256": "0ec45652b342507c7156ff2ff39d3830f20012db66f7d42e3b0b1e84ebf397f1"
+    },
+    {
+      "path": "src/engine/scoring.ts",
+      "sha256": "11604e7f63774c67d2decb31682410a7474aa4897fc5c4135c46813d123962f1"
+    },
+    {
+      "path": "src/engine/seed.ts",
+      "sha256": "17d5984df883ba2cfcc70f0d73856cb0d5f65f2b36500b0df7dfcf71c8501d3a"
+    },
+    {
+      "path": "src/engine/state-machine.ts",
+      "sha256": "b8405be1b7156f5e7bb518da7a48cd6449d0be2bd45791b1d94bb1e53470ff01"
+    },
+    {
+      "path": "src/features/mesa1/application/Mesa1AttemptPersistence.ts",
+      "sha256": "c9b1f4d32bf5f117ff2d92425a3a90db51e61ade84d06b637bcc188c82028b9f"
+    },
+    {
+      "path": "src/features/mesa1/application/Mesa1Controller.ts",
+      "sha256": "908e8365af338ce8dbb0eb96d4072af7065ac7df6dfc51bbd9f7e31fa6a954cd"
+    },
+    {
+      "path": "src/features/mesa1/application/createMesa1Attempt.ts",
+      "sha256": "b1dd6afb781d07915013b10190b0797c8a834b158cc75a563c10f34983196f96"
+    },
+    {
+      "path": "src/features/mesa1/application/goldenEvaluation.ts",
+      "sha256": "7bd71a84df419923e557388e53f3997ae8739923cadf8f7b012afb1403b698b8"
+    },
+    {
+      "path": "src/features/mesa1/application/goldenEvaluationResult.ts",
+      "sha256": "0bccc5a5875eb87eda84c5a1d512455463e75185e9e9668e498c6b1afeb6d75a"
+    },
+    {
+      "path": "src/features/mesa1/application/mesa1EvaluationProgress.ts",
+      "sha256": "5aff2f2b31e9712d4151458007ea4c506809c915a4d06be8fb2caca7ddf6cafc"
+    },
+    {
+      "path": "src/features/mesa1/content/caseFamilies.ts",
+      "sha256": "8e5312107f5a3aabadb5216f3af61199e95e4a6a243b6c35adf7fcd4598d6584"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/becaApoyo.ts",
+      "sha256": "d724b3e4c3bbbee71135ac61b321a46cabf80e9c7086d943df4ddc072875bb5b"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/index.ts",
+      "sha256": "5ebf5da2349dda6fdb15e16c5993e5df56e4189f090fc12b354f8dfdc47ae248"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/nomina.ts",
+      "sha256": "ead897fcdf0e8d720295e9666ece8284c48e7f753980e38f20424cb3e18b8678"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/serviciosProfesionales.ts",
+      "sha256": "e50d46b8e17b070dc010328d24fcdfd8c21c7218b15c87a5611db0af2c1167ea"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/structuredOptions.ts",
+      "sha256": "bc216d9256a6b67a0768b98fc31fa34acabe63c4ee9c476b843eeab37cbaa841"
+    },
+    {
+      "path": "src/features/mesa1/content/caseVariants/types.ts",
+      "sha256": "0868d18337e6b4e1326d263028139cebbe1ea610c717cb186272475c5ea49d2e"
+    },
+    {
+      "path": "src/features/mesa1/content/evaluationBundles.ts",
+      "sha256": "e3a7d0a637b5bf52324af3e5aa43be938aa0a6b4f51913a55eb9662cd7f7410f"
+    },
+    {
+      "path": "src/features/mesa1/content/foundationalScholarshipCase.ts",
+      "sha256": "d1c1bc255b5b527714522b287951f69b90cec88b6282121ea657ef5cdfbba448"
+    },
+    {
+      "path": "src/features/mesa1/content/foundationalScholarshipKnowledgeBundle.ts",
+      "sha256": "843478c01d0bf8e70f4a5ea3e5bdc0ce6f3203afd8576e2ec702f08de39a37d2"
+    },
+    {
+      "path": "src/features/mesa1/content/goldenContractCase.ts",
+      "sha256": "2be2b0914fa498862fa74cef9e56a6c896acb58048ae236e6db0487d2b87fcfa"
+    },
+    {
+      "path": "src/features/mesa1/content/goldenKnowledgeBundle.ts",
+      "sha256": "685abc3e947c825d40c48428c67dea05202a191335017e5fc5b96d69874cb961"
+    },
+    {
+      "path": "src/features/mesa1/content/interactionPoints.ts",
+      "sha256": "50399f806ec94368124589cc59e62465cd473f49903d10665d01cc8369890bd1"
+    },
+    {
+      "path": "src/features/mesa1/content/mesa1EvaluationProfile.ts",
+      "sha256": "e454fff9f0f28a238c4e95f50acd7379047f6927ad9db62d0e9366673b586301"
+    },
+    {
+      "path": "src/features/mesa1/content/transparencyLaw2026.ts",
+      "sha256": "31c35f7793136bbcfa290ee65dc5b52506b7d6478b696b9f4ecfbc412f7cbd2d"
+    },
+    {
+      "path": "src/features/mesa1/content/triplexWorksCase.ts",
+      "sha256": "2cae3641a309174bcd5b1605f7e7d106f1945e304975caf052f2c6386587d6cc"
+    },
+    {
+      "path": "src/features/mesa1/content/triplexWorksKnowledgeBundle.ts",
+      "sha256": "6ce8b4e37e4f0fdb675f867a437dd27c3213e9963e28efa5126e8e9617443af7"
+    },
+    {
+      "path": "src/features/mesa1/domain/accreditation.ts",
+      "sha256": "828a17af5b6a50580a8b009802d6f91dc148d51fc2b008c154b742a1403859dc"
+    },
+    {
+      "path": "src/features/mesa1/domain/caseRoster.ts",
+      "sha256": "701384fe31ee3a86892c935515a02a5300d535c96889b26e1e10bf9f20eaadf5"
+    },
+    {
+      "path": "src/features/mesa1/domain/evaluationCaseEligibility.ts",
+      "sha256": "07233268756cb39cad4627a9ac0bae79f02de5f138280bc7f6eb6f7aecb1ec89"
+    },
+    {
+      "path": "src/features/mesa1/domain/foundationalScholarshipEligibility.ts",
+      "sha256": "ce660c2e36f8d8bd7d2f1633c157a9de0a52b6f010119c1234e17afed5b1f57f"
+    },
+    {
+      "path": "src/features/mesa1/domain/gameInteraction.ts",
+      "sha256": "1e5145e841d71e1d16b893bfd05bbec0cc1be5caf6a98d350168e3063af82fe8"
+    },
+    {
+      "path": "src/features/mesa1/domain/goldenEligibility.ts",
+      "sha256": "43bb30659fbdbc603fa159c61f8c15c115d7a62e4a835c79a549e3fbbc2647f6"
+    },
+    {
+      "path": "src/features/mesa1/domain/interactionGraph.ts",
+      "sha256": "86000b9a210c8a9b86ec69b4002401f54adc825953b12f94045a87c8735c874a"
+    },
+    {
+      "path": "src/features/mesa1/domain/mesa1Types.ts",
+      "sha256": "f98e48787ac2f4a918a3536817b7b8c2b892bd1409ec0be5e608f932fb831fda"
+    },
+    {
+      "path": "src/features/mesa1/domain/progression.ts",
+      "sha256": "80a6d183cbf5c6ea2a63678bf4eec6e81a019ecaba7a4502282a5b7f28af12f3"
+    },
+    {
+      "path": "src/features/mesa1/foundationAdapter.ts",
+      "sha256": "339c14f2c8cbdc7e7f178cfb2fc3d25206f9218759f396258677c488de69ca10"
+    },
+    {
+      "path": "src/features/mesa1/index.ts",
+      "sha256": "ea2bc8205e7815209d071e0942d2111325876f80d992b86306354892b0a4aa18"
+    },
+    {
+      "path": "src/features/mesa1/styles/mesa1.css",
+      "sha256": "c016247313777c7b3876d742cc6eb6439e03450ecd7cc0293693b74ecc5a1494"
+    },
+    {
+      "path": "src/features/mesa1/ui/CaseFacts.tsx",
+      "sha256": "ce9ca9209e5a2ccdf826c91f885df0cfe92adbd45b015a2f84c7ea793ba0511d"
+    },
+    {
+      "path": "src/features/mesa1/ui/FallbackOffice.tsx",
+      "sha256": "685b46f79b6a9811dade90eb68e795027e5c6788f8231ef9202bda803d730d6f"
+    },
+    {
+      "path": "src/features/mesa1/ui/GoldenReceptionDesk.tsx",
+      "sha256": "4dde2e57f6619e4a1486320d34415e6558b2749948cb01944c81316e3743f1d9"
+    },
+    {
+      "path": "src/features/mesa1/ui/InteractionOverlay.tsx",
+      "sha256": "534d224812a1605d484efa026a99c988e4921125dbbdbba6d8511e74d9c22260"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeCameraRig.tsx",
+      "sha256": "de148f22e793603e70c1ba10ff646834f58f0e91f42c4c8b39a0d7547a3b3485"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeDesk.tsx",
+      "sha256": "60e5e46109d04050598d99b2a4de51a262d377cdb7629ead4b8679b5c9082b44"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeDirectory.tsx",
+      "sha256": "24193084668512100e853a0acb65d8ef7156a4721520bebad18dc160659559d2"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeDocumentStations.tsx",
+      "sha256": "100c9efe09bf46b30151078c2b619974b27d7fae1bc6a781800125bda6c371a2"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeEnvironment.tsx",
+      "sha256": "02898c01a29e6e4651db9b41f6079a9227db2ce0b09c31da669b9c7dca268b09"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeHotspots.tsx",
+      "sha256": "2a1a9d3553458a9f549a6a62dedc4389ce5f9c118ffb8f4f983deb856af37578"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeNavigationHud.tsx",
+      "sha256": "76c02c2330052260a8d75827225e0a0a1182b6ffedd1edb4b43811f27140f45a"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeObjects.tsx",
+      "sha256": "aa4c8c3bb3474be7a3c7164e0bcc93b49db144f73de24362a1e9d43a083d7e8e"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeScene.tsx",
+      "sha256": "55dcfe4476295576467db31fb0a2da2affd0680d033a53e78b48a5bc58da7da6"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeSceneContent.tsx",
+      "sha256": "653bf3c6e0982739fb4c08fadbe81a195a4ebff8ed80489b832e0c5dae7df391"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeStationGeometry.tsx",
+      "sha256": "10de9ee33e454ba965a9cff2e2324f83112a22e9bdb5057dc113bfa6c228ca6b"
+    },
+    {
+      "path": "src/features/mesa1/ui/OfficeStorageStations.tsx",
+      "sha256": "8407abe2af8b3fb456170ce896776a16bbff0cc8887276595e20f61410014165"
+    },
+    {
+      "path": "src/features/mesa1/ui/PracticeFeedback.tsx",
+      "sha256": "00f43b9c80b2d985020e15d8127e043ec6760ec48b4a5673d8989b7107bfce76"
+    },
+    {
+      "path": "src/features/mesa1/ui/ResponseDecisionTask.tsx",
+      "sha256": "2eaf4bc5ee171ae20a20ebf2799a8c54f68788c06054733c657bd5559c297ef3"
+    },
+    {
+      "path": "src/features/mesa1/ui/ResultReview.tsx",
+      "sha256": "19c6cf3f9cd624a444f5dfa010d95f84dad5be4b3350823a14c1e01972e8bd8a"
+    },
+    {
+      "path": "src/features/mesa1/ui/RoutingTask.tsx",
+      "sha256": "1b1923721795993460c3ce9a21a7c5230cb246a18815d371c0d50918ffbd3e97"
+    },
+    {
+      "path": "src/features/mesa1/ui/SearchAssessmentTask.tsx",
+      "sha256": "bc3464100b499e838d5a3418abd9491482009d59e5725d310f59e7450a55994e"
+    },
+    {
+      "path": "src/features/mesa1/ui/StylizedAvatar.tsx",
+      "sha256": "d88a800e8e20713baa6daf7802bcfa4af2b0c344200e081acb6a6a7b91ecac7f"
+    },
+    {
+      "path": "src/features/mesa1/ui/TaskWorkspace.tsx",
+      "sha256": "c51b64fa4f864b4fd4e61d29b9303163de42c6484480e5221162ed3e5704fa6e"
+    },
+    {
+      "path": "src/features/mesa1/ui/goldenReception.css",
+      "sha256": "bc4e305473ad836a5f4d9df0a2fc58ff2ca8ebcd2c9509ec897bf3b8b043f213"
+    },
+    {
+      "path": "src/features/mesa1/ui/isSearchEvidenceDocument.ts",
+      "sha256": "e7652d8fe8f3b439eded3e289dc72fe8aa666eb295e9d39ceba8a743126e45c3"
+    },
+    {
+      "path": "src/features/mesa1/ui/officePresentation.ts",
+      "sha256": "a0769848fcf9f8f5cf507ba78f0b603ac9a9817b2420bd96251aed38475eb5d5"
+    },
+    {
+      "path": "src/features/testado/payroll.ts",
+      "sha256": "d1a573e7d93a7f249a962e6f26151a8cdb9027b078560da574e6db00ca8558b5"
+    },
+    {
+      "path": "src/features/testado/state.ts",
+      "sha256": "4b8cfddcec38228bf8884335cf8e78beb98fed7f9d1eb121aad2bc04a11ab2b9"
+    },
+    {
+      "path": "src/knowledge/bundle.ts",
+      "sha256": "fcf096368aa8c603b01786400277ae7bebc6171cc8aa5f6dd6c75a5193b28636"
+    },
+    {
+      "path": "src/knowledge/criteria.ts",
+      "sha256": "f67680e3518a653d4fbd465ad123591773affb1c25c80eea4a56c79890a5721f"
+    },
+    {
+      "path": "src/knowledge/cross-stage-rules.ts",
+      "sha256": "6bc9093cf7001b9d94addb7d59b3207f858ee6e2da3c57579ad107bc77795597"
+    },
+    {
+      "path": "src/knowledge/fixtures/foundation-bundle.ts",
+      "sha256": "086e721d6af4f4da61c482c18f9290810a6b4f11163bb585a2bf8bbbccb45ee4"
+    },
+    {
+      "path": "src/knowledge/legal-references.ts",
+      "sha256": "e524277cca72b2551e2919508b573162e5fa340d6231a398f132605cf317c0f0"
+    },
+    {
+      "path": "src/knowledge/rules.ts",
+      "sha256": "9606a233c33997af9a60bac83cd27a2cf427c6bd1c4924b93da8b74ac835bb92"
+    },
+    {
+      "path": "src/knowledge/sources.ts",
+      "sha256": "01beb848e0e4002abad88d93ae6bdd05a0afcc0cbabdf456197b47f128bed936"
+    },
+    {
+      "path": "src/knowledge/validate-bundle.ts",
+      "sha256": "3dd47984302e52f9d67cb9760abaa03617091924dfe9ae775239b9f2fa76939c"
+    },
+    {
+      "path": "src/knowledge/validated-bundle.ts",
+      "sha256": "0262092e91dd7a75b9755d8daf4a6ead5d95d18688082d89abe85ee0dd77d069"
+    },
+    {
+      "path": "src/main.tsx",
+      "sha256": "8895dd77d49591d9f93e1b5bc9bd653aeb859dd51a805feac0356e0c02249c23"
+    },
+    {
+      "path": "src/persistence/browser-session-store.ts",
+      "sha256": "d0deafe8a7b797dddd9c6a291facf8cdd55ca06147ea5b48addf24d0afbf3ca2"
+    },
+    {
+      "path": "src/persistence/evaluation-record.ts",
+      "sha256": "c905c28b960c94d1df510c8f64873927404c23e4ce55b43d2fd3fede613a3b75"
+    },
+    {
+      "path": "src/persistence/mesa1-attempt-store.ts",
+      "sha256": "75d4f06cf078eac3d11c63da3e5fb0083e1d8565abf5d6910de147a8e5fba527"
+    },
+    {
+      "path": "src/persistence/session-schema.ts",
+      "sha256": "9f7fba53b802b8e80ffc101ae240640296a476846e19684cde84b97e782babfe"
+    },
+    {
+      "path": "src/persistence/session-store.ts",
+      "sha256": "3bada0ac49615953e2b35022cd327324128a925f1cf0b24144fd90874ea99fb6"
+    },
+    {
+      "path": "src/vite-env.d.ts",
+      "sha256": "989a2714eae5853e6b763f1075ad5d16503aa0446324f724a3d1fb50c3ea7d6c"
+    }
+  ]
+}

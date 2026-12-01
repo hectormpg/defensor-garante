@@ -1,0 +1,406 @@
+.dg-mission-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.65rem, 2vw, 1.5rem);
+  background: radial-gradient(circle at 50% 45%, rgb(10 38 61 / 38%) 0%, rgb(6 22 36 / 72%) 100%);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+}
+
+.dg-mission-folder {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  width: min(100%, 62rem);
+  max-height: calc(100dvh - 1.5rem);
+  padding: clamp(0.85rem, 1.8vw, 1.3rem);
+  border: 2px solid #c8a258;
+  border-radius: 0.75rem;
+  background: linear-gradient(155deg, #fffdf7 0%, #f5ebd4 65%, #eadbbd 100%);
+  color: #102b43;
+  box-shadow: 0 24px 55px rgb(4 16 28 / 55%), inset 0 0 0 4px #e5d2ab;
+  overflow: hidden;
+  animation: dg-folder-rise 220ms ease-out both;
+}
+
+@keyframes dg-folder-rise {
+  from { opacity: 0.4; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dg-mission-folder__tab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #d5bf92;
+}
+
+.dg-mission-folder__tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.65rem;
+  border-radius: 0.4rem;
+  background: #0a263d;
+  color: #ffe38f;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.dg-mission-folder__seal {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid #9d7730;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffe391, #cfa03b);
+  color: #0a263d;
+  font: 700 0.72rem Georgia, serif;
+}
+
+.dg-mission-folder__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.dg-mission-folder__eyebrow {
+  margin: 0 0 0.15rem;
+  color: #7c5e27;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dg-mission-folder__head h1 {
+  margin: 0;
+  color: #0a263d;
+  font: 700 clamp(1.25rem, 2.2vw, 1.6rem)/1.12 Georgia, 'Times New Roman', serif;
+}
+
+.dg-mission-folder__subtitle {
+  margin: 0.2rem 0 0;
+  color: #4b5d69;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.dg-mode-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid #c3a56b;
+  border-radius: 0.55rem;
+  background: #e9dcc2;
+}
+
+.dg-mode-switch__option {
+  min-width: 7.2rem;
+  min-height: 2.55rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 0.38rem;
+  background: transparent;
+  color: #1c3a52;
+  font: 700 0.88rem/1 system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.dg-mode-switch__option.is-selected {
+  border-color: #d6ad45;
+  background: #0a263d;
+  color: #fff6dc;
+  box-shadow: 0 2px 6px rgb(6 22 36 / 28%);
+}
+
+.dg-mode-switch__option:focus-visible,
+.dg-eval-card:focus-visible,
+.dg-mission-info summary:focus-visible {
+  outline: 3px solid #e6b93d;
+  outline-offset: 2px;
+}
+
+.dg-mission-folder__alerts {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.dg-mission-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #c6aa70;
+  border-left: 4px solid #0a263d;
+  border-radius: 0.45rem;
+  background: #fffaf0;
+}
+
+.dg-mission-banner--alert {
+  border-left-color: #9e3528;
+  background: #fff3f0;
+}
+
+.dg-mission-banner--resume {
+  border-left-color: #e6b83c;
+  background: #0f2f49;
+  color: #fff8e7;
+}
+
+.dg-mission-banner__label {
+  display: block;
+  color: #c89f43;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dg-mission-banner strong {
+  display: block;
+  font: 700 0.96rem Georgia, serif;
+}
+
+.dg-mission-banner p {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.88;
+}
+
+.dg-mission-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.1rem;
+}
+
+.dg-mission-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #d1be98;
+  border-radius: 0.5rem;
+  background: linear-gradient(160deg, #fffefa 0%, #f6eedc 100%);
+  box-shadow: 0 2px 6px rgb(16 38 56 / 8%);
+}
+
+.dg-mission-card--featured {
+  border-color: #b58d3d;
+  border-left: 4px solid #d6a437;
+  background: linear-gradient(155deg, #fffdf4 0%, #f8ebd0 100%);
+}
+
+.dg-mission-card__tag {
+  display: inline-block;
+  margin-bottom: 0.2rem;
+  color: #7e5f27;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.dg-mission-card h2,
+.dg-eval-panel__head h2 {
+  margin: 0;
+  color: #0a263d;
+  font: 700 1.02rem/1.2 Georgia, 'Times New Roman', serif;
+}
+
+.dg-mission-card p {
+  margin: 0.3rem 0 0;
+  color: #465764;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.dg-mission-card .mesa1-button {
+  width: 100%;
+  min-height: 2.55rem;
+  font-size: 0.85rem;
+}
+
+.dg-eval-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  min-height: 0;
+}
+
+.dg-eval-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.dg-eval-panel__head p {
+  margin: 0;
+  color: #4a5c68;
+  font-size: 0.8rem;
+}
+
+.dg-eval-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.1rem;
+}
+
+.dg-eval-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #c5b494;
+  border-radius: 0.5rem;
+  background: #fffefa;
+  color: #15344c;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.dg-eval-card strong {
+  font: 700 0.95rem/1.25 Georgia, serif;
+}
+
+.dg-eval-card span {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+.dg-eval-card.is-selected {
+  border-color: #ffd300;
+  background: #0a263d;
+  color: #fffdf7;
+  box-shadow: inset 0.25rem 0 #ffd300, 0 0 0 1px #ffd300;
+}
+
+.dg-eval-panel__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dg-eval-start:disabled {
+  border: 1px dashed #9da3a8;
+  background: #e4e1d7;
+  color: #626e78;
+  cursor: not-allowed;
+}
+
+.dg-mission-folder__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.9rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid #d5bf92;
+  font-size: 0.75rem;
+  color: #50616d;
+}
+
+.dg-mission-info summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  color: #1b3c57;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dg-mission-info__badge {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: #e1d2b3;
+  color: #0a263d;
+  font-size: 0.7rem;
+}
+
+.dg-mission-info p {
+  margin: 0.35rem 0 0;
+  line-height: 1.4;
+}
+
+.dg-mission-status {
+  margin: 0;
+  font-weight: 600;
+  color: #163a54;
+}
+
+@media (max-width: 740px) {
+  .dg-mission-overlay {
+    padding: 0.45rem;
+  }
+
+  .dg-mission-folder {
+    gap: 0.5rem;
+    max-height: calc(100dvh - 0.9rem);
+    padding: 0.65rem;
+  }
+
+  .dg-mission-folder__head h1 {
+    font-size: 1.08rem;
+  }
+
+  .dg-mode-switch {
+    width: 100%;
+  }
+
+  .dg-mode-switch__option {
+    min-width: 0;
+    min-height: 2.35rem;
+  }
+
+  .dg-mission-grid,
+  .dg-eval-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+
+  .dg-mission-card {
+    padding: 0.6rem 0.7rem;
+    gap: 0.45rem;
+  }
+
+  .dg-mission-card p {
+    font-size: 0.74rem;
+  }
+
+  .dg-eval-panel__actions .dg-eval-start {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-mission-folder {
+    animation: none;
+  }
+}

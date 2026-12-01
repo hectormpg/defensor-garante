@@ -1,0 +1,35 @@
+.dg-home { position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 5%,#183c55 0,#0c273a 50%,#071827 100%); }
+.dg-home::before,.dg-home::after { position:absolute; content:""; pointer-events:none; }
+.dg-home::before { inset:0; opacity:.16; background:linear-gradient(135deg,transparent 49.7%,#d9bd7930 50%,transparent 50.3%); background-size:44px 44px; }
+.dg-home::after { right:-11rem; bottom:-15rem; width:38rem; height:38rem; border:1px solid #d8bd7925; border-radius:50%; box-shadow:0 0 0 2rem #d8bd7909,0 0 0 5rem #d8bd7907; }
+.dg-home__inner { position:relative; z-index:1; }
+.product-entry__topline { display:flex; align-items:center; justify-content:space-between; width:min(100%,820px); margin:0 auto 1.5rem; padding:0 .2rem .7rem; border-bottom:1px solid #d8bd7944; }
+.product-entry__seal { display:grid; place-items:center; width:2.6rem; height:2.6rem; color:#18344a; background:linear-gradient(145deg,#f1d995,#b18c45); border:2px solid #f1dcaa; border-radius:50%; box-shadow:0 3px 0 #7b612d,0 6px 12px #0004; font:800 .78rem Georgia,serif; }
+.product-entry__location { color:#c3d0d6; font:700 .58rem system-ui,sans-serif; letter-spacing:.15em; }
+.dg-home__masthead { margin-bottom:1.4rem; }
+.dg-home__masthead h1 { text-shadow:0 3px 14px #0007; }
+.dg-home__entries { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr)); gap:1.5rem; margin-top:1.5rem; border:0; }
+.dg-home__entry { position:relative; display:grid; grid-template-columns:minmax(0,.85fr) minmax(17rem,1fr); align-items:center; gap:1.1rem 2rem; width:min(100%,820px); min-height:260px; padding:1.7rem clamp(1rem,4vw,2.5rem); background:linear-gradient(145deg,#3d5260,#253c4d 42%,#192f41); border:1px solid #b89755; border-radius:.65rem; box-shadow:0 12px 0 #0b1b29,0 18px 30px #0006,inset 0 1px #ffffff38; }
+.dg-home__entry::before { position:absolute; top:-.65rem; left:1.8rem; width:6rem; height:1rem; content:""; background:linear-gradient(#d2c6ae,#95856c); border:1px solid #776951; border-radius:1rem; box-shadow:0 3px 4px #0004; }
+.dg-home__entry > div:first-child { grid-row:1 / span 2; }
+.dg-home__entry h2 { font-size:clamp(1.35rem,2.7vw,2rem); }
+.dg-home__entry p { max-width:32rem; font-size:.82rem; }
+.product-entry__folder { position:relative; min-height:125px; padding:1.15rem 1rem .75rem; color:#283443; background:linear-gradient(145deg,#f6f0df,#d9cfb8); border:1px solid #a6977c; box-shadow:5px 7px 0 #142b3e,8px 12px 15px #0004; transform:rotate(1.2deg); }
+.product-entry__folder-tab { position:absolute; top:-.65rem; left:.8rem; padding:.25rem .6rem; color:#f7f0df; background:#9b7340; border-radius:.25rem .25rem 0 0; font:700 .54rem system-ui,sans-serif; letter-spacing:.11em; }
+.product-entry__folder ol { display:grid; grid-template-columns:repeat(4,1fr); gap:.35rem; margin:.25rem 0 .65rem; padding:0; list-style:none; }
+.product-entry__folder li { position:relative; padding:.45rem .3rem; text-align:center; color:#344457; background:#fffdf5; border:1px solid #c8bea9; box-shadow:0 2px 3px #5e514326; font:700 .65rem system-ui,sans-serif; }
+.product-entry__folder li+li::before { position:absolute; left:-.34rem; top:50%; content:"›"; color:#8f7544; font-size:1rem; transform:translateY(-50%); }
+.product-entry__folder-meta { color:#5f635f; font:italic .66rem Georgia,serif; }
+.dg-home__button { grid-column:2; justify-self:stretch; min-height:50px; justify-content:center; border-radius:.3rem; box-shadow:0 4px 0 #8b702f,0 7px 12px #0004; font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; }
+.dg-home__button:focus-visible { outline:3px solid #fff0b4; outline-offset:4px; }
+@media(max-width:700px) {
+  .product-entry__topline { margin-bottom:1rem; }
+  .product-entry__location { font-size:.49rem; }
+  .dg-home__entry { grid-template-columns:1fr; gap:1rem; min-height:0; padding:1.3rem 1rem; }
+  .dg-home__entry > div:first-child { grid-row:auto; }
+  .product-entry__folder { min-height:112px; }
+  .product-entry__folder li { padding:.45rem .12rem; font-size:.55rem; }
+  .product-entry__folder-meta { font-size:.59rem; }
+  .dg-home__button { grid-column:1; min-height:48px; }
+}
+@media(prefers-reduced-motion:reduce){.product-entry__folder{transform:none}}

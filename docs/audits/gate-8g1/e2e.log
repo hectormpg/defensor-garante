@@ -1,0 +1,160 @@
+node.exe : npm notice run defensor-garante@0.1.0 test:e2e
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\hm.perez\AppData\Roami ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...@0.1.0 test:e2e:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+npm notice run node scripts/e2e-runner.mjs
+
+  VITE v8.3.5  ready in 358 ms
+
+  ➜  Local:   http://127.0.0.1:59572/
+
+Running 41 tests using 2 workers
+
+(node:6528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [chromium] › tests\e2e\foundation.spec.ts:26:1 › Mesa 1 keeps a styled return path to the development Foundation harness (683ms)
+  ✓   1 [chromium] › tests\e2e\foundation.spec.ts:3:1 › foundation evaluation remains locked and repeatable after reload (950ms)
+9:59:10 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:10 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓   4 [chromium] › tests\e2e\golden-reception-desk.spec.ts:4:2 › Golden reception tools work with keyboard at 1366x768 (4.1s)
+  ✓   3 [chromium] › tests\e2e\golden-reception-desk.spec.ts:4:2 › Golden reception tools work with keyboard at 1440x900 (4.4s)
+  ✓   5 [chromium] › tests\e2e\golden-reception-desk.spec.ts:4:2 › Golden reception tools work with keyboard at 390x844 (1.7s)
+  ✓   6 [chromium] › tests\e2e\golden-reception-desk.spec.ts:25:1 › Golden Reception lets the participant annotate the source text without changing decisions (1.8s)
+9:59:16 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓   8 [chromium] › tests\e2e\golden-reception-desk.spec.ts:130:1 › Golden Reception keeps personal citations navigable without CSS Custom Highlight API (1.5s)
+  ✓   9 [chromium] › tests\e2e\mesa1-evaluation.spec.ts:3:1 › Evaluation lista sólo casos elegibles y comienza el Golden en Recepción (901ms)
+9:59:18 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:19 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓   7 [chromium] › tests\e2e\golden-reception-desk.spec.ts:64:1 › Golden Reception keeps the document, draft and personal evidence together through review (4.2s)
+9:59:21 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:22 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:23 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:27 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:27 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  11 [chromium] › tests\e2e\mesa1-foundational-evaluation.spec.ts:111:1 › Foundational feedback presenta Search como causa principal y Salida como consecuencia (11.2s)
+9:59:31 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:31 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:34 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:37 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  10 [chromium] › tests\e2e\mesa1-foundational-evaluation.spec.ts:54:1 › Foundational Evaluation completa el expediente, conserva el resultado al recargar y permite sólo revisión (20.8s)
+  ✓  13 [chromium] › tests\e2e\mesa1-practice.spec.ts:133:1 › Practice starts when no deterministic seed is configured (722ms)
+  ✓  14 [chromium] › tests\e2e\mesa1-practice.spec.ts:150:1 › Practice gates response preparation until the earlier office actions are recorded (721ms)
+9:59:41 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:42 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:45 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  15 [chromium] › tests\e2e\mesa1-practice.spec.ts:159:1 › Practice allows revision and selects another case without replacing history (5.5s)
+9:59:46 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:46 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:48 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  16 [chromium] › tests\e2e\mesa1-practice.spec.ts:180:1 › reduced-motion 2D fallback keeps the same case and decision command (6.4s)
+  ✓  12 [chromium] › tests\e2e\mesa1-golden-evaluation.spec.ts:8:1 › Golden Evaluation finaliza, muestra el resultado, restaura la revisión y mantiene las decisiones bloqueadas (22.5s)
+9:59:52 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  18 [chromium] › tests\e2e\mesa1-practice.spec.ts:230:1 › Practice clearly closes after four controller-recorded decisions (1.8s)
+9:59:56 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+9:59:59 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:01 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:03 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:04 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:08 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:12 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:16 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:18 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:23 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:24 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  19 [chromium] › tests\e2e\mesa1-triplex-evaluation.spec.ts:84:1 › Triplex Evaluation integra la evidencia, recupera la búsqueda y restaura review-only (33.6s)
+10:00:30 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+Mesa 1 E2E renderer verified: WebGL 2.5D/3D canvas.
+  ✓  17 [chromium] › tests\e2e\mesa1-practice.spec.ts:201:1 › complete Mesa 1 Practice flow preserves drafts, gates Output, and matches the 2D fallback (39.8s)
+10:00:32 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:33 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:35 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:36 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  20 [chromium] › tests\e2e\mesa1-triplex-evaluation.spec.ts:131:1 › Triplex feedback conecta valoración inicial suficiente con la salida prematura (10.5s)
+  ✓  22 [chromium] › tests\e2e\office-hud-polish.spec.ts:19:1 › mobile HUD indicates overflow, scrolls in both directions and reveals keyboard selection (967ms)
+10:00:39 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  23 [chromium] › tests\e2e\office-hud-polish.spec.ts:59:1 › context collapses without losing selection or opening an activity, then reopens (881ms)
+  ✓  24 [chromium] › tests\e2e\office-hud-polish.spec.ts:85:3 › procedure remains independent of selected station and locks stay explained at 320 (882ms)
+  ✓  25 [chromium] › tests\e2e\office-hud-polish.spec.ts:85:3 › procedure remains independent of selected station and locks stay explained at 390 (927ms)
+  ✓  26 [chromium] › tests\e2e\office-hud-polish.spec.ts:85:3 › procedure remains independent of selected station and locks stay explained at 1366 (936ms)
+  ✓  21 [chromium] › tests\e2e\mesa1-triplex-evaluation.spec.ts:145:1 › Triplex feedback distinguishes a detected gap from an incomplete recovery (12.1s)
+  ✓  27 [chromium] › tests\e2e\office-hud-polish.spec.ts:85:3 › procedure remains independent of selected station and locks stay explained at 1440 (769ms)
+10:00:44 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:45 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  28 [chromium] › tests\e2e\office-hud-polish.spec.ts:127:3 › touch input in the mobile 3D office › swipes the station row and selects with a real touch (14.4s)
+  ✓  29 [chromium] › tests\e2e\office-hud-polish.spec.ts:157:1 › furniture selection reveals an offscreen station after resizing and keeps the procedure stage (14.1s)
+10:00:59 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:00:59 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  31 [chromium] › tests\e2e\office-hud.spec.ts:50:1 › direct furniture click selects the same HUD station through the directed 3D transition (9.0s)
+10:01:08 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:01:09 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  32 [chromium] › tests\e2e\office-hud.spec.ts:72:1 › locked Evaluation destination explains its status without opening it (5.1s)
+  ✓  33 [chromium] › tests\e2e\office-hud.spec.ts:88:1 › HUD supports keyboard focus and selection in the accessible 2D office (694ms)
+  ✓  34 [chromium] › tests\e2e\office-hud.spec.ts:103:1 › mobile fallback keeps one horizontal HUD row without horizontal page overflow (910ms)
+  ✓  35 [chromium] › tests\e2e\product-entry.spec.ts:3:1 › product root introduces Defensor Garante and opens Mesa 1 before mode selection (584ms)
+10:01:16 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+10:01:16 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  30 [chromium] › tests\e2e\office-hud.spec.ts:17:1 › office HUD keeps six stations and opens an available activity separately (19.5s)
+  ✓  37 [chromium] › tests\e2e\testado-office-integration.spec.ts:66:1 › Testado también vuelve a la oficina 2D sin modificar el flujo de etapas (794ms)
+  ✓  38 [chromium] › tests\e2e\testado.spec.ts:6:2 › Testado documental 1440 (3.3s)
+  ✓  39 [chromium] › tests\e2e\testado.spec.ts:6:2 › Testado documental 1366 (3.4s)
+10:01:25 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  40 [chromium] › tests\e2e\testado.spec.ts:6:2 › Testado documental 390 (2.8s)
+10:01:29 a.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  41 [chromium] › tests\e2e\testado.spec.ts:84:1 › Testado touch produces one intervention per tap (1.4s)
+  ✓  36 [chromium] › tests\e2e\testado-office-integration.spec.ts:13:1 › Testado formativo abre desde la oficina, registra y vuelve a la misma sesión (16.7s)
+
+  41 passed (2.4m)
+E2E server port 59572: released

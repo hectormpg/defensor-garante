@@ -1,0 +1,50 @@
+{
+  "baseHead": "a412b1d8c7d3e9b5b20661db4579d309465af57e",
+  "implementationHead": "4bbdcb001d32542524f977b1b446f45b6c86a369",
+  "GATE_8J1": "PASS",
+  "EVIDENCE_WORKSPACE": "PASS",
+  "DOCUMENT_INSPECTION": "PASS",
+  "RECOVERY_FLOW": "PASS",
+  "DOMAIN_PARITY": "PASS",
+  "EVALUATION_INTEGRITY": "PASS",
+  "OFFICE_INTEGRITY": "PASS",
+  "MASTER_REFERENCE_INTEGRITY": "PASS",
+  "HUMAN_GAMEPLAY_APPROVAL": "PENDING",
+  "unit": {
+    "files": 66,
+    "passed": 366,
+    "exitCode": 0
+  },
+  "e2e": {
+    "command": "npm run test:e2e -- --workers=1",
+    "workers": 1,
+    "passed": 65,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "parallelE2E": {
+    "workers": 2,
+    "passed": 61,
+    "failed": 4,
+    "failures": "Global timeouts in 3D journeys; no assertion failures",
+    "log": "e2e-parallel.log"
+  },
+  "typecheck": {
+    "exitCode": 0
+  },
+  "build": {
+    "exitCode": 0
+  },
+  "diffCheck": "PASS",
+  "integrity": {
+    "protectedFiles": 580,
+    "mismatches": []
+  },
+  "masterReference": {
+    "path": "docs/art/reference/defensor-garante-office-v1.png",
+    "sha256": "6efe92971fa86b03811d653a30bd6ef7025d42a54a07869242905878cbcb2d3d"
+  },
+  "screenshots": 16,
+  "preexistingModifiedScreenshotsPreserved": 20,
+  "independentReview": "No critical or important findings; focus and attempt-state reset details resolved"
+}

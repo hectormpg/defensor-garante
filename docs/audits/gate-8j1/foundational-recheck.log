@@ -1,0 +1,30 @@
+node.exe : npm notice run defensor-garante@0.1.0 test:e2e
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\hm.perez\AppData\Roami ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...@0.1.0 test:e2e:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+npm notice run node scripts/e2e-runner.mjs tests/e2e/mesa1-foundational-evaluation.spec.ts --grep Foundational
+Evaluation completa
+
+  VITE v8.3.5  ready in 514 ms
+
+  ➜  Local:   http://127.0.0.1:61389/
+
+Running 1 test using 1 worker
+
+(node:38880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+1:32:35 p.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+1:32:41 p.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+1:32:45 p.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+1:32:49 p.m. [vite] (client) [console.warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer
+instead.
+  ✓  1 [chromium] › tests\e2e\mesa1-foundational-evaluation.spec.ts:56:1 › Foundational Evaluation completa el expediente, conserva el resultado al recargar y permite sólo revisión (23.2s)
+
+  1 passed (24.5s)
+E2E server port 61389: released

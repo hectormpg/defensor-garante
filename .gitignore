@@ -5,3 +5,9 @@ dist/
 coverage/
 playwright-report/
 test-results/
+
+# Heavy audit screenshots are archived locally and in off-repo backups;
+# Git tracks audit reports, manifests (SHA256SUMS, validation.json), and approved master art in docs/art/.
+docs/audits/**/*.png
+docs/audits/**/e2e-results/
+docs/audits/**/regression-e2e-results/

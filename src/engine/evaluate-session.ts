@@ -8,8 +8,11 @@ import { evaluateDecision } from './evaluate-decision';
 import type { RuleEvaluation } from './rule-evaluator';
 import type { DecisionScoreEffect, ScoreResult } from './scoring';
 import { calculateScore } from './scoring';
-import type { DecisionTrace } from '../audit/trace-decision';
+import { traceDecision, type DecisionTrace } from '../audit/trace-decision';
 import { isValidatedKnowledgeBundle, validateAndFreezeKnowledgeBundle } from '../knowledge/validated-bundle';
+import { applyCrossStageEvaluationV3, resolveCrossStageFindings, type CausalResolution } from './cross-stage-evaluation';
+
+export type SessionEvaluatorVersion = 'mesa1-evaluator-v2' | 'mesa1-evaluator-v3';
 
 export interface EvaluateSessionInput {
   readonly snapshot: CaseSnapshot;
@@ -17,9 +20,16 @@ export interface EvaluateSessionInput {
   readonly decisions: readonly Decision[];
   readonly bundle: KnowledgeBundle;
   readonly completedAt: string;
+  /** Omitted for historical callers; defaults to v2 semantics. */
+  readonly evaluatorVersion?: SessionEvaluatorVersion;
 }
 
 export interface SessionEvaluation {
+  /** Optional only for historical v1 records. New evaluations always populate these fields. */
+  readonly rawFindings?: readonly DecisionFinding[];
+  readonly effectiveFindings?: readonly DecisionFinding[];
+  readonly causalResolutions?: readonly CausalResolution[];
+  readonly rawCompetencyProfile?: ScoreResult['competencyProfile'];
   readonly globalScore: number;
   readonly competencyProfile: ScoreResult['competencyProfile'];
   readonly findings: readonly DecisionFinding[];
@@ -49,15 +59,38 @@ export function evaluateSession(input: EvaluateSessionInput): SessionEvaluation 
   const decisionEvaluations = input.decisions.map((decision) =>
     evaluateDecision(input.snapshot, decision, bundle, input.session.mode),
   );
-  const ruleEvaluations = decisionEvaluations.flatMap((result) => result.ruleEvaluations);
-  const score = calculateScore(ruleEvaluations);
-  const findings = decisionEvaluations.flatMap((result) => result.findings);
-  const trace = decisionEvaluations.flatMap((result) => result.trace);
+  const initialRuleEvaluations = decisionEvaluations.flatMap((result) => result.ruleEvaluations);
+  const ruleEvaluations = input.evaluatorVersion === 'mesa1-evaluator-v3'
+    ? applyCrossStageEvaluationV3(bundle, input.decisions, initialRuleEvaluations)
+    : initialRuleEvaluations;
+  const findings = ruleEvaluations
+    .filter((evaluation) => evaluation.outcome === 'INCORRECT' && evaluation.severity !== null)
+    .map((evaluation) => Object.freeze({
+      decisionId: evaluation.trace.decisionId,
+      ruleId: evaluation.trace.ruleId,
+      severity: evaluation.severity!,
+      affectedCompetencies: evaluation.affectedCompetencies,
+      expectedOutcome: evaluation.expectedOutcome,
+    }));
+  const resolved = resolveCrossStageFindings(bundle, input.decisions, findings, ruleEvaluations);
+  const score = calculateScore(resolved.effectiveEvaluations);
+  const decisionsById = new Map(input.decisions.map((decision) => [decision.decisionId, decision]));
+  const rulesById = new Map(bundle.rules.map((rule) => [rule.ruleId, rule]));
+  const trace = ruleEvaluations.map((evaluation) => {
+    const decision = decisionsById.get(evaluation.trace.decisionId);
+    const rule = rulesById.get(evaluation.trace.ruleId);
+    if (!decision || !rule) throw new Error('Evaluation trace references a missing decision or Rule');
+    return traceDecision(decision, rule, bundle, evaluation);
+  });
 
   return Object.freeze({
     globalScore: score.globalScore,
     competencyProfile: score.competencyProfile,
-    findings: Object.freeze(findings),
+    findings: resolved.effectiveFindings,
+    rawFindings: Object.freeze(findings),
+    effectiveFindings: resolved.effectiveFindings,
+    causalResolutions: resolved.causalResolutions,
+    rawCompetencyProfile: calculateScore(ruleEvaluations).competencyProfile,
     trace: Object.freeze(trace),
     ruleEvaluations: Object.freeze(ruleEvaluations),
     scoreEffects: score.decisionEffects,

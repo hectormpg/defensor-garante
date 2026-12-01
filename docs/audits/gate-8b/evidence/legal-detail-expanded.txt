@@ -1,0 +1,268 @@
+Volver a Defensor Garante
+
+EVALUACIÓN FINALIZADA
+
+Resultado
+67/100
+Resultado del caso
+
+Umbral de este caso no alcanzado · mínimo global 85/100
+
+Este resultado refleja únicamente este caso y no acredita por sí solo el dominio integral del programa.
+
+Qué se resolvió correctamente
+
+Recepción, Turnado
+
+Error profesional principal
+
+Búsqueda: La decisión registrada difiere del resultado evaluado para este caso.
+
+Tu decisión registrada: La evidencia permite cerrar la búsqueda
+
+En este caso, la evaluación esperaba: Falta acreditar una parte material de la búsqueda · No se documenta consulta de los paquetes de cierre · No se acredita la revisión del ciclo anterior · Solicitar búsqueda adicional
+
+Consecuencia relacionada: la decisión de Salida se relaciona con el error principal de Búsqueda. Se conserva como una consecuencia causal, no como un segundo error independiente.
+
+Qué aspecto conviene reforzar
+
+C3 — Búsqueda y exhaustividad · C4 — Máxima publicidad
+
+Detalle de decisiones, fundamentos y auditoría
+
+Intento mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z · semilla 20261030 · 2026-11-04T20:59:40.781Z
+
+Versión del caso
+1.0.0
+Paquete
+foundational-mesa1-scholarships-v1 1.1.0 · fnv1a64:e79de7a8dda0c047
+Evaluador
+mesa1-evaluator-v2
+Versión de scoring
+1.0.0
+Huella del registro
+fnv1a64:4729b648c3de13bc
+Hechos del expediente
+
+Reúne los instrumentos de aprobación y convocatorias de ambos ciclos. No es un portal real ni contiene evidencia agregada de entregas o conciliaciones financieras.
+
+Decisiones y retroalimentación
+Recepción
+
+Tu decisión:
+
+Cortes agregados de apoyos efectivamente entregados
+Conciliación global de recursos aplicados
+Instrumentos de aprobación y convocatorias de cada ciclo
+Ciclos 2024–2025 y 2025–2026
+Aclaración: Los documentos y ciclos pueden identificarse
+Competencia: La institución puede atender la solicitud
+Publicación: La referencia cubre sólo una parte
+
+Regla: scholarship-request
+
+Decisión alineada
+
+Decisión esperada:
+
+Cortes agregados de apoyos efectivamente entregados
+Conciliación global de recursos aplicados
+Instrumentos de aprobación y convocatorias de cada ciclo
+Ciclos 2024–2025 y 2025–2026
+
+Competencias: C1 — Comprensión de la solicitud
+
+Fundamento: Artículo 124 · Acceso a documentos existentes o que deban documentarse. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Regla: scholarship-clarification
+
+Decisión alineada
+
+Decisión esperada:
+
+Aclaración: Los documentos y ciclos pueden identificarse
+
+Competencias: C1 — Comprensión de la solicitud
+
+Fundamento: Artículo 118 · Requerimiento cuando los detalles son insuficientes, incompletos o erróneos. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Regla: scholarship-competence
+
+Decisión alineada
+
+Decisión esperada:
+
+Competencia: La institución puede atender la solicitud
+
+Competencias: C2 — Competencia y orientación
+
+Fundamento: Artículo 3 · Definición legal de sujetos obligados, incluidos entes, entidades, instituciones y organismos comprendidos por la Ley. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Fundamento: Artículo 4 · Reconoce el acceso a la información que generen o posean, entre otros, los organismos autónomos. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Fundamento: Artículo 130 · Tratamiento de incompetencia y competencia parcial. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Regla: scholarship-publication
+
+Decisión alineada
+
+Decisión esperada:
+
+Publicación: La referencia cubre sólo una parte
+
+Competencias: C4 — Máxima publicidad
+
+Fundamento: Artículo 125 · Información disponible al público y forma de consulta. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar recepción
+Turnado
+
+Tu decisión:
+
+Unidad de conciliación financiera
+Unidad de diseño del programa
+Equipo de operación de apoyos
+
+Regla: scholarship-routing
+
+Decisión alineada
+
+Decisión esperada:
+
+Unidad de conciliación financiera
+Unidad de diseño del programa
+Equipo de operación de apoyos
+
+Competencias: C2 — Competencia y orientación, C3 — Búsqueda y exhaustividad
+
+Fundamento: Artículo 126 · Turno a todas las áreas competentes y búsqueda exhaustiva y razonable. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar turnado
+Búsqueda
+
+Tu decisión:
+
+La evidencia permite cerrar la búsqueda
+
+Regla: scholarship-search
+
+Error principal · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Falta acreditar una parte material de la búsqueda
+No se documenta consulta de los paquetes de cierre
+No se acredita la revisión del ciclo anterior
+Solicitar búsqueda adicional
+
+Competencias: C3 — Búsqueda y exhaustividad, C4 — Máxima publicidad
+
+Fundamento: Artículo 124 · Acceso a documentos existentes o que deban documentarse. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Fundamento: Artículo 126 · Turno a todas las áreas competentes y búsqueda exhaustiva y razonable. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar búsqueda
+Salida
+
+Tu decisión:
+
+Continuar con análisis documental
+
+Regla: scholarship-response
+
+Consecuencia relacionada · severidad SIGNIFICANT
+
+Tu decisión final deriva de haber considerado suficiente una búsqueda que aún presentaba una brecha material.
+
+Decisión esperada:
+
+Mantener abierto el expediente y solicitar búsqueda adicional
+
+Competencias: C1 — Comprensión de la solicitud, C3 — Búsqueda y exhaustividad, C4 — Máxima publicidad
+
+Fundamento: Artículo 125 · Información disponible al público y forma de consulta. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Fundamento: Artículo 126 · Turno a todas las áreas competentes y búsqueda exhaustiva y razonable. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar salida
+Perfil de competencias
+C1 — Comprensión de la solicitud: 100/100
+C2 — Competencia y orientación: 100/100
+C3 — Búsqueda y exhaustividad: 50/100
+C4 — Máxima publicidad: 50/100
+Registro de auditoría
+[
+  {
+    "sessionId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z",
+    "type": "SESSION_STARTED",
+    "occurredAt": "2026-11-04T20:59:27.150Z",
+    "payload": {
+      "levelId": "UT_FOUNDATIONS",
+      "seed": 20261030
+    },
+    "eventId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z:event:000001",
+    "sequence": 1
+  },
+  {
+    "sessionId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z",
+    "type": "DECISION_SUBMITTED",
+    "occurredAt": "2026-11-04T20:59:29.917Z",
+    "payload": {
+      "decisionId": "beca-apoyo-foundational-v1:triage:1793825969917",
+      "caseId": "beca-apoyo-foundational-v1",
+      "decisionPointId": "mesa1-request-triage"
+    },
+    "eventId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z:event:000002",
+    "sequence": 2
+  },
+  {
+    "sessionId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z",
+    "type": "DECISION_SUBMITTED",
+    "occurredAt": "2026-11-04T20:59:33.317Z",
+    "payload": {
+      "decisionId": "beca-apoyo-foundational-v1:routing:1793825973318",
+      "caseId": "beca-apoyo-foundational-v1",
+      "decisionPointId": "mesa1-area-routing"
+    },
+    "eventId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z:event:000003",
+    "sequence": 3
+  },
+  {
+    "sessionId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z",
+    "type": "DECISION_SUBMITTED",
+    "occurredAt": "2026-11-04T20:59:36.704Z",
+    "payload": {
+      "decisionId": "beca-apoyo-foundational-v1:search:1793825976706",
+      "caseId": "beca-apoyo-foundational-v1",
+      "decisionPointId": "mesa1-search-assessment"
+    },
+    "eventId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z:event:000004",
+    "sequence": 4
+  },
+  {
+    "sessionId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z",
+    "type": "DECISION_SUBMITTED",
+    "occurredAt": "2026-11-04T20:59:40.565Z",
+    "payload": {
+      "decisionId": "beca-apoyo-foundational-v1:outcome:1793825980568",
+      "caseId": "beca-apoyo-foundational-v1",
+      "decisionPointId": "mesa1-response-outcome"
+    },
+    "eventId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z:event:000005",
+    "sequence": 5
+  },
+  {
+    "sessionId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z",
+    "type": "EVALUATION_COMPLETED",
+    "occurredAt": "2026-11-04T20:59:40.781Z",
+    "payload": {
+      "decisionCount": 4
+    },
+    "eventId": "mesa1:UT_FOUNDATIONS:EVALUATION:20261030:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T205927150Z:event:000006",
+    "sequence": 6
+  }
+]
+
+El intento quedó bloqueado y esta revisión no permite cambiar decisiones.
+
+Volver a la oficina

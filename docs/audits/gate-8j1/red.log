@@ -1,0 +1,70 @@
+node.exe : npm notice run defensor-garante@0.1.0 test
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\hm.perez\AppData\Roami ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...ante@0.1.0 test:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+npm notice run vitest run src/features/mesa1/ui/SearchAssessmentTask.test.tsx
+
+ RUN  v5.0.5 C:/Desarrollo/Defensor/.worktrees/feat-testado-8f
+
+ ❯ src/features/mesa1/ui/SearchAssessmentTask.test.tsx (9 tests | 1 failed) 118ms
+   ❯ SearchAssessmentTask (9)
+     × offers a documentary reader without revealing pending recovery documents or answers 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/mesa1/ui/SearchAssessmentTask.test.tsx > SearchAssessmentTask > offers a documentary reader
+without revealing pending recovery documents or answers
+AssertionError: expected '<section class="mesa1-task" data-poin…' to contain 'search-document-desk'
+
+Expected: "search-document-desk"
+Received: "<section class="mesa1-task" data-point-id="ARCHIVE" aria-label="Valorar la búsqueda recibida"><header
+class="mesa1-task__header"><div><p class="mesa1-task__eyebrow">Defensor Garante <span aria-hidden="true">/</span> Mesa
+1</p><p class="mesa1-task__stage">Etapa actual: <strong>Búsqueda</strong></p><h1>Valorar la búsqueda recibida</h1><p
+class="mesa1-task__case-context" data-case-id="mesa1-triplex-obra-valle-encino">Expediente activo
+<strong>Rehabilitación del Centro Comunitario Valle del Encino</strong></p></div><button type="button"
+class="mesa1-task__return mesa1-button mesa1-button--quiet">Volver a la oficina</button></header><article
+class="mesa1-task__case" aria-label="Respuesta del área y evidencia de búsqueda"><h2>Rehabilitación del Centro
+Comunitario Valle del Encino</h2><p>Información relacionada con la rehabilitación del Centro Comunitario Valle del
+Encino realizada durante 2025, incluyendo la documentación de contratación de los trabajos, los documentos que
+permitan conocer su ejecución y supervisión, así como las estimaciones y pagos efectuados. Asimismo, solicita la
+documentación relacionada con las modificaciones realizadas durante la ejecución de la obra, en caso de haber
+existido.</p><section><h3>Contrato de obra OP-CCVE-014-2025</h3><p>Monto original: $3,840,000.00. Plazo: 120 días
+naturales. Alcance: cubierta, instalaciones eléctricas, sanitarios, pintura, acabados e impermeabilización de áreas
+determinadas. No incluye trabajos adicionales de refuerzo estructural.</p></section><section><h3>Catálogo original de
+conceptos</h3><p>Contiene cantidades y precios unitarios del contrato. El volumen inicial de impermeabilización es
+menor al que aparece después en las estimaciones.</p></section><section><h3>Reporte de supervisión de obra</h3><p>Al
+retirar acabados se observaron afectaciones adicionales en elementos de cubierta. El reporte consigna que se
+ejecutaron trabajos de refuerzo y se amplió la superficie impermeabilizada.</p></section><section><h3>Estimación de
+obra</h3><p>Incluye cantidades de impermeabilización superiores al catálogo original y conceptos de refuerzo que no
+aparecen en él; el importe acumulado aumenta el valor de los trabajos.</p></section><section><h3>Relación de
+pagos</h3><p>Muestra un monto pagado acumulado de $4,176,000.00 frente al monto contratado originalmente de
+$3,840,000.00.</p></section><dl class="mesa1-task__facts"><div><dt>Dato del
+expediente</dt><dd>Sí</dd></div><div><dt>Dato del expediente</dt><dd>OB-SLV-014-25</dd></div><div><dt>Dato del
+expediente</dt><dd>2025</dd></div></dl></article><form class="mesa1-task__form"><fieldset
+class="mesa1-task__choices"><legend>Valoración de la respuesta del área</legend><div class="mesa1-choice-grid"><button
+type="button" class="mesa1-choice" aria-pressed="false"><strong>Los documentos permiten completar la
+atención</strong></button><button type="button" class="mesa1-choice" aria-pressed="false"><strong>Los documentos aún
+no explican íntegramente la ejecución y los pagos</strong></button><button type="button" class="mesa1-choice"
+aria-pressed="false"><strong>La constancia no permite valorar el alcance de la
+búsqueda</strong></button></div></fieldset><p class="mesa1-task__note">Las tarjetas seleccionadas son un borrador; la
+valoración se registra solo al confirmar al final.</p><button type="submit" disabled="">Registrar
+valoración</button></form></section>"
+
+ ❯ src/features/mesa1/ui/SearchAssessmentTask.test.tsx:21:20
+     19|     const bundle=createTriplexWorksKnowledgeBundle();const triplex=cre…
+     20|     const markup=renderToStaticMarkup(SearchAssessmentTask({...props({…
+     21|     expect(markup).toContain('search-document-desk');expect(markup).to…
+       |                    ^
+     22|     expect(markup).not.toContain('Convenio modificatorio');expect(mark…
+     23|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  13:16:42
+   Duration  476ms (transform 42%, tests 36%, import 21%, worker 1%)

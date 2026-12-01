@@ -1,0 +1,25 @@
+node.exe : npm notice run defensor-garante@0.1.0 build
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\hm.perez\AppData\Roami ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...nte@0.1.0 build:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+npm notice run vite build
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 670 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                        0.41 kB │ gzip:   0.27 kB
+dist/assets/index-pZTsmaTF.css        61.97 kB │ gzip:  12.09 kB
+dist/assets/index-DatHHtMI.js        446.98 kB │ gzip: 128.05 kB
+dist/assets/OfficeScene-CnSdzGKi.js  938.29 kB │ gzip: 249.19 kB
+
+✓ built in 1.48s
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking:
+https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

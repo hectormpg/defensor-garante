@@ -1,0 +1,132 @@
+{
+  "renderer": "Playwright Chromium",
+  "fullPage": true,
+  "captures": [
+    {
+      "file": "evidence/01-mobile-scroll-end-390.png",
+      "widthPx": 390,
+      "heightPx": 964,
+      "sizeBytes": 73989,
+      "sha256": "9862a5ad292cf90d88fee1b4b5edc2f63d0adf964e1f9f69b56a207921e2d97e"
+    },
+    {
+      "file": "evidence/02-mobile-focus-390.png",
+      "widthPx": 390,
+      "heightPx": 964,
+      "sizeBytes": 71691,
+      "sha256": "5c601c3c1e8002ee7f2dbae0b8c70378c17eb9524df2cbd7a4fc1785a166ce74"
+    },
+    {
+      "file": "evidence/03-mobile-collapsed-390.png",
+      "widthPx": 390,
+      "heightPx": 964,
+      "sizeBytes": 75332,
+      "sha256": "8d80181c81a70d12649953990f4af1a56d5546a6965da8dade5c3a37a9650c50"
+    },
+    {
+      "file": "evidence/04-mobile-return-fallback-390.png",
+      "widthPx": 390,
+      "heightPx": 886,
+      "sizeBytes": 67189,
+      "sha256": "c7b34cdbc94af6ca39a85748335a61d952d17e24e9be09783123e7d0204f77e3"
+    },
+    {
+      "file": "evidence/05-locked-evaluation-1366.png",
+      "widthPx": 1366,
+      "heightPx": 950,
+      "sizeBytes": 144898,
+      "sha256": "a8c48db88e3b57d4d95f8a9c059a47edb723a8d22c7cb8fe8a47880424d27088"
+    },
+    {
+      "file": "evidence/05-locked-evaluation-1440.png",
+      "widthPx": 1440,
+      "heightPx": 950,
+      "sizeBytes": 147304,
+      "sha256": "6d8676d0a278ed1188b1a77204b6a952538dada1c0bae54db33c997f8a578901"
+    },
+    {
+      "file": "evidence/05-locked-evaluation-320.png",
+      "widthPx": 320,
+      "heightPx": 1056,
+      "sizeBytes": 67674,
+      "sha256": "2fd87653c0d4187eb5f90d69cf2edf1f6482d022469f76433d1d8112260c8d56"
+    },
+    {
+      "file": "evidence/05-locked-evaluation-390.png",
+      "widthPx": 390,
+      "heightPx": 1058,
+      "sizeBytes": 75817,
+      "sha256": "275b6958c83eb3b0ac16d0a83991f13b370c78619113c7102850696c024b5810"
+    },
+    {
+      "file": "evidence/06-mobile-3d-initial-390.png",
+      "widthPx": 390,
+      "heightPx": 884,
+      "sizeBytes": 102089,
+      "sha256": "75f8d517f021a2ab895449548963658616378623b9c25da3c90481a3a39dbe68"
+    },
+    {
+      "file": "evidence/07-mobile-3d-touch-selected-390.png",
+      "widthPx": 390,
+      "heightPx": 884,
+      "sizeBytes": 74871,
+      "sha256": "874b357a4cc9da8785771842650c854601a22781571a0b44b3be19ee11b0e6bc"
+    },
+    {
+      "file": "evidence/08-desktop-3d-initial-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1163,
+      "sizeBytes": 248045,
+      "sha256": "bd83b3115cd301715a54a23b92b43840ac33569677a15fa4c1d07d57788334c7"
+    },
+    {
+      "file": "evidence/09-desktop-furniture-selected-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1163,
+      "sizeBytes": 282890,
+      "sha256": "64b1e4003873c2f8aadb45275d8ad6b3dfbe5a9314f502bc3f12952640cb2b19"
+    },
+    {
+      "file": "evidence/10-mobile-furniture-selection-revealed-390.png",
+      "widthPx": 390,
+      "heightPx": 1187,
+      "sizeBytes": 118907,
+      "sha256": "c3fd7e62e41c26105b854718ea4f2df53b4b730b26547150f32960b98ae2dba8"
+    },
+    {
+      "file": "evidence/11-desktop-hud-selected-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1163,
+      "sizeBytes": 294282,
+      "sha256": "ad07d252754fa081b0ebb7b1077891ebf012f447d4ef90f1a6afc8535072b291"
+    },
+    {
+      "file": "evidence/12-desktop-activity-opened-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1396,
+      "sizeBytes": 83872,
+      "sha256": "5d1e185cd8faa516e45fee28470ed9589c5d46f01b5b35dd098c820e1d20785a"
+    },
+    {
+      "file": "evidence/13-desktop-return-office-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1097,
+      "sizeBytes": 289963,
+      "sha256": "413ca123f16d724edf071863b7e4dbe24603dbef23ed2d0743b70f7ebccf86a6"
+    },
+    {
+      "file": "evidence/14-desktop-testado-access-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1097,
+      "sizeBytes": 289949,
+      "sha256": "ea9b03f2019417c0080e5768d0d5bd557794fc49378c0af168073b6829dd5abf"
+    },
+    {
+      "file": "evidence/15-desktop-furniture-desk-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1163,
+      "sizeBytes": 329777,
+      "sha256": "59491268ba3d75f6aa6760abf8603156833b452f096a987ab906e2f203ca9b9c"
+    }
+  ]
+}

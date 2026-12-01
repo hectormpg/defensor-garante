@@ -1,0 +1,67 @@
+{
+  "captures": [
+    {
+      "path": "00-expediente-recibido.png",
+      "width": 1440,
+      "height": 1843,
+      "bytes": 132642,
+      "sha256": "9e7575f2325e16fe627998a9535949bfc54072e2bcbb6a108e85dbfe2faeb229"
+    },
+    {
+      "path": "01-consulta-directorio.png",
+      "width": 1440,
+      "height": 1843,
+      "bytes": 158586,
+      "sha256": "7e3f40081197fe5b94f14780bb260767075682801c2946a11dc580cdbd85b6e0"
+    },
+    {
+      "path": "02-borrador-con-dos-asignaciones.png",
+      "width": 1440,
+      "height": 1887,
+      "bytes": 151419,
+      "sha256": "fde5b843e1d8fa09f035ee66e7a4f667f7020aeee55545cf1c9b46f965cc8c91"
+    },
+    {
+      "path": "03-revision-antes-del-registro.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 98905,
+      "sha256": "0573ef1e8943b5354c4667d012cfeefe85ba253c983df008a169ac730936c4d7"
+    },
+    {
+      "path": "04-documento-registrado.png",
+      "width": 1440,
+      "height": 1994,
+      "bytes": 174178,
+      "sha256": "74acaf0072cb092dc1a9ecc4f2e69d6839e2b9b097c3fcd6a531bddda2dcb8c2"
+    },
+    {
+      "path": "05-regreso-oficina-3d.png",
+      "width": 1440,
+      "height": 1151,
+      "bytes": 282812,
+      "sha256": "90437a2d745a4ea27adb58f1f10e845b8073a3f4d65f7c732cc922d317394b12"
+    },
+    {
+      "path": "06-revision-movil.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 47290,
+      "sha256": "f09ee3cc9e176c0beade8dd97a63b6252e8d368500e3d46084e80bf6f10d3d6d"
+    },
+    {
+      "path": "07-revision-movil-referencias.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 43845,
+      "sha256": "46564b8f9cb0188d22f6ebd65c38703ac710e0643637bd8aace01a36705d209e"
+    },
+    {
+      "path": "08-revision-movil-editada.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 43350,
+      "sha256": "7e6d94a43e9851b36581eb3606bc7b3b2374d75764230dc956c741db31693cbb"
+    }
+  ]
+}

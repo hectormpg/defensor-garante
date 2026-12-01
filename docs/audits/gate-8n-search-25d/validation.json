@@ -1,0 +1,33 @@
+{
+  "gate": "8N",
+  "status": "SEARCH_BLOCKED_GATE8M_CORRECTIONS_COMPLETE",
+  "humanGameplayApproval": "PENDING",
+  "searchImplemented": false,
+  "searchBlocker": {
+    "requestedMission": "SERVICIOS_CONTRATO_GOLDEN_V1",
+    "requiredMode": "PRACTICE",
+    "practiceEligible": false,
+    "otherSearchEvidenceVariantsPracticeEligible": false,
+    "eligibilityChanged": false,
+    "alternateControllerPathAdded": false
+  },
+  "gate8mCorrections": {
+    "receptionMobileFocus": true,
+    "turnadoLiteralPeriodComparison": true,
+    "controllerOrScoringChanged": false,
+    "caseBankChanged": false,
+    "evaluationOrTestadoChanged": false,
+    "officeMasterArtChanged": false
+  },
+  "verification": {
+    "unitTests": { "passed": 376, "failed": 0, "testFiles": 68 },
+    "focusedE2E": { "passed": 3, "failed": 0 },
+    "mobileRegressionE2E": { "passed": 3, "failed": 0 },
+    "fullE2E": { "passed": 81, "failed": 0, "workers": 1 },
+    "typecheck": "PASS",
+    "productionBuild": "PASS",
+    "protectedGate8mFiles": { "verified": 68, "failed": 0 },
+    "historicalEvidenceManifestsRestored": true
+  },
+  "screenshots": "evidence-manifest.json"
+}

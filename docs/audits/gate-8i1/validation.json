@@ -1,0 +1,32 @@
+{
+  "baseHead": "491798e9af78b9b7a64e70cabf992496bc24c1e3",
+  "implementationHead": "49c12fa0705470c9ebeed5c17991251b7a623e95",
+  "GATE_8I1": "PASS",
+  "PROFESSIONAL_DESK": "PASS",
+  "ROUTING_ROUNDTRIP": "PASS",
+  "DOMAIN_INTEGRITY": "PASS",
+  "OFFICE_INTEGRITY": "PASS",
+  "EVALUATION_INTEGRITY": "PASS",
+  "HUMAN_GAMEPLAY_APPROVAL": "PENDING",
+  "unit": {
+    "files": 66,
+    "passed": 363,
+    "exitCode": 0
+  },
+  "e2e": {
+    "passed": 54,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "typecheck": {
+    "exitCode": 0
+  },
+  "build": {
+    "exitCode": 0
+  },
+  "protectedFiles": 479,
+  "integrityMismatches": [],
+  "screenshots": 13,
+  "preexistingModifiedGate8F2Screenshots": 20,
+  "review": "No critical or important findings outstanding; human visual/gameplay review pending."
+}

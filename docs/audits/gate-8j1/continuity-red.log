@@ -1,0 +1,97 @@
+node.exe : npm notice run defensor-garante@0.1.0 test:e2e
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\hm.perez\AppData\Roami ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...@0.1.0 test:e2e:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+npm notice run node scripts/e2e-runner.mjs tests/e2e/search-desk.spec.ts --grep documentary Practice
+
+  VITE v8.3.5  ready in 547 ms
+
+  ➜  Local:   http://127.0.0.1:61896/
+
+Running 2 tests using 2 workers
+
+(node:22416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › tests\e2e\search-desk.spec.ts:7:2 › documentary Practice search roundtrip 390 (6.8s)
+  ✘  2 [chromium] › tests\e2e\search-desk.spec.ts:7:2 › documentary Practice search roundtrip 1440 (6.8s)
+
+
+  1) [chromium] › tests\e2e\search-desk.spec.ts:7:2 › documentary Practice search roundtrip 1440 ───
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('search-document-desk').locator('.evidence-reader__open').nth(1)
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('search-document-desk').locator('.evidence-reader__open').nth(1) with timeout 5000ms
+      - waiting for getByTestId('search-document-desk').locator('.evidence-reader__open').nth(1)
+        14 × locator resolved to <button type="button" aria-pressed="false" class="evidence-reader__open">Solicitud recibida</button>
+           - unexpected value "false"
+
+
+      16 |   await page.getByRole('button',{name:'La evidencia permite continuar',exact:true}).click();
+      17 |   await page.getByRole('button',{name:'Volver a la oficina',exact:true}).click();await openOfficeStation(page,'Archivo');await expect(page.getByRole('button',{name:'La evidencia permite continuar',exact:true})).toHaveAttribute('aria-pressed','true');
+    > 18 |   await expect(desk.locator('.evidence-reader__open').nth(1)).toHaveAttribute('aria-pressed','true');await expect(desk.getByRole('article',{name:'Documento para comparar'})).toBeVisible();
+         |                                                               ^
+      19 |   await page.getByRole('button',{name:'Registrar valoración',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();await capture('03-practice-review');await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Registrar valoración',exact:true})).toBeFocused();
+      20 |   await page.getByRole('button',{name:'Registrar valoración',exact:true}).click();await page.getByRole('button',{name:'Editar valoración',exact:true}).first().click();await expect(page.getByRole('dialog')).not.toBeVisible();
+      21 |   await registerSearchAssessment(page);await expect(desk.locator('.search-receipt')).toContainText('Valoración registrada');await expect(desk.locator('.search-record')).toContainText('La evidencia permite continuar');await expect(page.getByRole('button',{name:'Registrar valoración',exact:true})).toHaveCount(0);await capture('04-practice-registered');
+        at C:\Desarrollo\Defensor\.worktrees\feat-testado-8f\tests\e2e\search-desk.spec.ts:18:63
+
+    Error Context: test-results\search-desk-documentary-Practice-search-roundtrip-1440-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\search-desk-documentary-Practice-search-roundtrip-1440-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\search-desk-documentary-Practice-search-roundtrip-1440-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\search-desk.spec.ts:7:2 › documentary Practice search roundtrip 390 ────
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('search-document-desk').locator('.evidence-reader__open').nth(1)
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('search-document-desk').locator('.evidence-reader__open').nth(1) with timeout 5000ms
+      - waiting for getByTestId('search-document-desk').locator('.evidence-reader__open').nth(1)
+        14 × locator resolved to <button type="button" aria-pressed="false" class="evidence-reader__open">Solicitud recibida</button>
+           - unexpected value "false"
+
+
+      16 |   await page.getByRole('button',{name:'La evidencia permite continuar',exact:true}).click();
+      17 |   await page.getByRole('button',{name:'Volver a la oficina',exact:true}).click();await openOfficeStation(page,'Archivo');await expect(page.getByRole('button',{name:'La evidencia permite continuar',exact:true})).toHaveAttribute('aria-pressed','true');
+    > 18 |   await expect(desk.locator('.evidence-reader__open').nth(1)).toHaveAttribute('aria-pressed','true');await expect(desk.getByRole('article',{name:'Documento para comparar'})).toBeVisible();
+         |                                                               ^
+      19 |   await page.getByRole('button',{name:'Registrar valoración',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();await capture('03-practice-review');await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Registrar valoración',exact:true})).toBeFocused();
+      20 |   await page.getByRole('button',{name:'Registrar valoración',exact:true}).click();await page.getByRole('button',{name:'Editar valoración',exact:true}).first().click();await expect(page.getByRole('dialog')).not.toBeVisible();
+      21 |   await registerSearchAssessment(page);await expect(desk.locator('.search-receipt')).toContainText('Valoración registrada');await expect(desk.locator('.search-record')).toContainText('La evidencia permite continuar');await expect(page.getByRole('button',{name:'Registrar valoración',exact:true})).toHaveCount(0);await capture('04-practice-registered');
+        at C:\Desarrollo\Defensor\.worktrees\feat-testado-8f\tests\e2e\search-desk.spec.ts:18:63
+
+    Error Context: test-results\search-desk-documentary-Practice-search-roundtrip-390-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\search-desk-documentary-Practice-search-roundtrip-390-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\search-desk-documentary-Practice-search-roundtrip-390-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › tests\e2e\search-desk.spec.ts:7:2 › documentary Practice search roundtrip 1440 ────
+    [chromium] › tests\e2e\search-desk.spec.ts:7:2 › documentary Practice search roundtrip 390 ─────
+E2E server port 61896: released

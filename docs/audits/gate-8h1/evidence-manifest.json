@@ -1,0 +1,222 @@
+{
+  "renderer": "Playwright Chromium",
+  "captures": [
+    {
+      "file": "before/draft-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1399,
+      "sizeBytes": 90054,
+      "sha256": "1e9553474f4eb72b4d6d757f352eb67d3d8a64a0a36c63b29560a3d9875a795a"
+    },
+    {
+      "file": "before/draft-390.png",
+      "widthPx": 390,
+      "heightPx": 2359,
+      "sizeBytes": 89862,
+      "sha256": "3f8bc58fcd511e05184a226b2b62b7b5af0a53c47359731481042a4d7f279fd4"
+    },
+    {
+      "file": "before/reception-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1396,
+      "sizeBytes": 83872,
+      "sha256": "5d1e185cd8faa516e45fee28470ed9589c5d46f01b5b35dd098c820e1d20785a"
+    },
+    {
+      "file": "before/reception-390.png",
+      "widthPx": 390,
+      "heightPx": 2356,
+      "sizeBytes": 87435,
+      "sha256": "c063b2c3351b68a21e47a6b68b6b1d443027ba5432daeb0351fa85da2b02a2b1"
+    },
+    {
+      "file": "before/registered-1440.png",
+      "widthPx": 1440,
+      "heightPx": 900,
+      "sizeBytes": 37534,
+      "sha256": "cc88dcc945cd98c437ccc839589e4f4be51cc8be78411a3df7fdfc794d116c73"
+    },
+    {
+      "file": "before/registered-390.png",
+      "widthPx": 390,
+      "heightPx": 844,
+      "sizeBytes": 33054,
+      "sha256": "c76ac6c2772f8054a0b869edb456a9bb608d03fd713d4207aa08241faa38c56c"
+    },
+    {
+      "file": "before/testado-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1051,
+      "sizeBytes": 114954,
+      "sha256": "a32eda2188935e40af2f519ce7f00d33fe06b0759fba68caa3713ff8563e1214"
+    },
+    {
+      "file": "before/testado-390.png",
+      "widthPx": 390,
+      "heightPx": 1535,
+      "sizeBytes": 91377,
+      "sha256": "4e2ef31a857668b514cb0e992979daba04c43f0d0267cb7f338eeb9e4a05c4d7"
+    },
+    {
+      "file": "before/testado-isolated-1440.png",
+      "widthPx": 1440,
+      "heightPx": 982,
+      "sizeBytes": 114038,
+      "sha256": "5f67fb116a81a28f1935587474842e865b529247729678efbcaf14146769237c"
+    },
+    {
+      "file": "before/testado-isolated-390.png",
+      "widthPx": 390,
+      "heightPx": 1535,
+      "sizeBytes": 91377,
+      "sha256": "4e2ef31a857668b514cb0e992979daba04c43f0d0267cb7f338eeb9e4a05c4d7"
+    },
+    {
+      "file": "evidence/01-document-1366.png",
+      "widthPx": 1366,
+      "heightPx": 1431,
+      "sizeBytes": 123578,
+      "sha256": "6132006fa4ac3db5a67157511a4453de81c101617be994d46aee5d1283f31eaf"
+    },
+    {
+      "file": "evidence/01-document-1440.png",
+      "widthPx": 1440,
+      "heightPx": 1431,
+      "sizeBytes": 124234,
+      "sha256": "f9af7060a6a123edae00cfc90cbec51caeb48852f37666227cd8cc53d79b48af"
+    },
+    {
+      "file": "evidence/01-document-390.png",
+      "widthPx": 390,
+      "heightPx": 3045,
+      "sizeBytes": 134468,
+      "sha256": "9860aaaf91b660e3d64d3ef2db1bcc25e705720fc0d0d5e79f4e9a9a8ddb62f4"
+    },
+    {
+      "file": "evidence/01a-viewport-1366.png",
+      "widthPx": 1366,
+      "heightPx": 900,
+      "sizeBytes": 94960,
+      "sha256": "214a2f85bd44a9220bdb6c8eda7bccec674afb2e2e67baadc15814d85bae7e9f"
+    },
+    {
+      "file": "evidence/01a-viewport-1440.png",
+      "widthPx": 1440,
+      "heightPx": 900,
+      "sizeBytes": 95431,
+      "sha256": "e6f00c547513720a9fab53649f0ad34bdfc1702778cb5a11ce7f1e37ab3ce27b"
+    },
+    {
+      "file": "evidence/01a-viewport-390.png",
+      "widthPx": 390,
+      "heightPx": 844,
+      "sizeBytes": 43997,
+      "sha256": "d2ba0181ee7123a37ff923fa6ee04472fbd82a6622660f74374aa4e3c297bb43"
+    },
+    {
+      "file": "evidence/02-evidence-1366.png",
+      "widthPx": 1366,
+      "heightPx": 2086,
+      "sizeBytes": 144822,
+      "sha256": "41c1d43c129165bbc206c61a8db488274c1ce673e941eb63de0fca580a5c2bd0"
+    },
+    {
+      "file": "evidence/02-evidence-1440.png",
+      "widthPx": 1440,
+      "heightPx": 2086,
+      "sizeBytes": 145506,
+      "sha256": "a7b986adaa225704917d416d159ed7e3c7f0b2e98e098bef362bffe03cd3e5d7"
+    },
+    {
+      "file": "evidence/02-evidence-390.png",
+      "widthPx": 390,
+      "heightPx": 3778,
+      "sizeBytes": 159521,
+      "sha256": "9b35caf21568d92ab031f1903ab06c8c5bd80ac3a5f4084d73dd548bda0c7c52"
+    },
+    {
+      "file": "evidence/03-review-1366.png",
+      "widthPx": 1366,
+      "heightPx": 2160,
+      "sizeBytes": 173839,
+      "sha256": "917254f0eab4b0490d5a66830faa3a36f224940c2c579a035c5a19266efbca97"
+    },
+    {
+      "file": "evidence/03-review-1440.png",
+      "widthPx": 1440,
+      "heightPx": 2160,
+      "sizeBytes": 175864,
+      "sha256": "f91172de2a646e6f28ca3ec1053a8c88582216ef7ca28da68f9095fb26caf33e"
+    },
+    {
+      "file": "evidence/03-review-390.png",
+      "widthPx": 390,
+      "heightPx": 3891,
+      "sizeBytes": 163078,
+      "sha256": "da193356ca31191ffb963965f185357f17d3b40b562485c3d986750fe11bd32c"
+    },
+    {
+      "file": "evidence/04-registered-1366.png",
+      "widthPx": 1366,
+      "heightPx": 900,
+      "sizeBytes": 37323,
+      "sha256": "8e82e8e5af0f7bc09570dd891ee2d910b71e4f2ced30504e16875a6cba528e57"
+    },
+    {
+      "file": "evidence/04-registered-1440.png",
+      "widthPx": 1440,
+      "heightPx": 900,
+      "sizeBytes": 37534,
+      "sha256": "cc88dcc945cd98c437ccc839589e4f4be51cc8be78411a3df7fdfc794d116c73"
+    },
+    {
+      "file": "evidence/04-registered-390.png",
+      "widthPx": 390,
+      "heightPx": 844,
+      "sizeBytes": 33054,
+      "sha256": "c76ac6c2772f8054a0b869edb456a9bb608d03fd713d4207aa08241faa38c56c"
+    },
+    {
+      "file": "evidence/05-office-1366.png",
+      "widthPx": 1366,
+      "heightPx": 940,
+      "sizeBytes": 142252,
+      "sha256": "3fb0cb446ce39c2699d4c4eb769ca55a986b690910af24c57fa2531c293b86f4"
+    },
+    {
+      "file": "evidence/05-office-1440.png",
+      "widthPx": 1440,
+      "heightPx": 940,
+      "sizeBytes": 144545,
+      "sha256": "f1cf01983343532eb4c8f454ade93a452912d3374a01febeb8447a6920dc68da"
+    },
+    {
+      "file": "evidence/05-office-390.png",
+      "widthPx": 390,
+      "heightPx": 946,
+      "sizeBytes": 70405,
+      "sha256": "7c9e7b636434decd8c499ed249c258428a3cd5d106f266c3757b6874bb562ac8"
+    },
+    {
+      "file": "evidence/06-touch-fallback-390.png",
+      "widthPx": 390,
+      "heightPx": 3602,
+      "sizeBytes": 156837,
+      "sha256": "8475f303e03caf39840bf323f5f1f01df13246d67e127d2f18dce155ca3f42e6"
+    },
+    {
+      "file": "evidence/testado-1440.png",
+      "widthPx": 1440,
+      "heightPx": 982,
+      "sizeBytes": 114038,
+      "sha256": "5f67fb116a81a28f1935587474842e865b529247729678efbcaf14146769237c"
+    },
+    {
+      "file": "evidence/testado-390.png",
+      "widthPx": 390,
+      "heightPx": 1535,
+      "sizeBytes": 91377,
+      "sha256": "4e2ef31a857668b514cb0e992979daba04c43f0d0267cb7f338eeb9e4a05c4d7"
+    }
+  ]
+}

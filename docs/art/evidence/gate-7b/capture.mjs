@@ -1,0 +1,16 @@
+import { chromium } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+mkdirSync('docs/art/evidence/gate-7b', { recursive: true });
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1448, height: 1086 } });
+await page.goto('http://127.0.0.1:4184/?mesa1Seed=4242');
+await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
+await page.getByRole('button', { name: /Iniciar Pr/ }).click();
+await page.locator('.mesa1-office__stage canvas').waitFor();
+await page.addStyleTag({content: '.mesa1-office__stage{width:960px!important;height:720px!important;min-height:0!important;margin:auto}.mesa1-office__stage canvas{min-height:0!important}'});
+await page.waitForTimeout(1800);
+const webgl = await page.locator('canvas').evaluate(c => !!(c.getContext('webgl2') ?? c.getContext('webgl')));
+if (!webgl) throw new Error('WebGL unavailable');
+await page.locator('.mesa1-office__stage').screenshot({path: `docs/art/evidence/gate-7b/${process.argv[2]}.png`});
+console.log('WebGL verified', process.argv[2]);
+await browser.close();

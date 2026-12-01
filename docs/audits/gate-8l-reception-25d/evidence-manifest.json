@@ -1,0 +1,110 @@
+{
+  "generatedBy": "Playwright E2E",
+  "captures": [
+    {
+      "file": "00-familiarizacion-inicial.png",
+      "bytes": 807566,
+      "width": 1440,
+      "height": 1760,
+      "sha256": "2f38c9a2f924797df71dc5896f26d02540eaf24986326523b507fec28fe72ef9"
+    },
+    {
+      "file": "01-extraccion-con-procedencia.png",
+      "bytes": 833291,
+      "width": 1440,
+      "height": 1813,
+      "sha256": "3afb06a27e427c8fb0436e21c30b58e83d7961e67f37d12a4860471d6a59ce64"
+    },
+    {
+      "file": "02-ficha-corregida.png",
+      "bytes": 888143,
+      "width": 1440,
+      "height": 2056,
+      "sha256": "a4673bc281578938dda7243df0ba6bf216fe6be8dd4708687b73033e77142c8e"
+    },
+    {
+      "file": "03-practica-documento-completo.png",
+      "bytes": 850438,
+      "width": 1440,
+      "height": 1690,
+      "sha256": "5fd5716f3e8f45ef7e1a53cc7fd1e0b873eae2173b08f89817bae17080d1f758"
+    },
+    {
+      "file": "04-practica-extraccion-por-corregir.png",
+      "bytes": 872217,
+      "width": 1440,
+      "height": 1743,
+      "sha256": "5f97da09ba39c15d38ad9728fafae42d3993c51c3be488c99233a65a79681b42"
+    },
+    {
+      "file": "05-ficha-practica.png",
+      "bytes": 914919,
+      "width": 1440,
+      "height": 1891,
+      "sha256": "e4c2f90238f780cbb7ffec2e40f453f25e27b58e76622bd2f6eb6ff0fa325a8c"
+    },
+    {
+      "file": "06-expediente-registrado.png",
+      "bytes": 973939,
+      "width": 1440,
+      "height": 2154,
+      "sha256": "af32dca946c14a47890b6c8443b70cc541564e88c69ff747fa4d6eb42084c575"
+    },
+    {
+      "file": "07-familiarizacion-movil.png",
+      "bytes": 367667,
+      "width": 390,
+      "height": 2465,
+      "sha256": "5d773a9ea94329a479c5e5d44969814e07c063a96284fb238ce5ea4008443560"
+    },
+    {
+      "file": "08-retroalimentacion-tras-error.png",
+      "bytes": 888215,
+      "width": 1440,
+      "height": 2056,
+      "sha256": "27712d0976ab6b90d52ef41fecf3279bfd0fc68f9a2760a7c027cfbec17fdc80"
+    },
+    {
+      "file": "08-revision-desktop.png",
+      "bytes": 466466,
+      "width": 1440,
+      "height": 900,
+      "sha256": "e45bad8a5f7aa3094e03d1ea07ba52965554b621ade11161fc4a1d5c9dd8e958"
+    },
+    {
+      "file": "09-revision-movil.png",
+      "bytes": 184976,
+      "width": 390,
+      "height": 844,
+      "sha256": "fe4ef2d55e268fb712fafda19c6f093b083285f3cbf7ac507815ed3f54ce10ef"
+    },
+    {
+      "file": "10-registro-movil.png",
+      "bytes": 423837,
+      "width": 390,
+      "height": 3205,
+      "sha256": "6d02124e7a8a3325cb20c9f973d5b7224fec6ee6e38e4109efd51d9b53acec83"
+    },
+    {
+      "file": "10-revision-movil-referencias.png",
+      "bytes": 185651,
+      "width": 390,
+      "height": 844,
+      "sha256": "86c4cf69ac44333882a2bce259cd3e6f5a2a87fd8e2f109b063b4ae1137ed43f"
+    },
+    {
+      "file": "11-registro-movil.png",
+      "bytes": 80712,
+      "width": 390,
+      "height": 844,
+      "sha256": "c95a46ee753e152cc214bf48f07576a60eded333589825d4b5fe734064acba69"
+    },
+    {
+      "file": "12-revision-movil-confirmacion.png",
+      "bytes": 174601,
+      "width": 390,
+      "height": 844,
+      "sha256": "5f70ca2b146b83942d20f94960090ffceac6f34fb25a511835fa6a5f364c085b"
+    }
+  ]
+}

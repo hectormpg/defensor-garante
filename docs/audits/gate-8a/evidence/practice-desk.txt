@@ -1,0 +1,52 @@
+Volver a Defensor Garante
+
+DEFENSOR GARANTE / MESA 1
+
+Etapa actual: Recepción
+
+Comprender la solicitud
+
+Expediente de práctica Solicitud sobre remuneraciones institucionales
+
+Volver a la oficina
+Solicitud sobre remuneraciones institucionales
+
+La persona solicitante pide los montos de remuneraciones pagadas durante un periodo identificado y señala que requiere los datos en formato electrónico.
+
+Tema
+Remuneraciones
+Periodo especificado
+Sí
+Formato solicitado
+Electrónico
+Solicitud recibida
+
+Registro sintético de la solicitud con periodo y modalidad indicados.
+
+¿Qué información se solicita?
+○
+Pendiente
+Montos de remuneraciones pagadas
+Periodo solicitado
+Formato electrónico
+Valoración de aclaración
+○
+Pendiente
+Hace falta una aclaración
+La solicitud permite continuar
+Valoración de competencia
+○
+Pendiente
+Aún no determinada
+Sin competencia
+Competencia parcial
+Competencia completa
+¿La información ya está publicada?
+○
+Pendiente
+Toda la información ya está publicada
+Aún no puedo determinarlo
+Parte de la información ya está publicada
+La información no está publicada
+Solicitar pista
+Registrar decisión

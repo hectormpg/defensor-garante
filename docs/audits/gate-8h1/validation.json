@@ -1,0 +1,57 @@
+{
+  "baseHead": "f919bc9d5efc6d83211c0c51f028747a911acfbc",
+  "implementationCommit": "09bd6b24ef387d664020e1d02dc54784eb8fd1db",
+  "checks": [
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "passed": 361,
+      "files": 66
+    },
+    {
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "passed": 47,
+      "portReleased": 57595
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0
+    },
+    {
+      "command": "verify-integrity.mjs",
+      "exitCode": 0,
+      "protectedFiles": 411,
+      "mismatches": 0
+    }
+  ],
+  "parity": {
+    "decisionPayloadCombinations": 224,
+    "previousResultComparedAt": [
+      1440,
+      1366,
+      390
+    ],
+    "testadoViewportPixelDifference": {
+      "390": 0,
+      "1440": 0
+    }
+  },
+  "humanPilot": {
+    "head": "d66b6cb571d4bcb662aa02e49e03add785f0b064",
+    "protocol": "DG-G8D-1.0.0"
+  },
+  "status": {
+    "GATE_8H1": "PASS",
+    "PROFESSIONAL_DESK": "PASS",
+    "DOCUMENT_INTERACTION": "PASS",
+    "GOLDEN_COMPATIBILITY": "PASS",
+    "DOMAIN_INTEGRITY": "PASS",
+    "OFFICE_INTEGRITY": "PASS",
+    "HUMAN_GAMEPLAY_APPROVAL": "PENDING"
+  }
+}

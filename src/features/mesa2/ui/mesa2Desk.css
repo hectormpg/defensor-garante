@@ -1,0 +1,625 @@
+/* Chasis visual 2.5D de Mesa 2 reutilizando lenguaje físico de mesa1DeskChassis.css */
+@import '../../mesa1/ui/mesa1DeskChassis.css';
+
+.mesa2-shell {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: clamp(8px, 1vw, 12px);
+  color: #f8f2e4;
+  background: radial-gradient(ellipse at 50% 0%, #173a54 0%, #0b2234 65%, #071724 100%);
+  background-color: #0b2234;
+  font-family: system-ui, sans-serif;
+}
+
+.mesa2-desk {
+  box-sizing: border-box;
+  width: min(100%, 1540px);
+  margin: 0 auto;
+  padding: clamp(8px, 1vw, 13px);
+  color: #102b43;
+  border: 1px solid #cfaa60;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 48% 0%, #bc9257 0%, #89633b 58%, #604629 100%);
+  background-color: #7c5832;
+  box-shadow: 0 22px 48px #08182870, inset 0 1px #f8e3b175, inset 0 0 0 5px #38261128;
+}
+
+.mesa2-desk *,
+.mesa2-desk *::before,
+.mesa2-desk *::after {
+  box-sizing: border-box;
+}
+
+.mesa2-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 auto 8px;
+  padding: 7px 14px;
+  color: #102b43;
+  background: linear-gradient(#fffdf8, #f2e5c9);
+  background-color: #f8eed9;
+  border: 1px solid #b9965b;
+  border-radius: 9px;
+  box-shadow: 0 3px 8px #0a263d1c;
+}
+
+.mesa2-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #5a472a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.mesa2-brand > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #ffd300;
+  background: #102b43;
+  border: 1px solid #b9965b;
+  border-radius: 50%;
+  font: 700 12px Georgia, serif;
+}
+
+.mesa2-brand strong {
+  display: block;
+  color: #102b43;
+  font: 700 13px/1.25 Georgia, serif;
+  letter-spacing: 0.01em;
+}
+
+.mesa2-header h1 {
+  margin: 0;
+  color: #102b43;
+  font: 700 clamp(17px, 1.8vw, 22px)/1.18 Georgia, serif;
+}
+
+.mesa2-header__sub {
+  margin: 2px 0 0;
+  color: #2b4052;
+  font-size: 12.5px;
+}
+
+.mesa2-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mesa2-btn-quiet {
+  min-height: 38px;
+  padding: 7px 13px;
+  color: #fffdf7;
+  background: linear-gradient(#183c55, #102b43);
+  background-color: #102b43;
+  border: 1px solid #bd9850;
+  border-radius: 7px;
+  box-shadow: 0 2px 0 #071b2a;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.mesa2-btn-quiet:hover:not(:disabled) {
+  background: #173e5a;
+}
+
+.mesa2-btn-gold {
+  min-height: 42px;
+  padding: 8px 15px;
+  color: #102b43;
+  background: linear-gradient(#ffd644, #efc34f);
+  background-color: #efc34f;
+  border: 1px solid #9e7521;
+  border-radius: 7px;
+  box-shadow: 0 2px 0 #9e7521;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mesa2-btn-gold:disabled,
+.mesa2-btn-quiet:disabled {
+  color: #566066;
+  background: #e7e0cf;
+  background-color: #e7e0cf;
+  border: 1px dashed #b2a791;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.mesa2-mission {
+  margin: 0 auto 8px;
+  padding: 7px 12px;
+  color: #fff6dc;
+  background: linear-gradient(90deg, #102b43, #173a54);
+  background-color: #102b43;
+  border: 1px solid #967740;
+  border-left: 4px solid #efc34f;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.mesa2-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mesa2-tab {
+  min-height: 38px;
+  padding: 7px 14px;
+  color: #102b43;
+  background: #f5ebd5;
+  border: 1px solid #9e7521;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mesa2-tab[aria-selected='true'] {
+  color: #fffdf7;
+  background: #102b43;
+  border-color: #efc34f;
+  box-shadow: 0 2px 0 #071b2a;
+}
+
+.mesa2-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  color: #102b43;
+  background: linear-gradient(#faf5e8, #efe3c8);
+  background-color: #f4ead2;
+  border: 1px solid #b9965b;
+  border-radius: 9px;
+  box-shadow: 0 4px 12px #2b1d0c28;
+}
+
+.mesa2-toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mesa2-marker-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  color: #102b43;
+  background: #fffdf7;
+  border: 1px solid #a98d59;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mesa2-marker-btn[aria-pressed='true'].is-black {
+  color: #fffdf7;
+  background: #0e1116;
+  border-color: #efc34f;
+}
+
+.mesa2-marker-btn[aria-pressed='true'].is-amber {
+  color: #fff8e6;
+  background: #72470b;
+  border-color: #efc34f;
+}
+
+.mesa2-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.mesa2-swatch--black {
+  background: #0e1116;
+  border: 1px solid #fffdf7;
+}
+
+.mesa2-swatch--amber {
+  background: #c97d16;
+  border: 1px solid #fff4d8;
+}
+
+.mesa2-term-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 9px;
+  background: #fff8e6;
+  border: 1px solid #c99c4a;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.mesa2-term-controls select {
+  padding: 3px 6px;
+  border: 1px solid #8a6c40;
+  border-radius: 4px;
+  background: #fffdf7;
+  color: #102b43;
+  font-weight: 700;
+}
+
+.mesa2-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 14px;
+  align-items: start;
+}
+
+/* Hoja limpia del Recibo de Nómina en Mesa 2 (sin bordes delatores) */
+.mesa2-payroll-sheet {
+  padding: clamp(18px, 2.5vw, 28px);
+  color: #102b43;
+  background: repeating-linear-gradient(180deg, #fffdf7 0, #fffdf7 28px, #f7f1e3 29px);
+  background-color: #fffdf7;
+  border: 1px solid #8a6c40;
+  border-radius: 6px;
+  box-shadow: 0 10px 22px #2b1d0c3a;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.mesa2-payroll-sheet__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #102b43;
+}
+
+.mesa2-payroll-sheet__wordmark {
+  display: block;
+  color: #102b43;
+  font: 800 11px system-ui, sans-serif;
+  letter-spacing: 0.1em;
+}
+
+.mesa2-payroll-sheet__header h2 {
+  margin: 4px 0;
+  color: #102b43;
+  font: 700 22px/1.15 Georgia, serif;
+}
+
+.mesa2-payroll-sheet__folio {
+  text-align: right;
+  font: 600 11px/1.45 system-ui, sans-serif;
+  color: #2b4052;
+}
+
+.mesa2-payroll-sheet__folio strong {
+  display: block;
+  color: #102b43;
+  font-size: 13px;
+}
+
+.mesa2-section {
+  margin-top: 16px;
+}
+
+.mesa2-section h3 {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #d5cab2;
+  color: #102b43;
+  font: 700 13px/1.3 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mesa2-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.mesa2-cell {
+  display: grid;
+  gap: 3px;
+}
+
+.mesa2-cell__label {
+  color: #465868;
+  font: 700 10.5px system-ui, sans-serif;
+}
+
+/* Todos los campos tienen apariencia y hover 100% idénticos antes de marcar (cero pistas visuales) */
+.mesa2-field-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 8px;
+  text-align: left;
+  color: #102b43;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font: 600 13.5px/1.35 Georgia, serif;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color 90ms ease, border-color 90ms ease;
+}
+
+.mesa2-field-btn:hover:not(:disabled) {
+  background: rgba(186, 152, 86, 0.14);
+  border-color: rgba(138, 108, 64, 0.28);
+}
+
+.mesa2-field-btn:focus-visible {
+  outline: 3px solid #0a263d;
+  outline-offset: 2px;
+}
+
+.mesa2-field-btn--black,
+.mesa2-field-btn--black:hover:not(:disabled) {
+  color: #fffdf7;
+  background: #0e1116;
+  border-color: #0e1116;
+  font-family: system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.mesa2-field-btn--amber,
+.mesa2-field-btn--amber:hover:not(:disabled) {
+  color: #fff4d8;
+  background: #6b430b;
+  border-color: #c9861d;
+  font-family: system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesa2-field-btn {
+    transition: none;
+  }
+}
+
+.mesa2-tray {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  color: #102b43;
+  background: linear-gradient(#faf5e8, #f1e6ce);
+  background-color: #f4ead2;
+  border: 1px solid #967740;
+  border-radius: 10px;
+  box-shadow: 0 10px 20px #2b1d0c35;
+}
+
+.mesa2-tray h2,
+.mesa2-tray h3 {
+  margin: 0;
+  color: #102b43;
+  font-family: Georgia, serif;
+}
+
+.mesa2-stamp {
+  display: inline-grid;
+  gap: 1px;
+  justify-items: center;
+  justify-self: end;
+  padding: 5px 11px;
+  color: #9e2a20;
+  background: #fff9f2eb;
+  border: 2px double #9e2a20;
+  border-radius: 4px;
+  font: 800 9px/1.15 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+.mesa2-stamp strong {
+  font-size: 12px;
+  letter-spacing: 0.09em;
+}
+
+.mesa2-stamp small {
+  color: #7c241b;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.mesa2-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mesa2-metric {
+  padding: 8px 10px;
+  background: #fffdf7;
+  border: 1px solid #c5b48f;
+  border-radius: 7px;
+}
+
+.mesa2-metric span {
+  display: block;
+  color: #4b5c6b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mesa2-metric strong {
+  color: #102b43;
+  font-size: 18px;
+}
+
+.mesa2-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mesa2-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  background: #fffdf7;
+  border: 1px solid #cbb994;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.mesa2-list li > div {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.mesa2-list li select {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 118px;
+}
+
+.mesa2-list li.is-error {
+  border-left: 4px solid #a12b22;
+}
+
+.mesa2-list li.is-ok {
+  border-left: 4px solid #245441;
+}
+
+.mesa2-panel {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: #fffdf7;
+  border: 1px solid #bfa97a;
+  border-radius: 8px;
+}
+
+.mesa2-panel label {
+  display: grid;
+  gap: 4px;
+  color: #102b43;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mesa2-panel input[type='text'],
+.mesa2-panel select,
+.mesa2-panel textarea {
+  width: 100%;
+  padding: 7px 9px;
+  color: #102b43;
+  background: #ffffff;
+  border: 1px solid #8a6c40;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.mesa2-check {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+
+.mesa2-alert {
+  padding: 10px 12px;
+  color: #6b140d;
+  background: #fdeae8;
+  border: 1px solid #b8372c;
+  border-left: 4px solid #9e2a20;
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+
+.mesa2-alert ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.mesa2-sense-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mesa2-sense-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  color: #102b43;
+  background: #f5ebd5;
+  border: 1px solid #967740;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mesa2-sense-btn[aria-pressed='true'] {
+  color: #fffdf7;
+  background: #102b43;
+  border-color: #efc34f;
+}
+
+@media (min-width: 921px) {
+  .mesa2-tray {
+    position: sticky;
+    top: 10px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 920px) {
+  .mesa2-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .mesa2-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .mesa2-header__actions {
+    justify-content: flex-start;
+  }
+
+  .mesa2-brand {
+    display: none;
+  }
+
+  .mesa2-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

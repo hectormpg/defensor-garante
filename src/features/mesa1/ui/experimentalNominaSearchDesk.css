@@ -1,0 +1,202 @@
+.nomina-search {
+  --ns-ink: #243332;
+  --ns-paper: #fffdf5;
+  --ns-green: #274a42;
+  --ns-brass: #bd9658;
+  min-height: 100vh;
+  padding: clamp(12px, 2vw, 28px);
+  color: var(--ns-ink);
+  background: radial-gradient(ellipse at 48% 0%, #806044 0%, #59412e 48%, #382c23 100%);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.nomina-search__header {
+  display: grid;
+  grid-template-columns: auto minmax(260px, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  max-width: 1600px;
+  margin: 0 auto 16px;
+  padding: 16px 20px;
+  color: #f7f0e2;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(30,45,41,.96), rgba(42,54,48,.92));
+  box-shadow: 0 10px 24px rgba(20,12,6,.28), inset 0 1px rgba(255,255,255,.12);
+}
+.nomina-search__brand { display: flex; align-items: center; gap: 10px; letter-spacing: .08em; font-size: 11px; }
+.nomina-search__brand > span { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--ns-brass); border-radius: 50%; color: #f3d79f; font-weight: 700; }
+.nomina-search__brand strong { display: block; margin-top: 4px; color: #d7c4a3; font-size: 10px; letter-spacing: .04em; }
+.nomina-search__header h1 { margin: 2px 0 4px; font-size: clamp(22px, 2.5vw, 34px); }
+.nomina-search__header p { margin: 0; color: #e0d7c8; }
+.nomina-search__eyebrow { margin: 0 0 6px !important; color: var(--ns-brass) !important; font: 700 10px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .12em; }
+.nomina-search__mission { display:grid; grid-template-columns:minmax(240px,.9fr) minmax(420px,1.7fr) minmax(240px,.8fr); align-items:center; gap:18px; max-width:1680px; margin:0 auto 16px; padding:14px 18px; border:1px solid #c5a665; border-radius:12px; color:#f6eddb; background:linear-gradient(110deg,#142d42,#233b49 54%,#304238); box-shadow:0 8px 0 #21150f80,0 13px 24px #1b100a77,inset 0 1px #ffffff2c; }
+.nomina-search__mission-title h2 { margin:0 0 5px; font-size:clamp(16px,1.5vw,21px); }
+.nomina-search__mission-title > p:last-child { margin:0; color:#e0d5c4; font:12px/1.4 ui-sans-serif,system-ui,sans-serif; }
+.nomina-search__mission ol { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:0; padding:0; list-style:none; }
+.nomina-search__mission li { display:grid; grid-template-columns:28px 1fr; align-items:center; gap:6px; min-height:44px; padding:6px 8px; border:1px solid #b7aa8d66; border-radius:7px; color:#e8e0d2; background:#f5edda12; font:700 10px/1.2 ui-sans-serif,system-ui,sans-serif; }
+.nomina-search__mission li span { display:grid; width:26px; height:26px; place-items:center; border:1px solid #b9a87f; border-radius:50%; }
+.nomina-search__mission li[data-state=complete] { border-color:#bd9658; color:#fff2d2; background:#b58c3c26; }
+.nomina-search__mission li[data-state=complete] span { color:#16352d; background:#e3c36d; }
+.nomina-search__mission li[data-state=current] { border-color:#e5c579; box-shadow:inset 3px 0 #e5c579; }
+.nomina-search__next-action { display:grid; gap:4px; margin:0; padding:10px 12px; border:1px solid #e4c574; border-radius:7px; color:#21313a; background:linear-gradient(#fff2c8,#e8cc83); box-shadow:0 3px 0 #8c6330; font:13px/1.35 Georgia,serif; }
+.nomina-search__next-action strong { color:#785c2b; font:700 9px ui-sans-serif,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+.nomina-search__mission-cue { display:grid; gap:8px; min-width:0; }
+.nomina-search__registration-status, .nomina-search__action-feedback { display:grid; gap:4px; margin:0; padding:9px 11px; border:1px solid #d6c08a; border-radius:7px; color:#243332; background:linear-gradient(#fffdf5,#e6dac0); box-shadow:0 3px 0 #816843; font:12px/1.35 ui-sans-serif,system-ui,sans-serif; }
+.nomina-search__registration-status strong, .nomina-search__action-feedback strong { color:#765c2d; font:700 9px ui-sans-serif,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+.nomina-search__registration-status[data-state=ready] { border-color:#d8b658; background:linear-gradient(#fff1c3,#e9cf86); }
+.nomina-search__registration-status[data-state=registered] { border-color:#8ba58d; background:linear-gradient(#e7f0dd,#cbd9bf); }
+.nomina-search__action-feedback { border-style:dashed; background:linear-gradient(#f8f0de,#e4d7bb); }
+.nomina-search__focus { position: relative; top: auto; z-index:auto; display: none; gap: 8px; width: max-content; max-width: 100%; margin: 0 auto 12px; padding: 6px; border: 1px solid #8e704d; border-radius: 12px; background: #292e2b; box-shadow: 0 5px 16px #1b130dc0; }
+.nomina-search__focus button { min-height: 44px; padding: 9px 15px; border: 1px solid transparent; border-radius: 8px; color: #f8f0e2; background: transparent; font: 700 12px/1.2 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
+.nomina-search__focus button.is-active { border-color: var(--ns-brass); background: #47554b; }
+.nomina-search__desk { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, .72fr); gap: clamp(12px, 1.5vw, 22px); max-width: 1680px; margin: 0 auto; padding: clamp(12px, 1.6vw, 22px); border: 1px solid #967651; border-radius: 18px; background:repeating-linear-gradient(96deg,#ffffff03 0 2px,transparent 2px 8px),linear-gradient(135deg, #70543a, #896747 38%, #654a32); box-shadow: 0 22px 50px #170e09a8, inset 0 2px rgba(255,255,255,.2), inset 0 -5px rgba(32,20,11,.25); }
+.nomina-search__zone { min-width: 0; padding: 12px; border: 1px solid rgba(44,31,20,.36); border-radius: 12px; background: linear-gradient(145deg, rgba(50,36,24,.55), rgba(111,78,48,.48)); box-shadow: inset 0 1px rgba(255,255,255,.12), 0 4px 8px #2d1d1166; }
+.nomina-search__zone--file { grid-column:1/-1; align-self: start; }
+.nomina-search__dossier, .nomina-search__findings, .nomina-search__decision { padding: 16px; border: 1px solid #c6b591; border-radius: 10px; background: linear-gradient(155deg, #f7f0df, #e6dcc4); box-shadow: 0 8px 14px #21150f5c, inset 0 1px #fff; }
+.nomina-search__dossier h2, .nomina-search__findings h2, .nomina-search__decision h2 { margin: 0 0 9px; font-size: 20px; }
+.nomina-search__dossier ul { padding-left: 20px; }
+.nomina-search__dossier details { margin-top: 16px; padding-top: 12px; border-top: 1px solid #c6b99c; }
+.nomina-search__dossier summary { min-height: 44px; cursor: pointer; font-weight: 700; }
+.nomina-search__folders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.nomina-search__folder { position: relative; min-width: 0; padding: 22px 14px 14px; border: 1px solid #b59c70; border-top:4px solid #ddc385; border-radius: 4px 11px 11px 11px; background: linear-gradient(145deg, #d6bd82 0 14px, #f4e9cb 14px); box-shadow:0 3px 0 #aa8d5d,0 7px 0 #806544,0 14px 20px #23180f66,inset 0 1px #fff; transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+.nomina-search__folder.is-sealed { filter: saturate(.65); background: linear-gradient(145deg, #aa9873 0 14px, #e2d9c3 14px); }
+.nomina-search__folder.is-opened { border-color:#d4aa58; border-top-color:#f0cf74; box-shadow:0 3px 0 #a87c37,0 7px 0 #76542b,0 15px 25px #22140da6,0 0 18px #f0ce7444,inset 0 1px #fff; }
+.nomina-search__folder.is-contrasted { border-color:#739080; border-top-color:#b1c1a1; box-shadow:0 3px 0 #587263,0 7px 0 #3e5549,0 14px 22px #22140d88,inset 0 1px #fff; }
+.nomina-search__folder-tab { position: absolute; top: 3px; left: 10px; color: #66543a; font: 700 8px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .1em; }
+.nomina-search__folder-state { display:inline-flex; align-items:center; min-height:22px; margin:0 0 5px; padding:3px 7px; border:1px solid #9c8051; border-radius:4px; color:#3d493e; background:#ead8a8; font:700 9px/1 ui-sans-serif,system-ui,sans-serif; letter-spacing:.08em; }
+.nomina-search__folder.is-opened .nomina-search__folder-state { color:#493613; background:#f3d77d; }
+.nomina-search__folder.is-contrasted .nomina-search__folder-state { color:#25443b; background:#d6e1cd; }
+.nomina-search__folder h3 { min-height: 0; margin: 0 0 6px; font-size: 15px; }
+.nomina-search__folder p { min-height: 0; margin: 4px 0 8px; font-size: 13px; line-height: 1.4; }
+.nomina-search__comparison { min-width: 0; padding: 14px; border: 1px solid #b5a27f; border-radius: 9px; background: #e9dfc9; box-shadow: 0 7px 12px #22180f66, inset 0 1px #fff; }
+.nomina-search__compare-tools { display: grid; grid-template-columns: auto minmax(90px,1fr); align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.nomina-search__compare-tools h2 { grid-column: 1 / -1; margin: 0; font-size: 18px; }
+.nomina-search__compare-tools label { font-size: 12px; font-weight: 700; }
+.nomina-search__compare-tools select { min-height: 44px; width: 100%; padding: 8px; border: 1px solid #938365; border-radius: 7px; color: #243332; background: #fffdf5; }
+.nomina-search__compare-tools p { grid-column: 1 / -1; margin: 0; color: #54594e; font: 12px/1.4 ui-sans-serif, system-ui, sans-serif; }
+.nomina-search__papers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.nomina-search__paper-focus { display: none; }
+.nomina-search__paper { position:relative; min-width: 0; padding: 22px clamp(14px,1.5vw,24px) 18px; border: 1px solid #d0c5aa; border-top:5px solid #eee3cb; border-radius:3px; background:repeating-linear-gradient(#fffdf5 0 33px,#e7e3d9 34px),#fffdf5; box-shadow:0 3px 0 #c8b99c,0 7px 0 #a49475,0 14px 22px #21150f55,inset 0 1px #fff; isolation:isolate; transition:box-shadow .18s ease,border-color .18s ease; }
+.nomina-search__paper::before { content:""; position:absolute; top:9px; right:22px; width:42px; height:10px; border:1px solid #a98546; border-radius:2px; background:linear-gradient(#f2d27f,#bd9658); box-shadow:0 2px 3px #35241555; transform:rotate(3deg); pointer-events:none; }
+.nomina-search__paper[data-state=opened] { border-color:#d5b66f; box-shadow:0 3px 0 #c7aa69,0 8px 0 #9d8150,0 16px 26px #21150f66,0 0 20px #e7c36b24,inset 0 1px #fff; }
+.nomina-search__paper[data-state=contrasted] { border-color:#88a091; box-shadow:0 3px 0 #96a38d,0 8px 0 #687b6c,0 16px 26px #21150f66,inset 0 1px #fff; }
+.nomina-search__paper header { padding-bottom: 9px; border-bottom: 1px solid #b8a98b; }
+.nomina-search__paper header span { color: #52665b; font: 700 10px/1.4 ui-sans-serif, system-ui, sans-serif; }
+.nomina-search__paper h2 { max-width:38ch; margin: 4px 0; font-size: clamp(17px,1.45vw,22px); line-height:1.2; }
+.nomina-search__synthetic { padding: 6px; border-left: 3px solid #b28c50; color: #6e5733; background: #f5ebd4; font: 700 9px/1.3 ui-sans-serif, system-ui, sans-serif; }
+.nomina-search__fragments { display: grid; gap: 4px; margin-top:10px; }
+.nomina-search__fragment { display:grid; gap:5px; width:100%; min-height:44px; padding:9px 10px; border:1px solid transparent; border-left:3px solid transparent; border-radius:4px; color:var(--ns-ink); background:transparent; text-align:left; font:15px/1.55 Georgia,'Times New Roman',serif; cursor:pointer; transition:background-color .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease; }
+.nomina-search__fragment:hover { border-color:#bf9a60; background:#fff7e4; }
+.nomina-search__fragment:focus-visible { border-color:#c39448; outline:3px solid #e7bc65; outline-offset:2px; }
+.nomina-search__fragment.is-focused { border-left-color:#bb8d36; background:#fff0c9; box-shadow:inset 0 0 0 1px #d8b25e,0 3px 8px #77562b20; transform:translateX(2px); }
+.nomina-search__fragment.is-filed { color:#43564b; }
+.nomina-search__fragment small { width:max-content; padding:3px 6px; border-radius:99px; color:#25463b; background:#dce6d8; font:700 9px ui-sans-serif,system-ui,sans-serif; }
+.nomina-search__contextual-tool { position:sticky; bottom:10px; z-index:2; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; padding:11px 13px; border:1px solid #b58b43; border-radius:8px; background:linear-gradient(#fff4d5,#e8d5a7); box-shadow:0 7px 15px #30201452,0 3px 0 #8d6835; animation:nomina-search-context-in .18s ease-out both; }
+.nomina-search__contextual-tool > div { display:grid; gap:3px; }
+.nomina-search__contextual-tool > div strong { color:#403320; font-size:12px; }
+.nomina-search__contextual-tool > div span { color:#58615b; font:11px/1.35 ui-sans-serif,system-ui,sans-serif; }
+.nomina-search__zone--tools { grid-column:2; grid-row:2; align-self: start; display: grid; gap: 12px; }
+.nomina-search__findings { min-height: 200px; }
+.nomina-search__findings > div > p:not(.nomina-search__eyebrow) { font-size: 13px; line-height: 1.4; }
+.nomina-search__empty { padding: 14px; border: 1px dashed #a7997c; border-radius: 7px; color: #616354; background: #f5efdf; }
+.nomina-search__findings ul { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.nomina-search__findings li { position:relative; padding:14px; border:1px solid #c6b99c; border-left:5px solid #5f7d6d; border-radius:6px 10px 10px 6px; background:linear-gradient(145deg,#fffdf5,#f2ead8); box-shadow:0 5px 0 #b7a887,0 8px 12px #5d4b2d26,inset 0 1px #fff; }
+.nomina-search__findings li.is-recent { border-color:#bd9658; border-left-color:#bd9658; background:linear-gradient(145deg,#fff9e7,#efe0bb); animation:nomina-search-filed .38s ease-out both; }
+.nomina-search__findings blockquote { margin:0; padding:10px 11px; border:1px solid #ded2b5; border-radius:4px; background:#fffdf6; font-size:15px; line-height:1.5; }
+.nomina-search__findings blockquote span { display: block; margin-bottom: 3px; color: #5b6d5c; font: 700 10px ui-sans-serif, system-ui, sans-serif; text-transform: uppercase; }
+.nomina-search__findings li > p { font-size: 12px; line-height: 1.4; }
+.nomina-search__findings fieldset { display: grid; grid-template-columns: 1fr; gap: 5px; margin: 8px 0; padding: 8px; border: 1px solid #d0c4a7; }
+.nomina-search__findings legend { font-size: 12px; font-weight: 700; }
+.nomina-search__findings fieldset button { min-height: 38px; border: 1px solid #b8ad93; border-radius: 5px; text-align: left; color: #35433a; background: #f2eddf; cursor: pointer; }
+.nomina-search__findings fieldset button.is-selected { border-color: #496f5d; background: #dce6d8; box-shadow: inset 3px 0 #496f5d; }
+.nomina-search__decision { border-top:5px solid #405c4c; background:linear-gradient(155deg,#f8f1df,#e4d8bd); }
+.nomina-search__decision > p { color: #5b6259; font: 12px/1.45 ui-sans-serif, system-ui, sans-serif; }
+.nomina-search__decision .mesa1-task__form { padding: 10px; border: 1px solid #cbbd9e; border-radius: 7px; background: #f7f0df; }
+.nomina-search__decision .mesa1-task__choices { margin: 8px 0; border-color: #d2c5a6; }
+.nomina-search__decision .mesa1-choice-grid { grid-template-columns: 1fr; }
+.nomina-search__decision .mesa1-choice { min-height: 42px; background: linear-gradient(#fffef8, #e8e2d2); }
+.nomina-search__decision .mesa1-choice.is-selected { border-color: #496f5d; box-shadow: inset 3px 0 #496f5d, 0 2px 4px #34483c33; }
+.nomina-search__decision dl div { padding: 8px 0; border-bottom: 1px solid #cfc2a5; }
+.nomina-search__decision dt { font-size: 11px; font-weight: 700; }
+.nomina-search__decision dd { margin: 3px 0 0; font-size: 13px; }
+.nomina-search__receipt { position: relative; max-width: 780px; margin: 18px auto 0; padding: 22px 120px 22px 24px; border: 1px solid #c5b68f; border-radius: 12px; background: linear-gradient(145deg, #f7f0df, #e4d9bc); box-shadow: 0 10px 22px #20150d80; }
+.nomina-search__receipt h2 { margin: 0 0 6px; }
+.nomina-search__seal { position: absolute; top: 50%; right: 20px; transform: translateY(-50%) rotate(-12deg); padding: 10px 8px; border: 3px double #9d4d3e; border-radius: 6px; color: #9d4d3e; font: 900 12px ui-sans-serif, system-ui, sans-serif; letter-spacing: .09em; }
+.nomina-search__integrity { max-width: 1600px; margin: 12px auto 0; padding: 9px 12px; border-radius: 7px; color: #f5e8d0; background: #262b26bd; font: 11px/1.45 ui-sans-serif, system-ui, sans-serif; text-align: center; }
+.nomina-search :focus-visible { outline: 3px solid #efc876; outline-offset: 2px; }
+
+/* The shared review dialog keeps its behavior; this local surface makes it read as a paper dossier on the Search desk. */
+.nomina-search .document-review { position: fixed; width: min(760px, calc(100vw - 32px)); max-height: min(86dvh, 900px); margin: auto; padding: clamp(20px, 3vw, 32px); overflow: auto; border: 1px solid #b79967; border-top: 8px solid #b58b43; border-radius: 5px 5px 12px 12px; color: #23342f; background: repeating-linear-gradient(0deg, transparent 0 31px, #93866518 32px), linear-gradient(145deg, #fffdf5, #eee4ce); box-shadow: 0 26px 70px #100d08a8, 0 7px 0 #8b7048, inset 0 1px #fff; font: 14px/1.5 Georgia, 'Times New Roman', serif; }
+.nomina-search .document-review::backdrop { background: radial-gradient(ellipse at center, #251d13a8, #0d120feb); backdrop-filter: blur(3px); }
+.nomina-search .document-review > h2 { margin: 0 0 8px; padding-right: 52px; color: #1d362f; font: 700 clamp(24px, 3vw, 32px)/1.2 Georgia, 'Times New Roman', serif; }
+.nomina-search .document-review > h2::after { content: "BORRADOR DE ACTUACIÓN"; display: block; margin-top: 8px; color: #876a35; font: 800 9px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: .15em; }
+.nomina-search .document-review > p { color: #46534c; }
+.nomina-search .document-review > ol { display: grid; gap: 8px; margin: 18px 0; }
+.nomina-search .document-review > ol > li { align-items: center; min-width: 0; padding: 12px; border: 1px solid #d1c4a5; border-left: 4px solid #61796a; border-radius: 5px; background: #fffdf6d9; box-shadow: 0 3px 0 #b9a987, inset 0 1px #fff; }
+.nomina-search .document-review > ol > li > div { min-width: 0; overflow-wrap: anywhere; }
+.nomina-search .document-review > ol > li > div > strong { color: #315244; font: 800 11px/1.35 ui-sans-serif, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.nomina-search .document-review > ol > li > div p { margin-bottom: 0; }
+.nomina-search .document-review > ol > li button { min-width: 92px; min-height: 44px; border: 1px solid #8f7950; border-radius: 6px; color: #26372f; background: linear-gradient(#fffef9, #e6dcc4); box-shadow: 0 2px 0 #ab9368; font-weight: 700; cursor: pointer; }
+.nomina-search .document-review__actions { flex-wrap: wrap; }
+.nomina-search .document-review__actions button { min-height: 46px; }
+.nomina-search .document-review :focus-visible { outline: 3px solid #c9953e; outline-offset: 3px; }
+
+@media (max-width: 1100px) {
+  .nomina-search__mission { grid-template-columns: minmax(210px,.8fr) minmax(0,1.4fr); }
+  .nomina-search__mission-cue { grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; }
+  .nomina-search__desk { grid-template-columns:minmax(0,1fr); }
+  .nomina-search__zone--documents,.nomina-search__zone--tools { grid-column:1; grid-row:auto; }
+  .nomina-search__zone--tools { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+}
+@media (max-width: 740px) {
+  .nomina-search { min-height: 100dvh; padding: 8px; }
+  .nomina-search__header { grid-template-columns: 1fr auto; gap: 9px 12px; padding: 12px; }
+  .nomina-search__brand { grid-column: 1 / -1; }
+  .nomina-search__header h1 { font-size: 23px; }
+  .nomina-search__header > button { grid-column: 2; grid-row: 2; }
+  .nomina-search__mission { grid-template-columns:1fr; gap:10px; padding:13px; }
+  .nomina-search__mission ol { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .nomina-search__mission li { min-height:40px; font-size:10px; }
+  .nomina-search__mission-cue { grid-template-columns:1fr; }
+  .nomina-search__focus { position: relative; top: auto; z-index: auto; display: flex; }
+  .nomina-search__focus button { padding-inline: 10px; font-size: 11px; }
+  .nomina-search__desk { display: block; padding: 4px; }
+  .nomina-search__zone { display: none; min-height:0; padding: 4px; }
+  .nomina-search__zone.is-active { display: block; }
+  .nomina-search__zone--tools.is-active { display: grid; grid-template-columns: 1fr; }
+  .nomina-search__folders { grid-template-columns: repeat(2,minmax(0,1fr)); gap:8px; }
+  .nomina-search__folder { padding:22px 9px 10px; }
+  .nomina-search__folder h3, .nomina-search__folder p { min-height: 0; }
+  .nomina-search__folder h3 { font-size:13px; line-height:1.2; }
+  .nomina-search__folder p { font-size:11px; }
+  .nomina-search__folder .desk-tool { display:block; width:100%; min-height:44px; margin-top:5px; padding-inline:6px; font-size:10px; line-height:1.2; }
+  .nomina-search__papers { grid-template-columns: 1fr; }
+  .nomina-search__comparison { padding: 8px; }
+  .nomina-search__paper-focus { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 8px 0; }
+  .nomina-search__paper-focus button { display: grid; gap: 4px; min-height: 48px; padding: 8px; border: 1px solid #a98d5d; border-radius: 7px; color: #243332; background: linear-gradient(#fffdf5,#e5d9bd); text-align: left; font: 700 11px/1.25 ui-sans-serif,system-ui,sans-serif; }
+  .nomina-search__paper-focus button[aria-pressed="true"] { border-color: #87612c; background: linear-gradient(#f7e8ba,#d7bd80); box-shadow: inset 3px 0 #9b7134,0 2px 0 #af9362; }
+  .nomina-search__paper-focus button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+  .nomina-search__papers { grid-template-columns: 1fr; }
+  .nomina-search__paper:not(.is-mobile-focused) { display: none; }
+  .nomina-search__paper { max-height:min(68dvh,700px); overflow-y:auto; overscroll-behavior:contain; scroll-padding:12px; padding:15px 10px; }
+  .nomina-search__fragment { font-size:14px; }
+  .nomina-search__contextual-tool { position:relative; bottom:auto; }
+  .nomina-search__zone--tools.is-active { grid-template-columns:1fr; }
+  .nomina-search__findings li { padding:12px; }
+  .nomina-search__receipt { padding: 16px; }
+  .nomina-search__seal { position: static; display: inline-block; transform: rotate(-8deg); margin-bottom: 8px; }
+  .nomina-search .document-review { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); padding: 17px 13px; }
+  .nomina-search .document-review > ol > li { align-items: flex-start; gap: 8px; padding: 9px; }
+  .nomina-search .document-review > ol > li button { min-width: 78px; }
+  .nomina-search .document-review__actions { flex-direction: column-reverse; }
+  .nomina-search .document-review__actions button { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nomina-search__folder, .nomina-search__paper, .nomina-search__dossier { animation: nomina-search-arrive .22s ease-out both; }
+  @keyframes nomina-search-arrive { from { opacity: .78; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes nomina-search-context-in { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes nomina-search-filed { from { opacity:.75; transform:translateY(9px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nomina-search__fragment { transition: none; }
+}

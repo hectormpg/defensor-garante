@@ -1,0 +1,97 @@
+import { test, expect } from '@playwright/test';
+
+import { evidencePath } from './helpers/evidence';
+
+for (const viewport of [{width:1440,height:900},{width:1366,height:768},{width:390,height:844}]) {
+ test('Testado documental '+viewport.width, async ({ page }) => {
+  await page.setViewportSize(viewport);
+  await page.goto('/');
+  const capture=async (name:string,fullPage=true)=>{ await page.evaluate(()=>{window.scrollTo(0,0); const group=document.querySelector<HTMLElement>('.desk-toolbar__group'); if(group) group.scrollLeft=0;}); await page.screenshot({path:evidencePath(name+'-'+viewport.width+'.png'),fullPage}); };
+  await expect(page.getByRole('heading',{name:'Defensor Garante'})).toBeVisible();
+  await capture('00-inicio');
+  await page.getByRole('button',{name:'Entrar a Mesa 1'}).click();
+  await page.getByRole('button',{name:'Iniciar Práctica'}).click();
+  await page.getByRole('button',{name:'Práctica de Testado'}).click();
+  await expect(page.getByRole('heading',{name:'Recibo de Nómina'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Datos de la persona servidora pública'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Percepciones y deducciones'})).toBeVisible();
+  await expect(page.locator('.validation-stamp')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Ajustar a página'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Ajustar al ancho'})).toBeVisible();
+  if (viewport.width === 390) await expect(page.locator('.desk-zoom')).toHaveText('100%');
+  if (viewport.width === 390) {
+   expect(await page.locator('.desk-toolbar__group').evaluate((element)=>element.scrollWidth<=element.clientWidth)).toBe(true);
+  }
+  await expect(page.getByText('Página 1 de 1')).toBeVisible();
+  const initialDocumentWidth=await page.locator('.payroll-document').evaluate((element)=>element.getBoundingClientRect().width);
+  await page.getByRole('button',{name:'Ajustar al ancho'}).click();
+  await expect(page.getByRole('button',{name:'Ajustar al ancho'})).toHaveAttribute('aria-pressed','true');
+  const fittedDocumentWidth=await page.locator('.payroll-document').evaluate((element)=>element.getBoundingClientRect().width);
+  if (viewport.width > 700) expect(fittedDocumentWidth).toBeGreaterThan(initialDocumentWidth);
+  await capture('01a-ajuste-ancho');
+  await page.getByRole('button',{name:'Aumentar zoom'}).click();
+  await expect(page.locator('.desk-zoom')).toHaveText('110%');
+  const documentZoom=await page.locator('.payroll-document').evaluate((element)=>window.getComputedStyle(element).getPropertyValue('--document-zoom').trim());
+  expect(documentZoom).toBe('1.1');
+  await capture('01b-zoom');
+  await page.getByRole('button',{name:'Ajustar a página'}).click();
+  await expect(page.locator('.desk-zoom')).toHaveText(/^(9[0-9]|100)%$/);
+  await capture('01-expediente');
+  await expect(page.getByRole('button',{name:'RFC',exact:true})).toBeDisabled();
+  await page.getByRole('button',{name:/Plumón/}).click();
+  await capture('02-plumon');
+  const rfc=page.getByRole('button',{name:'RFC',exact:true});
+  await rfc.click();
+  await expect(rfc).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByText('1 campo intervenido', {exact:false})).toBeVisible();
+  await rfc.click();
+  await expect(rfc).toHaveAttribute('aria-pressed','false');
+  await rfc.focus(); await page.keyboard.press('Enter');
+  await expect(rfc).toHaveAttribute('aria-pressed','true');
+  const curp=page.getByRole('button',{name:'CURP',exact:true});
+  await curp.focus(); await page.keyboard.press('Space');
+  const image=page.getByRole('button',{name:'Firma del servidor público',exact:true});
+  await image.click();
+  await expect(image).toHaveAttribute('aria-pressed','true');
+  await capture('03-intervenciones');
+  await page.getByRole('button',{name:'Deshacer intervención'}).click();
+  await expect(image).toHaveAttribute('aria-pressed','false');
+  await expect(rfc).toHaveAttribute('aria-pressed','true');
+  await capture('04-deshacer');
+  await page.getByRole('button',{name:'Revisar y registrar',exact:true}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await capture('05-revision',false);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(page.getByRole('button',{name:'Revisar y registrar',exact:true})).toBeFocused();
+  await expect(rfc).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Revisar y registrar',exact:true}).click();
+  await page.getByRole('button',{name:'Seguir trabajando'}).click();
+  await page.getByRole('button',{name:'Revisar y registrar',exact:true}).click();
+  await page.getByRole('button',{name:'Confirmar registro'}).click();
+  await expect(page.getByText('Actuación registrada. El documento está en solo lectura.')).toBeVisible();
+  await expect(page.locator('.validation-stamp')).toContainText('CONFIRMADO');
+  await expect(rfc).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Deshacer intervención'})).toBeDisabled();
+  await capture('06-registro');
+  await page.getByRole('button',{name:'Consultar registro',exact:true}).click();
+  await capture('07-consulta');
+  await expect(page.locator('.testado-live')).toHaveText('Actuación registrada. El documento está en solo lectura.');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(page.getByRole('main')).not.toContainText(/CORRECTO_TESTADO|OMISION_TESTADO|PUBLIC_OFFICIAL|Puntuación|Comité/);
+ });
+}
+test('Testado touch produces one intervention per tap',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ const page=await context.newPage();
+ await page.goto('/');
+ await page.getByRole('button',{name:'Entrar a Mesa 1'}).tap();
+ await page.getByRole('button',{name:'Iniciar Práctica'}).tap();
+ await page.getByRole('button',{name:'Práctica de Testado'}).tap();
+ await expect(page.getByRole('heading',{name:'Recibo de Nómina'})).toBeVisible();
+ await page.getByRole('button',{name:/Plumón/}).tap();
+ const field=page.getByRole('button',{name:'RFC',exact:true});
+ await field.tap(); await expect(field).toHaveAttribute('aria-pressed','true');
+ await field.tap(); await expect(field).toHaveAttribute('aria-pressed','false');
+ await context.close();
+});

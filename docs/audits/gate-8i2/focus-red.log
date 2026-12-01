@@ -1,0 +1,85 @@
+node.exe : npm notice run defensor-garante@0.1.0 test:e2e
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\hm.perez\AppData\Roami ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...@0.1.0 test:e2e:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+npm notice run node scripts/e2e-runner.mjs tests/e2e/routing-polish.spec.ts --grep short viewport
+
+  VITE v8.3.5  ready in 420 ms
+
+  ➜  Local:   http://127.0.0.1:51725/
+
+Running 2 tests using 2 workers
+
+(node:15428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:47204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory focus stays below toolbar in short viewport 390x600 (5.5s)
+  ✘  1 [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory focus stays below toolbar in short viewport 844x390 (6.2s)
+
+
+  1) [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory focus stays below toolbar in short viewport 390x600
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 0
+    Received:    -49.546875
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      22 |   const summary=page.locator('.routing-directory summary');await expect(summary).toBeFocused();
+      23 |   const toolbar=page.getByRole('navigation',{name:'Herramientas de Turnado'});
+    > 24 |   await expect.poll(async()=>{const title=(await summary.boundingBox())!;const bar=(await toolbar.boundingBox())!;return title.y-(bar.y+bar.height);}).toBeGreaterThanOrEqual(0);
+         |                                                                                                                                                        ^
+      25 |   await page.screenshot({path:`docs/audits/gate-8i2/evidence/06-directory-focus-${viewport.width}x${viewport.height}.png`});
+      26 |  });
+      27 | }
+        at C:\Desarrollo\Defensor\.worktrees\feat-testado-8f\tests\e2e\routing-polish.spec.ts:24:152
+
+    Error Context: test-results\routing-polish-Turnado-dir-0fcf6-r-in-short-viewport-390x600-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routing-polish-Turnado-dir-0fcf6-r-in-short-viewport-390x600-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routing-polish-Turnado-dir-0fcf6-r-in-short-viewport-390x600-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory focus stays below toolbar in short viewport 844x390
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 0
+    Received:    -38.5
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      22 |   const summary=page.locator('.routing-directory summary');await expect(summary).toBeFocused();
+      23 |   const toolbar=page.getByRole('navigation',{name:'Herramientas de Turnado'});
+    > 24 |   await expect.poll(async()=>{const title=(await summary.boundingBox())!;const bar=(await toolbar.boundingBox())!;return title.y-(bar.y+bar.height);}).toBeGreaterThanOrEqual(0);
+         |                                                                                                                                                        ^
+      25 |   await page.screenshot({path:`docs/audits/gate-8i2/evidence/06-directory-focus-${viewport.width}x${viewport.height}.png`});
+      26 |  });
+      27 | }
+        at C:\Desarrollo\Defensor\.worktrees\feat-testado-8f\tests\e2e\routing-polish.spec.ts:24:152
+
+    Error Context: test-results\routing-polish-Turnado-dir-c557b-r-in-short-viewport-844x390-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routing-polish-Turnado-dir-c557b-r-in-short-viewport-844x390-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routing-polish-Turnado-dir-c557b-r-in-short-viewport-844x390-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory focus stays below toolbar in short viewport 390x600
+    [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory focus stays below toolbar in short viewport 844x390
+E2E server port 51725: released

@@ -1,0 +1,38 @@
+Volver a Defensor Garante
+
+DEFENSOR GARANTE / MESA 1
+
+Etapa actual: Búsqueda
+
+Valorar la búsqueda recibida
+
+Expediente activo Solicitud de contrato de servicios profesionales
+
+Volver a la oficina
+Solicitud de contrato de servicios profesionales
+
+Solicito copia electrónica del contrato de prestación de servicios profesionales celebrado durante 2026 por una dependencia universitaria con la persona prestadora identificada en el expediente, incluyendo vigencia, monto, objeto o actividades y documentación relacionada con su autorización y trámite.
+
+Contexto sintético del expediente
+
+Una referencia pública sintética contiene información básica del contrato, pero no toda la documentación de autorización y trámite. La persona prestadora y la dependencia del expediente son datos sintéticos.
+
+Búsqueda: DRH_CONTRATOS
+
+Se consultó el Módulo de contratos para el ejercicio 2026, con la identificación sintética de la persona prestadora y la dependencia solicitante. Se localizó el contrato.
+
+Búsqueda: DEPENDENCIA_SOLICITANTE
+
+Se revisó el expediente administrativo sintético de la contratación y se localizaron la autorización, justificación, documentación de trámite y registros remitidos para formalización.
+
+Tema
+Contrato de servicios
+Año especificado
+Sí
+Formato solicitado
+Electrónico
+Valoración de la respuesta del área
+La evidencia permite continuar
+La búsqueda requiere ampliarse
+La constancia requiere aclaración
+Registrar valoración

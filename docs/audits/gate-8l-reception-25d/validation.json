@@ -1,0 +1,13 @@
+{
+  "scope": "experimental Reception 2.5D vertical slice",
+  "humanGameplayApproval": "PENDING",
+  "unitTests": { "status": "passed", "files": 68, "tests": 375 },
+  "typecheck": { "status": "passed", "command": "tsc --noEmit" },
+  "productionBuild": { "status": "passed", "tool": "Vite", "warning": "Existing office scene chunk is over 500 kB after minification." },
+  "e2e": { "status": "passed", "tests": 76, "workers": 2 },
+  "focusedWorkbenchE2eAfterCaptureUpdate": { "status": "passed", "tests": 6, "workers": 1 },
+  "regressionCoverage": ["standard routes", "Evaluation", "mouse", "keyboard", "touch", "mobile 390px", "office WebGL 2.5D/3D"],
+  "decisions": "remain player-authored; no automatic legal conclusion",
+  "approvalClaim": false,
+  "committed": false
+}

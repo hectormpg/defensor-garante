@@ -1,0 +1,16 @@
+node.exe : npm notice run defensor-garante@0.1.0 test
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\hm.perez\AppData\Roami ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...ante@0.1.0 test:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+npm notice run vitest run src/features/mesa1/ui/SearchAssessmentTask.test.tsx
+
+ RUN  v5.0.5 C:/Desarrollo/Defensor/.worktrees/feat-testado-8f
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  13:20:57
+   Duration  771ms (transform 52%, tests 28%, import 19%, worker 1%)

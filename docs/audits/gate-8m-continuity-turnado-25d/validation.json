@@ -1,0 +1,31 @@
+{
+  "humanGameplayApproval": "PENDING",
+  "e2e": {
+    "focusedGate8mDesktopMobile": "PASS",
+    "fullSuite": { "passed": 78, "failed": 0, "workers": 1 }
+  },
+  "unitTests": { "passed": 375, "failed": 0, "files": 68 },
+  "typecheck": "PASS",
+  "productionBuild": "PASS_WITH_EXISTING_CHUNK_SIZE_WARNING",
+  "protectedIntegrity": { "checked": 68, "mismatched": 0 },
+  "historicalEvidenceRecovery": {
+    "restoredOrUnchanged": 5,
+    "originalHashMismatches": 4,
+    "unrecoverableLocalCopies": [
+      "03-revision-antes-del-registro.png",
+      "05-regreso-oficina-3d.png",
+      "06-revision-movil.png",
+      "07-revision-movil-referencias.png"
+    ],
+    "details": "See docs/audits/gate-8l-turnado-adjustment/RECOVERY-NOTE.md; the original manifest remains unchanged."
+  },
+  "webglRegression": {
+    "isolatedOfficeHudTests": { "passed": 2, "failed": 0 },
+    "note": "The two office HUD tests that failed under the earlier parallel run due to Chromium WebGL context exhaustion passed in isolation and in the complete one-worker run."
+  },
+  "scope": [
+    "Reception to virtual office to experimental Turnado",
+    "desktop and mobile browser playthroughs",
+    "no human gameplay approval claimed"
+  ]
+}

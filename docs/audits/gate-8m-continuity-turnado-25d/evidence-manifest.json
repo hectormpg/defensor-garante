@@ -1,0 +1,172 @@
+{
+  "captures": [
+    {
+      "path": "evidence/01-recepcion-2.5d-escritorio.png",
+      "width": 1440,
+      "height": 2154,
+      "bytes": 970936,
+      "sha256": "38cd5c8be73753e7176cffc7d21048cd792264f0734735c098eeec1260522ce0"
+    },
+    {
+      "path": "evidence/01-recepcion-2.5d-movil.png",
+      "width": 390,
+      "height": 3185,
+      "bytes": 419612,
+      "sha256": "c6b7adb85f12d028371a694d0d6acd9e6a41862d78c9d024e9edf03b9c25d39f"
+    },
+    {
+      "path": "evidence/02-oficina-turnado-siguiente-escritorio.png",
+      "width": 1440,
+      "height": 1195,
+      "bytes": 313878,
+      "sha256": "73fa499faef07426ffa0f5fa21aa251d61f8e1b731c32e70333fac20332f1de8"
+    },
+    {
+      "path": "evidence/02-oficina-turnado-siguiente-movil.png",
+      "width": 390,
+      "height": 983,
+      "bytes": 96973,
+      "sha256": "85ad2f95320a75f3c70f8e6179e17fde7ef499e4acc862ad49c885ae0ce719d0"
+    },
+    {
+      "path": "evidence/02-oficina-turnado-siguiente.png",
+      "width": 390,
+      "height": 983,
+      "bytes": 96932,
+      "sha256": "d79a2fd02fab50c13ceb4a0ec1837729b0610d301e0068b680528cb58b29b118"
+    },
+    {
+      "path": "evidence/03-turnado-escritorio.png",
+      "width": 1440,
+      "height": 2142,
+      "bytes": 1210235,
+      "sha256": "6f9baf81043879552e901b74864a2ea98df69780e7ad8fb03e2572b1577b88ff"
+    },
+    {
+      "path": "evidence/04-turnado-escritorio-asignado.png",
+      "width": 1440,
+      "height": 2131,
+      "bytes": 1014199,
+      "sha256": "d9cfd276bcba9bc905eda85b8f8da068d9a96658b2e99dff7e71d3555f7f8568"
+    },
+    {
+      "path": "evidence/05-turnado-registrado.png",
+      "width": 1440,
+      "height": 2257,
+      "bytes": 1180567,
+      "sha256": "a0441bccc83702aca45808ac9461f4bb795aac910e3672991cecf0f779989db9"
+    },
+    {
+      "path": "evidence/06-turnado-movil-expediente.png",
+      "width": 390,
+      "height": 1596,
+      "bytes": 318510,
+      "sha256": "fb18fa248036430c9415cc837254764ce00b7b02baad6d528141e5663c68baf5"
+    },
+    {
+      "path": "evidence/07-turnado-movil-documento.png",
+      "width": 390,
+      "height": 1880,
+      "bytes": 247286,
+      "sha256": "0a1becc73bcb6109d206499fdc57f477a64a1d32a72da8fc53f84ddada8a1022"
+    },
+    {
+      "path": "evidence/08-turnado-movil-herramientas.png",
+      "width": 390,
+      "height": 1760,
+      "bytes": 329222,
+      "sha256": "733b180c1cbe093fe8b46ab48e0698b150069bfcb6acc01e51b307247e7792b7"
+    },
+    {
+      "path": "evidence/08a-turnado-movil-documento-asignado.png",
+      "width": 390,
+      "height": 1873,
+      "bytes": 245487,
+      "sha256": "fa24e0b0437836a9a54715724b49354294aa7453f3775ad02d2fd109600e6dbe"
+    },
+    {
+      "path": "evidence/09-turnado-movil-revision.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 53142,
+      "sha256": "3f165e31c8a9269002711b75264d965153376dc331a0f0fed47b73ef4a02bc7f"
+    },
+    {
+      "path": "evidence/10-turnado-registrado.png",
+      "width": 390,
+      "height": 1890,
+      "bytes": 378465,
+      "sha256": "6b5bfd3e0da916e290cba1d7d6229cd2dd4681bc907eebd8f8bfce1b933dee55"
+    },
+    {
+      "path": "evidence/11-turnado-movil-documento-registrado.png",
+      "width": 390,
+      "height": 2148,
+      "bytes": 311724,
+      "sha256": "47a3e62bbff0d18ac7322dbf97e522bfb504668d4840d58c98f3196e3d2acd85"
+    },
+    {
+      "path": "legacy-turnado/00-expediente-recibido.png",
+      "width": 1440,
+      "height": 2142,
+      "bytes": 1239091,
+      "sha256": "1dfc43250b5bf3dffa0d4528ad72b8d5912f2ae47123ea1a3f288ffbb93d4d06"
+    },
+    {
+      "path": "legacy-turnado/01-consulta-directorio.png",
+      "width": 1440,
+      "height": 2142,
+      "bytes": 1073720,
+      "sha256": "ede3eb0c35964216531262fec344d00b1c05ae4d74728d4d371b4b5fb20da3d7"
+    },
+    {
+      "path": "legacy-turnado/02-borrador-con-dos-asignaciones.png",
+      "width": 1440,
+      "height": 2160,
+      "bytes": 1122756,
+      "sha256": "615a3a937801f1a679d22c118d15ddc7eba354763c6b385e7c098523e5e165eb"
+    },
+    {
+      "path": "legacy-turnado/03-revision-antes-del-registro.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 179879,
+      "sha256": "03af2a8df6fd27abf81c626b58a3b87a6afb560c71304ec562815676b1d95310"
+    },
+    {
+      "path": "legacy-turnado/04-documento-registrado.png",
+      "width": 1440,
+      "height": 2257,
+      "bytes": 1432089,
+      "sha256": "8d34db3ac7ec3f0516e4e801068f657e7b4294cdbfb4c38768762cf8ef6cca8a"
+    },
+    {
+      "path": "legacy-turnado/05-regreso-oficina-3d.png",
+      "width": 1440,
+      "height": 1151,
+      "bytes": 369836,
+      "sha256": "e5263dc4e43cca36e5f1e486cb8a1e5ee55ba1f2e38a43cee1e067d30f084610"
+    },
+    {
+      "path": "legacy-turnado/06-revision-movil.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 52158,
+      "sha256": "82f19bbaa0ea48b9f9d6e7d913a0b85ec5608a67f8ed1adff5dfb05fbbd9f12f"
+    },
+    {
+      "path": "legacy-turnado/07-revision-movil-referencias.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 48855,
+      "sha256": "57ee817454ca7a8dfc4169b217805cd0ae67928450e0284366faf2701984dd9c"
+    },
+    {
+      "path": "legacy-turnado/08-revision-movil-editada.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 49135,
+      "sha256": "3748ba58aeb0706e87625f539dded2098ef5aad5823aaffbbec7275281e55def"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "protocol_version": "DG-G8D-1.0.0",
+  "product_head": "d66b6cb571d4bcb662aa02e49e03add785f0b064",
+  "hash_algorithm": "SHA-256",
+  "canonicalization": "UTF-8 text with CRLF normalized to LF",
+  "scope": "Frozen templates and planning placeholders; no human results",
+  "files": [
+    {
+      "file": "README.md",
+      "sha256": "50a95da6fec7cb8e65f29e744cb71eefde44a10c3f376c4eeb7a068ab66e1c9c"
+    },
+    {
+      "file": "execution-guide.md",
+      "sha256": "f790de148d4d1d828b1f5ba17791a8f4f24134a62895ef72e98a31614beb89b3"
+    },
+    {
+      "file": "findings.csv",
+      "sha256": "5a745768f7a87bbdd0e83e75a46824115e8209fc7cbbd6dfe1c692d14f253945"
+    },
+    {
+      "file": "moderator-guide.md",
+      "sha256": "b1274454c64ee6c5afb35e238d156fac66110276d4aa6476151f86fd7261375a"
+    },
+    {
+      "file": "observation-sheet.md",
+      "sha256": "d2f651c6072db1b9ee2e99abef6ae88871596e5a48791e2276d0b693996d39dd"
+    },
+    {
+      "file": "participant-plan.csv",
+      "sha256": "8219af9bb5d081c5c0ae90714722a0b68f8a0e3c388ab949e28db37d13aa5f66"
+    },
+    {
+      "file": "participant-tasks.md",
+      "sha256": "07fd7dcdd9594fc7ec2f4c789a40c97673d55f6ead9a14313aaa58270a49063f"
+    },
+    {
+      "file": "post-session-questionnaire.md",
+      "sha256": "f001917bff6f80d73608ce444da859ce15d2fe507a88d8c76d99312af06e5ac4"
+    },
+    {
+      "file": "preparation-review.md",
+      "sha256": "9990f806ca7d74e53d3fbedb78c2720f2752dce93339be9560e7d53b8afdf6e1"
+    },
+    {
+      "file": "protocol-version.md",
+      "sha256": "6bc640d254a9646b5320d88cbdbd3233f8af55038093b4336dd63d9da3bc8a47"
+    },
+    {
+      "file": "questionnaire-results.csv",
+      "sha256": "d0264a13d9a17fc33e125821ec78ac4abee1e7775a64438a24e39b65653622f8"
+    },
+    {
+      "file": "results-matrix.md",
+      "sha256": "a1cbd5d2ebdb464eccaf11e2e75056b52ec4813130f86cd50bdb030a5a391062"
+    },
+    {
+      "file": "task-results.csv",
+      "sha256": "b99ba37a2f454936784d0124b8d37f393cf906b68d907bad97655865dbb013bd"
+    }
+  ]
+}

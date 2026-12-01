@@ -1,0 +1,35 @@
+Volver a Defensor Garante
+
+EVALUACIÓN FINALIZADA
+
+Resultado
+67/100
+Resultado del caso
+
+Umbral de este caso no alcanzado · mínimo global 85/100
+
+Este resultado refleja únicamente este caso y no acredita por sí solo el dominio integral del programa.
+
+Qué se resolvió correctamente
+
+Recepción, Turnado
+
+Error profesional principal
+
+Búsqueda: La decisión registrada difiere del resultado evaluado para este caso.
+
+Tu decisión registrada: La evidencia permite cerrar la búsqueda
+
+En este caso, la evaluación esperaba: Falta acreditar una parte material de la búsqueda · No se documenta consulta de los paquetes de cierre · No se acredita la revisión del ciclo anterior · Solicitar búsqueda adicional
+
+Consecuencia relacionada: la decisión de Salida se relaciona con el error principal de Búsqueda. Se conserva como una consecuencia causal, no como un segundo error independiente.
+
+Qué aspecto conviene reforzar
+
+C3 — Búsqueda y exhaustividad · C4 — Máxima publicidad
+
+Detalle de decisiones, fundamentos y auditoría
+
+El intento quedó bloqueado y esta revisión no permite cambiar decisiones.
+
+Volver a la oficina

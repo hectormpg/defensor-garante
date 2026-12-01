@@ -1,0 +1,145 @@
+.mesa1-shell:has(.reception-desk) > .mesa1-shell__nav { display: none; }
+.mesa1-experience:has(> .reception-desk) { max-width: none; padding: 0; }
+.reception-desk.mesa1-task {
+  --dg-navy: #0a263d; --dg-paper: #fcfbf7; --dg-ink: #172c3b; --dg-yellow: #ffd300;
+  --desk-ink: #0a263d; --desk-paper: #fcfbf7;
+  display: block; box-sizing: border-box; width: 100%; max-width: none; margin: 0; min-height: 100dvh; padding: 0 24px 32px; border: 0; border-radius: 0;
+  color: #edf0f1; background: #071b2b; box-shadow: none; font: 14px/1.5 'Segoe UI', sans-serif;
+}
+.reception-desk *, .reception-desk *::before, .reception-desk *::after { box-sizing: border-box; }
+.reception-desk button, .reception-desk textarea, .reception-desk select { font: inherit; }
+.reception-desk button { min-height: 44px; cursor: pointer; }
+.reception-desk button:focus-visible, .reception-desk textarea:focus-visible, .reception-desk select:focus-visible { outline: 3px solid #ffd300; outline-offset: 3px; }
+.reception-desk button:disabled { opacity: .55; cursor: not-allowed; }
+.reception-desk__header { display: grid; grid-template-columns: 225px minmax(0,1fr) auto; gap: 24px; align-items: center; min-height: 100px; max-width: 1540px; margin: auto; border-bottom: 1px solid #ffffff26; }
+.reception-desk__brand { display: flex; gap: 12px; align-items: center; }
+.reception-desk__brand > span { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #8c6e39; font: bold 15px Georgia,serif; color: #ffd300; }
+.reception-desk__brand div { font-size: 10px; color: #e3c778; }
+.reception-desk__brand strong { display: block; font: 17px/1.4 Georgia,serif; color: #fffefa; }
+.reception-desk h1 { margin: 0; color: #fffefa; font: 22px/1.3 Georgia,serif; }
+.reception-desk .mesa1-task__case-context { margin: 3px 0 0; color: #c0ced7; font-size: 12px; }
+.reception-desk .mesa1-task__case-context strong { color: #fffefa; }
+.reception-desk__tools { position: sticky; top: 0; z-index: 5; max-width: 1540px; margin: 12px auto 0; padding: 8px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; background: #102c41; border: 1px solid #405464; }
+.reception-desk__tools-valuation, .reception-desk__tools-document { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.reception-desk__tools-valuation { grid-column: 1; }
+.reception-desk__tools-valuation .desk-tool { display: grid; justify-items: start; gap: 2px; min-width: 128px; padding: 6px 10px; }
+.reception-desk__tools-valuation .desk-tool small { font-size: 10px; background: transparent; padding: 0; }
+.reception-desk__tools-document { grid-column: 1; }
+.reception-desk__register { grid-column: 2; grid-row: 1/3; align-self: center; display: grid; justify-items: end; gap: 8px; padding: 0 8px; }
+.reception-desk__register > span { color: #c0ced7; font-size: 12px; }
+.reception-desk__instruction { max-width: 1540px; margin: 9px auto 12px; color: #bccbd6; font-size: 12px; }
+.reception-desk__intro-cue { max-width: 1540px; margin: 10px auto 14px; padding: 10px 14px; border-left: 3px solid #d4b85d; background: #102c41; color: #eef1ef; font-size: 13px; line-height: 1.5; }
+.reception-desk__workspace { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 16px; max-width: 1540px; margin: auto; align-items: start; }
+.reception-desk__documents { min-width: 0; }
+.reception-document.mesa1-task__case { margin: 0 auto; padding: 36px 40px; min-height: 610px; width: min(100%,900px); border: 1px solid #d0c9bc; border-radius: 0; color: #172c3b; background: #fcfbf7; box-shadow: 0 10px 25px #1d160d5c; font: 16px/1.75 Georgia,serif; zoom: var(--document-zoom,1); }
+.reception-document.reception-document--width { width: 100%; max-width: none; }
+.reception-document header { border-bottom: 2px solid #263d4d; padding-bottom: 18px; }
+.reception-document header > span { font: 600 11px/1.5 'Segoe UI',sans-serif; letter-spacing: .09em; }
+.reception-document h2 { margin: 12px 0 8px; color: #0a263d; font: bold 24px/1.25 Georgia,serif; }
+.reception-document header p { margin: 0; color: #52616d; font: 12px/1.5 'Segoe UI',sans-serif; }
+.reception-document h3 { margin: 24px 0 8px; font: 600 13px/1.5 'Segoe UI',sans-serif; color: #334d5e; }
+.reception-document__passage { position: relative; padding-right: 48px; }
+.reception-document__passage p { margin: 0; }
+.reception-document__select { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 40px; border: 1px solid #c6bcaa; border-radius: 3px; color: #425566; background: transparent; }
+.reception-document__select:hover { background: #f2e9d7; }
+.reception-document__select svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.reception-document .mesa1-task__document { padding: 0; margin: 24px 0 0; border: 0; background: transparent; }
+.reception-document .mesa1-task__facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 0; font: 12px/1.5 'Segoe UI',sans-serif; }
+.reception-document .mesa1-task__facts > div { padding: 8px 0; border: 0; border-bottom: 1px solid #d8d1c5; border-radius: 0; background: transparent; }
+.reception-document footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid #d8d1c5; color: #52616d; font: 11px/1.5 'Segoe UI',sans-serif; }
+.reception-desk__assessments { position: sticky; top: 150px; max-height: calc(100dvh - 168px); overflow-y: auto; padding: 18px; color: #172c3b; background: #f0ede5; scrollbar-width: thin; scroll-padding-top: 8px; }
+.reception-desk__assessments > h2 { margin: 0 0 8px; font: 22px/1.3 Georgia,serif; }
+.reception-desk__assessments > p { margin: 0 0 12px; font-size: 12px; color: #52616d; }
+.reception-desk .mesa1-task__form { display: grid; gap: 20px; padding: 0; border: 0; background: transparent; }
+.reception-desk .mesa1-task__choices { min-width: 0; scroll-margin-top: 155px; }
+.reception-desk .mesa1-task__choices legend { font-size: 14px; }
+.reception-desk .mesa1-choice-grid { display: block; }
+.reception-desk .mesa1-task__form .mesa1-choice { display: grid; width: 100%; min-height: 44px; margin: 0; padding: 11px 8px; border: 0; border-bottom: 1px solid #c5c3ba; border-radius: 0; color: #172c3b; background: transparent; box-shadow: none; font-size: 13px; }
+.reception-desk .mesa1-task__form .mesa1-choice strong { font-weight: 500; }
+.reception-desk .mesa1-task__form .mesa1-choice span { color: #52616d; font-size: 12px; }
+.reception-desk .mesa1-task__form .mesa1-choice:hover { background: #e3e0d6; }
+.reception-desk .mesa1-task__form .mesa1-choice.is-selected { color: #fffefa; background: #12334b; box-shadow: inset 3px 0 #ffd300; }
+.reception-desk .mesa1-task__form .mesa1-choice.is-selected span { color: #dbe3e8; }
+.reception-desk .mesa1-task__note { font-size: 12px; }
+.reception-desk .mesa1-task__completion { font-size: 11px; }
+.reception-desk__notes { padding: 20px 24px; margin-top: 14px; color: #172c3b; background: #f0ede5; scroll-margin-top: 160px; }
+.reception-desk .golden-annotations { border: 0; margin: 0; padding: 0; font-size: 13px; }
+.reception-desk .golden-annotations > p { max-width: 76ch; color: #52616d; }
+.reception-desk .golden-annotations li { padding: 12px 0; border-bottom: 1px solid #c7bda7; background: transparent; }
+.reception-desk .golden-annotations textarea, .reception-desk .golden-annotations select { background: #fffefa; color: #172c3b; border: 1px solid #8a9295; }
+.document-review { width: min(680px,calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 28px; border: 1px solid #8c6e39; border-radius: 4px; background: #fcfbf7; color: #172c3b; font: 14px/1.5 'Segoe UI',sans-serif; }
+.document-review::backdrop { background: #071b2bc9; }
+.document-review > h2 { margin: 0 0 12px; font: 26px/1.25 Georgia,serif; }
+.document-review > ol { list-style: none; padding: 0; }
+.document-review > ol > li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #d8d1c5; }
+.document-review ul { padding-left: 18px; margin: 5px 0 0; }
+.document-review .desk-button--quiet { color: #0a263d; border-color: #8a9295; }
+.document-review__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+@media (max-width: 1000px) {
+  .reception-desk.mesa1-task { padding: 0 14px 24px; }
+  .reception-desk__header { grid-template-columns: minmax(0,1fr) auto; gap: 12px; padding: 14px 0; }
+  .reception-desk__brand { display: none; }
+  .reception-desk__workspace { grid-template-columns: minmax(0,1fr); }
+  .reception-desk__assessments { position: static; max-height: none; overflow: visible; }
+  .reception-desk__tools { position: static; grid-template-columns: minmax(0,1fr); }
+  .reception-desk__register { grid-column: 1; grid-row: auto; display: flex; justify-content: space-between; align-items: center; padding: 4px 0 0; }
+  .reception-desk__tools-valuation .desk-tool { flex: 1 1 140px; }
+  .reception-desk .mesa1-task__choices { scroll-margin-top: 12px; }
+  .reception-desk__notes { scroll-margin-top: 12px; }
+}
+@media (max-width: 600px) {
+  .reception-desk.mesa1-task { padding: 0 10px 18px; }
+  .reception-desk__header { align-items: start; }
+  .reception-desk h1 { font-size: 20px; }
+  .reception-desk .mesa1-task__case-context { font-size: 11px; }
+  .reception-desk__header > button { max-width: 104px; padding: 8px; }
+  .reception-desk__tools-valuation .desk-tool { min-width: 0; flex-basis: 45%; }
+  .reception-desk__tools-document .desk-tool--text { min-width: 0; flex: 1 1 auto; }
+  .reception-desk__register { flex-wrap: wrap; gap: 8px; }
+  .reception-desk__register .desk-button { flex: 1; }
+  .reception-document.mesa1-task__case { min-height: 0; padding: 22px 16px; font-size: 16px; line-height: 1.7; }
+  .reception-document h2 { font-size: 21px; }
+  .reception-document .mesa1-task__facts { grid-template-columns: 1fr; gap: 0; }
+  .reception-document__passage { padding-right: 44px; }
+  .reception-desk__notes, .reception-desk__assessments { padding: 16px; }
+  .document-review { padding: 18px; }
+  .document-review__actions { flex-direction: column-reverse; }
+}
+.reception-desk__receipt { max-width:1540px; margin:12px auto; padding:16px 20px; border:1px solid #8c6e39; background:#12334b; color:#edf0f1; }
+.reception-desk__receipt h2 { margin:0 0 8px; font:24px Georgia,serif; color:#f0d278; }
+.reception-desk__receipt p { margin:6px 0; }
+.reception-desk__record { padding-left:20px; }
+.reception-desk__record-item { padding:14px 0; border-bottom:1px solid #c5c3ba; scroll-margin-top:180px; }
+.reception-desk__record-item:focus { outline:3px solid #8c6e39; outline-offset:3px; }
+.reception-desk__record-item ul { padding-left:18px; margin-top:8px; }
+.reception-desk .mesa1-task__form button[type=submit], .reception-desk .mesa1-task__guidance button { border:1px solid #8c6e39; border-radius:3px; padding:10px 14px; background:#12334b; color:#fffefa; }
+
+/* Gate 8L: introductory reception is a document action loop, not a standing form. */
+.reception-desk--progressive .reception-desk__tools-valuation { display: block; }
+.reception-desk--progressive .reception-desk__valuation-progress { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+.reception-desk--progressive .reception-desk__valuation-progress li { display: grid; gap: 2px; padding: 5px 9px; border-left: 2px solid #647887; color: #edf0f1; font-size: 11px; }
+.reception-desk--progressive .reception-desk__valuation-progress li[aria-current="step"] { border-color: #ffd300; background: #1b394f; }
+.reception-desk--progressive .reception-desk__valuation-progress small { color: #c0ced7; font-size: 10px; }
+.reception-desk__selection-action { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 16px; align-items: center; max-width: 900px; margin: 12px auto; padding: 14px 18px; border-left: 3px solid #b8963f; background: #f0ede5; color: #172c3b; }
+.reception-desk__selection-action p { grid-column: 1/-1; margin: 0; color: #52616d; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+.reception-desk__selection-action blockquote { margin: 0; font: 14px/1.5 Georgia,serif; }
+.reception-desk__selection-action .desk-button { grid-column: 2; grid-row: 2; }
+.reception-desk__draft-actions { display: grid; gap: 6px; list-style: none; margin: 14px 0 18px; padding: 0; }
+.reception-desk__draft-actions > li { display: flex; align-items: start; justify-content: space-between; gap: 8px; padding: 11px 0; border-bottom: 1px solid #c5c3ba; }
+.reception-desk__draft-actions > li[data-state="active"] { border-left: 3px solid #8c6e39; padding-left: 10px; background: #e9e5da; }
+.reception-desk__draft-actions > li > div { display: grid; gap: 4px; min-width: 0; }
+.reception-desk__draft-actions small { color: #52616d; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.reception-desk__draft-actions strong { font-size: 13px; }
+.reception-desk__draft-actions > li > div > span { color: #65727a; font-size: 12px; }
+.reception-desk__draft-actions ul { margin: 3px 0; padding-left: 18px; font-size: 12px; }
+.reception-desk__draft-actions blockquote { margin: 2px 0; padding-left: 8px; border-left: 2px solid #b8963f; color: #52616d; font: italic 11px/1.4 Georgia,serif; }
+.reception-desk__active-valuation { display: grid; gap: 10px; padding-top: 8px; }
+.reception-desk__active-step { margin: 0; color: #52616d; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+.reception-desk__active-valuation .mesa1-choice-grid { display: grid; }
+.reception-desk__active-valuation .desk-button--quiet { border: 0; color: #425566; background: transparent; text-decoration: underline; }
+@media (max-width: 600px) {
+  .reception-desk__selection-action { grid-template-columns: minmax(0,1fr); }
+  .reception-desk__selection-action .desk-button { grid-column: 1; grid-row: auto; width: 100%; }
+}
+
+.reception-desk--progressive .reception-desk__register .desk-button:disabled { border-color: #647887; color: #d4dde2; background: #405464; opacity: 1; }

@@ -1,0 +1,53 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import type { RoutingTaskProps } from './RoutingTask';
+import { orderMesa1CaseOptions } from '../content/caseVariants/structuredOptions';
+import { DocumentViewport, useDocumentViewport } from '../../documents/DocumentViewport';
+import { DecisionReviewDialog } from '../../documents/DecisionReviewDialog';
+import { isSearchEvidenceDocument } from './isSearchEvidenceDocument';
+import './receptionDocumentDesk.css';
+import './routingDocumentDesk.css';
+import './mesa1DeskChassis.css';
+
+export function RoutingDocumentDesk({ children, ...props }: RoutingTaskProps & { readonly children: ReactNode }): React.JSX.Element {
+ const {variant,draft,locked,submitted,mode,onDraftChange,onReturnToOffice}=props;
+ const view=useDocumentViewport();
+ const root=useRef<HTMLElement>(null);
+ const directory=useRef<HTMLDetailsElement>(null);
+ const toolbar=useRef<HTMLElement>(null);
+ const dialog=useRef<HTMLDialogElement>(null);
+ const confirmed=useRef(false);
+ const editing=useRef(false);
+ const areas=orderMesa1CaseOptions(variant.options.areas,props.seed??0,variant.caseDefinition.caseId,'areas');
+ const selected=areas.filter(area=>draft.selectedAreaIds.includes(area.id));
+ const ready=selected.length>0&&!locked;
+ const prior=props.receptionDecision?.selectedValue as {requestedInformationIds?:readonly string[];clarificationAssessment?:string;competence?:string;alreadyPublic?:string}|undefined;
+ const reception=[
+  {label:'Información solicitada',value:variant.requestedInformationOptions.filter(item=>prior?.requestedInformationIds?.includes(item.id)).map(item=>item.label).join('; ')},
+  {label:'Aclaración',value:variant.options.clarification.find(item=>item.id===prior?.clarificationAssessment)?.label},
+  {label:'Competencia',value:variant.options.competence.find(item=>item.id===prior?.competence)?.label},
+  {label:'Publicación',value:variant.options.publication.find(item=>item.id===prior?.alreadyPublic)?.label},
+ ];
+ const locateDirectory=()=>{if(directory.current){directory.current.open=true;const summary=directory.current.querySelector<HTMLElement>('summary');summary?.focus({preventScroll:true});summary?.scrollIntoView({block:'nearest'});}};
+ const locateDocument=()=>{view.documentRef.current?.focus({preventScroll:true});view.documentRef.current?.scrollIntoView({block:'start'});};
+ useEffect(()=>{const element=toolbar.current;if(!element)return;const measure=()=>root.current?.style.setProperty('--routing-tools-height',`${element.getBoundingClientRect().height}px`);measure();const observer=new ResizeObserver(measure);observer.observe(element);return()=>observer.disconnect();},[]);
+ const locateTray=()=>{const tray=root.current?.querySelector<HTMLElement>('.routing-tray');if(tray){tray.focus({preventScroll:true});tray.scrollIntoView({block:'nearest'});}};
+ useEffect(()=>{if(submitted)root.current?.querySelector<HTMLElement>('.routing-receipt')?.focus();},[submitted]);
+ return <section ref={root} className="reception-desk mesa1-task routing-desk" data-testid="routing-document-desk" data-point-id="AREA_DIRECTORY" aria-label="Identificar áreas para turnado" onSubmitCapture={event=>{
+  if(confirmed.current){confirmed.current=false;return;}
+  event.preventDefault();event.stopPropagation();
+  if(ready){dialog.current?.showModal();dialog.current?.focus();}
+ }}>
+  <header className="reception-desk__header"><div className="reception-desk__brand"><span aria-hidden="true">DG</span><div>DEFENSOR GARANTE<strong>Mesa 1 · Turnado</strong></div></div><div><h1>Directorio y Turnado</h1><p className="mesa1-task__case-context" data-case-id={variant.caseDefinition.caseId}>{mode==='EVALUATION'?'Expediente activo':'Expediente de práctica'} <strong>{variant.caseDefinition.title}</strong></p></div><button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}>Volver a la oficina</button></header>
+  <nav ref={toolbar} className="routing-tools" aria-label="Herramientas de Turnado"><div className="routing-tools__navigation"><button type="button" className="desk-tool" onClick={locateDirectory}>Abrir directorio</button><button type="button" className="desk-tool" aria-label="Consultar expediente" onClick={locateDocument}>Expediente</button><button type="button" className="desk-tool" aria-label={`Consultar bandeja · ${selected.length}`} onClick={locateTray}>Bandeja · {selected.length}</button><output className="routing-assignment-status" aria-live="polite">{selected.length} {submitted?'registrada':'preparada'}{selected.length===1?'':'s'} · {submitted?'Solo lectura':'Borrador'}</output></div></nav>
+  <p className="reception-desk__instruction">Prepara los turnos del expediente hacia las áreas competentes antes de confirmar el registro.</p>
+  {submitted&&<section className="reception-desk__receipt routing-receipt" tabIndex={-1}><h2>Turnado registrado</h2><p role="status" data-decision-point-id="mesa1-area-routing">{mode==='EVALUATION'?'Respuesta registrada':'Decisión registrada en el expediente de práctica.'}</p><p>Consulta de solo lectura. El registro no indica la corrección de las selecciones.</p></section>}
+  <div className="routing-workspace">
+   <div className="routing-documents"><DocumentViewport stageRef={view.stageRef} label="EXPEDIENTE EN CONSULTA" pageLabel="SOLICITUD Y ANTECEDENTES"><article ref={view.documentRef} tabIndex={-1} className="reception-document reception-document--width mesa1-task__case" aria-label="Hechos para valorar el turnado"><header><span>UNIDAD DE TRANSPARENCIA</span><h2>{variant.caseDefinition.title}</h2></header><h3>Solicitud recibida</h3><p>{variant.caseDefinition.narrative}</p>{variant.caseDefinition.documents.filter(document=>props.showSearchEvidence!==false||!isSearchEvidenceDocument(document.documentId)).map(document=><section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}<section aria-label="Actuaciones previas de Recepción"><h3>Actuaciones previas de Recepción</h3>{prior?<dl className="routing-prior">{reception.map(item=><div key={item.label}><dt>{item.label}</dt><dd>{item.value??'Sin dato registrado'}</dd></div>)}</dl>:<p>Aún no hay una actuación de Recepción registrada para este expediente.</p>}</section></article></DocumentViewport></div>
+   <div className="routing-operations" aria-label="Operaciones de Turnado">
+   <details ref={directory} open className="routing-directory"><summary>Directorio institucional · {areas.length} áreas</summary><p>Examina las opciones del expediente y prepara los turnos que consideres aplicables.</p><ul aria-label="Áreas del expediente">{areas.map(({id,label,description})=>{const assigned=draft.selectedAreaIds.includes(id);const state=assigned?(submitted?'Registrada':'Preparada'):(submitted?'Sin turno':'Disponible');return <li key={id} data-state={state}><div><h3>{label}</h3><span className="routing-area-state">{state}</span>{mode==='PRACTICE'&&description&&<p>{description}</p>}</div><button type="button" className="desk-button" aria-label={label+(mode==='PRACTICE'&&description?' '+description:'')} aria-pressed={assigned} disabled={locked} onClick={()=>onDraftChange({selectedAreaIds:assigned?draft.selectedAreaIds.filter(item=>item!==id):[...draft.selectedAreaIds,id]})}>{submitted?(assigned?'Registrada':'Sin turno'):assigned?'Retirar turno':'Preparar turno'}</button></li>;})}</ul></details>
+   <aside className="routing-tray" tabIndex={-1} aria-label={submitted?'Actuación de Turnado':'Bandeja de turnos preparados'}>{submitted&&<div className="mesa1-desk-stamp" aria-hidden="true"><span>ACTUACIÓN</span><strong>REGISTRADA</strong><small>Solo lectura</small></div>}<h2>{submitted?'Turnos registrados':'Turnos preparados'}</h2><p>{selected.length} {selected.length===1?'asignación':'asignaciones'} · {submitted?'Solo lectura':'Borrador modificable'}</p>{selected.length?<ul aria-label={submitted?'Turnos registrados':'Turnos preparados'}>{selected.map(({id,label})=><li key={id}><strong>{label}</strong>{!locked&&<button type="button" className="desk-button desk-button--quiet" aria-label={`Retirar turno: ${label}`} onClick={()=>onDraftChange({selectedAreaIds:draft.selectedAreaIds.filter(item=>item!==id)})}>Retirar</button>}</li>)}</ul>:<p>No hay turnos preparados. Utiliza el directorio para agregar áreas.</p>}{!submitted&&children}{submitted&&<button type="button" className="desk-button" onClick={onReturnToOffice}>Regresar a la oficina</button>}</aside></div>
+  </div>
+  {props.practiceFeedback&&<details className="routing-feedback"><summary>Consultar retroalimentación de Práctica</summary>{props.practiceFeedback}</details>}
+  <DecisionReviewDialog dialogRef={dialog} titleId="routing-confirm-title" introduction="Revisa las áreas y asignaciones de tu borrador. El resumen no indica si son correctas." notice={mode==='EVALUATION'?'En Evaluación, el registro es irreversible. La retroalimentación se presenta al finalizar.':'Confirma el registro de los turnos preparados en el expediente.'} summary={[{label:'Áreas seleccionadas',values:selected.map(area=>area.label)}]} editNames={['turnos']} onEdit={()=>{editing.current=true;dialog.current?.close();locateDirectory();}} onClose={()=>{if(!editing.current)root.current?.querySelector<HTMLButtonElement>('button[type=submit]')?.focus();editing.current=false;}} onConfirm={()=>{if(ready){confirmed.current=true;dialog.current?.close();root.current?.querySelector('form')?.requestSubmit();}}}/>
+ </section>;
+}

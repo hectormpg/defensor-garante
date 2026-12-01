@@ -1,0 +1,166 @@
+Volver a Defensor Garante
+
+EVALUACIÓN FINALIZADA
+
+Resultado
+67/100
+Resultado del caso
+
+Umbral de este caso no alcanzado · mínimo global 85/100
+
+Este resultado refleja únicamente este caso y no acredita por sí solo el dominio integral del programa.
+
+Intento mesa1:UT_FOUNDATIONS:EVALUATION:4242:MESA1_SINGLE_CASE_EVALUATION_V1:e7a8dda0c047:20261104T193325188Z · semilla 4242 · 2026-11-04T19:33:30.154Z
+
+Hechos del expediente
+
+Reúne los instrumentos de aprobación y convocatorias de ambos ciclos. No es un portal real ni contiene evidencia agregada de entregas o conciliaciones financieras.
+
+Decisiones y retroalimentación
+Recepción
+
+Tu decisión:
+
+Cortes agregados de apoyos efectivamente entregados
+Conciliación global de recursos aplicados
+Instrumentos de aprobación y convocatorias de cada ciclo
+Ciclos 2024–2025 y 2025–2026
+Aclaración: Los documentos y ciclos pueden identificarse
+Competencia: La institución puede atender la solicitud
+Publicación: La referencia cubre sólo una parte
+
+Regla: scholarship-request
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Cortes agregados de apoyos efectivamente entregados
+Conciliación global de recursos aplicados
+Instrumentos de aprobación y convocatorias de cada ciclo
+Ciclos 2024–2025 y 2025–2026
+
+Competencias: C1
+
+Fundamento: Artículo 124 · Acceso a documentos existentes o que deban documentarse. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Regla: scholarship-clarification
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Aclaración: Los documentos y ciclos pueden identificarse
+
+Competencias: C1
+
+Fundamento: Artículo 118 · Requerimiento cuando los detalles son insuficientes, incompletos o erróneos. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Regla: scholarship-competence
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Competencia: La institución puede atender la solicitud
+
+Competencias: C2
+
+Fundamento: Artículo 3 · Definición legal de sujetos obligados, incluidos entes, entidades, instituciones y organismos comprendidos por la Ley. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Fundamento: Artículo 4 · Reconoce el acceso a la información que generen o posean, entre otros, los organismos autónomos. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Fundamento: Artículo 130 · Tratamiento de incompetencia y competencia parcial. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Regla: scholarship-publication
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Publicación: La referencia cubre sólo una parte
+
+Competencias: C4
+
+Fundamento: Artículo 125 · Información disponible al público y forma de consulta. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar recepción
+Turnado
+
+Tu decisión:
+
+Unidad de conciliación financiera
+Unidad de diseño del programa
+Equipo de operación de apoyos
+
+Regla: scholarship-routing
+
+Decisión alineada · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Unidad de conciliación financiera
+Unidad de diseño del programa
+Equipo de operación de apoyos
+
+Competencias: C2, C3
+
+Fundamento: Artículo 126 · Turno a todas las áreas competentes y búsqueda exhaustiva y razonable. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar turnado
+Búsqueda
+
+Tu decisión:
+
+La evidencia permite cerrar la búsqueda
+
+Regla: scholarship-search
+
+Error principal · severidad SIGNIFICANT
+
+Decisión esperada:
+
+Falta acreditar una parte material de la búsqueda
+No se documenta consulta de los paquetes de cierre
+No se acredita la revisión del ciclo anterior
+Solicitar búsqueda adicional
+
+Competencias: C3, C4
+
+Fundamento: Artículo 124 · Acceso a documentos existentes o que deban documentarse. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Fundamento: Artículo 126 · Turno a todas las áreas competentes y búsqueda exhaustiva y razonable. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar búsqueda
+Salida
+
+Tu decisión:
+
+Continuar con análisis documental
+
+Regla: scholarship-response
+
+Consecuencia relacionada · severidad SIGNIFICANT
+
+Tu decisión final deriva de haber considerado suficiente una búsqueda que aún presentaba una brecha material.
+
+Decisión esperada:
+
+Mantener abierto el expediente y solicitar búsqueda adicional
+
+Competencias: C1, C3, C4
+
+Fundamento: Artículo 125 · Información disponible al público y forma de consulta. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Fundamento: Artículo 126 · Turno a todas las áreas competentes y búsqueda exhaustiva y razonable. Ley de Transparencia y Acceso a la Información Pública para el Estado de Guanajuato (2026) (Guanajuato). Fuente oficial
+
+Revisar salida
+Perfil de competencias
+C1: 100/100
+C2: 100/100
+C3: 50/100
+C4: 50/100
+
+El intento quedó bloqueado y esta revisión no permite cambiar decisiones.
+
+Volver a la oficina

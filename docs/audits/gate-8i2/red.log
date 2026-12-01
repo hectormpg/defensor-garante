@@ -1,0 +1,151 @@
+node.exe : npm notice run defensor-garante@0.1.0 test:e2e
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\hm.perez\AppData\Roami ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...@0.1.0 test:e2e:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+npm notice run node scripts/e2e-runner.mjs tests/e2e/routing-polish.spec.ts
+
+  VITE v8.3.5  ready in 1665 ms
+
+  ➜  Local:   http://127.0.0.1:57228/
+
+Running 4 tests using 2 workers
+
+(node:54796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory access, keyboard states and cancelable registration 1440 (1.5s)
+  ✘  2 [chromium] › tests\e2e\routing-polish.spec.ts:46:2 › Turnado Practice feedback contrast and institutional actions 1440 (1.9s)
+(node:29388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 [chromium] › tests\e2e\routing-polish.spec.ts:46:2 › Turnado Practice feedback contrast and institutional actions 390 (1.2s)
+  ✘  3 [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory access, keyboard states and cancelable registration 390 (6.5s)
+
+
+  1) [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory access, keyboard states and cancelable registration 1440
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 415
+
+      21 |   await expect(desk.locator('.routing-prior')).toHaveCount(0);
+      22 |   const open=page.getByRole('button',{name:'Abrir directorio',exact:true});await open.focus();await page.keyboard.press('Enter');await expect(directory.locator('summary')).toBeFocused();
+    > 23 |   if(width===1440){expect(await page.evaluate(()=>scrollY)).toBe(0);expect((await paper.boundingBox())!.y).toBeGreaterThanOrEqual(0);}
+         |                                                             ^
+      24 |   const rows=desk.getByRole('list',{name:'Áreas del expediente'}).locator(':scope > li');
+      25 |   await expect(rows.first().locator('.routing-area-state')).toHaveText('Disponible');
+      26 |   await page.screenshot({path:`docs/audits/gate-8i2/evidence/01-directory-${width}.png`,fullPage:true});
+        at C:\Desarrollo\Defensor\.worktrees\feat-testado-8f\tests\e2e\routing-polish.spec.ts:23:61
+
+    Error Context: test-results\routing-polish-Turnado-dir-ea7d5-ancelable-registration-1440-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routing-polish-Turnado-dir-ea7d5-ancelable-registration-1440-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routing-polish-Turnado-dir-ea7d5-ancelable-registration-1440-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\routing-polish.spec.ts:46:2 › Turnado Practice feedback contrast and institutional actions 1440
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    1.1592740258990744
+
+      51 |   const feedback=page.locator('.routing-feedback');await feedback.scrollIntoViewIfNeeded();
+      52 |   await page.screenshot({path:`docs/audits/gate-8i2/evidence/04-feedback-${width}.png`,fullPage:true});
+    > 53 |   const heading=feedback.getByRole('heading',{name:'Decisión registrada',exact:true});expect(await contrast(heading)).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                                       ^
+      54 |   await expect(feedback.getByText('Sin calificación',{exact:true})).toBeVisible();await expect(feedback.getByText(/Este caso no tiene reglas Mesa 1 verificadas aplicables/)).toBeVisible();
+      55 |   for(const button of await feedback.getByRole('button').all()) {await expect(button).toHaveClass(/desk-button/);expect(await contrast(button)).toBeGreaterThanOrEqual(4.5);await button.focus();expect(await button.evaluate(el=>Number.parseFloat(getComputedStyle(el).outlineWidth))).toBeGreaterThanOrEqual(2);}
+      56 |   await feedback.getByRole('button',{name:'Revisar decisión',exact:true}).press('Enter');await expect(page.getByRole('navigation',{name:'Estaciones de la oficina'})).toBeVisible();
+        at C:\Desarrollo\Defensor\.worktrees\feat-testado-8f\tests\e2e\routing-polish.spec.ts:53:119
+
+    Error Context: test-results\routing-polish-Turnado-Pra-0de26--institutional-actions-1440-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routing-polish-Turnado-Pra-0de26--institutional-actions-1440-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routing-polish-Turnado-Pra-0de26--institutional-actions-1440-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory access, keyboard states and cancelable registration 390
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('routing-document-desk').getByRole('list', { name: 'Áreas del expediente' }).locator(':scope > li').first().locator('.routing-area-state')
+    Expected: "Disponible"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('routing-document-desk').getByRole('list', { name: 'Áreas del expediente' }).locator(':scope > li').first().locator('.routing-area-state') with timeout 5000ms
+      - waiting for getByTestId('routing-document-desk').getByRole('list', { name: 'Áreas del expediente' }).locator(':scope > li').first().locator('.routing-area-state')
+
+
+      23 |   if(width===1440){expect(await page.evaluate(()=>scrollY)).toBe(0);expect((await paper.boundingBox())!.y).toBeGreaterThanOrEqual(0);}
+      24 |   const rows=desk.getByRole('list',{name:'Áreas del expediente'}).locator(':scope > li');
+    > 25 |   await expect(rows.first().locator('.routing-area-state')).toHaveText('Disponible');
+         |                                                             ^
+      26 |   await page.screenshot({path:`docs/audits/gate-8i2/evidence/01-directory-${width}.png`,fullPage:true});
+      27 |   const select=rows.first().getByRole('button');await select.focus();await page.keyboard.press('Space');
+      28 |   await expect(rows.first().locator('.routing-area-state')).toHaveText('Preparada');await expect(select).toHaveText('Retirar turno');
+        at C:\Desarrollo\Defensor\.worktrees\feat-testado-8f\tests\e2e\routing-polish.spec.ts:25:61
+
+    Error Context: test-results\routing-polish-Turnado-dir-59815-cancelable-registration-390-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routing-polish-Turnado-dir-59815-cancelable-registration-390-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routing-polish-Turnado-dir-59815-cancelable-registration-390-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › tests\e2e\routing-polish.spec.ts:46:2 › Turnado Practice feedback contrast and institutional actions 390
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    1.1592740258990744
+
+      51 |   const feedback=page.locator('.routing-feedback');await feedback.scrollIntoViewIfNeeded();
+      52 |   await page.screenshot({path:`docs/audits/gate-8i2/evidence/04-feedback-${width}.png`,fullPage:true});
+    > 53 |   const heading=feedback.getByRole('heading',{name:'Decisión registrada',exact:true});expect(await contrast(heading)).toBeGreaterThanOrEqual(4.5);
+         |                                                                                                                       ^
+      54 |   await expect(feedback.getByText('Sin calificación',{exact:true})).toBeVisible();await expect(feedback.getByText(/Este caso no tiene reglas Mesa 1 verificadas aplicables/)).toBeVisible();
+      55 |   for(const button of await feedback.getByRole('button').all()) {await expect(button).toHaveClass(/desk-button/);expect(await contrast(button)).toBeGreaterThanOrEqual(4.5);await button.focus();expect(await button.evaluate(el=>Number.parseFloat(getComputedStyle(el).outlineWidth))).toBeGreaterThanOrEqual(2);}
+      56 |   await feedback.getByRole('button',{name:'Revisar decisión',exact:true}).press('Enter');await expect(page.getByRole('navigation',{name:'Estaciones de la oficina'})).toBeVisible();
+        at C:\Desarrollo\Defensor\.worktrees\feat-testado-8f\tests\e2e\routing-polish.spec.ts:53:119
+
+    Error Context: test-results\routing-polish-Turnado-Pra-51ab8-d-institutional-actions-390-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\routing-polish-Turnado-Pra-51ab8-d-institutional-actions-390-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\routing-polish-Turnado-Pra-51ab8-d-institutional-actions-390-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory access, keyboard states and cancelable registration 1440
+    [chromium] › tests\e2e\routing-polish.spec.ts:46:2 › Turnado Practice feedback contrast and institutional actions 1440
+    [chromium] › tests\e2e\routing-polish.spec.ts:17:2 › Turnado directory access, keyboard states and cancelable registration 390
+    [chromium] › tests\e2e\routing-polish.spec.ts:46:2 › Turnado Practice feedback contrast and institutional actions 390
+E2E server port 57228: released
+npm notice
+npm notice New minor version of npm available! 12.0.2 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice

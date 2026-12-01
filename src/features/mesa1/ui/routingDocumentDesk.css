@@ -1,0 +1,52 @@
+.routing-tools { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; margin:12px auto; max-width:1540px; border:1px solid #405464; background:#102c41; }
+.routing-tools__navigation { display:flex; flex:1 1 590px; flex-wrap:wrap; align-items:center; gap:6px; }
+.routing-tools__document { display:flex; align-items:center; gap:6px; }
+.routing-assignment-status { margin-left:auto; color:#d8e2e9; font-size:12px; }
+.routing-workspace { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:16px; max-width:1540px; margin:auto; align-items:start; }
+.routing-documents { min-width:0; }
+.routing-operations { position:sticky; top:calc(var(--routing-tools-height,144px) + 16px); max-height:calc(100dvh - var(--routing-tools-height,144px) - 32px); overflow-y:auto; display:grid; gap:12px; scrollbar-width:thin; scroll-padding-block:8px; }
+.routing-directory, .routing-tray { padding:18px; background:#f0ede5; color:#172c3b; }
+.routing-directory, .routing-directory summary, .routing-tray, .routing-feedback, .routing-documents .reception-document { scroll-margin-top:calc(var(--routing-tools-height,144px) + 12px); }
+.routing-directory summary { cursor:pointer; min-height:44px; font:22px/1.4 Georgia,serif; }
+.routing-directory ul,.routing-tray ul { padding:0; list-style:none; margin-bottom:0; }
+.routing-directory li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid #c5c3ba; }
+.routing-directory li > div { min-width:0; }
+.routing-directory h3 { margin:0 0 4px; font-size:15px; }
+.routing-directory p { margin:6px 0; font-size:13px; }
+.routing-area-state { display:block; font-size:12px; color:#425566; }
+.routing-directory li[data-state=Preparada] .routing-area-state, .routing-directory li[data-state=Registrada] .routing-area-state { color:#245441; font-weight:700; }
+.routing-directory button { flex-shrink:0; max-width:130px; }
+.routing-directory button[aria-pressed=true]:not(:disabled) { color:#ffd300; }
+.routing-desk .routing-directory button:disabled { opacity:1; background:#e1e0d9; color:#425566; border-color:#9b9f9e; }
+.routing-tray h2 { margin:0; font:24px/1.3 Georgia,serif; }
+.routing-tray li { padding:12px 0; border-bottom:1px solid #c5c3ba; display:grid; gap:8px; }
+.routing-tray .desk-button--quiet { color:#0a263d; border-color:#89949c; justify-self:start; }
+.routing-tray .desk-button--quiet:hover { color:#fffefa; }
+.routing-tray form > button { width:100%; background:#ffd300; color:#0a263d; border:1px solid #8c6e39; padding:12px; border-radius:3px; font-weight:600; margin-top:12px; }
+.routing-prior div { margin-top:12px; }
+.routing-prior dt { font-weight:600; font-size:12px; }
+.routing-prior dd { margin:4px 0; font-size:14px; }
+.routing-feedback { padding:20px; margin:16px auto; max-width:1540px; color:#172c3b; background:#f0ede5; }
+.routing-feedback summary { min-height:44px; cursor:pointer; }
+.routing-feedback .mesa1-task { max-width:none; margin:0; border:0; box-shadow:none; background:transparent; }
+.routing-desk .routing-feedback h1 { color:#0a263d; }
+.routing-feedback .mesa1-task__eyebrow { color:#52616d; }
+.routing-feedback .mesa1-task__actions { flex-wrap:wrap; }
+.routing-receipt:focus,.routing-tray:focus,.routing-documents article:focus,.routing-directory summary:focus { outline:3px solid #ffd300; outline-offset:3px; }
+.routing-tray:focus,.routing-documents article:focus,.routing-directory summary:focus,.routing-directory button:focus-visible,.routing-tray button:focus-visible,.routing-feedback button:focus-visible { outline-color:#0a263d; }
+@media(max-width:1000px){
+ .routing-workspace{grid-template-columns:minmax(0,1fr)}
+ .routing-operations{position:static;max-height:none;overflow:visible}
+ .routing-tools__navigation{flex-basis:100%}
+}
+@media(max-width:600px){
+ .routing-directory,.routing-tray{padding:16px}
+ .routing-directory li{align-items:start;flex-direction:column}
+ .routing-directory li button{align-self:stretch;max-width:none}
+ .routing-tools{padding:8px;gap:6px}
+ .routing-tools__navigation{gap:4px}
+ .routing-tools__navigation button{flex:1;min-width:0;padding:6px;font-size:11px!important}
+ .routing-assignment-status{flex-basis:100%;margin:2px 0 0}
+ .routing-tools__document{gap:4px;flex-wrap:wrap}
+ .routing-feedback .mesa1-task__actions button{width:100%}
+}
