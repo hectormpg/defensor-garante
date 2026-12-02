@@ -1,14 +1,15 @@
 /* Chasis visual 2.5D de Mesa 3 — Autoridad Garante Universitaria (creada en mayo de 2026) */
+@import '../../../styles/designTokens.css';
 @import '../../mesa1/ui/mesa1DeskChassis.css';
 
 .mesa3-shell {
   box-sizing: border-box;
   min-height: 100dvh;
   padding: clamp(8px, 1vw, 12px);
-  color: #f8f2e4;
-  background: radial-gradient(ellipse at 50% 0%, #241932 0%, #101e31 60%, #08121f 100%);
-  background-color: #101e31;
-  font-family: system-ui, sans-serif;
+  color: var(--ug-ink-on-dark);
+  background: radial-gradient(ellipse at 50% 0%, var(--ug-navy-mid) 0%, var(--ug-navy) 62%, var(--ug-navy-deep) 100%);
+  background-color: var(--ug-navy);
+  font-family: var(--ug-font-ui);
 }
 
 .mesa3-desk {
@@ -16,12 +17,12 @@
   width: min(100%, 1540px);
   margin: 0 auto;
   padding: clamp(8px, 1vw, 13px);
-  color: #102b43;
-  border: 1px solid #d5ab59;
-  border-radius: 14px;
-  background: radial-gradient(ellipse at 48% 0%, #b78d52 0%, #825c36 58%, #593e24 100%);
-  background-color: #7c5832;
-  box-shadow: 0 22px 48px #08182870, inset 0 1px #f8e3b175, inset 0 0 0 5px #38261128;
+  color: var(--ug-ink);
+  border: 1px solid var(--ug-wood-rim);
+  border-radius: var(--ug-radius-lg);
+  background: var(--ug-texture-wood);
+  background-color: var(--ug-wood-light);
+  box-shadow: var(--ug-shadow-desk);
 }
 
 .mesa3-desk *,
@@ -37,19 +38,19 @@
   gap: 8px 14px;
   margin: 0 auto 8px;
   padding: 7px 14px;
-  color: #102b43;
-  background: linear-gradient(#fffdf8, #f2e5c9);
-  background-color: #f8eed9;
+  color: var(--ug-ink);
+  background: var(--ug-surface-parchment);
+  background-color: var(--ug-paper-alt);
   border: 1px solid #b9965b;
-  border-radius: 9px;
-  box-shadow: 0 3px 8px #0a263d1c;
+  border-radius: var(--ug-radius-md);
+  box-shadow: 0 3px 8px rgba(16, 36, 56, 0.14);
 }
 
 .mesa3-brand {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #6b242a;
+  color: var(--ug-crimson);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -60,12 +61,12 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  color: #ffe8a3;
-  background: linear-gradient(#5a1b24, #3d1018);
-  background-color: #4b151e;
-  border: 1px solid #d5ab59;
+  color: var(--ug-gold-bright);
+  background: linear-gradient(var(--ug-crimson), var(--ug-crimson-deep));
+  background-color: var(--ug-crimson);
+  border: 1px solid var(--ug-gold);
   border-radius: 50%;
-  font: 800 11px Georgia, serif;
+  font: 800 11px var(--ug-font-display);
 }
 
 .mesa3-brand strong {
@@ -97,11 +98,11 @@
 .mesa3-mission {
   margin: 0 auto 8px;
   padding: 7px 12px;
-  color: #fff6dc;
-  background: linear-gradient(90deg, #3a141d, #152b44);
-  background-color: #241e33;
-  border: 1px solid #bd9850;
-  border-left: 4px solid #efc34f;
+  color: var(--ug-ink-on-dark);
+  background: linear-gradient(90deg, var(--ug-crimson-deep), var(--ug-navy));
+  background-color: var(--ug-navy);
+  border: 1px solid var(--ug-gold-edge);
+  border-left: 4px solid var(--ug-gold);
   border-radius: 8px;
   font-size: 12.5px;
   line-height: 1.4;
@@ -117,9 +118,9 @@
 .mesa3-tab {
   min-height: 38px;
   padding: 7px 14px;
-  color: #102b43;
-  background: #f5ebd5;
-  border: 1px solid #9e7521;
+  color: var(--ug-ink);
+  background: var(--ug-paper-alt);
+  border: 1px solid var(--ug-gold-edge);
   border-radius: 8px;
   font-size: 12.5px;
   font-weight: 700;
@@ -127,15 +128,15 @@
 }
 
 .mesa3-tab[aria-selected='true'] {
-  color: #fffdf7;
-  background: #4b151e;
-  border-color: #efc34f;
-  box-shadow: 0 2px 0 #1f080c;
+  color: var(--ug-ink-on-dark);
+  background: var(--ug-crimson);
+  border-color: var(--ug-gold);
+  box-shadow: 0 2px 0 var(--ug-crimson-deep);
 }
 
 .mesa3-tab:disabled {
-  color: #566066;
-  background: #d8d1c2;
+  color: #4d5861;
+  background: #ded7c7;
   border-style: dashed;
   cursor: not-allowed;
 }
@@ -143,12 +144,12 @@
 .mesa3-btn-quiet {
   min-height: 38px;
   padding: 7px 13px;
-  color: #fffdf7;
-  background: linear-gradient(#183c55, #102b43);
-  background-color: #102b43;
-  border: 1px solid #bd9850;
+  color: var(--ug-ink-on-dark);
+  background: var(--ug-surface-navy);
+  background-color: var(--ug-navy);
+  border: 1px solid var(--ug-gold);
   border-radius: 7px;
-  box-shadow: 0 2px 0 #071b2a;
+  box-shadow: 0 2px 0 var(--ug-navy-deep);
   font-size: 12px;
   font-weight: 750;
   cursor: pointer;
@@ -157,12 +158,12 @@
 .mesa3-btn-gold {
   min-height: 42px;
   padding: 8px 15px;
-  color: #102b43;
-  background: linear-gradient(#ffd644, #efc34f);
-  background-color: #efc34f;
-  border: 1px solid #9e7521;
+  color: var(--ug-navy);
+  background: var(--ug-surface-gold-btn);
+  background-color: var(--ug-gold);
+  border: 1px solid var(--ug-gold-edge);
   border-radius: 7px;
-  box-shadow: 0 2px 0 #9e7521;
+  box-shadow: 0 2px 0 var(--ug-gold-edge);
   font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
@@ -189,12 +190,12 @@
   display: grid;
   gap: 12px;
   padding: clamp(16px, 2vw, 24px);
-  color: #102b43;
-  background: repeating-linear-gradient(180deg, #fffdf7 0, #fffdf7 28px, #f7f1e3 29px);
-  background-color: #fffdf7;
+  color: var(--ug-ink);
+  background: var(--ug-texture-paper);
+  background-color: var(--ug-paper);
   border: 1px solid #8a6c40;
   border-radius: 8px;
-  box-shadow: 0 10px 22px #2b1d0c3a;
+  box-shadow: var(--ug-shadow-sheet);
 }
 
 .mesa3-sheet h2,
@@ -202,8 +203,8 @@
 .mesa3-tray h3,
 .mesa3-panel h3 {
   margin: 0;
-  color: #102b43;
-  font-family: Georgia, serif;
+  color: var(--ug-navy);
+  font-family: var(--ug-font-display);
 }
 
 .mesa3-tray {
@@ -211,12 +212,12 @@
   display: grid;
   gap: 12px;
   padding: 16px;
-  color: #102b43;
-  background: linear-gradient(#faf5e8, #f1e6ce);
-  background-color: #f4ead2;
-  border: 1px solid #967740;
+  color: var(--ug-ink);
+  background: var(--ug-surface-parchment);
+  background-color: var(--ug-paper-alt);
+  border: 1px solid var(--ug-gold-edge);
   border-radius: 10px;
-  box-shadow: 0 10px 20px #2b1d0c35;
+  box-shadow: var(--ug-shadow-tray);
 }
 
 .mesa3-panel {
@@ -275,12 +276,12 @@
 
 .mesa3-clock__fill {
   height: 100%;
-  background: #245441;
+  background: var(--ug-green);
   transition: width 140ms ease;
 }
 
 .mesa3-clock__fill.is-late {
-  background: #9e2a20;
+  background: var(--ug-crimson);
 }
 
 .mesa3-metrics {
@@ -325,11 +326,11 @@
 }
 
 .mesa3-list li.is-error {
-  border-left: 4px solid #9e2a20;
+  border-left: 4px solid var(--ug-crimson);
 }
 
 .mesa3-list li.is-ok {
-  border-left: 4px solid #245441;
+  border-left: 4px solid var(--ug-green);
 }
 
 .mesa3-sense-row {
@@ -341,27 +342,27 @@
 .mesa3-sense-btn {
   min-height: 36px;
   padding: 6px 11px;
-  color: #102b43;
-  background: #f5ebd5;
-  border: 1px solid #967740;
-  border-radius: 6px;
+  color: var(--ug-ink);
+  background: var(--ug-paper-alt);
+  border: 1px solid var(--ug-gold-edge);
+  border-radius: var(--ug-radius-sm);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .mesa3-sense-btn[aria-pressed='true'] {
-  color: #fffdf7;
-  background: #4b151e;
-  border-color: #efc34f;
+  color: var(--ug-ink-on-dark);
+  background: var(--ug-crimson);
+  border-color: var(--ug-gold);
 }
 
 .mesa3-alert {
   padding: 10px 12px;
-  color: #6b140d;
-  background: #fdeae8;
-  border: 1px solid #b8372c;
-  border-left: 4px solid #9e2a20;
+  color: var(--ug-crimson-deep);
+  background: var(--ug-crimson-soft);
+  border: 1px solid var(--ug-crimson);
+  border-left: 4px solid var(--ug-crimson);
   border-radius: 7px;
   font-size: 12.5px;
 }
@@ -377,14 +378,15 @@
   justify-items: center;
   justify-self: end;
   padding: 6px 12px;
-  color: #5a1b24;
+  color: var(--ug-crimson);
   background: #fff9f2f2;
-  border: 2px double #5a1b24;
+  border: 2px double var(--ug-crimson);
   border-radius: 5px;
-  font: 800 9.5px/1.15 system-ui, sans-serif;
+  font: 800 9.5px/1.15 var(--ug-font-ui);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transform: rotate(-2.5deg);
+  transform: rotate(-3deg);
+  animation: ug-seal-stamp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .mesa3-stamp strong {
@@ -393,7 +395,7 @@
 }
 
 .mesa3-stamp small {
-  color: #3d1018;
+  color: var(--ug-crimson-deep);
   font-size: 9px;
   font-weight: 700;
   text-transform: none;
