@@ -26,7 +26,7 @@ test.describe('UGCaseBank longitudinal selector and fixed-facts gameplay', () =>
     }
   });
 
-  test('UG-2026-0215 (Cero estadístico): completes Mesa 2 fixed facts, rejects inexistence, accepts REVOKE + direct delivery and persists Concluido', async ({ page }) => {
+  test('UG-2026-0215 (Cero estadístico): confirms intact public document (0 redactions), rejects inexistence, accepts REVOKE + direct delivery and persists Concluido', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
@@ -36,12 +36,16 @@ test.describe('UGCaseBank longitudinal selector and fixed-facts gameplay', () =>
     const testado = page.getByTestId('mesa2-testado-desk');
     await expect(testado).toBeVisible();
     await expect(testado).toContainText('UG-2026-0215');
+    await expect(testado).toContainText('Origen: Banco de Expedientes UG');
+    await expect(testado).toContainText('Selecciona cualquier campo del documento');
+    await expect(testado).not.toContainText('del recibo');
 
     const cleanDoc = page.getByTestId('mesa2-clean-document');
-    await cleanDoc.locator('[data-field-id="est_celular_enlace"]').click();
-    await cleanDoc.locator('[data-field-id="est_correo_personal"]').click();
+    await expect(cleanDoc).toContainText('enlace.dcsh@ugto.mx');
+    await expect(cleanDoc).toContainText('ext. 3142');
     await testado.getByRole('button', { name: 'Confirmar versión pública' }).click();
 
+    await expect(testado.getByTestId('mesa2-redaction-verdict')).toContainText('6/6 (100%)');
     await expect(testado.getByTestId('mesa2-under-redactions')).toHaveText('0');
     await expect(testado.getByTestId('mesa2-over-redactions')).toHaveText('0');
 
@@ -80,6 +84,7 @@ test.describe('UGCaseBank longitudinal selector and fixed-facts gameplay', () =>
 
     const testado = page.getByTestId('mesa2-testado-desk');
     await expect(testado).toBeVisible();
+    await expect(testado).toContainText('Origen: Banco de Expedientes UG');
     const cleanDoc = page.getByTestId('mesa2-clean-document');
     // Intentional 1 over-redaction on cor_hallazgo so Mesa 3 reviews a real redaction defect + valid Comité revoke
     for (const fieldId of ['cor_hallazgo', 'cor_domicilio_testigo', 'cor_curp_tercero', 'cor_firma_testigo']) {

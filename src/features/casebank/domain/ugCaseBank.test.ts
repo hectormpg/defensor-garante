@@ -11,7 +11,7 @@ import {
 } from './ugCaseBank';
 import { MESA2_EXPEDIENTE_STORAGE_KEY } from '../../mesa2/persistence/mesa2ExpedienteStore';
 import { MESA3_EXPEDIENTE_STORAGE_KEY } from '../../mesa3/persistence/mesa3ExpedienteStore';
-import { evaluateRedactions, type PlayerRedactionMark } from '../../mesa2/domain/redactionEngine';
+import { evaluateRedactions } from '../../mesa2/domain/redactionEngine';
 import { validatePruebaDeDano } from '../../mesa2/domain/pruebaDeDanoValidator';
 import { evaluateAdmissibility } from '../../mesa3/domain/admissibilityEngine';
 import { analyzeLongitudinalGrievance } from '../../mesa3/domain/longitudinalGrievanceAnalyzer';
@@ -39,21 +39,28 @@ describe('UGCaseBank deterministic registry and fixed-facts cases', () => {
     expect(getMesa3StorageKeyForFolio('UG-2026-0419')).toBe(`${MESA3_EXPEDIENTE_STORAGE_KEY}:UG-2026-0419`);
   });
 
-  it('UG-2026-0215 (Cero estadístico): evaluates clean redactions, blocks formal inexistence and accepts REVOKE + direct delivery', () => {
+  it('UG-2026-0215 (Cero estadístico): keeps all 6 institutional regions public (0 redactions), rejects formal inexistence and accepts REVOKE + direct delivery', () => {
     const entry = getUGCaseByFolio('UG-2026-0215');
     expect(entry.mesasInvolved).toEqual(['MESA1', 'MESA2']);
     expect(entry.mesa2?.continuesToMesa3).toBe(false);
     expect(entry.mesa3).toBeUndefined();
 
     const mesa2 = entry.mesa2!;
-    const marks: readonly PlayerRedactionMark[] = [
-      { fieldId: 'est_celular_enlace', markerType: 'BLACK_CONFIDENTIAL', tag: '[CONFIDENCIAL]' },
-      { fieldId: 'est_correo_personal', markerType: 'BLACK_CONFIDENTIAL', tag: '[CONFIDENCIAL]' },
-    ];
-    const redaction = evaluateRedactions(mesa2.documentId, mesa2.semanticRegions, marks);
-    expect(redaction.hits).toBe(mesa2.semanticRegions.length);
+    expect(mesa2.semanticRegions).toHaveLength(6);
+    expect(mesa2.semanticRegions.every((r) => r.classification === 'PUBLIC_OBLIGATION')).toBe(true);
+
+    // Intact delivery without redactions must score 6/6 (100%)
+    const redaction = evaluateRedactions(mesa2.documentId, mesa2.semanticRegions, []);
+    expect(redaction.hits).toBe(6);
+    expect(redaction.accuracyPercent).toBe(100);
     expect(redaction.underRedactions).toBe(0);
     expect(redaction.overRedactions).toBe(0);
+
+    // Redacting institutional contact fields constitutes over-redaction
+    const overRedacted = evaluateRedactions(mesa2.documentId, mesa2.semanticRegions, [
+      { fieldId: 'est_correo_institucional', markerType: 'BLACK_CONFIDENTIAL', tag: '[CONFIDENCIAL]' },
+    ]);
+    expect(overRedacted.overRedactions).toBe(1);
 
     // Wrong: confirming inexistence declaration on zero statistical result
     const rejected = evaluateCaseBankComiteDecision({
