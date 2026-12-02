@@ -1,14 +1,18 @@
 import { useMemo, useState } from 'react';
+import {
+  getMesa2StorageKeyForFolio,
+  getMesa3StorageKeyForFolio,
+  getUGCaseByFolio,
+} from '../../casebank/domain/ugCaseBank';
+import type { UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
+import { createBrowserCaseBankProgressStore } from '../../casebank/persistence/caseBankProgressStore';
 import type { Mesa2ToMesa3Handoff } from '../../mesa2/domain/longitudinalCase';
 import { createBrowserMesa2ExpedienteStore } from '../../mesa2/persistence/mesa2ExpedienteStore';
 import {
   evaluateAdmissibility,
   type AdmissibilityInput,
 } from '../domain/admissibilityEngine';
-import {
-  analyzeLongitudinalGrievance,
-  createFallbackUG20260142Mesa2Snapshot,
-} from '../domain/longitudinalGrievanceAnalyzer';
+import { analyzeLongitudinalGrievance } from '../domain/longitudinalGrievanceAnalyzer';
 import type { PublicInterestTestInput, PublicInterestTestResult } from '../domain/publicInterestTestValidator';
 import type {
   ComplianceEvaluationInput,
@@ -25,7 +29,10 @@ import { Mesa3ResolutionDesk } from './Mesa3ResolutionDesk';
 import './mesa3Desk.css';
 
 export interface Mesa3ExperienceProps {
+  readonly caseFolio?: UGCaseFolio;
+  readonly factsMode?: UGCaseFactsMode;
   readonly initialHandoff?: Mesa2ToMesa3Handoff | null;
+  readonly onProgressUpdated?: () => void;
   readonly onBack: () => void;
 }
 
@@ -42,32 +49,53 @@ const DEFAULT_ADMISSIBILITY_INPUT: AdmissibilityInput = {
   renderedMootDuringProceeding: false,
 };
 
-function loadMesa2Source(): { readonly handoff: Mesa2ToMesa3Handoff; readonly origin: 'MESA2_STORED' | 'DIRECT_FALLBACK_SNAPSHOT' } {
+function loadMesa2Source(
+  mesa2StorageKey: string,
+  createFallback: () => Mesa2ToMesa3Handoff,
+): { readonly handoff: Mesa2ToMesa3Handoff; readonly origin: 'MESA2_STORED' | 'DIRECT_FALLBACK_SNAPSHOT' } {
   try {
-    const stored = createBrowserMesa2ExpedienteStore().loadHandoff();
+    const stored = createBrowserMesa2ExpedienteStore(undefined, mesa2StorageKey).loadHandoff();
     if (stored) return { handoff: stored, origin: 'MESA2_STORED' };
   } catch {
     // Fallback below
   }
-  return { handoff: createFallbackUG20260142Mesa2Snapshot(), origin: 'DIRECT_FALLBACK_SNAPSHOT' };
+  return { handoff: createFallback(), origin: 'DIRECT_FALLBACK_SNAPSHOT' };
 }
 
-function loadMesa3Record(): Mesa3ExpedienteRecord | null {
+function loadMesa3Record(mesa3StorageKey: string): Mesa3ExpedienteRecord | null {
   try {
-    return createBrowserMesa3ExpedienteStore().loadRecord();
+    return createBrowserMesa3ExpedienteStore(undefined, mesa3StorageKey).loadRecord();
   } catch {
     return null;
   }
 }
 
-export function Mesa3Experience({ initialHandoff = null, onBack }: Mesa3ExperienceProps): React.JSX.Element {
-  const [storedRecord, setStoredRecord] = useState<Mesa3ExpedienteRecord | null>(() => loadMesa3Record());
+export function Mesa3Experience({
+  caseFolio = 'UG-2026-0142',
+  factsMode = 'FREE_LAB',
+  initialHandoff = null,
+  onProgressUpdated,
+  onBack,
+}: Mesa3ExperienceProps): React.JSX.Element {
+  const caseEntry = getUGCaseByFolio(caseFolio);
+  const mesa3Config = caseEntry.mesa3 ?? getUGCaseByFolio('UG-2026-0142').mesa3!;
+  const mesa2StorageKey = getMesa2StorageKeyForFolio(caseFolio);
+  const mesa3StorageKey = getMesa3StorageKeyForFolio(caseFolio);
+  const isFixedFacts = factsMode === 'FIXED_FACTS';
+
+  const [storedRecord, setStoredRecord] = useState<Mesa3ExpedienteRecord | null>(() => loadMesa3Record(mesa3StorageKey));
   const [phase, setPhase] = useState<'ADMISSIBILITY' | 'RESOLUTION' | 'COMPLIANCE'>('ADMISSIBILITY');
+  const [admissibilityValidated, setAdmissibilityValidated] = useState<boolean>(
+    () => !isFixedFacts || Boolean(storedRecord?.resolutionResult.valid),
+  );
+  const [filteredLitisSummary, setFilteredLitisSummary] = useState<string | undefined>(
+    () => mesa3Config.resolutionRule?.filteredLitisNote,
+  );
 
   const source = useMemo(() => {
     if (initialHandoff) return { handoff: initialHandoff, origin: 'MESA2_STORED' as const };
-    return loadMesa2Source();
-  }, [initialHandoff]);
+    return loadMesa2Source(mesa2StorageKey, mesa3Config.createFallbackMesa2Snapshot);
+  }, [initialHandoff, mesa2StorageKey, mesa3Config]);
 
   const grievanceAnalysis = useMemo(
     () => analyzeLongitudinalGrievance(source.handoff, source.origin),
@@ -75,7 +103,9 @@ export function Mesa3Experience({ initialHandoff = null, onBack }: Mesa3Experien
   );
 
   const [admissibilityInput, setAdmissibilityInput] = useState<AdmissibilityInput>(
-    () => storedRecord?.admissibilityInput ?? DEFAULT_ADMISSIBILITY_INPUT,
+    () =>
+      storedRecord?.admissibilityInput ??
+      (isFixedFacts ? mesa3Config.admissibilityFixedFacts.fixedInput : DEFAULT_ADMISSIBILITY_INPUT),
   );
 
   const admissibilityResult = useMemo(
@@ -105,7 +135,7 @@ export function Mesa3Experience({ initialHandoff = null, onBack }: Mesa3Experien
   const persistRecord = (nextRecord: Mesa3ExpedienteRecord): void => {
     setStoredRecord(nextRecord);
     try {
-      createBrowserMesa3ExpedienteStore().saveRecord(nextRecord);
+      createBrowserMesa3ExpedienteStore(undefined, mesa3StorageKey).saveRecord(nextRecord);
     } catch {
       // Safe fallback when storage unavailable
     }
@@ -155,16 +185,31 @@ export function Mesa3Experience({ initialHandoff = null, onBack }: Mesa3Experien
       complianceResult: result,
       updatedAt: new Date().toISOString(),
     });
+
+    try {
+      createBrowserCaseBankProgressStore().markMesa3Completed(caseEntry.folio, result.sealText);
+      onProgressUpdated?.();
+    } catch {
+      // Safe fallback
+    }
   };
 
   const handleReset = (): void => {
     try {
-      createBrowserMesa3ExpedienteStore().clearRecord();
+      createBrowserMesa3ExpedienteStore(undefined, mesa3StorageKey).clearRecord();
+      if (caseEntry.entryMesa === 'MESA3') {
+        createBrowserCaseBankProgressStore().resetCase(caseEntry.folio);
+        onProgressUpdated?.();
+      }
     } catch {
       // Ignore storage errors
     }
     setStoredRecord(null);
-    setAdmissibilityInput(DEFAULT_ADMISSIBILITY_INPUT);
+    setAdmissibilityInput(
+      isFixedFacts ? mesa3Config.admissibilityFixedFacts.fixedInput : DEFAULT_ADMISSIBILITY_INPUT,
+    );
+    setAdmissibilityValidated(!isFixedFacts);
+    setFilteredLitisSummary(mesa3Config.resolutionRule?.filteredLitisNote);
     setSealedResolution(null);
     setResolutionMotivation('');
     setPublicInterestInput(null);
@@ -191,6 +236,7 @@ export function Mesa3Experience({ initialHandoff = null, onBack }: Mesa3Experien
           role="tab"
           className="mesa3-tab"
           aria-selected={phase === 'RESOLUTION'}
+          disabled={isFixedFacts && !admissibilityValidated}
           onClick={() => setPhase('RESOLUTION')}
         >
           2. Estudio de Fondo y Resolución
@@ -215,6 +261,13 @@ export function Mesa3Experience({ initialHandoff = null, onBack }: Mesa3Experien
       {phase === 'ADMISSIBILITY' && (
         <Mesa3AdmissibilityDesk
           resourceFolio={grievanceAnalysis.resourceFolio}
+          factsMode={factsMode}
+          fixedFacts={mesa3Config.admissibilityFixedFacts}
+          admissibilityValidated={admissibilityValidated}
+          onAdmissibilityValidated={(summary) => {
+            setAdmissibilityValidated(true);
+            if (summary) setFilteredLitisSummary(summary);
+          }}
           input={admissibilityInput}
           result={admissibilityResult}
           locked={Boolean(sealedResolution?.valid)}
@@ -226,6 +279,10 @@ export function Mesa3Experience({ initialHandoff = null, onBack }: Mesa3Experien
 
       {phase === 'RESOLUTION' && (
         <Mesa3ResolutionDesk
+          caseFolio={caseEntry.folio}
+          factsMode={factsMode}
+          filteredLitisNote={filteredLitisSummary}
+          defaultMotivationDraft={mesa3Config.resolutionRule?.defaultMotivationDraft}
           handoff={source.handoff}
           admissibility={admissibilityResult}
           grievanceAnalysis={grievanceAnalysis}
@@ -244,6 +301,8 @@ export function Mesa3Experience({ initialHandoff = null, onBack }: Mesa3Experien
         <Mesa3ComplianceDesk
           resourceFolio={grievanceAnalysis.resourceFolio}
           resolutionSense={sealedResolution.sense}
+          factsMode={factsMode}
+          fixedFacts={mesa3Config.complianceFixedFacts}
           initialComplianceInput={complianceInput}
           sealedCompliance={sealedCompliance}
           onRecordCompliance={handleRecordCompliance}

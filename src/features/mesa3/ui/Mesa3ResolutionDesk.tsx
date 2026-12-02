@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { PILOT_UG_2026_0142_CASE } from '../../mesa2/content/pilotCaseUG20260142';
+import { getReadableFieldLabelAcrossCaseBank } from '../../casebank/domain/caseBankFieldLabels';
+import { evaluateCaseBankMesa3Resolution } from '../../casebank/domain/ugCaseBank';
+import type { UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
 import type { Mesa2ToMesa3Handoff } from '../../mesa2/domain/longitudinalCase';
 import type { AdmissibilityEvaluationResult } from '../domain/admissibilityEngine';
 import type { LongitudinalGrievanceAnalysis, SubstantiveDefectCode } from '../domain/longitudinalGrievanceAnalyzer';
@@ -23,11 +25,11 @@ const DEFECT_LABELS: Readonly<Record<SubstantiveDefectCode, string>> = {
   INVALID_COMITE_RESOLUTION: 'Incompatibilidad en acuerdo del Comité UG',
 };
 
-const FIELD_LABELS = new Map(
-  PILOT_UG_2026_0142_CASE.cleanDocument.fields.map((field) => [field.fieldId, field.label] as const),
-);
-
 export interface Mesa3ResolutionDeskProps {
+  readonly caseFolio?: UGCaseFolio;
+  readonly factsMode?: UGCaseFactsMode;
+  readonly filteredLitisNote?: string;
+  readonly defaultMotivationDraft?: string;
   readonly handoff: Mesa2ToMesa3Handoff;
   readonly admissibility: AdmissibilityEvaluationResult;
   readonly grievanceAnalysis: LongitudinalGrievanceAnalysis;
@@ -47,6 +49,10 @@ export interface Mesa3ResolutionDeskProps {
 }
 
 export function Mesa3ResolutionDesk({
+  caseFolio,
+  factsMode = 'FREE_LAB',
+  filteredLitisNote,
+  defaultMotivationDraft,
   handoff,
   admissibility,
   grievanceAnalysis,
@@ -66,6 +72,7 @@ export function Mesa3ResolutionDesk({
   const [sense, setSense] = useState<Mesa3ResolutionSense>(defaultSense);
   const [motivation, setMotivation] = useState<string>(
     initialMotivation ??
+      defaultMotivationDraft ??
       'Con fundamento en los artículos de transparencia y protección de datos aplicables y en suplencia de la queja, esta Autoridad Garante Universitaria analiza el expediente longitudinal y emite la resolución vinculante correspondiente.',
   );
 
@@ -100,14 +107,18 @@ export function Mesa3ResolutionDesk({
 
   const handleEmitResolution = (): void => {
     if (locked) return;
-    const evaluation = validateMesa3Resolution({
+    const resolutionInput = {
       resourceFolio: grievanceAnalysis.resourceFolio,
       sense,
       motivation,
       admissibility,
       grievanceAnalysis,
       publicInterestTest: publicInterestResult,
-    });
+    };
+    const evaluation =
+      factsMode === 'FIXED_FACTS' && caseFolio
+        ? evaluateCaseBankMesa3Resolution(caseFolio, resolutionInput)
+        : validateMesa3Resolution(resolutionInput);
     setAttemptResult(evaluation);
     if (evaluation.valid) {
       onSealResolution({
@@ -190,6 +201,11 @@ export function Mesa3ResolutionDesk({
 
           <div className="mesa3-panel">
             <h3>Agravio del recurrente y suplencia técnica</h3>
+            {filteredLitisNote && (
+              <div className="mesa3-filtered-note" data-testid="mesa3-filtered-litis-note">
+                <strong>Litis depurada en admisibilidad:</strong> {filteredLitisNote}
+              </div>
+            )}
             <p data-testid="mesa3-appellant-grievance">{grievanceAnalysis.appellantGrievance}</p>
             <h3>Informe justificado del Sujeto Obligado</h3>
             <p>{grievanceAnalysis.justifiedReportSummary}</p>
@@ -204,7 +220,7 @@ export function Mesa3ResolutionDesk({
                       <div>
                         <small>
                           Campos afectados:{' '}
-                          {defect.affectedFields.map((fieldId) => FIELD_LABELS.get(fieldId) ?? fieldId).join(', ')}
+                          {defect.affectedFields.map((fieldId) => getReadableFieldLabelAcrossCaseBank(fieldId)).join(', ')}
                         </small>
                       </div>
                     )}

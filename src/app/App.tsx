@@ -6,6 +6,13 @@ import { createBrowserSessionStore } from '../persistence/browser-session-store'
 import { createEvaluationRecord } from '../persistence/evaluation-record';
 import { evaluateSession } from '../engine/evaluate-session';
 import { recordDecisionSubmitted } from '../audit/audit-event';
+import { UG_CASE_BANK } from '../features/casebank/domain/ugCaseBank';
+import type { UGCaseBankEntry, UGCaseFactsMode, UGCaseFolio } from '../features/casebank/domain/ugCaseBankTypes';
+import {
+  createBrowserCaseBankProgressStore,
+  type UGCaseProgressRecord,
+} from '../features/casebank/persistence/caseBankProgressStore';
+import { CaseBankSelector } from '../features/casebank/ui/CaseBankSelector';
 import { Mesa1Experience } from '../features/mesa1/ui/Mesa1Experience';
 import type { Mesa1ToMesa2Handoff, Mesa2ToMesa3Handoff } from '../features/mesa2/domain/longitudinalCase';
 import { Mesa2Experience } from '../features/mesa2/ui/Mesa2Experience';
@@ -143,18 +150,84 @@ function FoundationHarness({ onEnterMesa1 }: { readonly onEnterMesa1: () => void
   );
 }
 
+function createFallbackProgressMap(): Readonly<Record<UGCaseFolio, UGCaseProgressRecord>> {
+  return Object.fromEntries(
+    UG_CASE_BANK.map((entry) => [
+      entry.folio,
+      {
+        folio: entry.folio,
+        status: 'NOT_STARTED',
+        mesa2Completed: false,
+        mesa3Completed: false,
+        lastSummary: null,
+        updatedAt: null,
+      },
+    ]),
+  ) as Record<UGCaseFolio, UGCaseProgressRecord>;
+}
+
+function loadCaseBankProgress(): Readonly<Record<UGCaseFolio, UGCaseProgressRecord>> {
+  try {
+    return createBrowserCaseBankProgressStore().loadAll();
+  } catch {
+    return createFallbackProgressMap();
+  }
+}
+
 export default function App(): React.JSX.Element {
   const [activeView, setActiveView] = useState<'HOME' | 'MESA1' | 'MESA2' | 'MESA3'>('HOME');
+  const [activeCaseFolio, setActiveCaseFolio] = useState<UGCaseFolio>('UG-2026-0142');
+  const [activeFactsMode, setActiveFactsMode] = useState<UGCaseFactsMode>('FREE_LAB');
+  const [progressByFolio, setProgressByFolio] = useState<Readonly<Record<UGCaseFolio, UGCaseProgressRecord>>>(() =>
+    loadCaseBankProgress(),
+  );
   const [mesa2Handoff, setMesa2Handoff] = useState<Mesa1ToMesa2Handoff | null>(null);
   const [mesa3Handoff, setMesa3Handoff] = useState<Mesa2ToMesa3Handoff | null>(null);
   const pathname = typeof window === 'undefined' ? '/' : window.location.pathname;
   const foundationHarness = shouldShowFoundationHarness(pathname, import.meta.env.DEV);
 
+  const refreshProgress = (): void => {
+    setProgressByFolio(loadCaseBankProgress());
+  };
+
+  const handleOpenCaseFromBank = (entry: UGCaseBankEntry): void => {
+    try {
+      createBrowserCaseBankProgressStore().markStarted(entry.folio);
+      refreshProgress();
+    } catch {
+      // Safe fallback
+    }
+    setActiveCaseFolio(entry.folio);
+    setActiveFactsMode('FIXED_FACTS');
+    setMesa2Handoff(null);
+    setMesa3Handoff(null);
+    setActiveView(entry.entryMesa);
+  };
+
+  const handleOpenMesa1ForCase = (entry: UGCaseBankEntry): void => {
+    try {
+      createBrowserCaseBankProgressStore().markStarted(entry.folio);
+      refreshProgress();
+    } catch {
+      // Safe fallback
+    }
+    setActiveCaseFolio(entry.folio);
+    setActiveFactsMode('FIXED_FACTS');
+    setActiveView('MESA1');
+  };
+
   if (activeView === 'MESA1') {
     return (
       <div className="mesa1-shell">
         <nav className="mesa1-shell__nav" aria-label="Navegación de Mesa 1">
-          <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setActiveView('HOME')}>
+          <button
+            type="button"
+            className="mesa1-button mesa1-button--quiet"
+            onClick={() => {
+              refreshProgress();
+              setActiveView('HOME');
+            }}
+          >
             {foundationHarness ? 'Volver a Foundation' : 'Volver a Defensor Garante'}
           </button>
         </nav>
@@ -171,13 +244,18 @@ export default function App(): React.JSX.Element {
   if (activeView === 'MESA2') {
     return (
       <Mesa2Experience
+        key={`mesa2-${activeCaseFolio}-${activeFactsMode}`}
+        caseFolio={activeCaseFolio}
+        factsMode={activeFactsMode}
         initialHandoff={mesa2Handoff}
+        onProgressUpdated={refreshProgress}
         onContinueToMesa3={(handoff) => {
           setMesa3Handoff(handoff);
           setActiveView('MESA3');
         }}
         onBack={() => {
           setMesa2Handoff(null);
+          refreshProgress();
           setActiveView('HOME');
         }}
       />
@@ -187,9 +265,14 @@ export default function App(): React.JSX.Element {
   if (activeView === 'MESA3') {
     return (
       <Mesa3Experience
+        key={`mesa3-${activeCaseFolio}-${activeFactsMode}`}
+        caseFolio={activeCaseFolio}
+        factsMode={activeFactsMode}
         initialHandoff={mesa3Handoff}
+        onProgressUpdated={refreshProgress}
         onBack={() => {
           setMesa3Handoff(null);
+          refreshProgress();
           setActiveView('HOME');
         }}
       />
@@ -207,6 +290,13 @@ export default function App(): React.JSX.Element {
           <span className="dg-home__rule" aria-hidden="true" />
           <p className="dg-home__intro">Unidad de Transparencia, Comité de Transparencia UG y Autoridad Garante Universitaria.</p>
         </header>
+
+        <CaseBankSelector
+          progressByFolio={progressByFolio}
+          onOpenCase={handleOpenCaseFromBank}
+          onOpenMesa1ForCase={handleOpenMesa1ForCase}
+        />
+
         <div className="dg-home__entries" aria-label="Espacios de trabajo">
           <section className="dg-home__entry" aria-labelledby="product-entry-mesa1">
             <div>
@@ -219,7 +309,17 @@ export default function App(): React.JSX.Element {
               <ol><li>Recepción</li><li>Turnado</li><li>Búsqueda</li><li>Salida</li></ol>
               <span className="product-entry__folder-meta">Misión de aprendizaje · modo seleccionable al entrar</span>
             </div>
-            <button type="button" className="dg-home__button" onClick={() => setActiveView('MESA1')}>Entrar a Mesa 1 · Abrir expediente <span aria-hidden="true">→</span></button>
+            <button
+              type="button"
+              className="dg-home__button"
+              onClick={() => {
+                setActiveCaseFolio('UG-2026-0142');
+                setActiveFactsMode('FREE_LAB');
+                setActiveView('MESA1');
+              }}
+            >
+              Entrar a Mesa 1 · Abrir expediente <span aria-hidden="true">→</span>
+            </button>
           </section>
 
           <section className="dg-home__entry" aria-labelledby="product-entry-mesa2">
@@ -237,6 +337,8 @@ export default function App(): React.JSX.Element {
               type="button"
               className="dg-home__button"
               onClick={() => {
+                setActiveCaseFolio('UG-2026-0142');
+                setActiveFactsMode('FREE_LAB');
                 setMesa2Handoff(null);
                 setActiveView('MESA2');
               }}
@@ -260,6 +362,8 @@ export default function App(): React.JSX.Element {
               type="button"
               className="dg-home__button"
               onClick={() => {
+                setActiveCaseFolio('UG-2026-0142');
+                setActiveFactsMode('FREE_LAB');
                 setMesa3Handoff(null);
                 setActiveView('MESA3');
               }}

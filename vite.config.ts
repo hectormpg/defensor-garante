@@ -4,6 +4,6 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   test: {
-    include: ['tests/**/*.test.{ts,tsx}', 'src/features/mesa1/**/*.test.{ts,tsx}', 'src/features/mesa2/**/*.test.{ts,tsx}', 'src/features/mesa3/**/*.test.{ts,tsx}', 'src/features/testado/**/*.test.{ts,tsx}'],
+    include: ['tests/**/*.test.{ts,tsx}', 'src/features/casebank/**/*.test.{ts,tsx}', 'src/features/mesa1/**/*.test.{ts,tsx}', 'src/features/mesa2/**/*.test.{ts,tsx}', 'src/features/mesa3/**/*.test.{ts,tsx}', 'src/features/testado/**/*.test.{ts,tsx}'],
   },
 });

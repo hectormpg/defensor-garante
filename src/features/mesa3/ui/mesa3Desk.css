@@ -456,3 +456,64 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.mesa3-clock__readonly {
+  margin: 0;
+  color: #102b43;
+  font-size: 13px;
+}
+
+.mesa3-claims-list {
+  display: grid;
+  gap: 10px;
+}
+
+.mesa3-claim-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  background: #fdf6e4;
+  border: 1px solid #b9965b;
+  border-left: 4px solid #4b151e;
+  border-radius: 8px;
+}
+
+.mesa3-claim-card h4 {
+  margin: 0;
+  color: #4b151e;
+  font-size: 13.5px;
+}
+
+.mesa3-claim-card p {
+  margin: 0;
+  color: #1b3146;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.mesa3-claim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mesa3-filtered-note {
+  padding: 9px 11px;
+  color: #102b43;
+  background: #f5ebd5;
+  border: 1px solid #b9965b;
+  border-left: 4px solid #4b151e;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.mesa3-readonly-facts {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  color: #102b43;
+  font-size: 12.5px;
+}
