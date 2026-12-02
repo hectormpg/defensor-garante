@@ -1,4 +1,11 @@
 import { useMemo, useState } from 'react';
+import { evaluateCaseBankComiteDecision } from '../../casebank/domain/ugCaseBank';
+import type {
+  ComiteRemedyOptionId,
+  Mesa2FixedFactsSpec,
+  UGCaseFactsMode,
+  UGCaseFolio,
+} from '../../casebank/domain/ugCaseBankTypes';
 import {
   UG_COMITE_TRANSPARENCIA_COMPOSITION,
   validateComiteResolution,
@@ -15,6 +22,10 @@ import './mesa2Desk.css';
 
 export interface Mesa2ComiteDeskProps {
   readonly expedienteFolio: string;
+  readonly caseFolio?: UGCaseFolio;
+  readonly factsMode?: UGCaseFactsMode;
+  readonly fixedFacts?: Mesa2FixedFactsSpec;
+  readonly continuesToMesa3?: boolean;
   readonly pendingComplaintSummary: string;
   readonly redactionResult: RedactionEvaluationResult;
   readonly initialComiteProposal?: ComiteSessionProposal | null;
@@ -40,6 +51,10 @@ const DEFAULT_VOTES: Readonly<Record<ComiteMemberId, ComiteVoteChoice>> = {
 
 export function Mesa2ComiteDesk({
   expedienteFolio,
+  caseFolio,
+  factsMode = 'FREE_LAB',
+  fixedFacts,
+  continuesToMesa3 = true,
   pendingComplaintSummary,
   redactionResult,
   initialComiteProposal = null,
@@ -51,10 +66,17 @@ export function Mesa2ComiteDesk({
   onReturnHome,
 }: Mesa2ComiteDeskProps): React.JSX.Element {
   const locked = Boolean(sealedEvaluation?.valid);
+  const isFixedFacts = factsMode === 'FIXED_FACTS' && Boolean(fixedFacts);
 
-  const [sense, setSense] = useState<ComiteResolutionSense>(initialComiteProposal?.sense ?? 'MODIFY');
+  const [sense, setSense] = useState<ComiteResolutionSense>(
+    initialComiteProposal?.sense ?? (isFixedFacts ? 'CONFIRM' : 'MODIFY'),
+  );
+  const [selectedRemedyId, setSelectedRemedyId] = useState<ComiteRemedyOptionId | null>(
+    isFixedFacts && locked ? (fixedFacts?.expectedRemedyId ?? null) : null,
+  );
   const [motivation, setMotivation] = useState<string>(
     initialComiteProposal?.motivation ??
+      fixedFacts?.defaultMotivationDraft ??
       'El Comité de Transparencia UG determina proteger como confidencial cualquier pronunciamiento sobre existencia de denuncias administrativas en trámite sin sanción firme conforme al Criterio SO/005/2024 y ordenar la corrección de la versión pública.',
   );
   const [votes, setVotes] = useState<Record<ComiteMemberId, ComiteVoteChoice>>(() => {
@@ -135,6 +157,39 @@ export function Mesa2ComiteDesk({
       memberId: member.memberId,
       vote: member.hasVote ? votes[member.memberId] : 'VOICE_ONLY',
     }));
+
+    if (isFixedFacts && fixedFacts && caseFolio) {
+      const proposal: ComiteSessionProposal = {
+        sessionFolio: `CT-${expedienteFolio}`,
+        sense,
+        motivation,
+        selectedCriteria: fixedFacts.expectedCriteria,
+        votes: memberVotes,
+        context: fixedFacts.comiteContext,
+      };
+
+      const fixedHarmResult = fixedFacts.submittedPruebaDeDano
+        ? validatePruebaDeDano(fixedFacts.submittedPruebaDeDano)
+        : null;
+
+      const result = evaluateCaseBankComiteDecision({
+        folio: caseFolio,
+        sense,
+        selectedRemedyId,
+        proposal,
+      });
+
+      setValidationAttempt(result);
+      if (result.valid) {
+        onSealAgreement({
+          proposal,
+          comiteResult: result,
+          pruebaDeDanoInput: fixedFacts.submittedPruebaDeDano,
+          pruebaDeDanoResult: fixedHarmResult,
+        });
+      }
+      return;
+    }
 
     const selectedCriteria: string[] = [];
     if (involvesPendingComplaint) selectedCriteria.push('Criterio SO/005/2024');
@@ -245,131 +300,163 @@ export function Mesa2ComiteDesk({
             ))}
           </ul>
 
-          <h3>Constructor de Prueba de Daño</h3>
-          <label className="mesa2-check">
-            <input
-              type="checkbox"
-              checked={includePruebaDeDano}
-              disabled={locked}
-              onChange={(event) => setIncludePruebaDeDano(event.currentTarget.checked)}
-            />
-            Someter clasificación de reserva temporal mediante Prueba de Daño (máx. 5 + 5 años)
-          </label>
+          {isFixedFacts && fixedFacts ? (
+            <div className="mesa2-dossier-card" data-testid="mesa2-fixed-facts-dossier">
+              <h3>{fixedFacts.areaReportTitle} (Solo lectura)</h3>
+              <p>{fixedFacts.areaReportSummary}</p>
+              <ul className="mesa2-readonly-facts" aria-label="Hechos procesales acreditados del expediente">
+                {fixedFacts.factualHighlights.map((fact) => (
+                  <li key={fact}>{fact}</li>
+                ))}
+              </ul>
 
-          {includePruebaDeDano && livePruebaDeDanoResult && (
-            <div className="mesa2-panel" data-testid="mesa2-prueba-de-dano-builder">
-              <p>
-                <strong>Elementos acreditados:</strong> {livePruebaDeDanoResult.completedElements}/3 ·{' '}
-                {livePruebaDeDanoResult.rejectedByAbsoluteException
-                  ? 'RECHAZADA POR EXCEPCIÓN ABSOLUTA'
-                  : livePruebaDeDanoResult.valid
-                    ? 'Prueba de Daño válida'
-                    : 'Pendiente de completar'}
-              </p>
-
-              <label>
-                Causal legal invocada
-                <input
-                  type="text"
-                  disabled={locked}
-                  value={legalCause}
-                  onChange={(event) => setLegalCause(event.currentTarget.value)}
-                />
-              </label>
-
-              <label>
-                1. Riesgo real, demostrable e identificable
-                <textarea
-                  rows={2}
-                  disabled={locked}
-                  value={realDemonstrableRisk}
-                  onChange={(event) => setRealDemonstrableRisk(event.currentTarget.value)}
-                />
-              </label>
-
-              <label>
-                2. Perjuicio superior al interés público general
-                <textarea
-                  rows={2}
-                  disabled={locked}
-                  value={harmExceedsPublicInterest}
-                  onChange={(event) => setHarmExceedsPublicInterest(event.currentTarget.value)}
-                />
-              </label>
-
-              <label>
-                3. Proporcionalidad y medio menos restrictivo
-                <textarea
-                  rows={2}
-                  disabled={locked}
-                  value={leastRestrictiveMeans}
-                  onChange={(event) => setLeastRestrictiveMeans(event.currentTarget.value)}
-                />
-              </label>
-
-              <div className="mesa2-grid">
-                <label>
-                  Plazo ordinario (1–5 años)
-                  <select
-                    aria-label="Plazo ordinario de reserva"
-                    disabled={locked}
-                    value={initialYears}
-                    onChange={(event) => setInitialYears(Number(event.currentTarget.value))}
-                  >
-                    {[1, 2, 3, 4, 5].map((year) => (
-                      <option key={year} value={year}>
-                        {year} años
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Prórroga excepcional (0–5 años)
-                  <select
-                    aria-label="Prórroga excepcional de reserva"
-                    disabled={locked}
-                    value={extensionYears}
-                    onChange={(event) => setExtensionYears(Number(event.currentTarget.value))}
-                  >
-                    {[0, 1, 2, 3, 4, 5].map((year) => (
-                      <option key={year} value={year}>
-                        {year} años
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
-              <label className="mesa2-check">
-                <input
-                  type="checkbox"
-                  checked={involvesHumanRights}
-                  disabled={locked}
-                  onChange={(event) => setInvolvesHumanRights(event.currentTarget.checked)}
-                />
-                ¿Involucra violaciones graves a derechos humanos? (Excepción absoluta)
-              </label>
-              <label className="mesa2-check">
-                <input
-                  type="checkbox"
-                  checked={involvesCorruption}
-                  disabled={locked}
-                  onChange={(event) => setInvolvesCorruption(event.currentTarget.checked)}
-                />
-                ¿Involucra actos de corrupción acreditados? (Excepción absoluta)
-              </label>
-
-              {!livePruebaDeDanoResult.valid && (
-                <div className="mesa2-alert" role="alert" data-testid="mesa2-prueba-de-dano-issues">
-                  <strong>Validación de Prueba de Daño:</strong>
-                  <ul>
-                    {livePruebaDeDanoResult.issues.map((issue) => (
-                      <li key={issue.code}>{issue.message}</li>
-                    ))}
-                  </ul>
+              {fixedFacts.submittedPruebaDeDano && (
+                <div className="mesa2-panel" data-testid="mesa2-fixed-harm-test-doc">
+                  <h4>Prueba de Daño remitida por el área (3/3 apartados · {fixedFacts.submittedPruebaDeDano.initialYears} años)</h4>
+                  <p>
+                    <strong>Causal invocada:</strong> {fixedFacts.submittedPruebaDeDano.legalCause}
+                  </p>
+                  <p>
+                    <strong>1. Riesgo alegado:</strong> {fixedFacts.submittedPruebaDeDano.realDemonstrableRisk}
+                  </p>
+                  <p>
+                    <strong>2. Ponderación de perjuicio:</strong> {fixedFacts.submittedPruebaDeDano.harmExceedsPublicInterest}
+                  </p>
+                  <p>
+                    <strong>3. Medio menos restrictivo:</strong> {fixedFacts.submittedPruebaDeDano.leastRestrictiveMeans}
+                  </p>
                 </div>
               )}
             </div>
+          ) : (
+            <>
+              <h3>Constructor de Prueba de Daño</h3>
+              <label className="mesa2-check">
+                <input
+                  type="checkbox"
+                  checked={includePruebaDeDano}
+                  disabled={locked}
+                  onChange={(event) => setIncludePruebaDeDano(event.currentTarget.checked)}
+                />
+                Someter clasificación de reserva temporal mediante Prueba de Daño (máx. 5 + 5 años)
+              </label>
+
+              {includePruebaDeDano && livePruebaDeDanoResult && (
+                <div className="mesa2-panel" data-testid="mesa2-prueba-de-dano-builder">
+                  <p>
+                    <strong>Elementos acreditados:</strong> {livePruebaDeDanoResult.completedElements}/3 ·{' '}
+                    {livePruebaDeDanoResult.rejectedByAbsoluteException
+                      ? 'RECHAZADA POR EXCEPCIÓN ABSOLUTA'
+                      : livePruebaDeDanoResult.valid
+                        ? 'Prueba de Daño válida'
+                        : 'Pendiente de completar'}
+                  </p>
+
+                  <label>
+                    Causal legal invocada
+                    <input
+                      type="text"
+                      disabled={locked}
+                      value={legalCause}
+                      onChange={(event) => setLegalCause(event.currentTarget.value)}
+                    />
+                  </label>
+
+                  <label>
+                    1. Riesgo real, demostrable e identificable
+                    <textarea
+                      rows={2}
+                      disabled={locked}
+                      value={realDemonstrableRisk}
+                      onChange={(event) => setRealDemonstrableRisk(event.currentTarget.value)}
+                    />
+                  </label>
+
+                  <label>
+                    2. Perjuicio superior al interés público general
+                    <textarea
+                      rows={2}
+                      disabled={locked}
+                      value={harmExceedsPublicInterest}
+                      onChange={(event) => setHarmExceedsPublicInterest(event.currentTarget.value)}
+                    />
+                  </label>
+
+                  <label>
+                    3. Proporcionalidad y medio menos restrictivo
+                    <textarea
+                      rows={2}
+                      disabled={locked}
+                      value={leastRestrictiveMeans}
+                      onChange={(event) => setLeastRestrictiveMeans(event.currentTarget.value)}
+                    />
+                  </label>
+
+                  <div className="mesa2-grid">
+                    <label>
+                      Plazo ordinario (1–5 años)
+                      <select
+                        aria-label="Plazo ordinario de reserva"
+                        disabled={locked}
+                        value={initialYears}
+                        onChange={(event) => setInitialYears(Number(event.currentTarget.value))}
+                      >
+                        {[1, 2, 3, 4, 5].map((year) => (
+                          <option key={year} value={year}>
+                            {year} años
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Prórroga excepcional (0–5 años)
+                      <select
+                        aria-label="Prórroga excepcional de reserva"
+                        disabled={locked}
+                        value={extensionYears}
+                        onChange={(event) => setExtensionYears(Number(event.currentTarget.value))}
+                      >
+                        {[0, 1, 2, 3, 4, 5].map((year) => (
+                          <option key={year} value={year}>
+                            {year} años
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <label className="mesa2-check">
+                    <input
+                      type="checkbox"
+                      checked={involvesHumanRights}
+                      disabled={locked}
+                      onChange={(event) => setInvolvesHumanRights(event.currentTarget.checked)}
+                    />
+                    ¿Involucra violaciones graves a derechos humanos? (Excepción absoluta)
+                  </label>
+                  <label className="mesa2-check">
+                    <input
+                      type="checkbox"
+                      checked={involvesCorruption}
+                      disabled={locked}
+                      onChange={(event) => setInvolvesCorruption(event.currentTarget.checked)}
+                    />
+                    ¿Involucra actos de corrupción acreditados? (Excepción absoluta)
+                  </label>
+
+                  {!livePruebaDeDanoResult.valid && (
+                    <div className="mesa2-alert" role="alert" data-testid="mesa2-prueba-de-dano-issues">
+                      <strong>Validación de Prueba de Daño:</strong>
+                      <ul>
+                        {livePruebaDeDanoResult.issues.map((issue) => (
+                          <li key={issue.code}>{issue.message}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -385,63 +472,92 @@ export function Mesa2ComiteDesk({
           <h2>Determinación del Comité UG</h2>
 
           <div className="mesa2-panel">
-            <h3>Control de criterios e incompatibilidades</h3>
-            <label className="mesa2-check">
-              <input
-                type="checkbox"
-                checked={declaresClassification}
-                disabled={locked}
-                onChange={(event) => setDeclaresClassification(event.currentTarget.checked)}
-              />
-              Incluye declaratoria de clasificación (confidencialidad / reserva)
-            </label>
-            <label className="mesa2-check">
-              <input
-                type="checkbox"
-                checked={declaresInexistence}
-                disabled={locked}
-                onChange={(event) => setDeclaresInexistence(event.currentTarget.checked)}
-              />
-              El proyecto pretende declarar inexistencia formal simultánea (Criterio 1/16 IACIP / SO-012-2023)
-            </label>
-            <label className="mesa2-check">
-              <input
-                type="checkbox"
-                checked={isZeroStatisticalResult}
-                disabled={locked}
-                onChange={(event) => setIsZeroStatisticalResult(event.currentTarget.checked)}
-              />
-              El dato consultado corresponde a un cero estadístico
-            </label>
-            <label className="mesa2-check">
-              <input
-                type="checkbox"
-                checked={involvesPendingComplaint}
-                disabled={locked}
-                onChange={(event) => setInvolvesPendingComplaint(event.currentTarget.checked)}
-              />
-              Denuncia administrativa en trámite sin sanción firme (Criterio SO/005/2024)
-            </label>
-            {involvesPendingComplaint && (
+            {isFixedFacts && fixedFacts ? (
+              <div data-testid="mesa2-remedy-selector">
+                <h3>Determinación jurídica del Comité UG</h3>
+                <div className="mesa2-remedy-list" role="radiogroup" aria-label="Determinación jurídica del Comité UG">
+                  {fixedFacts.remedyOptions.map((option) => (
+                    <label
+                      key={option.id}
+                      className={`mesa2-remedy-option${selectedRemedyId === option.id ? ' is-selected' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name={`mesa2-remedy-${expedienteFolio}`}
+                        value={option.id}
+                        checked={selectedRemedyId === option.id}
+                        disabled={locked}
+                        onChange={() => setSelectedRemedyId(option.id)}
+                      />
+                      <div>
+                        <strong>{option.label}</strong>
+                        <small>{option.description}</small>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ) : (
               <>
+                <h3>Control de criterios e incompatibilidades</h3>
                 <label className="mesa2-check">
                   <input
                     type="checkbox"
-                    checked={confirmsOrDeniesPendingComplaint}
+                    checked={declaresClassification}
                     disabled={locked}
-                    onChange={(event) => setConfirmsOrDeniesPendingComplaint(event.currentTarget.checked)}
+                    onChange={(event) => setDeclaresClassification(event.currentTarget.checked)}
                   />
-                  El proyecto confirma o niega la existencia de la denuncia en trámite
+                  Incluye declaratoria de clasificación (confidencialidad / reserva)
                 </label>
                 <label className="mesa2-check">
                   <input
                     type="checkbox"
-                    checked={protectsPronouncementAsConfidential}
+                    checked={declaresInexistence}
                     disabled={locked}
-                    onChange={(event) => setProtectsPronouncementAsConfidential(event.currentTarget.checked)}
+                    onChange={(event) => setDeclaresInexistence(event.currentTarget.checked)}
                   />
-                  Proteger el pronunciamiento sobre existencia/inexistencia como confidencial (Criterio SO/005/2024)
+                  El proyecto pretende declarar inexistencia formal simultánea (Criterio 1/16 IACIP / SO-012-2023)
                 </label>
+                <label className="mesa2-check">
+                  <input
+                    type="checkbox"
+                    checked={isZeroStatisticalResult}
+                    disabled={locked}
+                    onChange={(event) => setIsZeroStatisticalResult(event.currentTarget.checked)}
+                  />
+                  El dato consultado corresponde a un cero estadístico
+                </label>
+                <label className="mesa2-check">
+                  <input
+                    type="checkbox"
+                    checked={involvesPendingComplaint}
+                    disabled={locked}
+                    onChange={(event) => setInvolvesPendingComplaint(event.currentTarget.checked)}
+                  />
+                  Denuncia administrativa en trámite sin sanción firme (Criterio SO/005/2024)
+                </label>
+                {involvesPendingComplaint && (
+                  <>
+                    <label className="mesa2-check">
+                      <input
+                        type="checkbox"
+                        checked={confirmsOrDeniesPendingComplaint}
+                        disabled={locked}
+                        onChange={(event) => setConfirmsOrDeniesPendingComplaint(event.currentTarget.checked)}
+                      />
+                      El proyecto confirma o niega la existencia de la denuncia en trámite
+                    </label>
+                    <label className="mesa2-check">
+                      <input
+                        type="checkbox"
+                        checked={protectsPronouncementAsConfidential}
+                        disabled={locked}
+                        onChange={(event) => setProtectsPronouncementAsConfidential(event.currentTarget.checked)}
+                      />
+                      Proteger el pronunciamiento sobre existencia/inexistencia como confidencial (Criterio SO/005/2024)
+                    </label>
+                  </>
+                )}
               </>
             )}
           </div>
@@ -501,7 +617,11 @@ export function Mesa2ComiteDesk({
 
           {locked && activeResult?.valid && (
             <div className="mesa2-panel" data-testid="mesa2-mesa3-handoff-summary" role="status">
-              <h3>Expediente sellado y persistido para Mesa 3</h3>
+              <h3>
+                {continuesToMesa3
+                  ? 'Expediente sellado y persistido para Mesa 3'
+                  : 'Expediente concluido en Mesa 2'}
+              </h3>
               <p>
                 <strong>Resolución:</strong> {activeResult.sealText} ({activeResult.votingApproveCount}/3 votos a favor; UT Secretaría Técnica en voz sin voto).
               </p>
@@ -509,9 +629,13 @@ export function Mesa2ComiteDesk({
                 <strong>Registro longitudinal de Testado conservado:</strong>{' '}
                 {redactionResult.underRedactions} subtestados · {redactionResult.overRedactions} sobretestados.
               </p>
-              {onContinueToMesa3 && (
+              {continuesToMesa3 && onContinueToMesa3 ? (
                 <button type="button" className="mesa2-btn-gold" onClick={onContinueToMesa3}>
                   Continuar a Mesa 3 (Autoridad Garante) →
+                </button>
+              ) : (
+                <button type="button" className="mesa2-btn-gold" onClick={onReturnHome}>
+                  Volver al Banco de Expedientes →
                 </button>
               )}
             </div>

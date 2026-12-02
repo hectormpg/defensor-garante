@@ -623,3 +623,77 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.mesa2-dossier-card {
+  display: grid;
+  gap: 8px;
+  padding: 13px;
+  background: #fdf6e4;
+  border: 1px solid #b9965b;
+  border-left: 4px solid #102b43;
+  border-radius: 8px;
+  color: #102b43;
+}
+
+.mesa2-dossier-card h3,
+.mesa2-dossier-card h4 {
+  margin: 0;
+  color: #102b43;
+}
+
+.mesa2-dossier-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.mesa2-readonly-facts {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #1d354b;
+}
+
+.mesa2-remedy-list {
+  display: grid;
+  gap: 8px;
+}
+
+.mesa2-remedy-option {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 9px !important;
+  padding: 9px 10px;
+  background: #faf3e2;
+  border: 1px solid #b9965b;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.mesa2-remedy-option.is-selected {
+  background: #efe2c1;
+  border-color: #102b43;
+  box-shadow: inset 0 0 0 1px #102b43;
+}
+
+.mesa2-remedy-option input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.mesa2-remedy-option strong {
+  display: block;
+  color: #102b43;
+  font-size: 12.5px;
+}
+
+.mesa2-remedy-option small {
+  display: block;
+  margin-top: 2px;
+  color: #364b5e;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.38;
+}

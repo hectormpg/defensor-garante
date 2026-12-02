@@ -5,7 +5,12 @@ import {
   type PlayerRedactionMark,
   type RedactionEvaluationResult,
 } from '../domain/redactionEngine';
-import type { CleanDocumentField, CleanDocumentRenderModel, RedactionMarkerType } from '../domain/semanticRegion';
+import type {
+  CleanDocumentField,
+  CleanDocumentRenderModel,
+  DocumentFieldSection,
+  RedactionMarkerType,
+} from '../domain/semanticRegion';
 import type { Mesa1ToMesa2Handoff } from '../domain/longitudinalCase';
 import './mesa2Desk.css';
 
@@ -13,6 +18,7 @@ export interface Mesa2TestadoDeskProps {
   readonly expedienteFolio: string;
   readonly requestNarrative: string;
   readonly cleanDocument: CleanDocumentRenderModel;
+  readonly sectionHeadings?: Readonly<Partial<Record<DocumentFieldSection, string>>>;
   readonly mesa1Handoff: Mesa1ToMesa2Handoff;
   readonly marks: readonly PlayerRedactionMark[];
   readonly evaluationResult: RedactionEvaluationResult | null;
@@ -27,6 +33,7 @@ export function Mesa2TestadoDesk({
   expedienteFolio,
   requestNarrative,
   cleanDocument,
+  sectionHeadings,
   mesa1Handoff,
   marks,
   evaluationResult,
@@ -101,10 +108,10 @@ export function Mesa2TestadoDesk({
   };
 
   const sections: readonly { readonly id: CleanDocumentField['section']; readonly heading: string }[] = [
-    { id: 'PERSON', heading: 'Datos de la persona servidora pública' },
-    { id: 'PAY', heading: 'Percepciones y deducciones' },
-    { id: 'TOTAL', heading: 'Percepción neta' },
-    { id: 'SIGNATURE', heading: 'Validación documental' },
+    { id: 'PERSON', heading: sectionHeadings?.PERSON ?? 'Datos de la persona servidora pública' },
+    { id: 'PAY', heading: sectionHeadings?.PAY ?? 'Percepciones y deducciones' },
+    { id: 'TOTAL', heading: sectionHeadings?.TOTAL ?? 'Percepción neta' },
+    { id: 'SIGNATURE', heading: sectionHeadings?.SIGNATURE ?? 'Validación documental' },
   ];
 
   const blackCount = marks.filter((item) => item.markerType === 'BLACK_CONFIDENTIAL').length;
@@ -126,7 +133,9 @@ export function Mesa2TestadoDesk({
             Expediente <strong>{expedienteFolio}</strong> · Origen:{' '}
             {mesa1Handoff.origin === 'MESA1_CONTINUITY'
               ? `Continuidad Mesa 1 (${mesa1Handoff.sourceCaseId})`
-              : 'Caso Piloto Longitudinal UG'}
+              : expedienteFolio === 'UG-2026-0142'
+                ? 'Caso Piloto Longitudinal UG'
+                : 'Banco de Expedientes UG'}
           </p>
         </div>
         <div className="mesa2-header__actions">
@@ -223,7 +232,7 @@ export function Mesa2TestadoDesk({
         <article
           className="mesa2-payroll-sheet"
           data-testid="mesa2-clean-document"
-          aria-label="Recibo de Nómina limpio para testado"
+          aria-label={`${cleanDocument.title} limpio para testado`}
         >
           <header className="mesa2-payroll-sheet__header">
             <div>
@@ -271,7 +280,7 @@ export function Mesa2TestadoDesk({
             <ul className="mesa2-list" aria-label="Marcas aplicadas en borrador">
               {marks.length === 0 ? (
                 <li>
-                  <span>Aún no has marcado campos. Selecciona cualquier campo del recibo para ocultarlo o conservarlo público.</span>
+                  <span>Aún no has marcado campos. Selecciona cualquier campo del documento para ocultarlo o conservarlo público.</span>
                 </li>
               ) : (
                 marks.map((mark) => {

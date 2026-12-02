@@ -1,13 +1,25 @@
+import { useState } from 'react';
+import { evaluateClaimFiltering } from '../../casebank/domain/ugCaseBank';
+import type {
+  Mesa3AdmissibilityFixedFacts,
+  Mesa3ClaimDisposition,
+  UGCaseFactsMode,
+} from '../../casebank/domain/ugCaseBankTypes';
 import {
   MAX_FILING_BUSINESS_DAYS,
   PREVENTION_BUSINESS_DAYS,
   type AdmissibilityEvaluationResult,
   type AdmissibilityInput,
+  type AdmissibilityVerdict,
 } from '../domain/admissibilityEngine';
 import './mesa3Desk.css';
 
 export interface Mesa3AdmissibilityDeskProps {
   readonly resourceFolio: string;
+  readonly factsMode?: UGCaseFactsMode;
+  readonly fixedFacts?: Mesa3AdmissibilityFixedFacts;
+  readonly admissibilityValidated?: boolean;
+  readonly onAdmissibilityValidated?: (filteredSummary?: string) => void;
   readonly input: AdmissibilityInput;
   readonly result: AdmissibilityEvaluationResult;
   readonly locked: boolean;
@@ -16,8 +28,25 @@ export interface Mesa3AdmissibilityDeskProps {
   readonly onReturnHome: () => void;
 }
 
+const VERDICT_OPTIONS: readonly { readonly id: AdmissibilityVerdict; readonly label: string }[] = [
+  { id: 'ADMIT', label: 'Admitir a estudio de fondo' },
+  { id: 'PREVENT', label: `Prevenir por ${PREVENTION_BUSINESS_DAYS} días hábiles` },
+  { id: 'DISMISS_IMPROCEDENCIA', label: 'Desechar por improcedencia' },
+  { id: 'DISMISS_SOBRESEIMIENTO', label: 'Sobreseer' },
+];
+
+const CLAIM_DISPOSITION_OPTIONS: readonly { readonly id: Mesa3ClaimDisposition; readonly label: string }[] = [
+  { id: 'ADMIT_MERITS', label: 'Admitir a fondo' },
+  { id: 'EXCLUDE_IACIP_5_22', label: 'Desechar · Ampliación (Criterio 5/22 IACIP)' },
+  { id: 'EXCLUDE_IACIP_4_22', label: 'Excluir · Acto consentido (Criterio 4/22 IACIP)' },
+];
+
 export function Mesa3AdmissibilityDesk({
   resourceFolio,
+  factsMode = 'FREE_LAB',
+  fixedFacts,
+  admissibilityValidated = true,
+  onAdmissibilityValidated,
   input,
   result,
   locked,
@@ -25,6 +54,13 @@ export function Mesa3AdmissibilityDesk({
   onContinueToResolution,
   onReturnHome,
 }: Mesa3AdmissibilityDeskProps): React.JSX.Element {
+  const isFixedFacts = factsMode === 'FIXED_FACTS' && Boolean(fixedFacts);
+  const [selectedVerdict, setSelectedVerdict] = useState<AdmissibilityVerdict | null>(
+    admissibilityValidated ? fixedFacts?.expectedPlayerVerdict ?? null : null,
+  );
+  const [claimSelections, setClaimSelections] = useState<Partial<Record<string, Mesa3ClaimDisposition>>>({});
+  const [fixedValidationErrors, setFixedValidationErrors] = useState<readonly string[]>([]);
+
   const clockPercent = Math.min(
     100,
     Math.round((Math.max(0, input.businessDaysElapsed) / MAX_FILING_BUSINESS_DAYS) * 100),
@@ -32,18 +68,61 @@ export function Mesa3AdmissibilityDesk({
   const isLate = input.businessDaysElapsed > MAX_FILING_BUSINESS_DAYS || input.businessDaysElapsed < 0;
 
   const update = (patch: Partial<AdmissibilityInput>): void => {
-    if (locked) return;
+    if (locked || isFixedFacts) return;
     onInputChange({ ...input, ...patch });
   };
 
   const verdictLabel =
     result.verdict === 'ADMIT'
-      ? 'ADMITIDO A ESTUDIO DE FONDO'
+      ? fixedFacts?.claims?.length
+        ? 'ADMISIÓN PARCIAL DEL AGRAVIO VÁLIDO'
+        : 'ADMITIDO A ESTUDIO DE FONDO'
       : result.verdict === 'PREVENT'
         ? `PREVENCIÓN (${PREVENTION_BUSINESS_DAYS} DÍAS HÁBILES)`
         : result.verdict === 'DISMISS_SOBRESEIMIENTO'
           ? 'SOBRESEIMIENTO PROCEDENTE'
           : 'DESECHAMIENTO POR IMPROCEDENCIA';
+
+  const handleValidateFixedAdmissibility = (): void => {
+    if (!fixedFacts) return;
+    const errors: string[] = [];
+
+    if (fixedFacts.claims && fixedFacts.claims.length > 0) {
+      const missingCount = fixedFacts.claims.filter((c) => !claimSelections[c.claimId]).length;
+      if (missingCount > 0) {
+        errors.push(`Clasifica las ${fixedFacts.claims.length} pretensiones del recurso antes de emitir el acuerdo inicial (faltan ${missingCount}).`);
+      } else {
+        const filtering = evaluateClaimFiltering(fixedFacts.claims, claimSelections);
+        for (const issue of filtering.issues) {
+          errors.push(issue.message);
+        }
+      }
+      if (errors.length === 0) {
+        setFixedValidationErrors([]);
+        onAdmissibilityValidated?.(
+          'Depuración validada: 2 puntos excluidos por acto consentido (Criterio 4/22 IACIP), 1 por ampliación (Criterio 5/22 IACIP) y 1 agravio admitido al fondo.',
+        );
+        return;
+      }
+      setFixedValidationErrors(errors);
+      return;
+    }
+
+    if (!selectedVerdict) {
+      errors.push('Selecciona el acuerdo inicial de admisibilidad procedente.');
+    } else if (selectedVerdict !== fixedFacts.expectedPlayerVerdict) {
+      errors.push(
+        `El recurso fue interpuesto en el día ${fixedFacts.fixedInput.businessDaysElapsed} de ${MAX_FILING_BUSINESS_DAYS} hábiles sin causales de improcedencia, prevención ni sobreseimiento; procede Admitir a estudio de fondo.`,
+      );
+    }
+
+    if (errors.length === 0) {
+      setFixedValidationErrors([]);
+      onAdmissibilityValidated?.();
+    } else {
+      setFixedValidationErrors(errors);
+    }
+  };
 
   return (
     <section
@@ -78,6 +157,165 @@ export function Mesa3AdmissibilityDesk({
         improcedencia o sobreseimiento antes de turnar al estudio de fondo.
       </p>
 
+      {isFixedFacts && fixedFacts ? (
+        <div className="mesa3-workspace" data-testid="mesa3-fixed-facts-admissibility">
+          <div className="mesa3-sheet">
+            <h2>Reloj procesal de interposición (Solo lectura · {MAX_FILING_BUSINESS_DAYS} días hábiles)</h2>
+            <div className="mesa3-clock" data-testid="mesa3-filing-clock">
+              <p className="mesa3-clock__readonly">
+                <strong>Cómputo acreditado en autos:</strong> Día hábil <strong>{input.businessDaysElapsed}</strong> de{' '}
+                {MAX_FILING_BUSINESS_DAYS} (restan {result.remainingFilingDays} días hábiles)
+              </p>
+              <div className="mesa3-clock__bar" aria-hidden="true">
+                <div
+                  className={`mesa3-clock__fill${isLate ? ' is-late' : ''}`}
+                  style={{ width: `${clockPercent}%` }}
+                />
+              </div>
+              <small>
+                {isLate
+                  ? `Extemporáneo: excede el término de ${MAX_FILING_BUSINESS_DAYS} días hábiles.`
+                  : `En tiempo (${input.businessDaysElapsed}/${MAX_FILING_BUSINESS_DAYS} días hábiles).`}
+              </small>
+            </div>
+
+            <div className="mesa3-panel">
+              <h3>Constancia documental del recurso (Solo lectura)</h3>
+              <p>
+                <strong>Solicitud original:</strong> {fixedFacts.originalRequestSummary}
+              </p>
+              <p>
+                <strong>Respuesta de la UG:</strong> {fixedFacts.ugResponseSummary}
+              </p>
+              <p>
+                <strong>Escrito de interposición:</strong> {fixedFacts.filingNarrative}
+              </p>
+            </div>
+
+            {fixedFacts.claims && fixedFacts.claims.length > 0 && (
+              <div className="mesa3-panel" data-testid="mesa3-claim-filter">
+                <h3>Depuración de pretensiones (Criterios 5/22 y 4/22 IACIP)</h3>
+                <p>
+                  Clasifica cada pretensión incluida en el escrito de recurso para filtrar ampliaciones y actos
+                  consentidos y determinar qué agravio entra al estudio de fondo:
+                </p>
+                <div className="mesa3-claims-list">
+                  {fixedFacts.claims.map((claim) => (
+                    <article
+                      key={claim.claimId}
+                      className="mesa3-claim-card"
+                      data-testid={`mesa3-claim-${claim.claimId}`}
+                    >
+                      <h4>{claim.label}</h4>
+                      <p>
+                        <strong>Solicitud original:</strong> {claim.originalRequestScope}
+                      </p>
+                      <p>
+                        <strong>Respuesta UG:</strong> {claim.ugResponseSummary}
+                      </p>
+                      <p>
+                        <strong>Planteamiento en recurso:</strong> {claim.appellantArgument}
+                      </p>
+                      <div className="mesa3-claim-actions" role="group" aria-label={`Clasificar ${claim.label}`}>
+                        {CLAIM_DISPOSITION_OPTIONS.map((option) => (
+                          <button
+                            key={option.id}
+                            type="button"
+                            className="mesa3-sense-btn"
+                            aria-pressed={claimSelections[claim.claimId] === option.id}
+                            disabled={locked || admissibilityValidated}
+                            onClick={() =>
+                              setClaimSelections((prev) => ({
+                                ...prev,
+                                [claim.claimId]: option.id,
+                              }))
+                            }
+                          >
+                            {option.label}
+                          </button>
+                        ))}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <aside className="mesa3-tray" aria-label="Dictamen de admisibilidad">
+            <div className="mesa3-stamp" data-testid="mesa3-admissibility-badge">
+              <span>{admissibilityValidated ? 'ACUERDO INICIAL SELLADO' : 'POR ACORDAR'}</span>
+              <strong>{admissibilityValidated ? verdictLabel : 'PENDIENTE DE VALIDACIÓN'}</strong>
+              <small>Autoridad Garante Universitaria · Mayo 2026</small>
+            </div>
+
+            <h2>Control de admisibilidad</h2>
+
+            {fixedFacts.claims && fixedFacts.claims.length > 0 && !admissibilityValidated && (
+              <div className="mesa3-panel">
+                <p>
+                  <strong>Pretensiones clasificadas:</strong>{' '}
+                  {fixedFacts.claims.filter((c) => Boolean(claimSelections[c.claimId])).length}/{fixedFacts.claims.length}
+                </p>
+                <small>
+                  Revisa los Criterios 4/22 y 5/22 IACIP antes de validar el acuerdo inicial.
+                </small>
+              </div>
+            )}
+
+            {!fixedFacts.claims?.length && !admissibilityValidated && (
+              <div className="mesa3-panel" data-testid="mesa3-fixed-verdict-selector">
+                <h3>Determina el acuerdo inicial procedente</h3>
+                <div className="mesa3-sense-row" role="group" aria-label="Acuerdo inicial de admisibilidad">
+                  {VERDICT_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className="mesa3-sense-btn"
+                      aria-pressed={selectedVerdict === option.id}
+                      disabled={locked}
+                      onClick={() => setSelectedVerdict(option.id)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {fixedValidationErrors.length > 0 && (
+              <div className="mesa3-alert" role="alert" data-testid="mesa3-admissibility-errors">
+                <strong>Errores jurídicos en la depuración de admisibilidad:</strong>
+                <ul>
+                  {fixedValidationErrors.map((msg) => (
+                    <li key={msg}>{msg}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {!admissibilityValidated ? (
+              <button
+                type="button"
+                className="mesa3-btn-gold"
+                data-testid="mesa3-validate-admissibility"
+                onClick={handleValidateFixedAdmissibility}
+              >
+                Validar acuerdo de admisibilidad
+              </button>
+            ) : (
+              <>
+                <p data-testid="mesa3-admissibility-verdict">
+                  <strong>Estatus procesal:</strong> {verdictLabel}
+                </p>
+                <button type="button" className="mesa3-btn-gold" onClick={onContinueToResolution}>
+                  Ir a Estudio de Fondo y Resolución →
+                </button>
+              </>
+            )}
+          </aside>
+        </div>
+      ) : (
       <div className="mesa3-workspace">
         <div className="mesa3-sheet">
           <h2>Reloj procesal de interposición (15 días hábiles)</h2>
@@ -242,6 +480,7 @@ export function Mesa3AdmissibilityDesk({
           </button>
         </aside>
       </div>
+      )}
     </section>
   );
 }

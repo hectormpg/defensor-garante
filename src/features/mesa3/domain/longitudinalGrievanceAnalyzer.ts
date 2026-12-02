@@ -1,7 +1,7 @@
+import { getReadableFieldLabelAcrossCaseBank } from '../../casebank/domain/caseBankFieldLabels';
 import {
   PILOT_CASE_UG_2026_0142_FOLIO,
   PILOT_PAYROLL_DOCUMENT_ID,
-  PILOT_UG_2026_0142_CASE,
   PILOT_UG_2026_0142_SEMANTIC_REGIONS,
 } from '../../mesa2/content/pilotCaseUG20260142';
 import { validateComiteResolution, type ComiteSessionProposal } from '../../mesa2/domain/comiteResolutionContract';
@@ -150,11 +150,8 @@ export function analyzeLongitudinalGrievance(
     );
   }
 
-  const fieldLabels = new Map(
-    PILOT_UG_2026_0142_CASE.cleanDocument.fields.map((field) => [field.fieldId, field.label] as const),
-  );
   const toReadableFields = (fieldIds: readonly string[]): string =>
-    fieldIds.map((id) => fieldLabels.get(id) ?? id).join(', ');
+    fieldIds.map((id) => getReadableFieldLabelAcrossCaseBank(id)).join(', ');
 
   const parts: string[] = [];
   if (persistedErrorsForMesa3.overRedactions > 0) {

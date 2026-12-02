@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { Mesa3ComplianceFixedFacts, UGCaseFactsMode } from '../../casebank/domain/ugCaseBankTypes';
 import {
   APPELLANT_VIEW_DAYS,
   COMPLIANCE_EXECUTION_DAYS,
@@ -21,9 +22,20 @@ const COMPLIANCE_OUTCOME_LABELS: Readonly<Record<ComplianceStatusOutcome, string
   COERCIVE_MEASURES_AND_OIC_NOTICE: 'Medidas de apremio y vista al Órgano Interno de Control',
 };
 
+const FIXED_COMPLIANCE_OPTIONS: readonly ComplianceStatusOutcome[] = [
+  'NO_COMPLIANCE_REQUIRED',
+  'AWAITING_EXECUTION_10_DAYS',
+  'AWAITING_APPELLANT_VIEW_5_DAYS',
+  'COMPLIED_ARCHIVED',
+  'SUPERIOR_REQUIREMENT_7_DAYS',
+  'COERCIVE_MEASURES_AND_OIC_NOTICE',
+];
+
 export interface Mesa3ComplianceDeskProps {
   readonly resourceFolio: string;
   readonly resolutionSense: Mesa3ResolutionSense;
+  readonly factsMode?: UGCaseFactsMode;
+  readonly fixedFacts?: Mesa3ComplianceFixedFacts;
   readonly initialComplianceInput?: ComplianceEvaluationInput | null;
   readonly sealedCompliance?: ComplianceEvaluationResult | null;
   readonly onRecordCompliance: (input: ComplianceEvaluationInput, result: ComplianceEvaluationResult) => void;
@@ -34,6 +46,8 @@ export interface Mesa3ComplianceDeskProps {
 export function Mesa3ComplianceDesk({
   resourceFolio,
   resolutionSense,
+  factsMode = 'FREE_LAB',
+  fixedFacts,
   initialComplianceInput = null,
   sealedCompliance = null,
   onRecordCompliance,
@@ -41,6 +55,7 @@ export function Mesa3ComplianceDesk({
   onReturnHome,
 }: Mesa3ComplianceDeskProps): React.JSX.Element {
   const locked = Boolean(sealedCompliance);
+  const isFixedFacts = factsMode === 'FIXED_FACTS' && Boolean(fixedFacts);
 
   const [daysSinceNotification, setDaysSinceNotification] = useState<number>(
     initialComplianceInput?.daysSinceNotification ?? 8,
@@ -63,6 +78,11 @@ export function Mesa3ComplianceDesk({
     initialComplianceInput?.nonCompliancePersistsAfterSuperiorSevenDays ?? false,
   );
 
+  const [selectedOutcome, setSelectedOutcome] = useState<ComplianceStatusOutcome | null>(
+    sealedCompliance?.outcome ?? null,
+  );
+  const [fixedError, setFixedError] = useState<string | null>(null);
+
   const buildInput = (): ComplianceEvaluationInput => ({
     resolutionSense,
     daysSinceNotification,
@@ -73,7 +93,34 @@ export function Mesa3ComplianceDesk({
     nonCompliancePersistsAfterSuperiorSevenDays: nonCompliancePersistsAfterSuperior,
   });
 
-  const liveEvaluation = sealedCompliance ?? evaluateComplianceStage(buildInput());
+  const fixedEvaluationInput: ComplianceEvaluationInput | null =
+    isFixedFacts && fixedFacts
+      ? {
+          ...fixedFacts.fixedInputWhenRequired,
+          resolutionSense,
+        }
+      : null;
+
+  const expectedFixedEvaluation = fixedEvaluationInput ? evaluateComplianceStage(fixedEvaluationInput) : null;
+
+  const liveEvaluation =
+    sealedCompliance ?? (isFixedFacts ? null : evaluateComplianceStage(buildInput()));
+
+  const handleSealFixedCompliance = (): void => {
+    if (!fixedEvaluationInput || !expectedFixedEvaluation || locked) return;
+    if (!selectedOutcome) {
+      setFixedError('Selecciona la determinación de cumplimiento que corresponde conforme a los plazos UG.');
+      return;
+    }
+    if (selectedOutcome !== expectedFixedEvaluation.outcome) {
+      setFixedError(
+        `No corresponde a los hechos acreditados de ejecución. Revisa los plazos (10d cumplimiento, 3d informe, 5d vista, 7d superior): ${expectedFixedEvaluation.detail}`,
+      );
+      return;
+    }
+    setFixedError(null);
+    onRecordCompliance(fixedEvaluationInput, expectedFixedEvaluation);
+  };
 
   return (
     <section
@@ -133,106 +180,177 @@ export function Mesa3ComplianceDesk({
             </div>
           </div>
 
-          <div className="mesa3-panel">
-            <h3>Actuaciones de cumplimiento recibidas</h3>
-            <label>
-              Días hábiles transcurridos desde notificación de la resolución
-              <input
-                type="number"
-                min={0}
-                max={45}
-                aria-label="Días desde notificación"
-                disabled={locked}
-                value={daysSinceNotification}
-                onChange={(event) => setDaysSinceNotification(Number(event.currentTarget.value))}
-              />
-            </label>
+          {isFixedFacts && fixedFacts ? (
+            <div className="mesa3-panel" data-testid="mesa3-fixed-facts-compliance">
+              <h3>Constancia de hechos de cumplimiento (Solo lectura)</h3>
+              {resolutionSense !== 'MODIFICAR' && resolutionSense !== 'REVOCAR' ? (
+                <p>
+                  La resolución fue emitida en sentido <strong>{resolutionSense}</strong>, por lo que no impone
+                  actuaciones materiales de ejecución al sujeto obligado.
+                </p>
+              ) : (
+                <>
+                  <p>{fixedFacts.timelineSummary}</p>
+                  <ul className="mesa3-readonly-facts" aria-label="Hechos acreditados de ejecución">
+                    {fixedFacts.factualHighlights.map((fact) => (
+                      <li key={fact}>{fact}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="mesa3-panel">
+              <h3>Actuaciones de cumplimiento recibidas</h3>
+              <label>
+                Días hábiles transcurridos desde notificación de la resolución
+                <input
+                  type="number"
+                  min={0}
+                  max={45}
+                  aria-label="Días desde notificación"
+                  disabled={locked}
+                  value={daysSinceNotification}
+                  onChange={(event) => setDaysSinceNotification(Number(event.currentTarget.value))}
+                />
+              </label>
 
-            <label>
-              Día en que el sujeto obligado rindió informe de cumplimiento (vacío si omitió informar)
-              <input
-                type="number"
-                min={0}
-                max={30}
-                aria-label="Día de informe de cumplimiento"
-                disabled={locked}
-                value={reportSubmittedDays}
-                onChange={(event) => setReportSubmittedDays(event.currentTarget.value)}
-              />
-            </label>
+              <label>
+                Día en que el sujeto obligado rindió informe de cumplimiento (vacío si omitió informar)
+                <input
+                  type="number"
+                  min={0}
+                  max={30}
+                  aria-label="Día de informe de cumplimiento"
+                  disabled={locked}
+                  value={reportSubmittedDays}
+                  onChange={(event) => setReportSubmittedDays(event.currentTarget.value)}
+                />
+              </label>
 
-            <label className="mesa3-check">
-              <input
-                type="checkbox"
-                checked={deliveredCompliantVersion}
-                disabled={locked}
-                onChange={(event) => setDeliveredCompliantVersion(event.currentTarget.checked)}
-              />
-              Entregó versión pública corregida conforme a los resolutivos vinculantes
-            </label>
-
-            <label className="mesa3-check">
-              <input
-                type="checkbox"
-                checked={appellantViewNoticeIssued}
-                disabled={locked}
-                onChange={(event) => setAppellantViewNoticeIssued(event.currentTarget.checked)}
-              />
-              Se dio vista al recurrente por {APPELLANT_VIEW_DAYS} días hábiles sobre el cumplimiento
-            </label>
-
-            <label className="mesa3-check">
-              <input
-                type="checkbox"
-                checked={superiorRequirementIssued}
-                disabled={locked}
-                onChange={(event) => setSuperiorRequirementIssued(event.currentTarget.checked)}
-              />
-              Se notificó requerimiento al superior jerárquico por {SUPERIOR_REQUIREMENT_DAYS} días hábiles
-            </label>
-
-            {superiorRequirementIssued && (
               <label className="mesa3-check">
                 <input
                   type="checkbox"
-                  checked={nonCompliancePersistsAfterSuperior}
+                  checked={deliveredCompliantVersion}
                   disabled={locked}
-                  onChange={(event) => setNonCompliancePersistsAfterSuperior(event.currentTarget.checked)}
+                  onChange={(event) => setDeliveredCompliantVersion(event.currentTarget.checked)}
                 />
-                Persiste el desacato tras vencer los {SUPERIOR_REQUIREMENT_DAYS} días del superior jerárquico
+                Entregó versión pública corregida conforme a los resolutivos vinculantes
               </label>
-            )}
-          </div>
+
+              <label className="mesa3-check">
+                <input
+                  type="checkbox"
+                  checked={appellantViewNoticeIssued}
+                  disabled={locked}
+                  onChange={(event) => setAppellantViewNoticeIssued(event.currentTarget.checked)}
+                />
+                Se dio vista al recurrente por {APPELLANT_VIEW_DAYS} días hábiles sobre el cumplimiento
+              </label>
+
+              <label className="mesa3-check">
+                <input
+                  type="checkbox"
+                  checked={superiorRequirementIssued}
+                  disabled={locked}
+                  onChange={(event) => setSuperiorRequirementIssued(event.currentTarget.checked)}
+                />
+                Se notificó requerimiento al superior jerárquico por {SUPERIOR_REQUIREMENT_DAYS} días hábiles
+              </label>
+
+              {superiorRequirementIssued && (
+                <label className="mesa3-check">
+                  <input
+                    type="checkbox"
+                    checked={nonCompliancePersistsAfterSuperior}
+                    disabled={locked}
+                    onChange={(event) => setNonCompliancePersistsAfterSuperior(event.currentTarget.checked)}
+                  />
+                  Persiste el desacato tras vencer los {SUPERIOR_REQUIREMENT_DAYS} días del superior jerárquico
+                </label>
+              )}
+            </div>
+          )}
         </div>
 
         <aside className="mesa3-tray" aria-label="Acuerdo de cumplimiento">
-          <div className="mesa3-stamp" data-testid="mesa3-compliance-seal">
-            <span>{locked ? 'ACUERDO REGISTRADO' : 'PROYECTO DE ACUERDO'}</span>
-            <strong>{liveEvaluation.sealText}</strong>
-            <small>Autoridad Garante Universitaria · UG</small>
-          </div>
+          {liveEvaluation ? (
+            <>
+              <div className="mesa3-stamp" data-testid="mesa3-compliance-seal">
+                <span>{locked ? 'ACUERDO REGISTRADO' : 'PROYECTO DE ACUERDO'}</span>
+                <strong>{liveEvaluation.sealText}</strong>
+                <small>Autoridad Garante Universitaria · UG</small>
+              </div>
 
-          <h2>Dictamen de cumplimiento</h2>
-          <p data-testid="mesa3-compliance-outcome" data-outcome={liveEvaluation.outcome}>
-            <strong>Resultado:</strong> {COMPLIANCE_OUTCOME_LABELS[liveEvaluation.outcome]}
-          </p>
-          <p>{liveEvaluation.detail}</p>
+              <h2>Dictamen de cumplimiento</h2>
+              <p data-testid="mesa3-compliance-outcome" data-outcome={liveEvaluation.outcome}>
+                <strong>Resultado:</strong> {COMPLIANCE_OUTCOME_LABELS[liveEvaluation.outcome]}
+              </p>
+              <p>{liveEvaluation.detail}</p>
 
-          {(liveEvaluation.triggersCoerciveMeasures || liveEvaluation.notifiesControlBody) && (
-            <div className="mesa3-alert" role="alert" data-testid="mesa3-coercive-alert">
-              <strong>Medidas coercitivas activadas:</strong> Se imponen medidas de apremio y se da vista formal al
-              Órgano Interno de Control de la Universidad de Guanajuato.
-            </div>
-          )}
+              {(liveEvaluation.triggersCoerciveMeasures || liveEvaluation.notifiesControlBody) && (
+                <div className="mesa3-alert" role="alert" data-testid="mesa3-coercive-alert">
+                  <strong>Medidas coercitivas activadas:</strong> Se imponen medidas de apremio y se da vista formal al
+                  Órgano Interno de Control de la Universidad de Guanajuato.
+                </div>
+              )}
 
-          {!locked && (
-            <button
-              type="button"
-              className="mesa3-btn-gold"
-              onClick={() => onRecordCompliance(buildInput(), liveEvaluation)}
-            >
-              Sellar acuerdo de cumplimiento
-            </button>
+              {!locked ? (
+                <button
+                  type="button"
+                  className="mesa3-btn-gold"
+                  onClick={() => onRecordCompliance(buildInput(), liveEvaluation)}
+                >
+                  Sellar acuerdo de cumplimiento
+                </button>
+              ) : (
+                isFixedFacts && (
+                  <button type="button" className="mesa3-btn-gold" onClick={onReturnHome}>
+                    Volver al Banco de Expedientes →
+                  </button>
+                )
+              )}
+            </>
+          ) : (
+            <>
+              <div className="mesa3-stamp" data-testid="mesa3-compliance-seal">
+                <span>POR DETERMINAR</span>
+                <strong>EN REVISIÓN DE EJECUCIÓN</strong>
+                <small>Autoridad Garante Universitaria · UG</small>
+              </div>
+
+              <h2>Determinación de cumplimiento</h2>
+              <div className="mesa3-panel" data-testid="mesa3-compliance-selector">
+                <h3>Selecciona la determinación procedente conforme a los plazos UG</h3>
+                <div className="mesa3-sense-row" role="group" aria-label="Determinación de cumplimiento">
+                  {FIXED_COMPLIANCE_OPTIONS.map((outcome) => (
+                    <button
+                      key={outcome}
+                      type="button"
+                      className="mesa3-sense-btn"
+                      aria-pressed={selectedOutcome === outcome}
+                      onClick={() => setSelectedOutcome(outcome)}
+                    >
+                      {COMPLIANCE_OUTCOME_LABELS[outcome]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {fixedError && (
+                <div className="mesa3-alert" role="alert" data-testid="mesa3-compliance-errors">
+                  {fixedError}
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="mesa3-btn-gold"
+                onClick={handleSealFixedCompliance}
+              >
+                Sellar acuerdo de cumplimiento
+              </button>
+            </>
           )}
         </aside>
       </div>

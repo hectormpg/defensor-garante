@@ -1,14 +1,10 @@
 import { useState } from 'react';
-import {
-  PILOT_CASE_UG_2026_0142_FOLIO,
-  PILOT_PAYROLL_DOCUMENT_ID,
-  PILOT_UG_2026_0142_CASE,
-  PILOT_UG_2026_0142_SEMANTIC_REGIONS,
-} from '../content/pilotCaseUG20260142';
+import { getMesa2StorageKeyForFolio, getUGCaseByFolio } from '../../casebank/domain/ugCaseBank';
+import type { UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
+import { createBrowserCaseBankProgressStore } from '../../casebank/persistence/caseBankProgressStore';
 import type { ComiteResolutionEvaluation, ComiteSessionProposal } from '../domain/comiteResolutionContract';
 import {
   buildMesa2ToMesa3Handoff,
-  createDirectPilotHandoff,
   type Mesa1ToMesa2Handoff,
   type Mesa2ToMesa3Handoff,
 } from '../domain/longitudinalCase';
@@ -24,24 +20,38 @@ import { Mesa2TestadoDesk } from './Mesa2TestadoDesk';
 import './mesa2Desk.css';
 
 export interface Mesa2ExperienceProps {
+  readonly caseFolio?: UGCaseFolio;
+  readonly factsMode?: UGCaseFactsMode;
   readonly initialHandoff?: Mesa1ToMesa2Handoff | null;
   readonly onContinueToMesa3?: (handoff: Mesa2ToMesa3Handoff) => void;
+  readonly onProgressUpdated?: () => void;
   readonly onBack: () => void;
 }
 
-function loadStoredExpediente(): Mesa2ToMesa3Handoff | null {
+function loadStoredExpediente(storageKey: string): Mesa2ToMesa3Handoff | null {
   try {
-    return createBrowserMesa2ExpedienteStore().loadHandoff();
+    return createBrowserMesa2ExpedienteStore(undefined, storageKey).loadHandoff();
   } catch {
     return null;
   }
 }
 
-export function Mesa2Experience({ initialHandoff = null, onContinueToMesa3, onBack }: Mesa2ExperienceProps): React.JSX.Element {
-  const [stored] = useState<Mesa2ToMesa3Handoff | null>(() => loadStoredExpediente());
+export function Mesa2Experience({
+  caseFolio = 'UG-2026-0142',
+  factsMode = 'FREE_LAB',
+  initialHandoff = null,
+  onContinueToMesa3,
+  onProgressUpdated,
+  onBack,
+}: Mesa2ExperienceProps): React.JSX.Element {
+  const caseEntry = getUGCaseByFolio(caseFolio);
+  const mesa2Config = caseEntry.mesa2 ?? getUGCaseByFolio('UG-2026-0142').mesa2!;
+  const storageKey = getMesa2StorageKeyForFolio(caseFolio);
+
+  const [stored] = useState<Mesa2ToMesa3Handoff | null>(() => loadStoredExpediente(storageKey));
   const [phase, setPhase] = useState<'TESTADO' | 'COMITE'>('TESTADO');
   const [mesa1Handoff, setMesa1Handoff] = useState<Mesa1ToMesa2Handoff>(
-    () => initialHandoff ?? stored?.mesa1Handoff ?? createDirectPilotHandoff(),
+    () => initialHandoff ?? stored?.mesa1Handoff ?? mesa2Config.defaultMesa1Handoff,
   );
   const [marks, setMarks] = useState<readonly PlayerRedactionMark[]>(() => stored?.lockedMarks ?? []);
   const [redactionResult, setRedactionResult] = useState<RedactionEvaluationResult | null>(
@@ -54,8 +64,8 @@ export function Mesa2Experience({ initialHandoff = null, onContinueToMesa3, onBa
   const handleConfirmRedactions = (): void => {
     if (testadoLocked) return;
     const evaluated = evaluateRedactions(
-      PILOT_PAYROLL_DOCUMENT_ID,
-      PILOT_UG_2026_0142_SEMANTIC_REGIONS,
+      mesa2Config.documentId,
+      mesa2Config.semanticRegions,
       marks,
     );
     setRedactionResult(evaluated);
@@ -69,9 +79,9 @@ export function Mesa2Experience({ initialHandoff = null, onContinueToMesa3, onBa
   }): void => {
     if (!redactionResult) return;
     const nextHandoff = buildMesa2ToMesa3Handoff({
-      expedienteFolio: PILOT_CASE_UG_2026_0142_FOLIO,
+      expedienteFolio: caseEntry.folio,
       mesa1Handoff,
-      documentId: PILOT_PAYROLL_DOCUMENT_ID,
+      documentId: mesa2Config.documentId,
       lockedMarks: marks,
       redactionResult,
       pruebaDeDanoInput: input.pruebaDeDanoInput,
@@ -82,7 +92,12 @@ export function Mesa2Experience({ initialHandoff = null, onContinueToMesa3, onBa
     });
     setSealedHandoff(nextHandoff);
     try {
-      createBrowserMesa2ExpedienteStore().saveHandoff(nextHandoff);
+      createBrowserMesa2ExpedienteStore(undefined, storageKey).saveHandoff(nextHandoff);
+      createBrowserCaseBankProgressStore().markMesa2Completed(
+        caseEntry.folio,
+        `${input.comiteResult.sealText ?? 'Acuerdo sellado'} · ${redactionResult.accuracyPercent}% testado`,
+      );
+      onProgressUpdated?.();
     } catch {
       // Safe fallback when storage is unavailable
     }
@@ -90,11 +105,13 @@ export function Mesa2Experience({ initialHandoff = null, onContinueToMesa3, onBa
 
   const handleResetPilot = (): void => {
     try {
-      createBrowserMesa2ExpedienteStore().clearHandoff();
+      createBrowserMesa2ExpedienteStore(undefined, storageKey).clearHandoff();
+      createBrowserCaseBankProgressStore().resetCase(caseEntry.folio);
+      onProgressUpdated?.();
     } catch {
       // Ignore storage failures
     }
-    setMesa1Handoff(initialHandoff ?? createDirectPilotHandoff());
+    setMesa1Handoff(initialHandoff ?? mesa2Config.defaultMesa1Handoff);
     setMarks([]);
     setRedactionResult(null);
     setSealedHandoff(null);
@@ -111,7 +128,7 @@ export function Mesa2Experience({ initialHandoff = null, onContinueToMesa3, onBa
           aria-selected={phase === 'TESTADO'}
           onClick={() => setPhase('TESTADO')}
         >
-          1. Análisis documental y Testado ({PILOT_CASE_UG_2026_0142_FOLIO})
+          1. Análisis documental y Testado ({caseEntry.folio})
         </button>
         <button
           type="button"
@@ -125,16 +142,17 @@ export function Mesa2Experience({ initialHandoff = null, onContinueToMesa3, onBa
         </button>
         {(redactionResult || sealedHandoff) && (
           <button type="button" className="mesa2-tab" onClick={handleResetPilot}>
-            Reiniciar expediente {PILOT_CASE_UG_2026_0142_FOLIO}
+            Reiniciar expediente {caseEntry.folio}
           </button>
         )}
       </div>
 
       {phase === 'TESTADO' || !redactionResult ? (
         <Mesa2TestadoDesk
-          expedienteFolio={PILOT_UG_2026_0142_CASE.expedienteFolio}
-          requestNarrative={PILOT_UG_2026_0142_CASE.requestNarrative}
-          cleanDocument={PILOT_UG_2026_0142_CASE.cleanDocument}
+          expedienteFolio={caseEntry.folio}
+          requestNarrative={mesa2Config.requestNarrative}
+          cleanDocument={mesa2Config.cleanDocument}
+          sectionHeadings={mesa2Config.sectionHeadings}
           mesa1Handoff={mesa1Handoff}
           marks={marks}
           evaluationResult={redactionResult}
@@ -146,8 +164,12 @@ export function Mesa2Experience({ initialHandoff = null, onContinueToMesa3, onBa
         />
       ) : (
         <Mesa2ComiteDesk
-          expedienteFolio={PILOT_UG_2026_0142_CASE.expedienteFolio}
-          pendingComplaintSummary={PILOT_UG_2026_0142_CASE.pendingComplaintSummary}
+          expedienteFolio={caseEntry.folio}
+          caseFolio={caseEntry.folio}
+          factsMode={factsMode}
+          fixedFacts={mesa2Config.fixedFacts}
+          continuesToMesa3={mesa2Config.continuesToMesa3}
+          pendingComplaintSummary={mesa2Config.pendingComplaintSummary}
           redactionResult={redactionResult}
           initialComiteProposal={sealedHandoff?.comiteProposal ?? null}
           initialPruebaDeDanoInput={sealedHandoff?.pruebaDeDanoInput ?? null}
@@ -155,7 +177,9 @@ export function Mesa2Experience({ initialHandoff = null, onContinueToMesa3, onBa
           onSealAgreement={handleSealComiteAgreement}
           onBackToTestado={() => setPhase('TESTADO')}
           onContinueToMesa3={
-            onContinueToMesa3 && sealedHandoff ? () => onContinueToMesa3(sealedHandoff) : undefined
+            mesa2Config.continuesToMesa3 && onContinueToMesa3 && sealedHandoff
+              ? () => onContinueToMesa3(sealedHandoff)
+              : undefined
           }
           onReturnHome={onBack}
         />
