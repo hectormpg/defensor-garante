@@ -13,26 +13,32 @@ export const UG_HELP_GLOSSARY = Object.freeze({
   },
   TESTADO: {
     term: 'Testado / Versión pública',
-    explanation: 'Ocultar únicamente datos personales o reservados, dejando visible toda la información pública del documento.',
+    explanation:
+      'Edición de un documento para ocultar únicamente fragmentos que encuadren en confidencialidad o reserva legal. Valora qué datos del caso deben protegerse y cuáles permanecer visibles.',
   },
   NUE: {
     term: 'NUE',
-    explanation: 'Número Único de Empleado asignado internamente al personal universitario; debe protegerse como dato confidencial.',
+    explanation:
+      'Número Único de Empleado: identificador interno asignado a cada integrante del personal universitario en nómina. Valora si identifica a una persona física o si es un dato público de cargo.',
   },
   PRUEBA_DE_DANO: {
     term: 'Prueba de daño',
-    explanation: 'Argumentación de 3 elementos que demuestra un riesgo real y superior al interés público antes de reservar (prohibida en corrupción).',
+    explanation:
+      'Análisis motivado de 3 elementos para valorar si la divulgación de un dato genera un riesgo real superior al interés público, considerando las excepciones legales aplicables.',
   },
   COMITE_TRANSPARENCIA: {
     term: 'Comité de Transparencia',
-    explanation: 'Órgano colegiado de la UG que confirma, modifica o revoca clasificaciones, inexistencias y ampliaciones de plazo.',
+    explanation:
+      'Órgano colegiado de la UG encargado de confirmar, modificar o revocar propuestas de clasificación, inexistencia o ampliación de plazo presentadas por las áreas.',
   },
   PLAZO_4_DIAS: {
     term: 'Plazo de 4 días hábiles',
-    explanation: 'Límite que tiene el área para acudir al Comité de Transparencia cuando solicita aclaración, inexistencia, incompetencia, clasificación o ampliación.',
+    explanation:
+      'Término interno aplicable cuando un área somete un asunto al Comité de Transparencia. Verifica en los hechos del caso si la solicitud al Comité ocurrió dentro de este límite.',
   },
   RECURSO_REVISION: {
     term: 'Recurso de revisión',
-    explanation: 'Medio de defensa ciudadano (dentro de 15 días hábiles) ante la Autoridad Garante Universitaria contra la respuesta o falta de entrega.',
+    explanation:
+      'Medio de defensa ciudadano (dentro de 15 días hábiles) ante la Autoridad Garante Universitaria contra la respuesta o falta de entrega.',
   },
 });

@@ -281,17 +281,19 @@ export function GoldenReceptionDesk({
       </div>
       <div className="golden-desk__paper">{documentContent}</div>
       {mode === 'PRACTICE' && (
-        <button
-          type="button"
-          className="golden-desk__notes-pill"
-          onClick={() => {
-            const notesSection = requestSection.current?.querySelector('.golden-annotations');
-            notesSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }}
-        >
-          <span aria-hidden="true">✎</span>
-          <span>Notas personales</span>
-        </button>
+        <div className="golden-desk__request-footer">
+          <button
+            type="button"
+            className="golden-desk__notes-pill"
+            onClick={() => {
+              const notesSection = requestSection.current?.querySelector('.golden-annotations');
+              notesSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
+            <span aria-hidden="true">✎</span>
+            <span>Notas personales</span>
+          </button>
+        </div>
       )}
     </section>
 
@@ -345,6 +347,18 @@ export function GoldenReceptionDesk({
         {announcement && <p className="golden-desk__announcement" role="status">{announcement}</p>}
       </footer>
     </section>
+
+    {submitted && (
+      <div className="mesa1-desk-continue-bar golden-desk__continue-bar" role="region" aria-label="Continuar expediente">
+        <div className="mesa1-desk-continue-bar__copy">
+          <strong>Recepción registrada en el expediente</strong>
+          <span>Siguiente estación disponible: Turnado</span>
+        </div>
+        <button type="button" className="mesa1-desk-continue-bar__cta" onClick={onReturnToOffice}>
+          Continuar a Turnado <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    )}
 
     <dialog ref={dialog} className="golden-desk__review-sheet" tabIndex={-1} onCancel={() => setConfirming(false)} onClose={() => { setConfirming(false); const returningToEdit = editingFromReview.current; editingFromReview.current = false; if (!submitted && !returningToEdit) reviewButton.current?.focus(); }} aria-labelledby="golden-confirm-title">
       <div className="golden-desk__review-tab" aria-hidden="true"><span className="golden-desk__review-clip"/><span>DOCUMENTO EN REVISIÓN</span></div>

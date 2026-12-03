@@ -52,18 +52,45 @@ export function TaskWorkspace({ pointId, title, caseTitle, caseContextLabel, cas
 
   const stage = WORKFLOW_STAGE_BY_POINT[pointId];
   const resolvedContextLabel = caseContextLabel ?? 'Expediente activo';
+  const items = Children.toArray(children);
+  const splitDeskColumns = items.length >= 2;
   return (
-    <section className="mesa1-task" data-point-id={pointId} aria-label={title}>
-      <header className="mesa1-task__header">
-        <div>
+    <section
+      className={`mesa1-task${splitDeskColumns ? ' mesa1-task--split' : ''}`}
+      data-point-id={pointId}
+      aria-label={title}
+    >
+      <header className="mesa1-task__header mesa1-task__header--unified">
+        <button type="button" className="mesa1-task__return" onClick={onReturnToOffice}>
+          <span aria-hidden="true">← </span>Volver a la oficina
+        </button>
+        <div className="mesa1-task__header-copy">
           <p className="mesa1-task__eyebrow">Defensor Garante <span aria-hidden="true">/</span> Mesa 1</p>
           {stage && <p className="mesa1-task__stage">Etapa actual: <strong>{stage}</strong></p>}
           <h1>{title}</h1>
           {caseTitle && <p className="mesa1-task__case-context" data-case-id={caseId}>{resolvedContextLabel} <strong>{caseTitle}</strong></p>}
         </div>
-        <button type="button" className="mesa1-task__return mesa1-button mesa1-button--quiet" onClick={onReturnToOffice}>Volver a la oficina</button>
+        <span className="mesa1-task__unit-pill">Unidad de Transparencia</span>
       </header>
-      {children}
+      {splitDeskColumns ? (
+        <>
+          <p className="mesa1-task__ribbon">
+            Revisa el documento de solicitud a la izquierda y registra tu valoración por componente en la hoja derecha.
+          </p>
+          <div className="mesa1-task__desk-columns">
+            <div className="mesa1-task__desk-document">{items[0]}</div>
+            <div className="mesa1-task__desk-panel">
+              <div className="mesa1-task__desk-panel-head">
+                <span>HOJA DE ACTUACIÓN</span>
+                <strong>Valoración del expediente</strong>
+              </div>
+              {items.slice(1)}
+            </div>
+          </div>
+        </>
+      ) : (
+        children
+      )}
     </section>
   );
 }

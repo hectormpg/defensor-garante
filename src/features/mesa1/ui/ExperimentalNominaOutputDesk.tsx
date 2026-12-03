@@ -111,7 +111,18 @@ export function ExperimentalNominaOutputDesk(props: ExperimentalNominaOutputDesk
         </>}
       </section>
     </div>
-    <footer className="nomina-output__actions"><p>El registro guarda únicamente la decisión existente del controller.</p><button type="button" onClick={onReturnToOffice}>Volver a la oficina</button></footer>
-    <DecisionReviewDialog dialogRef={dialog} titleId="nomina-output-review-title" introduction="Revisa la decisión que elegiste. El resumen no califica su corrección ni afirma que la búsqueda haya concluido." notice="Se registrará únicamente { outcome, targetLevel } conforme al contrato actual. No se guarda texto de respuesta, cita ni notificación." summary={[{ label: 'Actuación elegida', values: selectedLabel ? [selectedLabel] : [] }, { label: 'Estado del expediente', values: [workflow.kind === 'SEARCH_IN_PROGRESS' ? 'Búsqueda adicional solicitada; no hay ampliación posterior registrada.' : 'Preparación según la valoración registrada.'] }]} editNames={['decisión']} onEdit={() => { setReviewOpen(false); setFocusId('tray'); }} onClose={() => setReviewOpen(false)} onConfirm={register} />
+    <footer className="nomina-output__actions"><p>Tu resolución quedará asentada en el expediente de práctica.</p><button type="button" onClick={onReturnToOffice}>Volver a la oficina</button></footer>
+    {registeredDecision && (
+      <div className="mesa1-desk-continue-bar" role="region" aria-label="Continuar expediente">
+        <div className="mesa1-desk-continue-bar__copy">
+          <strong>Salida registrada en el expediente</strong>
+          <span>La actuación quedó asentada en modo de solo lectura.</span>
+        </div>
+        <button type="button" className="mesa1-desk-continue-bar__cta" onClick={onReturnToOffice}>
+          Continuar en la oficina <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    )}
+    <DecisionReviewDialog dialogRef={dialog} titleId="nomina-output-review-title" introduction="Revisa la resolución de salida elegida antes de confirmarla." notice="Al confirmar, la decisión elegida quedará asentada en el expediente de práctica." summary={[{ label: 'Actuación elegida', values: selectedLabel ? [selectedLabel] : [] }, { label: 'Estado del expediente', values: [workflow.kind === 'SEARCH_IN_PROGRESS' ? 'Búsqueda adicional solicitada.' : 'Preparación lista para registro.'] }]} editNames={['decisión']} onEdit={() => { setReviewOpen(false); setFocusId('tray'); }} onClose={() => setReviewOpen(false)} onConfirm={register} />
   </main>;
 }

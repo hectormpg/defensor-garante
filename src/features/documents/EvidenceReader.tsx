@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { DocumentViewport, DocumentViewControls, useDocumentViewport } from './DocumentViewport';
+import { DocumentViewport, useDocumentViewport } from './DocumentViewport';
 
 export interface EvidenceText {
   readonly id: string;
@@ -36,27 +36,30 @@ export function EvidenceReader({ documents, children, state: retainedState, onSt
   </article>;
   return <>
     <nav className="search-tools" aria-label="Herramientas de investigación">
-      <div className="search-tools__actions"><button type="button" className="desk-tool" onClick={() => locate(index.current)}>Documentos</button><button type="button" className="desk-tool" onClick={() => locate(view.documentRef.current)}>Leer documento</button><button type="button" className="desk-tool" onClick={() => { const tray = index.current?.parentElement?.querySelector<HTMLElement>('.search-valuation'); locate(tray ?? null); }}>{valuationActionLabel}</button></div>
-      <div className="search-tools__view"><DocumentViewControls view={view} /></div>
+      <div className="search-tools__actions"><button type="button" className="desk-tool" onClick={() => locate(index.current)}>Documentos</button><button type="button" className="desk-tool" onClick={() => locate(view.documentRef.current)}>Leer documento</button><button type="button" className="desk-tool" onClick={() => { const tray = index.current?.closest('.search-workspace')?.querySelector<HTMLElement>('.search-valuation'); locate(tray ?? null); }}>{valuationActionLabel}</button></div>
       <output aria-live="polite">{documents.filter(document => !consulted.has(document.id)).length} {documents.filter(document => !consulted.has(document.id)).length === 1 ? 'pendiente' : 'pendientes'} de consulta · {documents.length} textos disponibles</output>
     </nav>
     <div className="search-workspace">
       <div className="search-documents">
+        <section ref={index} className="evidence-reader__index" tabIndex={-1} aria-label="Documentos disponibles">
+          <div className="evidence-reader__index-head">
+            <h2>Documentos disponibles</h2>
+            <p>Selecciona un documento para leerlo o compáralo en paralelo.</p>
+          </div>
+          <ul>{documents.map(document => <li key={document.id}>
+            <button type="button" className="evidence-reader__open" aria-pressed={document.id === paper?.id} onClick={() => inspect(document.id)}>{document.title}</button>
+            <div className="evidence-reader__index-meta">
+              <span>{consulted.has(document.id) ? 'Consultado' : 'Sin consultar'}</span>
+              <button type="button" className="desk-button desk-button--quiet" aria-label={`Comparar: ${document.title}`} disabled={document.id === paper?.id} aria-pressed={state.comparisonId === document.id} onClick={() => update({ ...state, comparisonId: document.id, consultedIds: [...new Set([...state.consultedIds, document.id])] })}>Comparar</button>
+            </div>
+          </li>)}</ul>
+        </section>
         <DocumentViewport stageRef={view.stageRef} label="EXPEDIENTE EN CONSULTA" pageLabel={compared ? 'COMPARACIÓN DOCUMENTAL' : 'TEXTO DEL EXPEDIENTE'}>
           <div className={`evidence-reader__papers${compared ? ' is-comparing' : ''}`}>{paper && renderText(paper, true)}{compared && renderText(compared, false)}</div>
         </DocumentViewport>
         {compared && <button type="button" className="desk-button" onClick={() => update({ ...state, comparisonId: null })}>Cerrar comparación</button>}
       </div>
       <div className="search-operations">
-        <section ref={index} className="evidence-reader__index" tabIndex={-1} aria-label="Documentos disponibles">
-          <h2>Documentos disponibles</h2><p>Los pendientes indican textos aún no consultados; no califican la búsqueda.</p>
-          <ul>{documents.map(document => <li key={document.id}>
-            <button type="button" className="evidence-reader__open" aria-pressed={document.id === paper?.id} onClick={() => inspect(document.id)}>{document.title}</button>
-            <span>{consulted.has(document.id) ? 'Consultado' : 'Disponible · Sin consultar'}</span>
-            <small>{document.provenance}</small>
-            <button type="button" className="desk-button desk-button--quiet" aria-label={`Comparar: ${document.title}`} disabled={document.id === paper?.id} aria-pressed={state.comparisonId === document.id} onClick={() => update({ ...state, comparisonId: document.id, consultedIds: [...new Set([...state.consultedIds, document.id])] })}>Comparar</button>
-          </li>)}</ul>
-        </section>
         {children}
       </div>
     </div>

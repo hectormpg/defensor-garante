@@ -231,7 +231,7 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
     <header className="nomina-search__header">
       <div className="nomina-search__brand"><span aria-hidden="true">DG</span><div>DEFENSOR GARANTE<strong>Mesa 1 · Búsqueda</strong></div></div>
       <div><p className="nomina-search__eyebrow">MISIÓN DE PRÁCTICA · NÓMINA</p><h1>Investiga las constancias turnadas</h1><p>Compara las constancias con la solicitud y prepara tu valoración.</p></div>
-      <button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}>Volver a la oficina</button>
+      <button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}><span aria-hidden="true">← </span>Volver a la oficina</button>
     </header>
 
     <section className="nomina-search__mission" aria-label="Progreso de la misión">
@@ -317,15 +317,26 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
           </li>)}</ul>}
         </section>
         <section className="nomina-search__decision" aria-label="Preparar decisión de búsqueda">
-          {submitted ? <><h2>Actuación de Búsqueda registrada</h2><p role="status">Solo lectura. El historial conserva el registro del controller; las notas temporales no se añadieron a la decisión.</p><dl>{summary.map(({ label, values }) => <div key={label}><dt>{label}</dt><dd>{values.join('; ') || 'Pendiente'}</dd></div>)}</dl></> : <><h2>Bandeja de actuación</h2><p>Valora los textos consultados y elige la actuación que registras.</p>{props.children[0]}</>}
+          {submitted ? <><h2>Actuación de Búsqueda registrada</h2><p role="status">Solo lectura. Tu valoración quedó asentada en el expediente de práctica.</p><dl>{summary.map(({ label, values }) => <div key={label}><dt>{label}</dt><dd>{values.join('; ') || 'Pendiente'}</dd></div>)}</dl></> : <><h2>Bandeja de actuación</h2><p>Valora los textos consultados y elige la actuación que registras.</p>{props.children[0]}</>}
           {props.children[1]}
         </section>
       </section>
     </div>
 
     {submitted && <section className="nomina-search__receipt" tabIndex={-1}><span className="nomina-search__seal" aria-hidden="true">REGISTRADO</span><h2>La actuación quedó incorporada al expediente</h2><p>La decisión registrada es de solo lectura. Si preparas otra valoración, se añadirá como una actuación nueva.</p></section>}
+    {submitted && (
+      <div className="mesa1-desk-continue-bar" role="region" aria-label="Continuar expediente">
+        <div className="mesa1-desk-continue-bar__copy">
+          <strong>Búsqueda registrada en el expediente</strong>
+          <span>Siguiente estación disponible: Salida y notificación</span>
+        </div>
+        <button type="button" className="mesa1-desk-continue-bar__cta" onClick={onReturnToOffice}>
+          Continuar a Salida <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    )}
     <p className="nomina-search__integrity">Todo el material de esta misión y sus áreas es ficticio. No acredita competencia, publicación, custodia ni una conclusión jurídica.</p>
-    <DecisionReviewDialog dialogRef={dialog} titleId="nomina-search-review-title" summary={reviewSummary} editNames={['valoración', 'brechas', 'actuación', 'citas']} introduction="Revisa el borrador de tu actuación y las citas consultadas. El resumen reproduce tus elecciones; no califica su corrección." notice="La decisión persistida solo incluye assessment, searchGapIds y requestedAction. Las citas e interpretaciones de la bandeja no se guardan ni cambian el historial." onEdit={editDecision} onClose={() => { if (skipReviewReturnFocus.current) { skipReviewReturnFocus.current = false; return; } form.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus(); }} onConfirm={() => {
+    <DecisionReviewDialog dialogRef={dialog} titleId="nomina-search-review-title" summary={reviewSummary} editNames={['valoración', 'brechas', 'actuación', 'citas']} introduction="Revisa tu borrador de valoración antes de registrarlo en el expediente." notice="Al confirmar, tu valoración quedará asentada en el expediente de práctica (tus apuntes temporales permanecen aparte)." onEdit={editDecision} onClose={() => { if (skipReviewReturnFocus.current) { skipReviewReturnFocus.current = false; return; } form.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus(); }} onConfirm={() => {
       if (!props.canRegisterAssessment) return;
       confirmed.current = true;
       dialog.current?.close();

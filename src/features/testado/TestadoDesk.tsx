@@ -37,7 +37,7 @@ export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.
             <svg viewBox="0 0 240 45" aria-hidden="true"><text x="8" y="30">{item.value}</text></svg>
           </span>
         ) : <span className="payroll-field__value">{item.value}</span>}
-        <span className="payroll-field__state">{isMarked ? 'Campo intervenido · activar para mostrar' : 'Campo manipulable'}</span>
+        <span className="payroll-field__state">{isMarked ? 'Campo intervenido · activar para mostrar' : 'Disponible para testar'}</span>
       </button>
     );
   };
@@ -64,7 +64,7 @@ export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.
 
       <section className="testado-context" aria-label="Alcance del ejercicio">
         <span className="testado-context__seal" aria-hidden="true">F</span>
-        <p><strong>Práctica de Testado.</strong> El registro documenta tus actuaciones en el expediente y no constituye valoración jurídica ni certificación. Los cambios se conservan sólo mientras esta sesión permanezca abierta.</p>
+        <p><strong>Práctica de Testado.</strong> Marca los datos que deban protegerse antes de entregar la versión pública. El registro documenta tus actuaciones en el expediente y no constituye valoración jurídica ni certificación.</p>
       </section>
 
       <nav className="desk-toolbar" aria-label="Herramientas de Testado">
@@ -134,15 +134,15 @@ export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.
 
             <footer className="payroll-document__footer">
               <div className="payroll-signature-block"><span>Firma de la persona servidora pública</span>{field('nom_firma')}<small>Acuse de recibo digital</small></div>
-              <div className="payroll-document__validation">{locked && <span className="validation-stamp">REGISTRO<br />FORMATIVO<br />CONFIRMADO</span>}<p>Documento para familiarización. Los campos punteados pueden manipularse; no expresan criterios jurídicos.</p></div>
+              <div className="payroll-document__validation">{locked && <span className="validation-stamp">REGISTRO<br />FORMATIVO<br />CONFIRMADO</span>}<p>Documento de práctica institucional. Selecciona con el plumón los datos susceptibles de protección.</p></div>
             </footer>
           </article>
         </DocumentViewport>
 
         <aside className="intervention-tray" aria-label="Bandeja de intervenciones">
           <div className="intervention-tray__heading"><span>BITÁCORA DE TRABAJO</span><h2>{locked ? 'Registro formativo' : 'Mis intervenciones'}</h2><p>{state.marked.length} {state.marked.length === 1 ? 'campo intervenido' : 'campos intervenidos'} · {payroll.length - state.marked.length} visibles</p></div>
-          <p className="intervention-tray__note">La herramienta registra tus acciones. No determina su corrección jurídica.</p>
-          {state.marked.length > 0 ? <ul className="intervention-list">{payroll.filter((item) => marked.has(item.id)).map((item, index) => <li key={item.id}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{item.label}</strong><small>Intervención manual</small></div><span className="intervention-list__check" aria-label="Intervenido">✓</span></li>)}</ul> : <p className="intervention-tray__empty">Aún no hay campos intervenidos.<br />Activa el Plumón para empezar.</p>}
+          <p className="intervention-tray__note">Registra aquí los datos protegidos antes de cerrar la versión pública del recibo.</p>
+          {state.marked.length > 0 ? <ul className="intervention-list">{payroll.filter((item) => marked.has(item.id)).map((item, index) => <li key={item.id}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{item.label}</strong><small>Dato protegido</small></div><span className="intervention-list__check" aria-label="Intervenido">✓</span></li>)}</ul> : <p className="intervention-tray__empty">Aún no hay campos intervenidos.<br />Activa el Plumón para empezar.</p>}
           {locked && review && <div className="registered-note" role="status"><strong>Registro confirmado</strong><span>Consulta de sólo lectura. El borrador registrado no puede modificarse.</span></div>}
           <div className="intervention-tray__foot"><span>ESTADO DEL EXPEDIENTE</span><strong>{locked ? 'REGISTRADO' : 'EN INTERVENCIÓN'}</strong></div>
         </aside>
@@ -151,7 +151,7 @@ export function TestadoDesk({ onBack }: { readonly onBack: () => void }): React.
       <dialog ref={dialog} className="registration-dialog" aria-labelledby="testado-confirm-title" onClose={captureFocusAfterClose}>
         <div className="registration-dialog__header"><span>CIERRE DE ACTUACIÓN</span><button className="dialog-close" aria-label="Cerrar revisión" onClick={() => dialog.current?.close()} type="button">×</button></div>
         <h2 id="testado-confirm-title">Revisión previa al registro</h2>
-        <p>Confirma las actuaciones anotadas en este documento. Al registrar, la sesión quedará en sólo lectura. Este acto formativo no valida su corrección jurídica.</p>
+        <p>Confirma los campos testados en este recibo. Al registrar, el documento quedará en sólo lectura durante esta sesión.</p>
         <div className="registration-summary"><div><span>DOCUMENTO</span><strong>Recibo de Nómina · REC-2026-004512</strong></div><div><span>CAMPOS INTERVENIDOS</span><strong>{state.marked.length} de {payroll.length}</strong></div></div>
         <ul>{payroll.map((item) => <li key={item.id}><span>{item.label}</span><strong>{marked.has(item.id) ? 'Intervenido' : 'Visible'}</strong></li>)}</ul>
         <div className="registration-dialog__actions"><button className="desk-button" onClick={() => dialog.current?.close()} type="button">Seguir trabajando</button><button className="desk-button desk-button--gold" onClick={() => { setState(register); setPen(false); dialog.current?.close(); }} type="button">Confirmar registro</button></div>

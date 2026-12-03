@@ -94,13 +94,13 @@ test('the optional introductory route teaches the first document action and retu
   await expect(routing.getByText('Directorio institucional · 3 áreas')).toBeVisible();
   await expect(routing).toContainText('Actuaciones previas de Recepción');
   await expect(routing).not.toContainText('Respuesta del área');
-  await routing.getByRole('button', { name: 'Área responsable de la información', exact: true }).click();
-  await expect(routing.getByRole('list', { name: 'Turnos preparados' })).toContainText('Área responsable de la información');
+  await routing.getByRole('button', { name: 'Dirección de Recursos Humanos', exact: true }).click();
+  await expect(routing.getByRole('list', { name: 'Turnos preparados' })).toContainText('Dirección de Recursos Humanos');
   await page.screenshot({ path: evidencePath('06-directory-assignment-desktop.png') });
   await routing.getByRole('button', { name: 'Registrar turnado' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar registro' }).click();
   await expect(routing.getByRole('heading', { name: 'Turnado registrado' })).toBeVisible();
-  await expect(routing.getByRole('list', { name: 'Turnos registrados' })).toContainText('Área responsable de la información');
+  await expect(routing.getByRole('list', { name: 'Turnos registrados' })).toContainText('Dirección de Recursos Humanos');
   await page.screenshot({ path: evidencePath('07-turnado-registered-desktop.png') });
   await routing.getByRole('button', { name: 'Volver a la oficina' }).click();
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();

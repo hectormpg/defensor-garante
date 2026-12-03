@@ -3,24 +3,31 @@
 .ug-help-tooltip {
   position: relative;
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   vertical-align: middle;
   margin-left: 5px;
 }
 
-.ug-help-tooltip__trigger {
+.ug-help-tooltip > button.ug-help-tooltip__trigger,
+.reception-desk .ug-help-tooltip > button.ug-help-tooltip__trigger {
   display: inline-grid;
+  flex: 0 0 22px;
+  flex-shrink: 0;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  min-height: 20px;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  max-width: 22px;
+  max-height: 22px;
+  aspect-ratio: 1 / 1;
   padding: 0;
   color: var(--ug-navy);
-  background: var(--ug-gold-bright);
+  background: var(--ug-gold);
   border: 1px solid var(--ug-gold-edge);
   border-radius: 50%;
-  font: 800 11.5px/1 var(--ug-font-ui);
+  font: 800 12px/1 var(--ug-font-ui);
   cursor: pointer;
   box-shadow: 0 1px 0 var(--ug-gold-edge);
 }

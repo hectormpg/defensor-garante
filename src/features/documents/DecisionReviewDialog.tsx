@@ -18,6 +18,10 @@ export function DecisionReviewDialog({ dialogRef, summary, editNames, onEdit, on
   readonly onClose: () => void;
 }): React.JSX.Element {
   return <dialog ref={dialogRef} className="document-review" tabIndex={-1} aria-labelledby={titleId} onClose={onClose}>
+    <div className="document-review__banner" aria-hidden="true">
+      <span>UNIDAD DE TRANSPARENCIA · MESA 1</span>
+      <span>ACTUACIÓN EN REVISIÓN</span>
+    </div>
     <h2 id={titleId}>Revisar y registrar</h2>
     <p>{introduction}</p>
     <ol aria-label="Resumen de valoraciones">{summary.map(({ label, values }, index) => <li key={label}>
