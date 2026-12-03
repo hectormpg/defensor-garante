@@ -38,8 +38,16 @@ test('the optional introductory route teaches the first document action and retu
   await page.screenshot({ path: evidencePath('01-intro-office-desktop.png') });
 
   await page.getByRole('button', { name: 'Biblioteca normativa' }).click();
-  await expect(page.locator('.mesa1-office-hud__context')).toContainText('Próximamente');
-  await expect(page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' })).toBeDisabled();
+  await expect(page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' })).toBeEnabled();
+  await page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' }).click();
+  const libraryModal = page.getByTestId('normative-library-modal');
+  await expect(libraryModal).toBeVisible();
+  await expect(libraryModal.getByRole('heading', { name: 'Plazos UG' })).toBeVisible();
+  await expect(libraryModal.getByRole('heading', { name: 'Testado y Datos Personales' })).toBeVisible();
+  await expect(libraryModal.getByRole('heading', { name: 'Criterios de Comité UG' })).toBeVisible();
+  await expect(libraryModal.getByRole('heading', { name: 'Autoridad Garante', exact: true })).toBeVisible();
+  await libraryModal.getByRole('button', { name: 'Volver a la oficina' }).click();
+  await expect(libraryModal).toBeHidden();
 
   await page.getByRole('button', { name: 'Bandeja de solicitudes' }).click();
   await page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' }).click();

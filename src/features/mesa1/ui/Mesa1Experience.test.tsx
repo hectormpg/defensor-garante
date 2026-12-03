@@ -34,7 +34,8 @@ describe('Mesa1Experience presentation parity', () => {
     expect(getMesa1NextAction(new Set(['INBOX']), ['ARCHIVE'])).toBe('Búsqueda');
     expect(getMesa1StationUnavailableReason('OUTPUT', 'PRACTICE', new Set(['INBOX']))).toContain('Turnado y Búsqueda');
     expect(getMesa1StationUnavailableReason('DESK', 'EVALUATION', new Set(), [])).toContain('Práctica');
-    expect(getMesa1StationUnavailableReason('LEGAL_LIBRARY', 'PRACTICE', new Set())).toContain('Próximamente');
+    expect(getMesa1StationUnavailableReason('LEGAL_LIBRARY', 'PRACTICE', new Set())).toBeNull();
+    expect(getMesa1StationUnavailableReason('LEGAL_LIBRARY', 'EVALUATION', new Set(), [])).toContain('Práctica');
   });
 
   it('derives the visually focused office station from the next registered-available step', () => {

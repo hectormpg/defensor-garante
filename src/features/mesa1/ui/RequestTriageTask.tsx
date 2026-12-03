@@ -104,7 +104,21 @@ function RequestTriageDocument({
     <h2>{variant.caseDefinition.title}</h2>
     <p className="reception-document__narrative">{variant.caseDefinition.narrative}</p>
     {enableAnnotations && !locked && (
-      <button type="button" className="mesa1-passage-select" aria-label="Seleccionar párrafo de la solicitud" title="Seleccionar párrafo de la solicitud" onClick={(event) => selectParagraphRange(event.currentTarget)}>[≡]</button>
+      <button
+        type="button"
+        className="mesa1-passage-select"
+        aria-label="Seleccionar párrafo de la solicitud"
+        title="Seleccionar párrafo de la solicitud"
+        onClick={(event) => selectParagraphRange(event.currentTarget)}
+      >
+        <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 4.5h12" />
+          <path d="M3 9h9" />
+          <path d="M3 13.5h6" />
+          <path d="M13 11.5l2.5 2.5L13 16.5" />
+        </svg>
+        <span>Seleccionar pasaje</span>
+      </button>
     )}
     <CaseFacts facts={variant.caseDefinition.facts} />
     {variant.caseDefinition.documents.filter((document) => showSearchEvidence || !isSearchEvidenceDocument(document.documentId)).map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}

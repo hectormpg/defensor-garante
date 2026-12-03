@@ -53,12 +53,20 @@ test.describe('Vertical Slice 2.5D/3D experience', () => {
     const libraryStation = page.getByRole('button', { name: 'Biblioteca normativa', exact: true });
     await libraryStation.click();
     const context = page.locator('.mesa1-office-hud__context');
-    await expect(context).toContainText('Próximamente');
-    await expect(context.getByRole('button', { name: 'Abrir actividad' })).toBeDisabled();
+    const openBtn = context.getByRole('button', { name: /Abrir actividad/ });
+    await expect(openBtn).toBeEnabled();
+    await openBtn.click();
+    const libraryModal = page.getByTestId('normative-library-modal');
+    await expect(libraryModal).toBeVisible();
+    await expect(libraryModal.getByRole('heading', { name: 'Plazos UG' })).toBeVisible();
+    await expect(libraryModal.getByRole('heading', { name: 'Testado y Datos Personales' })).toBeVisible();
+    await expect(libraryModal.getByRole('heading', { name: 'Criterios de Comité UG' })).toBeVisible();
+    await expect(libraryModal.getByRole('heading', { name: 'Autoridad Garante', exact: true })).toBeVisible();
+    await libraryModal.getByRole('button', { name: 'Volver a la oficina' }).click();
+    await expect(libraryModal).toBeHidden();
 
     // Select an available station and immediately click Abrir actividad while the avatar walks (auto-queue).
     await page.getByRole('button', { name: 'Directorio y turnado', exact: true }).click();
-    const openBtn = context.getByRole('button', { name: /Abrir actividad/ });
     await expect(openBtn).toBeEnabled();
     await openBtn.click();
     await expect(page.getByTestId('routing-document-desk')).toBeVisible({ timeout: 5000 });
