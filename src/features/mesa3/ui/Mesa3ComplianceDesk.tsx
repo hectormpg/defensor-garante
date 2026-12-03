@@ -152,10 +152,9 @@ export function Mesa3ComplianceDesk({
         </div>
       </header>
 
-      <p className="mesa3-mission">
-        <strong>Plazos oficiales UG:</strong> {COMPLIANCE_EXECUTION_DAYS} días hábiles para cumplir ·{' '}
-        {COMPLIANCE_REPORT_DAYS} días para rendir informe · {APPELLANT_VIEW_DAYS} días de vista al recurrente ·{' '}
-        {SUPERIOR_REQUIREMENT_DAYS} días de requerimiento al superior jerárquico previo a medidas de apremio y vista al OIC.
+      <p className="mesa3-mission-brief">
+        Verifica los plazos oficiales UG ({COMPLIANCE_EXECUTION_DAYS} días cumplimiento, {COMPLIANCE_REPORT_DAYS} informe,{' '}
+        {APPELLANT_VIEW_DAYS} vista, {SUPERIOR_REQUIREMENT_DAYS} superior) y registra el acuerdo.
       </p>
 
       <div className="mesa3-workspace">

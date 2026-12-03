@@ -151,10 +151,8 @@ export function Mesa3AdmissibilityDesk({
         </div>
       </header>
 
-      <p className="mesa3-mission">
-        <strong>Control de procedencia:</strong> Verifica el reloj de {MAX_FILING_BUSINESS_DAYS} días hábiles, la
-        existencia de requisitos subsanables (prevención de {PREVENTION_BUSINESS_DAYS} días hábiles) y las causales de
-        improcedencia o sobreseimiento antes de turnar al estudio de fondo.
+      <p className="mesa3-mission-brief">
+        Revisa el plazo de {MAX_FILING_BUSINESS_DAYS} días hábiles y verifica si el recurso procede antes de pasar al estudio de fondo.
       </p>
 
       {isFixedFacts && fixedFacts ? (

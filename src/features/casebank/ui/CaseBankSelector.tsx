@@ -36,11 +36,11 @@ export function CaseBankSelector({
     >
       <div className="ug-casebank__header">
         <div>
-          <span className="ug-casebank__eyebrow">BANCO DE EXPEDIENTES UG · HECHOS FIJOS</span>
-          <h2 id="ug-casebank-heading">Selector de Expedientes Longitudinales</h2>
+          <span className="ug-casebank__eyebrow">EXPEDIENTES DE TRANSPARENCIA UG</span>
+          <h2 id="ug-casebank-heading">Elige un expediente para resolver</h2>
           <p>
-            Elige un expediente con hechos procesales fijados para deducir la clasificación, deliberar en Comité UG o
-            sustanciar el recurso ante la Autoridad Garante.
+            Cada expediente incluye su correo oficial de solicitud y documentos reales para practicar el análisis, el
+            Comité y el recurso de revisión.
           </p>
         </div>
         <div className="ug-casebank__counter" data-testid="ug-casebank-counter">

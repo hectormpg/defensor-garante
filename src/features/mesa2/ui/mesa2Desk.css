@@ -5,7 +5,7 @@
 .mesa2-shell {
   box-sizing: border-box;
   min-height: 100dvh;
-  padding: clamp(8px, 1vw, 12px);
+  padding: clamp(8px, 1vw, 12px) clamp(8px, 1vw, 12px) 72px;
   color: var(--ug-ink-on-dark);
   background: radial-gradient(ellipse at 50% 0%, var(--ug-navy-mid) 0%, var(--ug-navy) 62%, var(--ug-navy-deep) 100%);
   background-color: var(--ug-navy);
@@ -147,6 +147,17 @@
   border-radius: 8px;
   font-size: 12.5px;
   line-height: 1.4;
+}
+
+.mesa2-mission-brief {
+  margin: 0 auto 8px;
+  padding: 5px 11px;
+  color: var(--ug-paper);
+  background: rgba(9, 23, 36, 0.42);
+  border-left: 3px solid var(--ug-gold);
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
 }
 
 .mesa2-tabs {
@@ -698,4 +709,289 @@
   font-size: 11.5px;
   font-weight: 500;
   line-height: 1.38;
+}
+
+/* Plantilla oficial del Recibo de Pago UG (UG-2026-0142) */
+.mesa2-payroll-sheet--ug-receipt {
+  background: #fffefb;
+  font-family: var(--ug-font-ui);
+}
+
+.ug-receipt {
+  display: grid;
+  gap: 12px;
+}
+
+.ug-receipt__banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 14px;
+  padding-bottom: 10px;
+  border-bottom: 3px double var(--ug-navy);
+}
+
+.ug-receipt__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ug-receipt__crest {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--ug-gold-bright);
+  background: var(--ug-navy);
+  border: 2px solid var(--ug-gold);
+  border-radius: 50%;
+  font: 800 13px var(--ug-font-display);
+}
+
+.ug-receipt__institution {
+  display: block;
+  color: var(--ug-navy);
+  font: 800 11.5px/1.25 var(--ug-font-ui);
+  letter-spacing: 0.08em;
+}
+
+.ug-receipt__banner h2 {
+  margin: 2px 0 0;
+  color: var(--ug-wood-light);
+  font: 700 13.5px/1.25 var(--ug-font-ui);
+}
+
+.ug-receipt__num {
+  padding: 5px 10px;
+  text-align: right;
+  color: var(--ug-navy);
+  background: #f8f1e0;
+  border: 1px solid #b99b62;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.ug-receipt__num span {
+  display: block;
+  color: var(--ug-ink-muted);
+  font-weight: 700;
+}
+
+.ug-receipt__num strong {
+  font: 800 13px var(--ug-font-ui);
+}
+
+.ug-receipt__meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 10px;
+}
+
+.ug-receipt__box {
+  display: grid;
+  gap: 3px;
+  padding: 6px 8px;
+  background: #fdfaf2;
+  border: 1px solid #cbb994;
+  border-radius: 5px;
+}
+
+.ug-receipt__box--wide {
+  grid-column: span 2;
+}
+
+.ug-receipt__label {
+  color: #465868;
+  font: 800 10px/1.2 var(--ug-font-ui);
+  letter-spacing: 0.05em;
+}
+
+.ug-receipt__static {
+  padding: 5px 8px;
+  color: #102b43;
+  font: 600 13px/1.35 var(--ug-font-display);
+}
+
+.ug-receipt__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.ug-receipt__ledger {
+  border: 1px solid #967740;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.ug-receipt__ledger h3 {
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--ug-paper);
+  background: var(--ug-navy);
+  font: 800 11.5px/1.25 var(--ug-font-ui);
+  letter-spacing: 0.08em;
+}
+
+.ug-receipt__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.ug-receipt__table th,
+.ug-receipt__table td {
+  padding: 6px 7px;
+  border-top: 1px solid #dfd3b8;
+  vertical-align: middle;
+  color: #102b43;
+}
+
+.ug-receipt__table thead th {
+  border-top: 0;
+  background: #f5ebd5;
+  color: #2b4052;
+  font: 700 10.5px/1.2 var(--ug-font-ui);
+  text-align: left;
+}
+
+.ug-receipt__table th.is-right {
+  text-align: right;
+}
+
+.mesa2-field-btn--amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mesa2-field-btn--black.mesa2-field-btn--amount,
+.mesa2-field-btn--amber.mesa2-field-btn--amount {
+  text-align: left;
+}
+
+.ug-receipt__totals-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ug-receipt__total-item {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  background: #f8f1e0;
+  border: 1px solid #b99b62;
+  border-radius: 6px;
+}
+
+.ug-receipt__total-item span {
+  color: #465868;
+  font: 800 10.5px/1.2 var(--ug-font-ui);
+  letter-spacing: 0.05em;
+}
+
+.ug-receipt__total-item strong {
+  color: #102b43;
+  font: 700 14px/1.3 var(--ug-font-display);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ug-receipt__total-item--net {
+  background: #f2e5c5;
+  border-color: var(--ug-navy);
+}
+
+.ug-receipt__signature {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  background: #fdfaf2;
+  border: 1px solid #cbb994;
+  border-radius: 6px;
+}
+
+.ug-receipt__references {
+  margin-top: 14px;
+  padding: 12px;
+  background: #f9f3e3;
+  border: 1px solid #967740;
+  border-top: 3px solid var(--ug-navy);
+  border-radius: 6px;
+}
+
+.ug-receipt__references h3 {
+  margin: 0 0 8px;
+  color: var(--ug-navy);
+  font: 800 12px/1.25 var(--ug-font-ui);
+  letter-spacing: 0.06em;
+}
+
+.ug-receipt__references-empty {
+  margin: 0;
+  color: var(--ug-green);
+  font: 700 12.5px/1.4 var(--ug-font-ui);
+}
+
+.ug-receipt__ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: 11.5px;
+  line-height: 1.38;
+}
+
+.ug-receipt__ref-table th,
+.ug-receipt__ref-table td {
+  padding: 6px 8px;
+  border: 1px solid #cbb994;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.ug-receipt__ref-table th {
+  background: #efe3c6;
+  color: var(--ug-navy);
+  font-weight: 800;
+}
+
+@media (max-width: 720px) {
+  .ug-receipt__meta-grid,
+  .ug-receipt__columns,
+  .ug-receipt__totals-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ug-receipt__box--wide {
+    grid-column: span 1;
+  }
+
+  .ug-receipt__ref-table,
+  .ug-receipt__ref-table thead,
+  .ug-receipt__ref-table tbody,
+  .ug-receipt__ref-table th,
+  .ug-receipt__ref-table td,
+  .ug-receipt__ref-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .ug-receipt__ref-table thead {
+    display: none;
+  }
+
+  .ug-receipt__ref-table tr {
+    margin-bottom: 8px;
+    border: 1px solid #cbb994;
+  }
+
+  .ug-receipt__ref-table td {
+    border: 0;
+    border-bottom: 1px solid #efe5cf;
+  }
 }

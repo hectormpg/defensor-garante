@@ -5,7 +5,7 @@
 .mesa3-shell {
   box-sizing: border-box;
   min-height: 100dvh;
-  padding: clamp(8px, 1vw, 12px);
+  padding: clamp(8px, 1vw, 12px) clamp(8px, 1vw, 12px) 72px;
   color: var(--ug-ink-on-dark);
   background: radial-gradient(ellipse at 50% 0%, var(--ug-navy-mid) 0%, var(--ug-navy) 62%, var(--ug-navy-deep) 100%);
   background-color: var(--ug-navy);
@@ -106,6 +106,17 @@
   border-radius: 8px;
   font-size: 12.5px;
   line-height: 1.4;
+}
+
+.mesa3-mission-brief {
+  margin: 0 auto 8px;
+  padding: 5px 11px;
+  color: var(--ug-paper);
+  background: rgba(9, 23, 36, 0.42);
+  border-left: 3px solid var(--ug-gold);
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
 }
 
 .mesa3-tabs {

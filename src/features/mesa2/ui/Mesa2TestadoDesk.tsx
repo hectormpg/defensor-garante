@@ -16,7 +16,7 @@ import './mesa2Desk.css';
 
 export interface Mesa2TestadoDeskProps {
   readonly expedienteFolio: string;
-  readonly requestNarrative: string;
+  readonly requestNarrative?: string;
   readonly cleanDocument: CleanDocumentRenderModel;
   readonly sectionHeadings?: Readonly<Partial<Record<DocumentFieldSection, string>>>;
   readonly mesa1Handoff: Mesa1ToMesa2Handoff;
@@ -31,7 +31,6 @@ export interface Mesa2TestadoDeskProps {
 
 export function Mesa2TestadoDesk({
   expedienteFolio,
-  requestNarrative,
   cleanDocument,
   sectionHeadings,
   mesa1Handoff,
@@ -48,6 +47,10 @@ export function Mesa2TestadoDesk({
   const [extensionYears, setExtensionYears] = useState<number>(0);
 
   const markMap = new Map<string, PlayerRedactionMark>(marks.map((item) => [item.fieldId, item]));
+  const fieldById = new Map<string, CleanDocumentField>(
+    cleanDocument.fields.map((field) => [field.fieldId, field]),
+  );
+  const isUGPayrollReceipt = cleanDocument.documentId === 'UG-2026-0142-PAYROLL-V1';
 
   const toggleFieldMark = (field: CleanDocumentField): void => {
     if (locked) return;
@@ -75,7 +78,7 @@ export function Mesa2TestadoDesk({
     onMarksChange([...marks.filter((item) => item.fieldId !== field.fieldId), nextMark]);
   };
 
-  const renderFieldCell = (field: CleanDocumentField): React.JSX.Element => {
+  const renderFieldButton = (field: CleanDocumentField, extraClass = ''): React.JSX.Element => {
     const mark = markMap.get(field.fieldId);
     const markClass =
       mark?.markerType === 'BLACK_CONFIDENTIAL'
@@ -90,21 +93,30 @@ export function Mesa2TestadoDesk({
         : `[TESTADO: ${field.label} · Reservada (${mark.reservationYears ?? 0} años${mark.extensionYears ? ` + ${mark.extensionYears} prórroga` : ''})]`;
 
     return (
-      <div className="mesa2-cell" key={field.fieldId}>
-        <span className="mesa2-cell__label">{field.label}</span>
-        <button
-          type="button"
-          className={`mesa2-field-btn${markClass}`}
-          data-field-id={field.fieldId}
-          data-mark-state={mark ? mark.markerType : 'UNMARKED'}
-          aria-pressed={Boolean(mark)}
-          disabled={locked}
-          onClick={() => toggleFieldMark(field)}
-        >
-          {displayValue}
-        </button>
-      </div>
+      <button
+        type="button"
+        className={`mesa2-field-btn${extraClass ? ` ${extraClass}` : ''}${markClass}`}
+        data-field-id={field.fieldId}
+        data-mark-state={mark ? mark.markerType : 'UNMARKED'}
+        aria-pressed={Boolean(mark)}
+        disabled={locked}
+        onClick={() => toggleFieldMark(field)}
+      >
+        {displayValue}
+      </button>
     );
+  };
+
+  const renderFieldCell = (field: CleanDocumentField): React.JSX.Element => (
+    <div className="mesa2-cell" key={field.fieldId}>
+      <span className="mesa2-cell__label">{field.label}</span>
+      {renderFieldButton(field)}
+    </div>
+  );
+
+  const renderReceiptFieldButton = (fieldId: string, extraClass = ''): React.JSX.Element | null => {
+    const field = fieldById.get(fieldId);
+    return field ? renderFieldButton(field, extraClass) : null;
   };
 
   const sections: readonly { readonly id: CleanDocumentField['section']; readonly heading: string }[] = [
@@ -132,9 +144,9 @@ export function Mesa2TestadoDesk({
           <p className="mesa2-header__sub">
             Expediente <strong>{expedienteFolio}</strong> · Origen:{' '}
             {mesa1Handoff.origin === 'MESA1_CONTINUITY'
-              ? `Continuidad Mesa 1 (${mesa1Handoff.sourceCaseId})`
+              ? `Recibido de Mesa 1 (${mesa1Handoff.sourceCaseId})`
               : expedienteFolio === 'UG-2026-0142'
-                ? 'Caso Piloto Longitudinal UG'
+                ? 'Expediente UG-2026-0142'
                 : 'Banco de Expedientes UG'}
           </p>
         </div>
@@ -145,9 +157,8 @@ export function Mesa2TestadoDesk({
         </div>
       </header>
 
-      <p className="mesa2-mission">
-        <strong>Solicitud ({expedienteFolio}):</strong> {requestNarrative} Selecciona un plumón y testea sobre el
-        documento limpio únicamente la información procedente.
+      <p className="mesa2-mission-brief">
+        Consulta el correo de solicitud (botón inferior derecho), elige un plumón y marca solo los datos que deban protegerse.
       </p>
 
       <nav className="mesa2-toolbar" aria-label="Herramientas de testado Mesa 2">
@@ -230,34 +241,205 @@ export function Mesa2TestadoDesk({
 
       <div className="mesa2-workspace">
         <article
-          className="mesa2-payroll-sheet"
+          className={`mesa2-payroll-sheet${isUGPayrollReceipt ? ' mesa2-payroll-sheet--ug-receipt' : ''}`}
           data-testid="mesa2-clean-document"
           aria-label={`${cleanDocument.title} limpio para testado`}
         >
-          <header className="mesa2-payroll-sheet__header">
-            <div>
-              <span className="mesa2-payroll-sheet__wordmark">{cleanDocument.institution}</span>
-              <span>{cleanDocument.department}</span>
-              <h2>{cleanDocument.title}</h2>
-              <p>{cleanDocument.subtitle}</p>
-            </div>
-            <div className="mesa2-payroll-sheet__folio">
-              <strong>{cleanDocument.folio}</strong>
-              <div>{cleanDocument.period}</div>
-              <div>Régimen: {cleanDocument.regime}</div>
-            </div>
-          </header>
+          {isUGPayrollReceipt ? (
+            <div className="ug-receipt">
+              <header className="ug-receipt__banner">
+                <div className="ug-receipt__brand">
+                  <span className="ug-receipt__crest" aria-hidden="true">UG</span>
+                  <div>
+                    <span className="ug-receipt__institution">UNIVERSIDAD DE GUANAJUATO · RECIBO DE PAGO</span>
+                    <h2>{cleanDocument.department}</h2>
+                  </div>
+                </div>
+                <div className="ug-receipt__num">
+                  <span>No.</span>
+                  <strong>{cleanDocument.folio}</strong>
+                </div>
+              </header>
 
-          {sections.map((section) => {
-            const sectionFields = cleanDocument.fields.filter((field) => field.section === section.id);
-            if (!sectionFields.length) return null;
-            return (
-              <section className="mesa2-section" key={section.id}>
-                <h3>{section.heading}</h3>
-                <div className="mesa2-grid">{sectionFields.map(renderFieldCell)}</div>
-              </section>
-            );
-          })}
+              <div className="ug-receipt__meta-grid">
+                <div className="ug-receipt__box ug-receipt__box--wide">
+                  <span className="ug-receipt__label">NOMBRE DE EMPLEADO</span>
+                  {renderReceiptFieldButton('nom_nombre')}
+                </div>
+                <div className="ug-receipt__box">
+                  <span className="ug-receipt__label">No. DE EMPLEADO (NUE)</span>
+                  {renderReceiptFieldButton('nom_empleado')}
+                </div>
+                <div className="ug-receipt__box">
+                  <span className="ug-receipt__label">R.F.C</span>
+                  {renderReceiptFieldButton('nom_rfc')}
+                </div>
+                <div className="ug-receipt__box">
+                  <span className="ug-receipt__label">C.U.R.P.</span>
+                  {renderReceiptFieldButton('nom_curp')}
+                </div>
+                <div className="ug-receipt__box ug-receipt__box--wide">
+                  <span className="ug-receipt__label">PUESTO / CARGO</span>
+                  {renderReceiptFieldButton('nom_cargo')}
+                </div>
+                <div className="ug-receipt__box">
+                  <span className="ug-receipt__label">PERIODO DE PAGO</span>
+                  <div className="ug-receipt__static">2.ª quincena · mayo 2026</div>
+                </div>
+                <div className="ug-receipt__box">
+                  <span className="ug-receipt__label">LUGAR DE PAGO</span>
+                  <div className="ug-receipt__static">Guanajuato, Gto. · Edificio Central</div>
+                </div>
+                <div className="ug-receipt__box ug-receipt__box--wide">
+                  <span className="ug-receipt__label">TIPO DE PAGO · ABONO A CUENTA BANCARIA</span>
+                  {renderReceiptFieldButton('nom_cuenta')}
+                </div>
+              </div>
+
+              <div className="ug-receipt__columns">
+                <section className="ug-receipt__ledger" aria-label="Percepciones">
+                  <h3>PERCEPCIONES</h3>
+                  <table className="ug-receipt__table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Clave</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col" className="is-right">Importe</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>001</td>
+                        <td>Sueldo base</td>
+                        <td>{renderReceiptFieldButton('nom_sueldo', 'mesa2-field-btn--amount')}</td>
+                      </tr>
+                      <tr>
+                        <td>002</td>
+                        <td>Compensación garantizada</td>
+                        <td>{renderReceiptFieldButton('nom_compensacion', 'mesa2-field-btn--amount')}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </section>
+
+                <section className="ug-receipt__ledger" aria-label="Deducciones">
+                  <h3>DEDUCCIONES</h3>
+                  <table className="ug-receipt__table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Clave</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col" className="is-right">Importe</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>101</td>
+                        <td>Impuesto Sobre la Renta (ISR)</td>
+                        <td>{renderReceiptFieldButton('nom_isr', 'mesa2-field-btn--amount')}</td>
+                      </tr>
+                      <tr>
+                        <td>204</td>
+                        <td>Préstamo personal</td>
+                        <td>{renderReceiptFieldButton('nom_prestamo', 'mesa2-field-btn--amount')}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </section>
+              </div>
+
+              <div className="ug-receipt__totals-row">
+                <div className="ug-receipt__total-item">
+                  <span>PERCEPCIONES</span>
+                  <strong>$40,800.00</strong>
+                </div>
+                <div className="ug-receipt__total-item">
+                  <span>DEDUCCIONES</span>
+                  <strong>-$11,350.00</strong>
+                </div>
+                <div className="ug-receipt__total-item ug-receipt__total-item--net">
+                  <span>NETO A PAGAR</span>
+                  {renderReceiptFieldButton('nom_neto', 'mesa2-field-btn--amount')}
+                </div>
+              </div>
+
+              <div className="ug-receipt__signature">
+                <span className="ug-receipt__label">RECIBÍ DE CONFORMIDAD · FIRMA</span>
+                {renderReceiptFieldButton('nom_firma')}
+              </div>
+            </div>
+          ) : (
+            <>
+              <header className="mesa2-payroll-sheet__header">
+                <div>
+                  <span className="mesa2-payroll-sheet__wordmark">{cleanDocument.institution}</span>
+                  <span>{cleanDocument.department}</span>
+                  <h2>{cleanDocument.title}</h2>
+                  <p>{cleanDocument.subtitle}</p>
+                </div>
+                <div className="mesa2-payroll-sheet__folio">
+                  <strong>{cleanDocument.folio}</strong>
+                  <div>{cleanDocument.period}</div>
+                  <div>Régimen: {cleanDocument.regime}</div>
+                </div>
+              </header>
+
+              {sections.map((section) => {
+                const sectionFields = cleanDocument.fields.filter((field) => field.section === section.id);
+                if (!sectionFields.length) return null;
+                return (
+                  <section className="mesa2-section" key={section.id}>
+                    <h3>{section.heading}</h3>
+                    <div className="mesa2-grid">{sectionFields.map(renderFieldCell)}</div>
+                  </section>
+                );
+              })}
+            </>
+          )}
+
+          {locked && (
+            <footer className="ug-receipt__references" data-testid="mesa2-redaction-references">
+              <h3>REFERENCIAS DE TESTADO - PÁG. 1</h3>
+              {marks.length === 0 ? (
+                <p className="ug-receipt__references-empty">
+                  Sin testados aplicados · Entrega íntegra de información pública.
+                </p>
+              ) : (
+                <table className="ug-receipt__ref-table" aria-label="Referencias de testado aplicadas">
+                  <thead>
+                    <tr>
+                      <th scope="col">Núm.</th>
+                      <th scope="col">Dato testado</th>
+                      <th scope="col">Clasificación</th>
+                      <th scope="col">Fundamento legal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {marks.map((mark, index) => {
+                      const label = fieldById.get(mark.fieldId)?.label ?? mark.fieldId;
+                      const isConfidential = mark.markerType === 'BLACK_CONFIDENTIAL';
+                      return (
+                        <tr key={mark.fieldId}>
+                          <td>{index + 1}</td>
+                          <td>{label}</td>
+                          <td>
+                            {isConfidential
+                              ? 'Confidencial (sin temporalidad)'
+                              : `Reservada (${mark.reservationYears ?? 0} años${mark.extensionYears ? ` + ${mark.extensionYears} prórroga` : ''})`}
+                          </td>
+                          <td>
+                            {isConfidential
+                              ? 'Art. 111 Fracc. I LTAIPEG, Art. 3 Fracc. VII LPDPPSOEG, Lin. 38 LGCDIVP'
+                              : 'Art. 113 LTAIPEG y Prueba de Daño aplicable'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </footer>
+          )}
         </article>
 
         <aside className="mesa2-tray" aria-label="Dictamen y bandeja de testado">
@@ -269,11 +451,11 @@ export function Mesa2TestadoDesk({
             </div>
           )}
 
-          <h2>{locked ? 'Dictamen determinista de Testado' : 'Bandeja de versión pública'}</h2>
+          <h2>{locked ? 'Resultado de tu versión pública' : 'Bandeja de versión pública'}</h2>
           <p>
             {locked
-              ? 'La versión pública quedó congelada. Este dictamen y sus errores exactos permanecen en el expediente para Mesa 3.'
-              : `Plumón Negro: ${blackCount} marcas · Plumón Ámbar: ${amberCount} marcas (${cleanDocument.fields.length} regiones en documento).`}
+              ? 'La versión pública quedó registrada y sus marcas pasan a la siguiente etapa.'
+              : `Plumón Negro: ${blackCount} marcas · Plumón Ámbar: ${amberCount} marcas (${cleanDocument.fields.length} campos en documento).`}
           </p>
 
           {!locked && (
@@ -319,7 +501,7 @@ export function Mesa2TestadoDesk({
                   </strong>
                 </div>
                 <div className="mesa2-metric">
-                  <span>Puntaje determinista</span>
+                  <span>Calificación</span>
                   <strong>{evaluationResult.score}/100</strong>
                 </div>
                 <div className="mesa2-metric">

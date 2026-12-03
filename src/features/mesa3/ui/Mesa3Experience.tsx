@@ -6,6 +6,7 @@ import {
 } from '../../casebank/domain/ugCaseBank';
 import type { UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
 import { createBrowserCaseBankProgressStore } from '../../casebank/persistence/caseBankProgressStore';
+import { SolicitudRemisionModal } from '../../casebank/ui/SolicitudRemisionModal';
 import type { Mesa2ToMesa3Handoff } from '../../mesa2/domain/longitudinalCase';
 import { createBrowserMesa2ExpedienteStore } from '../../mesa2/persistence/mesa2ExpedienteStore';
 import {
@@ -310,6 +311,7 @@ export function Mesa3Experience({
           onReturnHome={onBack}
         />
       )}
+      <SolicitudRemisionModal folio={caseEntry.folio} email={caseEntry.remisionEmail} />
     </main>
   );
 }

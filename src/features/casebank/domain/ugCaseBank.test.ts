@@ -217,7 +217,7 @@ describe('UGCaseBank deterministic registry and fixed-facts cases', () => {
   });
 
   it('keeps cover selector cards free of resolution spoilers and specific criterion numbers', () => {
-    const spoilerPattern = /(revoca|modifica|excepci[oó]n absoluta|SO\/005\/2024|1\/16|5\/22|4\/22|SO-012-2023)/i;
+    const spoilerPattern = /(revoca|modifica|excepci[oó]n absoluta|SO\/005\/2024|1\/16|5\/22|4\/22|SO-012-2023|longitudinal|persistido)/i;
     for (const entry of UG_CASE_BANK) {
       expect(entry.shortTitle).not.toMatch(spoilerPattern);
       expect(entry.topic).not.toMatch(spoilerPattern);
@@ -225,6 +225,24 @@ describe('UGCaseBank deterministic registry and fixed-facts cases', () => {
       for (const chip of entry.normativeCriteria) {
         expect(chip).not.toMatch(spoilerPattern);
       }
+    }
+  });
+
+  it('provides official UG remision email metadata for all 4 expedientes without spoiling the diagnosis', () => {
+    for (const entry of UG_CASE_BANK) {
+      const { remisionEmail } = entry;
+      expect(remisionEmail.folioSisai).toMatch(/^\d{15}$/);
+      expect(remisionEmail.asuntoEnPrimeraPersona.startsWith('"')).toBe(true);
+      expect(remisionEmail.asuntoEnPrimeraPersona.endsWith('"')).toBe(true);
+      expect(remisionEmail.formaEntrega).toContain('PNT');
+      expect(remisionEmail.formatosEnvio).toContain('WORD');
+      expect(remisionEmail.formatosEnvio).toContain('PDF');
+      expect(remisionEmail.avisoComiteCuatroDias).toContain('4 días hábiles');
+      for (const art of ['34', '36', '37', '38', '39', '40', '50']) {
+        expect(remisionEmail.articulosReglamento).toContain(art);
+      }
+      expect(remisionEmail.previsionLegal).toContain('transparencia@ugto.mx');
+      expect(remisionEmail.previsionLegal).toContain('473-732-0006');
     }
   });
 });

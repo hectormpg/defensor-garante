@@ -478,6 +478,27 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
     mesasInvolved: Object.freeze(['MESA1', 'MESA2', 'MESA3'] as const),
     entryMesa: 'MESA2',
     normativeCriteria: Object.freeze(['Versión pública', 'Datos personales', 'Comité UG', 'Recurso de revisión']),
+    remisionEmail: Object.freeze({
+      fechaEnvio: '18 de mayo de 2026 · 10:15 h',
+      folioSisai: '110197200014226',
+      folioInterno: 'UT-UG/REM-2026/0142',
+      dirigidoA: 'Dirección de Recursos Humanos y Órgano Interno de Control (Universidad de Guanajuato)',
+      asuntoEnPrimeraPersona:
+        '"Solicito copia en versión pública del recibo de pago de nómina correspondiente a la segunda quincena de mayo de 2026 del Director de Adquisiciones y Recursos Materiales, así como que se me informe si actualmente existe alguna denuncia administrativa en trámite en su contra."',
+      anexos: 'Recibo de nómina quincenal (documento íntegro para análisis y testado) y constancia de área administrativa.',
+      formaEntrega: 'Plataforma Nacional de Transparencia (PNT)',
+      fechaIngreso: '18 de mayo de 2026',
+      fechaHoraLimite: '25 de mayo de 2026 a las 16:00 h (5 días hábiles)',
+      formatosEnvio: 'Envío obligatorio en archivo editable WORD y en formato PDF',
+      personaSeguimiento: 'Lic. Mariana Salas Ortega · Unidad de Transparencia UG',
+      avisoComiteCuatroDias:
+        'En caso de requerir aclaración, declaratoria de inexistencia, incompetencia, clasificación (reserva o confidencialidad) o ampliación de plazo, deberá acudir ante el Comité de Transparencia dentro de los 4 días hábiles siguientes a la recepción de este correo.',
+      articulosReglamento:
+        'Artículos 34, 36, 37, 38, 39, 40 y 50 del Reglamento de Transparencia y Acceso a la Información Pública de la Universidad de Guanajuato.',
+      copiaDigital: 'c.c.p. Enlace de Transparencia de la Dirección de Recursos Humanos y Enlace del OIC.',
+      previsionLegal:
+        'Previsión legal: La atención oportuna evita medidas de apremio y responsabilidad administrativa. Dudas o soporte jurídico en transparencia@ugto.mx o al conmutador 473-732-0006.',
+    }),
     mesa2: Object.freeze({
       documentId: PILOT_PAYROLL_DOCUMENT_ID,
       requestNarrative: PILOT_UG_2026_0142_CASE.requestNarrative,
@@ -528,8 +549,8 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
         defaultMotivationDraft:
           'Con fundamento en la normativa aplicable de transparencia y las constancias que integran el expediente UG-2026-0142, este Comité de Transparencia UG emite el acuerdo colegiado correspondiente.',
         wrongSenseFeedback: Object.freeze({
-          CONFIRM: 'No puede confirmarse una respuesta que revela la existencia de una denuncia sin sanción firme (Criterio SO/005/2024). Procede Modificar (MODIFY).',
-          REVOKE: 'En este supuesto la versión pública del recibo sí procede y debe protegerse el pronunciamiento sobre la denuncia; el sentido técnico preciso es Modificar (MODIFY).',
+          CONFIRM: 'No puede confirmarse una respuesta que revela la existencia de una denuncia sin sanción firme (Criterio SO/005/2024). Procede Modificar.',
+          REVOKE: 'En este supuesto la versión pública del recibo sí procede y debe protegerse el pronunciamiento sobre la denuncia; el sentido técnico preciso es Modificar.',
         }),
         wrongRemedyFeedback:
           'Conforme al Criterio SO/005/2024, el Comité debe ordenar la protección confidencial del pronunciamiento sobre existencia o inexistencia de la denuncia en trámite.',
@@ -557,7 +578,7 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
       }),
       resolutionRule: Object.freeze({
         defaultMotivationDraft:
-          'La Autoridad Garante Universitaria analiza el expediente longitudinal de Mesa 1 y Mesa 2, revisando los errores de testado y criterios del Comité UG para dictar resolución vinculante.',
+          'La Autoridad Garante Universitaria analiza el expediente recibido de Mesa 1 y Mesa 2, revisando los errores de testado y acuerdos del Comité UG para dictar resolución vinculante.',
       }),
       complianceFixedFacts: Object.freeze({
         timelineSummary:
@@ -591,6 +612,27 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
     mesasInvolved: Object.freeze(['MESA1', 'MESA2'] as const),
     entryMesa: 'MESA2',
     normativeCriteria: Object.freeze(['Versión pública', 'Inexistencia', 'Comité UG']),
+    remisionEmail: Object.freeze({
+      fechaEnvio: '29 de junio de 2026 · 09:40 h',
+      folioSisai: '110197200021526',
+      folioInterno: 'UT-UG/REM-2026/0215',
+      dirigidoA: 'Dirección de la División de Ciencias Sociales y Humanidades · Campus Guanajuato',
+      asuntoEnPrimeraPersona:
+        '"Solicito conocer el número total de denuncias formales por acoso registradas en la División de Ciencias Sociales y Humanidades durante el semestre enero–junio de 2026."',
+      anexos: 'Oficio estadístico de atención de la División y registros cuantitativos del semestre.',
+      formaEntrega: 'Plataforma Nacional de Transparencia (PNT)',
+      fechaIngreso: '29 de junio de 2026',
+      fechaHoraLimite: '06 de julio de 2026 a las 16:00 h (5 días hábiles)',
+      formatosEnvio: 'Envío obligatorio en archivo editable WORD y en formato PDF',
+      personaSeguimiento: 'Mtro. Carlos Iván Méndez · Unidad de Transparencia UG',
+      avisoComiteCuatroDias:
+        'En caso de requerir aclaración, declaratoria de inexistencia, incompetencia, clasificación (reserva o confidencialidad) o ampliación de plazo, deberá acudir ante el Comité de Transparencia dentro de los 4 días hábiles siguientes a la recepción de este correo.',
+      articulosReglamento:
+        'Artículos 34, 36, 37, 38, 39, 40 y 50 del Reglamento de Transparencia y Acceso a la Información Pública de la Universidad de Guanajuato.',
+      copiaDigital: 'c.c.p. Enlace de Transparencia de la División de Ciencias Sociales y Humanidades.',
+      previsionLegal:
+        'Previsión legal: La remisión fuera de término puede generar responsabilidad normativa. Dudas o acompañamiento técnico en transparencia@ugto.mx o al conmutador 473-732-0006.',
+    }),
     mesa2: Object.freeze({
       documentId: CASE_215_DOCUMENT_ID,
       requestNarrative:
@@ -658,8 +700,8 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
         defaultMotivationDraft:
           'Analizado el informe remitido por la División y los registros estadísticos del semestre enero–junio 2026, este Comité de Transparencia UG resuelve lo conducente conforme a derecho.',
         wrongSenseFeedback: Object.freeze({
-          CONFIRM: 'No puede confirmarse una declaratoria de inexistencia cuando la respuesta es un cero estadístico. Procede Revocar (REVOKE).',
-          MODIFY: 'El proyecto únicamente plantea declarar inexistencia sobre un dato en cero; debe optarse por Revocar (REVOKE) para dejar sin efecto la inexistencia y ordenar la entrega directa.',
+          CONFIRM: 'No puede confirmarse una declaratoria de inexistencia cuando la respuesta es un cero estadístico. Procede Revocar.',
+          MODIFY: 'El proyecto únicamente plantea declarar inexistencia sobre un dato en cero; debe optarse por Revocar para dejar sin efecto la inexistencia y ordenar la entrega directa.',
         }),
         wrongRemedyFeedback:
           'Un dato estadístico en cero no requiere declaratoria de inexistencia ni reserva: debe rechazarse la inexistencia y ordenarse la entrega directa del número 0.',
@@ -677,6 +719,27 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
     mesasInvolved: Object.freeze(['MESA2', 'MESA3'] as const),
     entryMesa: 'MESA2',
     normativeCriteria: Object.freeze(['Versión pública', 'Reserva / Daño', 'Comité UG', 'Recurso de revisión']),
+    remisionEmail: Object.freeze({
+      fechaEnvio: '14 de abril de 2026 · 11:20 h',
+      folioSisai: '110197200030826',
+      folioInterno: 'UT-UG/REM-2026/0308',
+      dirigidoA: 'Órgano Interno de Control y Contraloría General (Universidad de Guanajuato)',
+      asuntoEnPrimeraPersona:
+        '"Solicito copia en versión pública de la resolución final del expediente de auditoría OIC-UG-AUD-2026-088 relacionado con el contrato de obra pública UG-OBRA-2025-114 de remodelación del Laboratorio Central."',
+      anexos: 'Resolución administrativa firme OIC-UG-AUD-2026-088 y proyecto de Prueba de Daño remitido por el área.',
+      formaEntrega: 'Plataforma Nacional de Transparencia (PNT)',
+      fechaIngreso: '14 de abril de 2026',
+      fechaHoraLimite: '21 de abril de 2026 a las 16:00 h (5 días hábiles)',
+      formatosEnvio: 'Envío obligatorio en archivo editable WORD y en formato PDF',
+      personaSeguimiento: 'Lic. Mariana Salas Ortega · Unidad de Transparencia UG',
+      avisoComiteCuatroDias:
+        'En caso de requerir aclaración, declaratoria de inexistencia, incompetencia, clasificación (reserva o confidencialidad) o ampliación de plazo, deberá acudir ante el Comité de Transparencia dentro de los 4 días hábiles siguientes a la recepción de este correo.',
+      articulosReglamento:
+        'Artículos 34, 36, 37, 38, 39, 40 y 50 del Reglamento de Transparencia y Acceso a la Información Pública de la Universidad de Guanajuato.',
+      copiaDigital: 'c.c.p. Enlace de Transparencia del Órgano Interno de Control y Contraloría.',
+      previsionLegal:
+        'Previsión legal: Las propuestas de reserva requieren valoración estricta de excepciones absolutas. Consultas en transparencia@ugto.mx o al conmutador 473-732-0006.',
+    }),
     mesa2: Object.freeze({
       documentId: CASE_308_DOCUMENT_ID,
       requestNarrative:
@@ -745,7 +808,7 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
           'Examinada la propuesta de clasificación remitida por el área responsable y las constancias firmes del expediente OIC-UG-AUD-2026-088, este Comité de Transparencia UG dicta la determinación procedente.',
         wrongSenseFeedback: Object.freeze({
           CONFIRM: 'Prohibición legal absoluta: no puede confirmarse reserva alguna sobre actos de corrupción acreditados aun cuando la Prueba de Daño parezca formalmente redactada.',
-          MODIFY: 'No procede modular o reducir el plazo de una reserva prohibida por excepción absoluta: corresponde Revocar (REVOKE) totalmente la reserva.',
+          MODIFY: 'No procede modular o reducir el plazo de una reserva prohibida por excepción absoluta: corresponde Revocar totalmente la reserva.',
         }),
         wrongRemedyFeedback:
           'Debe revocarse la reserva por excepción absoluta ante actos de corrupción acreditados (ni reserva a 5 años ni inexistencia).',
@@ -807,6 +870,27 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
     mesasInvolved: Object.freeze(['MESA3'] as const),
     entryMesa: 'MESA3',
     normativeCriteria: Object.freeze(['Admisibilidad', 'Plazos procesales', 'Estudio de fondo', 'Cumplimiento']),
+    remisionEmail: Object.freeze({
+      fechaEnvio: '06 de mayo de 2026 · 12:05 h',
+      folioSisai: '110197200041926',
+      folioInterno: 'UT-UG/REM-2026/0419',
+      dirigidoA: 'Dirección de Infraestructura y Servicios Universitarios (Universidad de Guanajuato)',
+      asuntoEnPrimeraPersona:
+        '"Solicito copia de los contratos de mantenimiento preventivo 2025, el padrón de proveedores adjudicados en 2025 y el anexo técnico con desglose presupuestal de obra pública del ejercicio 2025."',
+      anexos: 'Respuesta inicial entregada por el área y escrito de recurso de revisión RR-AGU-UG-2026-0419.',
+      formaEntrega: 'Plataforma Nacional de Transparencia (PNT)',
+      fechaIngreso: '06 de mayo de 2026',
+      fechaHoraLimite: '13 de mayo de 2026 a las 16:00 h (5 días hábiles)',
+      formatosEnvio: 'Envío obligatorio en archivo editable WORD y en formato PDF',
+      personaSeguimiento: 'Mtro. Carlos Iván Méndez · Unidad de Transparencia UG',
+      avisoComiteCuatroDias:
+        'En caso de requerir aclaración, declaratoria de inexistencia, incompetencia, clasificación (reserva o confidencialidad) o ampliación de plazo, deberá acudir ante el Comité de Transparencia dentro de los 4 días hábiles siguientes a la recepción de este correo.',
+      articulosReglamento:
+        'Artículos 34, 36, 37, 38, 39, 40 y 50 del Reglamento de Transparencia y Acceso a la Información Pública de la Universidad de Guanajuato.',
+      copiaDigital: 'c.c.p. Enlace de Transparencia de la Dirección de Infraestructura y Servicios Universitarios.',
+      previsionLegal:
+        'Previsión legal: La respuesta incompleta habilita recurso de revisión dentro de los 15 días hábiles siguientes. Contacto en transparencia@ugto.mx o al conmutador 473-732-0006.',
+    }),
     mesa3: Object.freeze({
       resourceFolio: 'RR-AGU-UG-2026-0419',
       admissibilityFixedFacts: Object.freeze({

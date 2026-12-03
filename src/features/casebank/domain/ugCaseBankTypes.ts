@@ -96,6 +96,24 @@ export interface UGCaseMesa3Config {
   readonly createFallbackMesa2Snapshot: (now?: string) => Mesa2ToMesa3Handoff;
 }
 
+export interface UGRemisionEmailData {
+  readonly fechaEnvio: string;
+  readonly folioSisai: string;
+  readonly folioInterno: string;
+  readonly dirigidoA: string;
+  readonly asuntoEnPrimeraPersona: string;
+  readonly anexos: string;
+  readonly formaEntrega: string;
+  readonly fechaIngreso: string;
+  readonly fechaHoraLimite: string;
+  readonly formatosEnvio: string;
+  readonly personaSeguimiento: string;
+  readonly avisoComiteCuatroDias: string;
+  readonly articulosReglamento: string;
+  readonly copiaDigital: string;
+  readonly previsionLegal: string;
+}
+
 export interface UGCaseBankEntry {
   readonly folio: UGCaseFolio;
   readonly shortTitle: string;
@@ -105,6 +123,7 @@ export interface UGCaseBankEntry {
   readonly mesasInvolved: readonly UGCaseMesaId[];
   readonly entryMesa: UGCaseMesaId;
   readonly normativeCriteria: readonly string[];
+  readonly remisionEmail: UGRemisionEmailData;
   readonly mesa2?: UGCaseMesa2Config;
   readonly mesa3?: UGCaseMesa3Config;
 }

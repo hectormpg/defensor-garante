@@ -297,45 +297,26 @@ export default function App(): React.JSX.Element {
           onOpenMesa1ForCase={handleOpenMesa1ForCase}
         />
 
-        <div className="dg-home__entries" aria-label="Espacios de trabajo">
-          <section className="dg-home__entry" aria-labelledby="product-entry-mesa1">
-            <div>
-              <span className="dg-home__entry-label">UNIDAD DE TRANSPARENCIA</span>
-              <h2 id="product-entry-mesa1">Expediente de Mesa 1</h2>
-              <p>Abre la oficina, examina la solicitud y registra las actuaciones del procedimiento. En Evaluación, el resultado se presenta al cierre.</p>
-            </div>
-            <div className="product-entry__folder" aria-label="Recorrido documental de cuatro etapas">
-              <span className="product-entry__folder-tab">EXPEDIENTE DISPONIBLE</span>
-              <ol><li>Recepción</li><li>Turnado</li><li>Búsqueda</li><li>Salida</li></ol>
-              <span className="product-entry__folder-meta">Misión de aprendizaje · modo seleccionable al entrar</span>
-            </div>
+        <footer className="dg-home__free-practice" aria-label="Práctica libre por mesa">
+          <div className="dg-home__free-practice-copy">
+            <span className="dg-home__entry-label">UNIDAD DE TRANSPARENCIA</span>
+            <h2>Práctica libre por mesa</h2>
+          </div>
+          <div className="dg-home__free-practice-actions">
             <button
               type="button"
-              className="dg-home__button"
+              className="dg-home__quiet-button"
               onClick={() => {
                 setActiveCaseFolio('UG-2026-0142');
                 setActiveFactsMode('FREE_LAB');
                 setActiveView('MESA1');
               }}
             >
-              Entrar a Mesa 1 · Abrir expediente <span aria-hidden="true">→</span>
+              Entrar a Mesa 1
             </button>
-          </section>
-
-          <section className="dg-home__entry" aria-labelledby="product-entry-mesa2">
-            <div>
-              <span className="dg-home__entry-label">ANÁLISIS, TESTADO Y COMITÉ UG</span>
-              <h2 id="product-entry-mesa2">Expediente de Mesa 2</h2>
-              <p>Elabora la versión pública sobre documento limpio sin pistas y delibera en el Comité de Transparencia UG con Prueba de Daño y criterios obligatorios.</p>
-            </div>
-            <div className="product-entry__folder" aria-label="Recorrido de Mesa 2">
-              <span className="product-entry__folder-tab">CASO PILOTO UG-2026-0142</span>
-              <ol><li>Testado</li><li>Prueba Daño</li><li>Comité UG</li><li>Mesa 3</li></ol>
-              <span className="product-entry__folder-meta">Versión pública irreversible y acuerdo colegiado</span>
-            </div>
             <button
               type="button"
-              className="dg-home__button"
+              className="dg-home__quiet-button"
               onClick={() => {
                 setActiveCaseFolio('UG-2026-0142');
                 setActiveFactsMode('FREE_LAB');
@@ -343,24 +324,11 @@ export default function App(): React.JSX.Element {
                 setActiveView('MESA2');
               }}
             >
-              Entrar a Mesa 2 · Testado y Comité UG <span aria-hidden="true">→</span>
+              Entrar a Mesa 2
             </button>
-          </section>
-
-          <section className="dg-home__entry" aria-labelledby="product-entry-mesa3">
-            <div>
-              <span className="dg-home__entry-label">AUTORIDAD GARANTE UNIVERSITARIA · MAYO 2026</span>
-              <h2 id="product-entry-mesa3">Expediente de Mesa 3</h2>
-              <p>Sustancia el recurso de revisión en admisibilidad (15 días), resuelve agravios longitudinales de Mesa 2 y verifica cumplimiento o medidas de apremio.</p>
-            </div>
-            <div className="product-entry__folder" aria-label="Recorrido de Mesa 3">
-              <span className="product-entry__folder-tab">RECURSO RR-AGU-UG-2026-0142</span>
-              <ol><li>Admisibilidad</li><li>Fondo</li><li>Interés Púb.</li><li>Cumplimiento</li></ol>
-              <span className="product-entry__folder-meta">Resolución vinculante, 10/3/5 días y apremio</span>
-            </div>
             <button
               type="button"
-              className="dg-home__button"
+              className="dg-home__quiet-button"
               onClick={() => {
                 setActiveCaseFolio('UG-2026-0142');
                 setActiveFactsMode('FREE_LAB');
@@ -368,10 +336,10 @@ export default function App(): React.JSX.Element {
                 setActiveView('MESA3');
               }}
             >
-              Entrar a Mesa 3 · Autoridad Garante <span aria-hidden="true">→</span>
+              Entrar a Mesa 3
             </button>
-          </section>
-        </div>
+          </div>
+        </footer>
       </div>
     </main>
   );

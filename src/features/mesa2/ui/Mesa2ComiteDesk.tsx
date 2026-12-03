@@ -26,7 +26,7 @@ export interface Mesa2ComiteDeskProps {
   readonly factsMode?: UGCaseFactsMode;
   readonly fixedFacts?: Mesa2FixedFactsSpec;
   readonly continuesToMesa3?: boolean;
-  readonly pendingComplaintSummary: string;
+  readonly pendingComplaintSummary?: string;
   readonly redactionResult: RedactionEvaluationResult;
   readonly initialComiteProposal?: ComiteSessionProposal | null;
   readonly initialPruebaDeDanoInput?: PruebaDeDanoInput | null;
@@ -55,7 +55,6 @@ export function Mesa2ComiteDesk({
   factsMode = 'FREE_LAB',
   fixedFacts,
   continuesToMesa3 = true,
-  pendingComplaintSummary,
   redactionResult,
   initialComiteProposal = null,
   initialPruebaDeDanoInput = null,
@@ -259,8 +258,8 @@ export function Mesa2ComiteDesk({
         </div>
       </header>
 
-      <p className="mesa2-mission">
-        <strong>Planteamiento de Comité ({expedienteFolio}):</strong> {pendingComplaintSummary}
+      <p className="mesa2-mission-brief">
+        Revisa el informe del área y el correo de solicitud, y emite el acuerdo colegiado del Comité UG.
       </p>
 
       <div className="mesa2-workspace">
@@ -465,7 +464,7 @@ export function Mesa2ComiteDesk({
             <div className="mesa2-stamp" data-testid="mesa2-comite-seal">
               <span>ACUERDO COLEGIADO</span>
               <strong>{activeResult.sealText}</strong>
-              <small>Persistido para Mesa 3 · Solo lectura</small>
+              <small>Guardado para Mesa 3 · Solo lectura</small>
             </div>
           )}
 
@@ -567,9 +566,9 @@ export function Mesa2ComiteDesk({
             <div className="mesa2-sense-row" role="group" aria-label="Sentido de resolución del Comité">
               {(
                 [
-                  { id: 'CONFIRM', label: 'Confirmar (CONFIRM)' },
-                  { id: 'MODIFY', label: 'Modificar (MODIFY)' },
-                  { id: 'REVOKE', label: 'Revocar (REVOKE)' },
+                  { id: 'CONFIRM', label: 'Confirmar' },
+                  { id: 'MODIFY', label: 'Modificar' },
+                  { id: 'REVOKE', label: 'Revocar' },
                 ] as const
               ).map((option) => (
                 <button
@@ -619,14 +618,14 @@ export function Mesa2ComiteDesk({
             <div className="mesa2-panel" data-testid="mesa2-mesa3-handoff-summary" role="status">
               <h3>
                 {continuesToMesa3
-                  ? 'Expediente sellado y persistido para Mesa 3'
+                  ? 'Acuerdo sellado y listo para Mesa 3'
                   : 'Expediente concluido en Mesa 2'}
               </h3>
               <p>
                 <strong>Resolución:</strong> {activeResult.sealText} ({activeResult.votingApproveCount}/3 votos a favor; UT Secretaría Técnica en voz sin voto).
               </p>
               <p>
-                <strong>Registro longitudinal de Testado conservado:</strong>{' '}
+                <strong>Resultado del testado guardado:</strong>{' '}
                 {redactionResult.underRedactions} subtestados · {redactionResult.overRedactions} sobretestados.
               </p>
               {continuesToMesa3 && onContinueToMesa3 ? (
