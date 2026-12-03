@@ -291,6 +291,11 @@ export default function App(): React.JSX.Element {
           </button>
         </nav>
         <Mesa1Experience
+          ugCaseFolio={activeFactsMode === 'FIXED_FACTS' ? activeCaseFolio : undefined}
+          onOpenMesa2Direct={() => {
+            setMesa2Handoff(null);
+            setActiveView('MESA2');
+          }}
           onContinueToMesa2={(handoff) => {
             setMesa2Handoff(handoff);
             setActiveView('MESA2');

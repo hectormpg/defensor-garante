@@ -45,7 +45,7 @@
   font-family: var(--ug-font-ui);
 }
 
-/* Single diegetic desk header bar (no secondary dark-blue wrapper bars) */
+/* Institutional navy + gold header bar aligned with 15_49_07-2 concept */
 .routing-desk .reception-desk__header,
 .search-desk .reception-desk__header,
 .output-desk .output-desk__header,
@@ -59,13 +59,13 @@
   max-width: 1540px;
   min-height: auto;
   margin: 0 auto 8px;
-  padding: 7px 14px;
-  color: var(--ug-ink);
-  background: var(--ug-surface-parchment);
-  background-color: var(--ug-paper-alt);
-  border: 1px solid #b9965b;
+  padding: 8px 14px;
+  color: #fff8e7;
+  background: linear-gradient(180deg, #0d243a 0%, #091a2a 100%);
+  border: 1px solid #d4a238;
+  border-bottom: 2px solid #d4a238;
   border-radius: var(--ug-radius-md);
-  box-shadow: 0 3px 8px rgba(16, 36, 56, 0.14);
+  box-shadow: 0 6px 16px rgba(6, 18, 30, 0.28);
 }
 
 .experimental-turnado .experimental-turnado__header,
@@ -80,7 +80,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #6c5a3f;
+  color: #e9c97a;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -95,15 +95,15 @@
   width: 34px;
   height: 34px;
   color: #ffd300;
-  background: #102b43;
-  border: 1px solid #b9965b;
+  background: #143652;
+  border: 1.5px solid #d4a238;
   border-radius: 50%;
   font: 700 12px Georgia, serif;
 }
 
 .routing-desk .reception-desk__header .reception-desk__brand > div,
 .search-desk .reception-desk__header .reception-desk__brand > div {
-  color: #5a472a;
+  color: #d6c59c;
 }
 
 .routing-desk .reception-desk__header .reception-desk__brand strong,
@@ -111,7 +111,7 @@
 .output-desk .output-desk__brand strong,
 .nomina-search .nomina-search__brand strong {
   display: block;
-  color: #102b43;
+  color: #fff6dc;
   font: 700 13px/1.25 Georgia, serif;
   letter-spacing: 0.01em;
 }
@@ -123,7 +123,7 @@
 .nomina-search .nomina-search__header h1,
 .nomina-output .nomina-output__mission h1 {
   margin: 0;
-  color: #102b43;
+  color: #fffcf3;
   font: 700 clamp(17px, 1.8vw, 22px)/1.18 Georgia, serif;
 }
 
@@ -138,13 +138,13 @@
 .nomina-output .nomina-output__eyebrow,
 .nomina-output .nomina-output__mission > div > p {
   margin: 2px 0 0;
-  color: #2b4052;
+  color: #d0dce6;
   font-size: 12.5px;
 }
 
 .routing-desk .reception-desk__header .mesa1-task__case-context strong,
 .search-desk .reception-desk__header .mesa1-task__case-context strong {
-  color: #102b43;
+  color: #f8de93;
   font-weight: 700;
 }
 
@@ -156,10 +156,9 @@
 .nomina-output .nomina-output__actions button {
   min-height: 36px;
   padding: 6px 13px;
-  color: #fffdf7;
-  background: linear-gradient(#183c55, #102b43);
-  background-color: #102b43;
-  border: 1px solid #bd9850;
+  color: #fff6dc;
+  background: #163b57;
+  border: 1px solid #d4a238;
   border-radius: 7px;
   box-shadow: 0 2px 0 #071b2a;
   font-size: 12px;
@@ -173,10 +172,10 @@
 .experimental-turnado .experimental-turnado__header .desk-button--quiet:hover,
 .nomina-search .nomina-search__header .desk-button--quiet:hover,
 .nomina-output .nomina-output__actions button:hover {
-  background: #173e5a;
+  background: #1e4d70;
 }
 
-/* Navy mission instruction banner */
+/* Cream instruction ribbon aligned with 15_49_07-2 concept */
 .routing-desk .reception-desk__instruction,
 .search-desk .reception-desk__instruction,
 .output-desk .output-desk__instruction,
@@ -184,13 +183,13 @@
   max-width: 1540px;
   margin: 0 auto 10px;
   padding: 7px 12px;
-  color: var(--ug-ink-on-dark);
-  background: linear-gradient(90deg, var(--ug-navy), var(--ug-navy-mid));
-  background-color: var(--ug-navy);
-  border: 1px solid var(--ug-gold-edge);
-  border-left: 4px solid var(--ug-gold);
+  color: #142f44;
+  background: linear-gradient(180deg, #fbf7ec 0%, #f4ecd7 100%);
+  border: 1px solid #d2ad63;
+  border-left: 4px solid #d4a238;
   border-radius: 8px;
   font-size: 12.5px;
+  font-weight: 600;
   line-height: 1.4;
 }
 

@@ -229,17 +229,22 @@ export function GoldenReceptionDesk({
   }}>
     <header className="golden-desk__header-strip">
       <div className="golden-desk__file-context">
-        <div className="mesa1-task__case-context" data-case-id={caseId}>
-          <span>{resolvedContextLabel}</span>
-          <strong>{caseLabel}</strong>
+        <div className="golden-desk__context-left">
+          <button type="button" className="golden-desk__return" onClick={onReturnToOffice}>
+            <span aria-hidden="true">← </span>Volver a la oficina
+          </button>
+          <div className="mesa1-task__case-context" data-case-id={caseId}>
+            <span>{resolvedContextLabel}</span>
+            <strong>{caseLabel}</strong>
+          </div>
         </div>
         <div className="golden-desk__header-actions">
+          <span className="golden-desk__station-pill">Mesa de actuación · Unidad de Transparencia</span>
           {practiceCanRequestGuidance && (
             <button type="button" className="golden-desk__hint-button" onClick={onRequestGuidance}>
               Solicitar pista
             </button>
           )}
-          <button type="button" className="golden-desk__return" onClick={onReturnToOffice}>Volver a la oficina</button>
         </div>
       </div>
 
@@ -266,8 +271,28 @@ export function GoldenReceptionDesk({
     </nav>
 
     <section ref={requestSection} className="golden-desk__request" data-testid="golden-reception-request" aria-label="Solicitud del expediente" tabIndex={-1}>
-      <div className="golden-desk__paper-tab"><span>DOCUMENTO RECIBIDO</span><strong>Solicitud</strong></div>
+      <div className="golden-desk__paper-tab">
+        <span className="golden-desk__paperclip" aria-hidden="true" />
+        <span>DOCUMENTO RECIBIDO</span>
+        <strong>Solicitud</strong>
+        {mode === 'PRACTICE' && (
+          <span className="golden-desk__synthetic-stamp" aria-hidden="true">DOCUMENTO SINTÉTICO DE PRÁCTICA</span>
+        )}
+      </div>
       <div className="golden-desk__paper">{documentContent}</div>
+      {mode === 'PRACTICE' && (
+        <button
+          type="button"
+          className="golden-desk__notes-pill"
+          onClick={() => {
+            const notesSection = requestSection.current?.querySelector('.golden-annotations');
+            notesSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+        >
+          <span aria-hidden="true">✎</span>
+          <span>Notas personales</span>
+        </button>
+      )}
     </section>
 
     <section className="golden-desk__acting-sheet" data-testid="golden-reception-acting-sheet" aria-label="Hoja de actuación">
@@ -285,7 +310,7 @@ export function GoldenReceptionDesk({
           <button type="button" disabled={submitted} aria-current={row.index === activeIndex ? 'step' : undefined} aria-label={`${row.label} · ${row.status}`} onClick={() => openValuation(row.index)}>
             <span className="golden-desk__task-number">{row.noted || submitted ? '✓' : row.index + 1}</span>
             <span className="golden-desk__task-copy"><strong>{row.label}</strong><small>{row.status}</small>{row.values.length > 0 && <span className="golden-desk__task-values">{row.values.join(' · ')}</span>}</span>
-            <span className="golden-desk__task-action" aria-hidden="true">{submitted ? '▣' : '›'}</span>
+            <span className="golden-desk__task-action" aria-hidden="true">{submitted ? '▣' : row.noted ? 'Editar' : '›'}</span>
           </button>
         </li>)}
       </ol>
@@ -305,9 +330,15 @@ export function GoldenReceptionDesk({
 
       <footer className="golden-desk__sheet-footer">
         {!submitted && <>
+          <p className="golden-desk__next-hint">
+            <strong>Qué sigue:</strong>{' '}
+            {allAnnotated
+              ? 'Revisa tus 4 valoraciones y confirma el registro.'
+              : `Elige opciones para ${activeRow?.label.toLocaleLowerCase() ?? 'este paso'} y pulsa Anotar valoración.`}
+          </p>
           <div className="golden-desk__action-row">
             <button type="button" className="golden-desk__annotate" disabled={!activeHasSelection} onClick={annotateActiveValuation}>Anotar valoración</button>
-            <button ref={reviewButton} type="button" className="golden-desk__review-button" disabled={!allAnnotated} onClick={beginReview}>Revisar y registrar</button>
+            <button ref={reviewButton} type="button" className="golden-desk__review-button" disabled={!allAnnotated} onClick={beginReview}>Revisar y registrar<span aria-hidden="true"> →</span></button>
           </div>
           <p className="golden-desk__register-note">Anotar mantiene tus selecciones en este borrador. El expediente cambia solo al confirmar el registro.</p>
         </>}

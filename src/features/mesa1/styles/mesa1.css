@@ -44,14 +44,12 @@
 
 .mesa1-game-hud-top {
   position: fixed;
-  top: 0.55rem;
-  right: 0.65rem;
-  left: 0.65rem;
+  top: 0;
+  right: 0;
+  left: 0;
   z-index: 12;
   display: grid;
-  gap: 0.45rem;
-  max-width: 86rem;
-  margin: 0 auto;
+  gap: 0;
   pointer-events: none;
 }
 
@@ -61,105 +59,212 @@
 
 .mesa1-experience__topbar.mesa1-game-topbar {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.15fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.45rem 0.9rem;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid rgb(207 170 96 / 58%);
-  border-left: 0.28rem solid var(--mesa1-yellow);
-  border-radius: 0.65rem;
-  background: rgb(10 38 61 / 88%);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 10px 26px rgb(5 18 30 / 38%);
+  gap: 0.5rem 1rem;
+  padding: 0.42rem 1rem;
+  border: 0;
+  border-bottom: 2px solid #d4a238;
+  border-radius: 0;
+  background: linear-gradient(180deg, #0d243a 0%, #091a2a 100%);
+  box-shadow: 0 6px 20px rgb(5 16 28 / 38%);
 }
 
-.mesa1-game-topbar__title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.65rem;
+.mesa1-game-topbar__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.7rem;
+  border: 1.5px solid #d4a238;
+  border-radius: 0.45rem;
+  background: linear-gradient(180deg, #163956 0%, #0e283f 100%);
+  color: #f9dfa0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
-.mesa1-game-topbar .mesa1-experience__case-meta {
-  margin: 0;
-  padding: 0.08rem 0.42rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 11%);
-  color: #f3e6c3;
-  font-size: 0.7rem;
-  font-weight: 700;
+.mesa1-game-topbar__shield {
+  display: inline-flex;
+  align-items: center;
+  color: #f3c862;
 }
 
-.mesa1-game-topbar .scene-shell__heading {
+.mesa1-game-topbar__center {
   display: grid;
-  gap: 0.14rem;
+  justify-items: center;
+  text-align: center;
   min-width: 0;
 }
 
-.mesa1-game-topbar .scene-shell__heading h1 {
+.mesa1-game-topbar__title {
+  color: #fff6dc;
+  font: 700 clamp(1.05rem, 1.8vw, 1.38rem)/1.12 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.01em;
+}
+
+.mesa1-game-topbar__subtitle {
+  color: #cdd8e2;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.mesa1-mode-pill {
+  display: inline-grid;
+  gap: 0.02rem;
+  padding: 0.22rem 0.65rem;
+  border: 1px solid rgb(212 162 56 / 58%);
+  border-radius: 0.42rem;
+  background: rgb(255 255 255 / 7%);
+  line-height: 1.1;
+  text-align: right;
+}
+
+.mesa1-mode-pill small {
+  color: #d6c391;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mesa1-mode-pill strong {
+  color: #fff8e2;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.mesa1-mission-ribbon {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 0.45rem 1rem;
+  padding: 0.36rem 1rem;
+  border-bottom: 1.5px solid #d5b46e;
+  background: linear-gradient(180deg, #fbf7ec 0%, #f5eedb 100%);
+  color: #162f44;
+  box-shadow: 0 8px 20px rgb(6 18 30 / 18%);
+}
+
+.mesa1-mission-ribbon .mesa1-game-topbar__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+
+.mesa1-mission-ribbon__kicker {
+  color: #846023;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.mesa1-mission-ribbon .scene-shell__heading {
+  display: grid;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.mesa1-mission-ribbon .scene-shell__heading h1 {
   margin: 0;
   overflow: hidden;
-  color: #fffefa;
-  font: 700 clamp(0.95rem, 1.45vw, 1.18rem)/1.18 Georgia, 'Times New Roman', serif;
+  color: #0e2840;
+  font: 700 clamp(0.92rem, 1.35vw, 1.12rem)/1.18 Georgia, 'Times New Roman', serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.mesa1-game-topbar .scene-shell__instruction {
+.mesa1-mission-ribbon .mesa1-experience__case-meta {
+  margin: 0;
+  padding: 0.06rem 0.42rem;
+  border: 1px solid #d7be83;
+  border-radius: 999px;
+  background: #fffdf6;
+  color: #6f5019;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.mesa1-mission-ribbon__ug-folio {
+  padding: 0.06rem 0.44rem;
+  border-radius: 999px;
+  background: #0e2840;
+  color: #f8dd8e;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.mesa1-mission-ribbon .scene-shell__instruction {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.36rem;
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #e9f0f4;
-  font: 600 0.76rem/1.25 system-ui, sans-serif;
+  color: #394e5f;
+  font: 600 0.73rem/1.22 system-ui, sans-serif;
 }
 
-.mesa1-game-topbar .scene-shell__instruction > span {
-  color: var(--mesa1-yellow);
+.mesa1-mission-ribbon .scene-shell__instruction > span {
+  color: #9e6f1e;
+  font-weight: 800;
 }
 
-.mesa1-game-topbar .mesa1-progress {
-  border-color: rgb(255 255 255 / 18%);
-  background: rgb(7 24 39 / 68%);
+.mesa1-mission-ribbon .mesa1-progress {
+  border-color: #d6c397;
+  border-radius: 0.45rem;
+  background: #fffcf3;
 }
 
-.mesa1-game-topbar .mesa1-progress__step {
-  min-height: 2.35rem;
-  padding: 0.28rem 0.48rem;
-  gap: 0.42rem;
-  color: #c8d4dc;
+.mesa1-mission-ribbon .mesa1-progress__step {
+  min-height: 2.15rem;
+  padding: 0.22rem 0.48rem;
+  gap: 0.38rem;
+  color: #546471;
 }
 
-.mesa1-game-topbar .mesa1-progress__step + .mesa1-progress__step {
-  border-left-color: rgb(255 255 255 / 12%);
+.mesa1-mission-ribbon .mesa1-progress__step + .mesa1-progress__step {
+  border-left-color: #e4d8bb;
 }
 
-.mesa1-game-topbar .mesa1-progress__step.is-current {
-  background: rgb(255 211 0 / 16%);
-  color: #fff7dc;
+.mesa1-mission-ribbon .mesa1-progress__step.is-current {
+  background: linear-gradient(180deg, #13314d 0%, #0b2238 100%);
+  color: #fff6dc;
+  box-shadow: inset 0 0 0 1px #d4a238;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
 }
 
-.mesa1-game-topbar .mesa1-progress__step.is-complete {
-  color: #d8f2e1;
+.mesa1-mission-ribbon .mesa1-progress__step.is-complete {
+  background: #f4eedb;
+  color: #12344d;
 }
 
-.mesa1-game-topbar .mesa1-progress__marker {
-  flex: 0 0 1.35rem;
-  width: 1.35rem;
-  height: 1.35rem;
-  font-size: 0.65rem;
-}
-
-.mesa1-game-topbar .mesa1-progress__label {
-  font-size: 0.74rem;
-}
-
-.mesa1-game-topbar .mesa1-progress__state {
-  color: #b7c6d1;
+.mesa1-mission-ribbon .mesa1-progress__marker {
+  flex: 0 0 1.32rem;
+  width: 1.32rem;
+  height: 1.32rem;
   font-size: 0.64rem;
+}
+
+.mesa1-mission-ribbon .mesa1-progress__step.is-current .mesa1-progress__marker {
+  border-color: #f3c85c;
+  background: #d4a238;
+  color: #0b2238;
+}
+
+.mesa1-mission-ribbon .mesa1-progress__label {
+  font-size: 0.73rem;
+}
+
+.mesa1-mission-ribbon .mesa1-progress__state {
+  color: inherit;
+  opacity: 0.8;
+  font-size: 0.61rem;
 }
 
 .mesa1-game-topbar .mesa1-experience__office-actions {
@@ -167,34 +272,244 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.4rem;
+  gap: 0.42rem;
   max-width: none;
 }
 
 .mesa1-game-topbar .mesa1-button {
-  min-height: 2.35rem;
-  padding: 0.35rem 0.72rem;
-  font-size: 0.78rem;
+  min-height: 2.25rem;
+  padding: 0.34rem 0.72rem;
+  font-size: 0.77rem;
 }
 
 .mesa1-game-notices {
-  display: grid;
-  justify-items: start;
-  gap: 0.3rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 1rem 0;
+  pointer-events: none;
+}
+
+.mesa1-game-notices > * {
+  pointer-events: auto;
 }
 
 .mesa1-game-notices:empty {
   display: none;
 }
 
-.mesa1-game-status {
+.mesa1-game-status,
+.mesa1-game-notices .mesa1-intro-route,
+.mesa1-game-notices .mesa1-experience__attempt-note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.45rem;
+  max-width: min(100%, 42rem);
   margin: 0;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid rgb(207 170 96 / 55%);
+  padding: 0.18rem 0.62rem;
+  border: 1px solid rgb(212 162 56 / 52%);
+  border-left: 3px solid var(--ug-gold, #d4a238);
+  border-radius: 999px;
+  background: rgb(10 32 52 / 80%);
+  backdrop-filter: blur(6px);
+  color: #f6ebd0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 4px 10px rgb(6 18 30 / 22%);
+}
+
+.mesa1-game-notices .mesa1-intro-route--handoff > span {
+  color: var(--ug-gold-bright, #ebc25d);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.mesa1-game-notices .mesa1-intro-route--handoff > strong {
+  color: #fff8e2;
+  font-weight: 800;
+}
+
+.mesa1-game-notices .mesa1-intro-route--handoff > p {
+  margin: 0;
+  color: #dbe6ee;
+  font-size: 0.69rem;
+}
+
+.mesa1-game-notices .mesa1-experience__attempt-note strong {
+  color: var(--ug-gold-bright, #ebc25d);
+}
+
+.mesa1-mission-card {
+  position: fixed;
+  top: 7.4rem;
+  right: 0.9rem;
+  z-index: 9;
+  display: grid;
+  width: 17.5rem;
+  max-height: calc(100dvh - 15.6rem);
+  overflow-y: auto;
+  border: 2px solid #c99e44;
+  border-radius: 0.68rem;
+  background: #fdf8ec;
+  color: #163044;
+  box-shadow:
+    0 14px 32px rgb(6 18 30 / 34%),
+    0 0 0 1px rgb(255 243 207 / 45%);
+}
+
+.mesa1-mission-card__header {
+  padding: 0.56rem 0.85rem;
+  background: linear-gradient(180deg, #0e273e 0%, #091d30 100%);
+  border-bottom: 2px solid #d4a238;
+  color: #f9e3a8;
+  font: 700 0.88rem/1.2 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.01em;
+}
+
+.mesa1-mission-card__body {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.78rem 0.85rem;
+}
+
+.mesa1-mission-card__block {
+  display: grid;
+  gap: 0.18rem;
+}
+
+.mesa1-mission-card__label {
+  color: #7d5b1f;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mesa1-mission-card__block strong {
+  color: #0e2840;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.mesa1-mission-card__block p {
+  margin: 0;
+  color: #3f5262;
+  font-size: 0.76rem;
+  line-height: 1.38;
+}
+
+.mesa1-mission-card__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.45rem;
+  margin-top: 0.28rem;
+  padding: 0.45rem 0.75rem;
+  border: 1.5px solid var(--ug-gold-edge, #936b1a);
+  border-radius: 0.48rem;
+  background-color: var(--ug-gold, #d4a238);
+  color: var(--ug-navy, #102438);
+  box-shadow: inset 0 1px 0 #fff1b5, 0 3px 0 #8c631f;
+  font: 800 0.8rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.mesa1-mission-card__cta:hover:not(:disabled) {
+  background-color: var(--ug-gold-bright, #ebc25d);
+}
+
+.mesa1-mission-card__cta:disabled {
+  border-color: #b7ad99;
+  background-color: #e7e0cf;
+  color: #66737e;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.mesa1-mission-card__objective {
+  display: grid;
+  gap: 0.16rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #dcc796;
+  border-left: 3px solid #d4a238;
+  border-radius: 0.42rem;
+  background: #f6efe0;
+}
+
+.mesa1-mission-card__objective p {
+  margin: 0;
+  color: #2f4354;
+  font-size: 0.74rem;
+  line-height: 1.38;
+}
+
+.mesa1-mission-card__ug-box {
+  display: grid;
+  gap: 0.42rem;
+  padding-top: 0.48rem;
+  border-top: 1px dashed #d3be8b;
+}
+
+.mesa1-mission-card__ug-actions {
+  display: grid;
+  gap: 0.38rem;
+}
+
+.mesa1-mission-card__ug-actions .ug-remision-fab {
+  position: static;
+  width: 100%;
+  justify-content: center;
+  min-height: 2.3rem;
+  padding: 0.4rem 0.7rem;
   border-radius: 0.45rem;
-  background: rgb(10 38 61 / 88%);
+  box-shadow: none;
+  font-size: 0.76rem;
+}
+
+.mesa1-mission-card__mesa2-btn {
+  min-height: 2.3rem;
+  padding: 0.42rem 0.7rem;
+  border: 1px solid #d4a238;
+  border-radius: 0.45rem;
+  background: #102a42;
   color: #fff6dc;
-  font-size: 0.78rem;
+  font: 700 0.76rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.mesa1-mission-card__mesa2-btn:hover {
+  background: #173a5a;
+}
+
+.mesa1-synthetic-pill {
+  position: fixed;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.78rem;
+  border: 1.5px solid #c99e44;
+  border-radius: 999px;
+  background: rgb(12 35 55 / 92%);
+  color: #f6e7be;
+  font-size: 0.73rem;
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgb(5 16 28 / 32%);
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .mesa1-mission-card,
+  .mesa1-synthetic-pill {
+    display: none;
+  }
 }
 
 .mesa1-desk-overlay {
@@ -768,7 +1083,7 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.25rem;
-  border: 1px solid rgb(255 211 0 / 34%);
+  border: 1px solid rgb(212 162 56 / 48%);
   border-radius: 0.75rem;
   background: rgb(10 38 61 / 92%);
   backdrop-filter: blur(8px);
@@ -841,16 +1156,17 @@
 }
 
 .mesa1-office-hud__station[aria-pressed='true'] {
-  border-color: #ffd300;
-  background: #f1d675;
-  color: #0a263d;
+  border-color: var(--ug-gold-edge, #936b1a);
+  background: var(--ug-gold, #d4a238);
+  color: var(--ug-navy, #102438);
+  box-shadow: inset 0 1px 0 #fff1b5;
 }
 
 .mesa1-office-hud__station:focus-visible,
 .mesa1-office-hud__scroll:focus-visible,
 .mesa1-office-hud__context-summary:focus-visible,
 .mesa1-office-hud__open:focus-visible {
-  outline: 3px solid #ffd300;
+  outline: 3px solid var(--ug-gold-bright, #ebc25d);
   outline-offset: 2px;
 }
 
@@ -878,7 +1194,7 @@
 .mesa1-office-hud__station-state:empty { display: none; }
 
 .mesa1-office-hud__station[data-availability='registered'] .mesa1-office-hud__station-state {
-  color: #ffd300;
+  color: var(--ug-gold-bright, #ebc25d);
 }
 
 .mesa1-office-hud__station[data-availability='blocked'] .mesa1-office-hud__station-state {
@@ -957,24 +1273,25 @@
 .mesa1-office-hud__open {
   flex: 0 0 auto;
   min-height: 2.75rem;
-  padding: 0.42rem 0.78rem;
-  border: 1px solid #ffd300;
+  padding: 0.42rem 0.85rem;
+  border: 1.5px solid var(--ug-gold-edge, #936b1a);
   border-radius: 0.52rem;
-  background: #ffd300;
-  color: #0a263d;
+  background: var(--ug-gold, #d4a238);
+  color: var(--ug-navy, #102438);
+  box-shadow: inset 0 1px 0 #fff1b5, 0 2px 0 #8c631f;
   font: inherit;
   font-size: 0.78rem;
-  font-weight: 750;
+  font-weight: 800;
   cursor: pointer;
 }
 
 .mesa1-office-hud__open[data-queued="true"] {
   border-color: #fff2b2;
-  background: #ffe98a;
-  box-shadow: 0 0 0 3px rgb(255 211 0 / 35%);
+  background: var(--ug-gold-bright, #ebc25d);
+  box-shadow: 0 0 0 3px rgb(212 162 56 / 38%);
 }
 
-.mesa1-office-hud__open:hover:not(:disabled) { background: #ffe36a; }
+.mesa1-office-hud__open:hover:not(:disabled) { background: var(--ug-gold-bright, #ebc25d); }
 
 .mesa1-office-hud__open:disabled {
   border-color: rgb(215 224 229 / 24%);
@@ -1266,10 +1583,23 @@
 @media (max-width: 960px) {
   .mesa1-experience__topbar.mesa1-game-topbar {
     grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.6rem;
+    padding: 0.35rem 0.7rem;
   }
 
-  .mesa1-game-topbar .mesa1-progress {
-    grid-column: 1 / -1;
+  .mesa1-game-topbar__badge {
+    display: none;
+  }
+
+  .mesa1-game-topbar__center {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .mesa1-mission-ribbon {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding: 0.3rem 0.7rem;
   }
 }
 
@@ -1292,33 +1622,56 @@
   }
 
   .mesa1-game-hud-top {
-    top: 0.35rem;
-    right: 0.35rem;
-    left: 0.35rem;
-    gap: 0.3rem;
+    top: 0;
+    right: 0;
+    left: 0;
+    gap: 0;
   }
 
   .mesa1-experience__topbar,
   .mesa1-experience__topbar.mesa1-game-topbar {
-    align-items: stretch;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.16rem;
-    padding: 0.28rem 0.44rem;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.16rem 0.45rem;
+    padding: 0.28rem 0.5rem;
   }
 
-  .mesa1-experience__topbar.mesa1-game-topbar {
-    display: grid;
+  .mesa1-game-topbar__title {
+    font-size: 0.9rem;
   }
 
-  .mesa1-game-topbar .scene-shell__heading {
-    gap: 0.06rem;
+  .mesa1-game-topbar__subtitle,
+  .mesa1-mode-pill {
+    display: none;
+  }
+
+  .mesa1-mission-ribbon {
+    padding: 0.22rem 0.5rem;
+    gap: 0.22rem;
+  }
+
+  .mesa1-mission-ribbon .scene-shell__heading {
+    gap: 0.04rem;
+  }
+
+  .mesa1-mission-ribbon .scene-shell__heading h1 {
+    font-size: 0.82rem;
+    line-height: 1.12;
+  }
+
+  .mesa1-mission-ribbon__kicker {
+    font-size: 0.6rem;
+  }
+
+  .mesa1-mission-ribbon .scene-shell__instruction {
+    font-size: 0.64rem;
+    line-height: 1.12;
   }
 
   .mesa1-experience:has(.mesa1-experience__office) { gap: 0.65rem; }
   .mesa1-experience__topbar h1 { font-size: 0.88rem; line-height: 1.1; }
   .mesa1-experience__topbar .mesa1-task__eyebrow { margin-bottom: 0; font-size: 0.56rem; }
-  .mesa1-experience__case-meta { margin-top: 0; font-size: 0.6rem; }
-  .mesa1-game-topbar .scene-shell__instruction { font-size: 0.64rem; line-height: 1.12; }
+  .mesa1-experience__case-meta { margin-top: 0; font-size: 0.58rem; }
 
   .mesa1-experience__topbar > button {
     align-self: flex-start;
@@ -1346,29 +1699,29 @@
   .mesa1-map__zone { overflow-wrap: anywhere; font-size: clamp(0.68rem, 2.2vw, 0.85rem); }
 
   .mesa1-progress__step,
-  .mesa1-game-topbar .mesa1-progress__step {
+  .mesa1-mission-ribbon .mesa1-progress__step {
     align-items: center;
     flex-direction: row;
     gap: 0.22rem;
-    min-height: 1.65rem;
-    padding: 0.16rem 0.24rem;
+    min-height: 1.55rem;
+    padding: 0.14rem 0.22rem;
   }
 
   .mesa1-progress__marker,
-  .mesa1-game-topbar .mesa1-progress__marker {
-    flex-basis: 1.2rem;
-    width: 1.2rem;
-    height: 1.2rem;
-    font-size: 0.58rem;
+  .mesa1-mission-ribbon .mesa1-progress__marker {
+    flex-basis: 1.15rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    font-size: 0.56rem;
   }
 
   .mesa1-progress__label,
-  .mesa1-game-topbar .mesa1-progress__label {
+  .mesa1-mission-ribbon .mesa1-progress__label {
     overflow-wrap: anywhere;
-    font-size: 0.67rem;
+    font-size: 0.64rem;
   }
   .mesa1-progress__state,
-  .mesa1-game-topbar .mesa1-progress__state { display: none; }
+  .mesa1-mission-ribbon .mesa1-progress__state { display: none; }
 
   .mesa1-task__case dl {
     grid-template-columns: 1fr;

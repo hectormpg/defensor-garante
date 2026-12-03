@@ -33,7 +33,7 @@ export const INTERACTION_POINTS: Readonly<Record<InteractionPointId, Interaction
   LEGAL_LIBRARY: Object.freeze({
     id: 'LEGAL_LIBRARY',
     label: 'Biblioteca normativa',
-    purpose: 'En este banco no hay fuentes normativas verificadas para consulta.',
+    purpose: 'Consultar plazos UG, reglas de testado, criterios del Comité y Autoridad Garante.',
   }),
   OUTPUT: Object.freeze({
     id: 'OUTPUT',

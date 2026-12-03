@@ -3,7 +3,10 @@ import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useReducer,
 import { createMesa1CaseSnapshot, createMesa1FoundationBundle } from '../foundationAdapter';
 import type { Mesa1Mode } from '../foundationAdapter';
 import type { InteractionPointId } from '../domain/interactionGraph';
-import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
+import { INTERACTION_POINT_IDS, INTERACTION_POINTS } from '../content/interactionPoints';
+import { UG_CASE_BANK } from '../../casebank/domain/ugCaseBank';
+import { SolicitudRemisionModal } from '../../casebank/ui/SolicitudRemisionModal';
+import { NormativeLibraryModal } from './NormativeLibraryModal';
 import { MESA1_EVALUATION_PROFILE } from '../content/mesa1EvaluationProfile';
 import { createMesa1CaseVariants } from '../content/caseVariants';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
@@ -76,7 +79,6 @@ export function getMesa1StationUnavailableReason(
   availablePoints: readonly InteractionPointId[] = [],
 ): string | null {
   if (mode === 'EVALUATION' && (pointId === 'DESK' || pointId === 'LEGAL_LIBRARY')) return 'Esta estación está disponible únicamente en Práctica.';
-  if (pointId === 'LEGAL_LIBRARY') return 'Próximamente: la biblioteca normativa aún está en preparación.';
   if (pointId === 'OUTPUT' && !canOpenMesa1Response(completedPoints)) return 'Registra primero Recepción, Turnado y Búsqueda.';
   if (mode === 'EVALUATION' && !availablePoints.includes(pointId)) {
     const next = availablePoints.find((candidate) => !completedPoints.has(candidate));
@@ -158,6 +160,8 @@ export interface Mesa1ExperienceProps {
   readonly reducedMotion?: boolean;
   readonly attemptStore?: ActiveMesa1AttemptStore;
   readonly evaluationStore?: SessionStore;
+  readonly ugCaseFolio?: string;
+  readonly onOpenMesa2Direct?: () => void;
   readonly onContinueToMesa2?: (handoff: Mesa1ToMesa2Handoff) => void;
 }
 
@@ -165,7 +169,7 @@ function readReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 }
 
-export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reducedMotion = readReducedMotion(), attemptStore: suppliedAttemptStore, evaluationStore: suppliedEvaluationStore, onContinueToMesa2 }: Mesa1ExperienceProps): React.JSX.Element {
+export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reducedMotion = readReducedMotion(), attemptStore: suppliedAttemptStore, evaluationStore: suppliedEvaluationStore, ugCaseFolio, onOpenMesa2Direct, onContinueToMesa2 }: Mesa1ExperienceProps): React.JSX.Element {
   const bundle = useMemo(() => createMesa1FoundationBundle(), []);
   const variants = useMemo(() => createMesa1CaseVariants(bundle), [bundle]);
   const [attemptStore] = useState<ActiveMesa1AttemptStore | null>(() => {
@@ -314,7 +318,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
     setIntroductoryPhase(introductory ? experimentalWorkbench ? 'EXPERIMENT' : 'MISSION' : null);
     setActivePoint('INBOX');
     setScreen('OFFICE');
-    setStatus(introductory ? 'Recorrido inicial iniciado.' : 'Práctica iniciada. Explora las estaciones y registra tus actuaciones con retroalimentación inmediata.');
+    setStatus('');
   };
 
   const startNominaFullProcessPractice = (): void => {
@@ -686,7 +690,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
         onStartEvaluation={startEvaluation}
       />
     );
-  } else if (activeScreen === 'OFFICE') {
+  } else if (activeScreen === 'OFFICE' || activeScreen === 'LIBRARY') {
     const nextPoint = getMesa1NextAvailablePoint(officeCompletedPoints, officeAvailablePoints);
     const nextAction = nextPoint ? MESA1_PRACTICE_STEPS.find(({ id }) => id === nextPoint)?.label ?? null : null;
     const selectedAction = activePoint ? MESA1_PRACTICE_STEPS.find(({ id }) => id === activePoint)?.label : undefined;
@@ -696,85 +700,188 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       ? `Consultando ${selectedAction}. La siguiente actividad es ${nextAction}.`
       : receptionHandoff ? 'Recepción quedó registrada. Siguiente acción: continúa en Turnado.'
       : nextAction ? `Siguiente acción: abre la estación ${nextAction}.` : 'La misión está completa. Puedes revisar el resultado.';
+    const ugCaseEntry = ugCaseFolio ? UG_CASE_BANK.find((entry) => entry.folio === ugCaseFolio) : undefined;
+    const currentStationMeta = activePoint
+      ? INTERACTION_POINTS[activePoint]
+      : nextPoint
+        ? INTERACTION_POINTS[nextPoint]
+        : INTERACTION_POINTS.INBOX;
+    const continueCandidate: InteractionPointId | null =
+      nextPoint ?? (activePoint && !officeStationStates[activePoint]?.unavailableReason ? activePoint : 'INBOX');
+    const canContinueExpediente = Boolean(continueCandidate && !officeStationStates[continueCandidate]?.unavailableReason);
 
     overlayContent = (
-      <div className="mesa1-game-hud-top">
-        <header className="mesa1-experience__topbar mesa1-game-topbar">
-          <div className="mesa1-experience__case-heading scene-shell__heading">
-            <div className="mesa1-game-topbar__title-row">
-              <p className="mesa1-task__eyebrow">{mode === 'EVALUATION' ? 'Evaluación · Unidad de Transparencia' : 'Práctica · Unidad de Transparencia'}</p>
-              <p className="mesa1-experience__case-meta" data-case-variant-id={currentVariant?.variantId} data-case-id={currentVariant?.caseDefinition.caseId}>
-                {mode === 'EVALUATION' ? 'Evaluación' : `Caso ${selectedCaseIndex + 1} de ${attempt.roster.length}`}
-              </p>
+      <>
+        <div className="mesa1-game-hud-top">
+          <header className="mesa1-experience__topbar mesa1-game-topbar">
+            <div className="mesa1-game-topbar__badge" aria-label={mode === 'EVALUATION' ? 'Evaluación institucional' : 'Práctica institucional'}>
+              <span className="mesa1-game-topbar__shield" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3l7 3v5c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6l7-3z" />
+                  <path d="M9.5 11.8l1.8 1.8 3.5-3.6" />
+                </svg>
+              </span>
+              <span className="mesa1-game-topbar__badge-text">
+                {mode === 'EVALUATION' ? 'EVALUACIÓN INSTITUCIONAL' : 'PRÁCTICA INSTITUCIONAL'}
+              </span>
             </div>
-            <h1>{currentVariant?.caseDefinition.title ?? 'Oficina virtual'}</h1>
-            <p className="scene-shell__instruction" aria-live="polite"><span aria-hidden="true">→</span>{officeInstruction}</p>
-          </div>
 
-          <nav className="mesa1-progress" aria-label="Etapas del expediente">
-            {MESA1_PRACTICE_STEPS.map((step, index) => {
-              const completed = officeCompletedPoints.has(step.id);
-              const current = !completed && step.label === nextAction;
-              const available = officeAvailablePoints === undefined ? step.id !== 'OUTPUT' || canOpenMesa1Response(officeCompletedPoints) : officeAvailablePoints.includes(step.id);
-              return (
-                <div className={`mesa1-progress__step${completed ? ' is-complete' : ''}${current ? ' is-current' : ''}${!available ? ' is-pending' : ''}`} key={step.id} aria-current={current ? 'step' : undefined} aria-label={`${step.label}: ${completed ? 'respondida' : available ? 'disponible' : 'pendiente'}`}>
-                  <span className="mesa1-progress__marker" aria-hidden="true">{completed ? '✓' : String(index + 1).padStart(2, '0')}</span>
-                  <span className="mesa1-progress__copy">
-                    <span className="mesa1-progress__label">{step.label}</span>
-                    <span className="mesa1-progress__state">{completed ? 'Respondida' : current ? 'En curso' : available ? 'Disponible' : 'Pendiente'}</span>
-                  </span>
-                </div>
-              );
-            })}
-          </nav>
+            <div className="mesa1-game-topbar__center">
+              <span className="mesa1-game-topbar__title">Unidad de Transparencia</span>
+              <span className="mesa1-game-topbar__subtitle">
+                {mode === 'EVALUATION'
+                  ? 'Evaluación formativa · Gestión de solicitudes de información'
+                  : 'Experiencia de práctica · Gestión de solicitudes de información'}
+              </span>
+            </div>
 
-          <div className="mesa1-experience__office-actions">
-            {mode === 'PRACTICE' && introductoryPhase === null && (
-              <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => setScreen('TESTADO')}>
-                Práctica de Testado
-              </button>
-            )}
-            {mode === 'EVALUATION' && (
-              <>
+            <div className="mesa1-experience__office-actions">
+              <span className="mesa1-mode-pill">
+                <small>Modo de Mesa 1</small>
+                <strong>{mode === 'EVALUATION' ? 'Evaluación' : 'Práctica'}</strong>
+              </span>
+              {mode === 'PRACTICE' && introductoryPhase === null && (
+                <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => setScreen('TESTADO')}>
+                  Práctica de Testado
+                </button>
+              )}
+              {mode === 'EVALUATION' && (
                 <button type="button" className="mesa1-button mesa1-button--primary" data-testid="finalize-evaluation" disabled={!evaluationProgress?.canFinalize} onClick={finalizeEvaluation}>
                   Finalizar evaluación
                 </button>
-                {!evaluationProgress?.canFinalize && (
-                  <p className="mesa1-task__note">El cierre se habilita al registrar las cuatro etapas del expediente.</p>
-                )}
-              </>
-            )}
-            {mode === 'EVALUATION' && controller.getSnapshot().attempt.session.attempts.at(-1)?.state !== 'ACTIVE' && (
-              <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('EVALUATION_COMPLETE')}>Ver resultado</button>
-            )}
-            {pendingFinalization && (
-              <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>
-                Reintentar guardar resultado
+              )}
+              {mode === 'EVALUATION' && controller.getSnapshot().attempt.session.attempts.at(-1)?.state !== 'ACTIVE' && (
+                <button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('EVALUATION_COMPLETE')}>Ver resultado</button>
+              )}
+              {pendingFinalization && (
+                <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>
+                  Reintentar guardar resultado
+                </button>
+              )}
+              <button
+                type="button"
+                className="mesa1-button mesa1-button--quiet"
+                onClick={() => {
+                  queuedOpenPointRef.current = null;
+                  setQueuedOpenPoint(null);
+                  setScreen('WELCOME');
+                }}
+              >
+                Salir de Mesa 1
               </button>
-            )}
-            <button
-              type="button"
-              className="mesa1-button mesa1-button--quiet"
-              onClick={() => {
-                queuedOpenPointRef.current = null;
-                setQueuedOpenPoint(null);
-                setScreen('WELCOME');
-              }}
-            >
-              Salir de Mesa 1
-            </button>
-          </div>
-        </header>
+            </div>
+          </header>
 
-        <div className="mesa1-game-notices">
-          {reviewingEarlierStation && <p className="mesa1-experience__attempt-note" role="status">Estás consultando {selectedAction}. La siguiente estación sigue siendo {nextAction}.</p>}
-          {introductoryPhase === 'MISSION' && <p className="mesa1-intro-route" role="status" data-testid="intro-route-status">Primera misión: abre Bandeja de solicitudes y examina la petición.</p>}
-          {(introductoryPhase === 'NEXT_TURNADO' || introductoryPhase === 'EXPERIMENT_NEXT_TURNADO') && <section className="mesa1-intro-route mesa1-intro-route--handoff" role="status" data-testid="intro-route-status"><span>ACTUACIÓN INCORPORADA AL EXPEDIENTE</span><strong>Recepción registrada</strong><p>Turnado es la siguiente actividad disponible. El expediente conserva sus citas y procedencia.</p></section>}
-          {introductoryPhase === 'EXPERIMENT_TURNADO' && officeCompletedPoints.has('AREA_DIRECTORY') && officeStationStates.ARCHIVE.unavailableReason === null && <p className="mesa1-intro-route" role="status" data-testid="experimental-turnado-route-status">Turnado registrado en el expediente. Búsqueda en Archivo es la siguiente actividad disponible.</p>}
-          {status && <p className="mesa1-game-status" role="status">{status}</p>}
+          <div className="mesa1-mission-ribbon">
+            <div className="mesa1-experience__case-heading scene-shell__heading">
+              <div className="mesa1-game-topbar__title-row">
+                <span className="mesa1-mission-ribbon__kicker">Tu misión:</span>
+                <h1>{currentVariant?.caseDefinition.title ?? 'Oficina virtual'}</h1>
+                <p className="mesa1-experience__case-meta" data-case-variant-id={currentVariant?.variantId} data-case-id={currentVariant?.caseDefinition.caseId}>
+                  {mode === 'EVALUATION' ? 'Evaluación' : `Caso ${selectedCaseIndex + 1} de ${attempt.roster.length}`}
+                </p>
+                {ugCaseEntry && (
+                  <span className="mesa1-mission-ribbon__ug-folio">{ugCaseEntry.folio}</span>
+                )}
+              </div>
+              <p className="scene-shell__instruction" aria-live="polite"><span aria-hidden="true">→</span>{officeInstruction}</p>
+            </div>
+
+            <nav className="mesa1-progress" aria-label="Etapas del expediente">
+              {MESA1_PRACTICE_STEPS.map((step, index) => {
+                const completed = officeCompletedPoints.has(step.id);
+                const current = !completed && step.label === nextAction;
+                const available = officeAvailablePoints === undefined ? step.id !== 'OUTPUT' || canOpenMesa1Response(officeCompletedPoints) : officeAvailablePoints.includes(step.id);
+                return (
+                  <div className={`mesa1-progress__step${completed ? ' is-complete' : ''}${current ? ' is-current' : ''}${!available ? ' is-pending' : ''}`} key={step.id} aria-current={current ? 'step' : undefined} aria-label={`${step.label}: ${completed ? 'respondida' : available ? 'disponible' : 'pendiente'}`}>
+                    <span className="mesa1-progress__marker" aria-hidden="true">{completed ? '✓' : String(index + 1).padStart(2, '0')}</span>
+                    <span className="mesa1-progress__copy">
+                      <span className="mesa1-progress__label">{step.label}</span>
+                      <span className="mesa1-progress__state">{completed ? 'Respondida' : current ? 'En curso' : available ? 'Disponible' : 'Pendiente'}</span>
+                    </span>
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="mesa1-game-notices">
+            {mode === 'EVALUATION' && !evaluationProgress?.canFinalize && (
+              <p className="mesa1-game-status" role="note">El cierre se habilita al registrar las cuatro etapas del expediente.</p>
+            )}
+            {reviewingEarlierStation && <p className="mesa1-experience__attempt-note" role="status">Estás consultando {selectedAction}. La siguiente estación sigue siendo {nextAction}.</p>}
+            {introductoryPhase === 'MISSION' && <p className="mesa1-intro-route" role="status" data-testid="intro-route-status">Primera misión: abre Bandeja de solicitudes y examina la petición.</p>}
+            {(introductoryPhase === 'NEXT_TURNADO' || introductoryPhase === 'EXPERIMENT_NEXT_TURNADO') && <section className="mesa1-intro-route mesa1-intro-route--handoff" role="status" data-testid="intro-route-status"><span>ACTUACIÓN INCORPORADA AL EXPEDIENTE</span><strong>Recepción registrada</strong><p>Turnado es la siguiente actividad disponible. El expediente conserva sus citas y procedencia.</p></section>}
+            {introductoryPhase === 'EXPERIMENT_TURNADO' && officeCompletedPoints.has('AREA_DIRECTORY') && officeStationStates.ARCHIVE.unavailableReason === null && <p className="mesa1-intro-route" role="status" data-testid="experimental-turnado-route-status">Turnado registrado en el expediente. Búsqueda en Archivo es la siguiente actividad disponible.</p>}
+            {status && <p className="mesa1-game-status" role="status">{status}</p>}
+          </div>
+          <p className="mesa1-task__note" hidden>{practiceHistory.length} intentos previos conservados.</p>
         </div>
-        <p className="mesa1-task__note" hidden>{practiceHistory.length} intentos previos conservados.</p>
-      </div>
+
+        <aside className="mesa1-mission-card" data-testid="mesa1-office-mission-card" aria-label={mode === 'EVALUATION' ? 'Tu misión de evaluación' : 'Tu misión de práctica'}>
+          <header className="mesa1-mission-card__header">
+            <span>{mode === 'EVALUATION' ? 'Tu misión de evaluación' : 'Tu misión de práctica'}</span>
+          </header>
+          <div className="mesa1-mission-card__body">
+            <div className="mesa1-mission-card__block">
+              <span className="mesa1-mission-card__label">Qué estás haciendo ahora</span>
+              <strong>{currentStationMeta.label}</strong>
+              <p>{currentStationMeta.purpose}</p>
+            </div>
+            <div className="mesa1-mission-card__block">
+              <span className="mesa1-mission-card__label">Siguiente paso</span>
+              <p>{nextAction ? `Continuar en ${nextAction}` : 'Todas las etapas fueron registradas.'}</p>
+              <button
+                type="button"
+                className="mesa1-mission-card__cta"
+                disabled={!canContinueExpediente}
+                onClick={() => {
+                  if (continueCandidate) {
+                    handleOpenPoint(continueCandidate);
+                  }
+                }}
+              >
+                <span>Continuar expediente</span>
+                <span aria-hidden="true"> →</span>
+              </button>
+            </div>
+            <div className="mesa1-mission-card__objective">
+              <span className="mesa1-mission-card__label">Objetivo de la misión</span>
+              <p>Recibe la solicitud, túrnala al área competente, verifica la búsqueda y emite la salida institucional.</p>
+            </div>
+            {ugCaseEntry?.remisionEmail && (
+              <div className="mesa1-mission-card__ug-box">
+                <span className="mesa1-mission-card__label">Expediente UG activo · {ugCaseEntry.folio}</span>
+                <div className="mesa1-mission-card__ug-actions">
+                  <SolicitudRemisionModal folio={ugCaseEntry.folio} email={ugCaseEntry.remisionEmail} />
+                  {onOpenMesa2Direct && (
+                    <button
+                      type="button"
+                      className="mesa1-mission-card__mesa2-btn"
+                      data-testid="mesa1-goto-mesa2-direct"
+                      onClick={onOpenMesa2Direct}
+                    >
+                      Ir a Mesa 2 (Testado y Comité)
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {mode === 'PRACTICE' && (
+          <div className="mesa1-synthetic-pill" aria-label="Aviso de documentos sintéticos">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 3h7l4 4v10H5z" />
+              <path d="M12 3v4h4" />
+            </svg>
+            <span>Documentos sintéticos de práctica</span>
+          </div>
+        )}
+
+        {activeScreen === 'LIBRARY' && <NormativeLibraryModal onClose={returnToOffice} />}
+      </>
     );
   } else {
     const receiptDecision = mode === 'PRACTICE' && (currentVariant?.variantId === 'NOMINA_DIRECT_ROUTING_V1' || currentVariant?.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID) ? controller.getSnapshot().decisions.find(decision => decision.decisionId === receptionRecordId) : undefined;
@@ -870,19 +977,6 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
         });
       };
       stationView = <div className="mesa1-desk-overlay"><SceneShell sceneId="EVALUATION_COMPLETE" eyebrow="Evaluación · misión cerrada" title="Resultado del expediente" instruction="La evaluación está cerrada. Consulta el resultado y las decisiones registradas." reducedMotion={reducedMotion} progress={MESA1_PRACTICE_STEPS.map(({ id, label }) => ({ label, complete: finalizedPoints.has(id) }))}><main className="mesa1-experience"><ResultReview review={finalizedReview} onReviewStage={openReviewStage} /><div className="mesa1-task__actions mesa1-feedback-footer">{canContinueEvalToMesa2 && <button type="button" className="mesa1-button mesa1-button--primary" onClick={launchMesa2FromEvaluation}>Continuar a Mesa 2 (UG-2026-0142)</button>}<button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('OFFICE')}>Volver a la oficina</button></div>{pendingFinalization && <p role="alert">El resultado aún no pudo guardarse. <button type="button" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>Reintentar guardar resultado</button></p>}</main></SceneShell></div>;
-    } else if (activeScreen === 'LIBRARY') {
-      stationView = (
-        <div className="mesa1-desk-overlay">
-          <SceneShell sceneId="LIBRARY" eyebrow="Práctica · herramientas" title="Biblioteca normativa" instruction="Esta herramienta no tiene fuentes verificadas disponibles para este caso." reducedMotion={reducedMotion}>
-            <main className="mesa1-experience">
-              <section className="mesa1-task" aria-label="Biblioteca normativa">
-                <header className="mesa1-task__header"><div><p className="mesa1-task__eyebrow">Mesa 1 · disponibilidad de consulta</p><h1>Biblioteca normativa</h1></div><button type="button" className="mesa1-button mesa1-button--quiet" onClick={returnToOffice}>Volver a la oficina</button></header>
-                <p role="status">Esta estación no tiene fuentes normativas Mesa 1 verificadas para consulta. Puedes continuar con el expediente desde la oficina.</p>
-              </section>
-            </main>
-          </SceneShell>
-        </div>
-      );
     } else if (!currentVariant) {
       stationView = <main><p role="alert">No se encontró un caso activo.</p></main>;
     } else {
