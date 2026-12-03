@@ -18,6 +18,9 @@ import {
 } from '../domain/comiteResolutionContract';
 import { validatePruebaDeDano, type PruebaDeDanoInput, type PruebaDeDanoValidationResult } from '../domain/pruebaDeDanoValidator';
 import type { RedactionEvaluationResult } from '../domain/redactionEngine';
+import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { ScaleIcon } from '../../shared/ui/UgIcons';
+import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './mesa2Desk.css';
 
 export interface Mesa2ComiteDeskProps {
@@ -26,7 +29,7 @@ export interface Mesa2ComiteDeskProps {
   readonly factsMode?: UGCaseFactsMode;
   readonly fixedFacts?: Mesa2FixedFactsSpec;
   readonly continuesToMesa3?: boolean;
-  readonly pendingComplaintSummary: string;
+  readonly pendingComplaintSummary?: string;
   readonly redactionResult: RedactionEvaluationResult;
   readonly initialComiteProposal?: ComiteSessionProposal | null;
   readonly initialPruebaDeDanoInput?: PruebaDeDanoInput | null;
@@ -55,7 +58,6 @@ export function Mesa2ComiteDesk({
   factsMode = 'FREE_LAB',
   fixedFacts,
   continuesToMesa3 = true,
-  pendingComplaintSummary,
   redactionResult,
   initialComiteProposal = null,
   initialPruebaDeDanoInput = null,
@@ -247,6 +249,7 @@ export function Mesa2ComiteDesk({
           <p className="mesa2-header__sub">
             Expediente <strong>{expedienteFolio}</strong> · Testado: {redactionResult.accuracyPercent}% precisión (
             {redactionResult.underRedactions} subtestado · {redactionResult.overRedactions} sobretestado)
+            <HelpTooltip {...UG_HELP_GLOSSARY.COMITE_TRANSPARENCIA} />
           </p>
         </div>
         <div className="mesa2-header__actions">
@@ -259,8 +262,9 @@ export function Mesa2ComiteDesk({
         </div>
       </header>
 
-      <p className="mesa2-mission">
-        <strong>Planteamiento de Comité ({expedienteFolio}):</strong> {pendingComplaintSummary}
+      <p className="mesa2-mission-brief">
+        Revisa el informe del área y el correo de solicitud (recuerda el plazo de 4 días hábiles
+        <HelpTooltip {...UG_HELP_GLOSSARY.PLAZO_4_DIAS} />), y emite el acuerdo colegiado del Comité UG.
       </p>
 
       <div className="mesa2-workspace">
@@ -312,7 +316,10 @@ export function Mesa2ComiteDesk({
 
               {fixedFacts.submittedPruebaDeDano && (
                 <div className="mesa2-panel" data-testid="mesa2-fixed-harm-test-doc">
-                  <h4>Prueba de Daño remitida por el área (3/3 apartados · {fixedFacts.submittedPruebaDeDano.initialYears} años)</h4>
+                  <h4>
+                    Prueba de Daño remitida por el área (3/3 apartados · {fixedFacts.submittedPruebaDeDano.initialYears} años)
+                    <HelpTooltip {...UG_HELP_GLOSSARY.PRUEBA_DE_DANO} />
+                  </h4>
                   <p>
                     <strong>Causal invocada:</strong> {fixedFacts.submittedPruebaDeDano.legalCause}
                   </p>
@@ -330,7 +337,10 @@ export function Mesa2ComiteDesk({
             </div>
           ) : (
             <>
-              <h3>Constructor de Prueba de Daño</h3>
+              <h3>
+                Constructor de Prueba de Daño
+                <HelpTooltip {...UG_HELP_GLOSSARY.PRUEBA_DE_DANO} />
+              </h3>
               <label className="mesa2-check">
                 <input
                   type="checkbox"
@@ -465,11 +475,14 @@ export function Mesa2ComiteDesk({
             <div className="mesa2-stamp" data-testid="mesa2-comite-seal">
               <span>ACUERDO COLEGIADO</span>
               <strong>{activeResult.sealText}</strong>
-              <small>Persistido para Mesa 3 · Solo lectura</small>
+              <small>Guardado para Mesa 3 · Solo lectura</small>
             </div>
           )}
 
-          <h2>Determinación del Comité UG</h2>
+          <h2>
+            <ScaleIcon style={{ marginRight: 6, verticalAlign: '-2px' }} />
+            Determinación del Comité UG
+          </h2>
 
           <div className="mesa2-panel">
             {isFixedFacts && fixedFacts ? (
@@ -567,9 +580,9 @@ export function Mesa2ComiteDesk({
             <div className="mesa2-sense-row" role="group" aria-label="Sentido de resolución del Comité">
               {(
                 [
-                  { id: 'CONFIRM', label: 'Confirmar (CONFIRM)' },
-                  { id: 'MODIFY', label: 'Modificar (MODIFY)' },
-                  { id: 'REVOKE', label: 'Revocar (REVOKE)' },
+                  { id: 'CONFIRM', label: 'Confirmar' },
+                  { id: 'MODIFY', label: 'Modificar' },
+                  { id: 'REVOKE', label: 'Revocar' },
                 ] as const
               ).map((option) => (
                 <button
@@ -619,14 +632,14 @@ export function Mesa2ComiteDesk({
             <div className="mesa2-panel" data-testid="mesa2-mesa3-handoff-summary" role="status">
               <h3>
                 {continuesToMesa3
-                  ? 'Expediente sellado y persistido para Mesa 3'
+                  ? 'Acuerdo sellado y listo para Mesa 3'
                   : 'Expediente concluido en Mesa 2'}
               </h3>
               <p>
                 <strong>Resolución:</strong> {activeResult.sealText} ({activeResult.votingApproveCount}/3 votos a favor; UT Secretaría Técnica en voz sin voto).
               </p>
               <p>
-                <strong>Registro longitudinal de Testado conservado:</strong>{' '}
+                <strong>Resultado del testado guardado:</strong>{' '}
                 {redactionResult.underRedactions} subtestados · {redactionResult.overRedactions} sobretestados.
               </p>
               {continuesToMesa3 && onContinueToMesa3 ? (

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { getMesa2StorageKeyForFolio, getUGCaseByFolio } from '../../casebank/domain/ugCaseBank';
 import type { UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
 import { createBrowserCaseBankProgressStore } from '../../casebank/persistence/caseBankProgressStore';
+import { SolicitudRemisionModal } from '../../casebank/ui/SolicitudRemisionModal';
 import type { ComiteResolutionEvaluation, ComiteSessionProposal } from '../domain/comiteResolutionContract';
 import {
   buildMesa2ToMesa3Handoff,
@@ -184,6 +185,7 @@ export function Mesa2Experience({
           onReturnHome={onBack}
         />
       )}
+      <SolicitudRemisionModal folio={caseEntry.folio} email={caseEntry.remisionEmail} />
     </main>
   );
 }

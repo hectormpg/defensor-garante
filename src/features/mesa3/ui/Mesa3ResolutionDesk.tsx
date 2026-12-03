@@ -16,6 +16,9 @@ import {
   type Mesa3ResolutionEvaluation,
   type Mesa3ResolutionSense,
 } from '../domain/resolutionAndComplianceEngine';
+import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { ScaleIcon } from '../../shared/ui/UgIcons';
+import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './mesa3Desk.css';
 
 const DEFECT_LABELS: Readonly<Record<SubstantiveDefectCode, string>> = {
@@ -73,7 +76,7 @@ export function Mesa3ResolutionDesk({
   const [motivation, setMotivation] = useState<string>(
     initialMotivation ??
       defaultMotivationDraft ??
-      'Con fundamento en los artículos de transparencia y protección de datos aplicables y en suplencia de la queja, esta Autoridad Garante Universitaria analiza el expediente longitudinal y emite la resolución vinculante correspondiente.',
+      'Con fundamento en los artículos de transparencia y protección de datos aplicables y en suplencia de la queja, esta Autoridad Garante Universitaria analiza el expediente recibido y emite la resolución vinculante correspondiente.',
   );
 
   const [usePublicInterestTest, setUsePublicInterestTest] = useState<boolean>(Boolean(initialPublicInterest));
@@ -151,8 +154,9 @@ export function Mesa3ResolutionDesk({
           <p className="mesa3-header__sub">
             Recurso <strong>{grievanceAnalysis.resourceFolio}</strong> · Origen:{' '}
             {grievanceAnalysis.origin === 'MESA2_STORED'
-              ? 'Expediente longitudinal real de Mesa 1/Mesa 2'
-              : 'Snapshot piloto UG-2026-0142'}
+              ? 'Expediente recibido de Mesa 1 y Mesa 2'
+              : 'Expediente de referencia UG-2026-0142'}
+            <HelpTooltip {...UG_HELP_GLOSSARY.RECURSO_REVISION} />
           </p>
         </div>
         <div className="mesa3-header__actions">
@@ -165,14 +169,13 @@ export function Mesa3ResolutionDesk({
         </div>
       </header>
 
-      <p className="mesa3-mission">
-        <strong>Revisión longitudinal:</strong> Contrasta el agravio real derivado de las actuaciones de Mesa 1 y Mesa 2,
-        aplica en su caso la Prueba de Interés Público y emite la resolución definitiva de la Autoridad Garante Universitaria.
+      <p className="mesa3-mission-brief">
+        Contrasta las actuaciones previas con el correo de solicitud y dicta la resolución de la Autoridad Garante.
       </p>
 
       <div className="mesa3-workspace">
         <div className="mesa3-sheet">
-          <h2>Expediente longitudinal heredado (Mesa 1 + Mesa 2)</h2>
+          <h2>Antecedentes recibidos de Mesa 1 y Mesa 2</h2>
           <div className="mesa3-metrics" data-testid="mesa3-longitudinal-metrics">
             <div className="mesa3-metric">
               <span>Subtestado en Mesa 2 (fuga personal)</span>
@@ -307,7 +310,10 @@ export function Mesa3ResolutionDesk({
             </div>
           )}
 
-          <h2>Sentido de la resolución</h2>
+          <h2>
+            <ScaleIcon style={{ marginRight: 6, verticalAlign: '-2px' }} />
+            Sentido de la resolución
+          </h2>
           <div className="mesa3-sense-row" role="group" aria-label="Sentido de resolución de Mesa 3">
             {MESA3_RESOLUTION_SENSES.map((option) => (
               <button

@@ -6,7 +6,7 @@ test('Mesa 3 Autoridad Garante consumes Mesa 2 UG-2026-0142 errors, validates ad
   await page.goto('/');
 
   // 1. Longitudinal handoff from Mesa 2 (1 over-redaction + 1 under-redaction) -> Mesa 3
-  await expect(page.getByRole('heading', { name: 'Expediente de Mesa 3', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Entrar a Mesa 3/ })).toBeVisible();
   await page.getByRole('button', { name: /Entrar a Mesa 2/ }).click();
   const cleanDoc = page.getByTestId('mesa2-clean-document');
   for (const fieldId of ['nom_nombre', 'nom_rfc', 'nom_empleado', 'nom_cuenta', 'nom_prestamo', 'nom_firma']) {
@@ -48,7 +48,7 @@ test('Mesa 3 Autoridad Garante consumes Mesa 2 UG-2026-0142 errors, validates ad
   // 3. Phase 2 — Longitudinal grievance + Public Interest Test + Binding Resolution
   const res = page.getByTestId('mesa3-resolution-desk');
   await expect(res).toBeVisible();
-  await expect(res).toContainText('Expediente longitudinal real de Mesa 1/Mesa 2');
+  await expect(res).toContainText('Expediente recibido de Mesa 1 y Mesa 2');
   await expect(res.getByTestId('mesa3-inherited-under')).toHaveText('1');
   await expect(res.getByTestId('mesa3-inherited-over')).toHaveText('1');
   await expect(res.getByTestId('mesa3-appellant-grievance')).toContainText('Nombre del servidor público');

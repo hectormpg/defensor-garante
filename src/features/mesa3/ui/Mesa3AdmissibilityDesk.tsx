@@ -12,6 +12,9 @@ import {
   type AdmissibilityInput,
   type AdmissibilityVerdict,
 } from '../domain/admissibilityEngine';
+import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { ClockIcon } from '../../shared/ui/UgIcons';
+import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './mesa3Desk.css';
 
 export interface Mesa3AdmissibilityDeskProps {
@@ -142,6 +145,7 @@ export function Mesa3AdmissibilityDesk({
           <h1>Fase 1 · Admisibilidad y Cómputo de Plazos</h1>
           <p className="mesa3-header__sub">
             Recurso de Revisión <strong>{resourceFolio}</strong> · Plazo legal: {MAX_FILING_BUSINESS_DAYS} días hábiles
+            <HelpTooltip {...UG_HELP_GLOSSARY.RECURSO_REVISION} />
           </p>
         </div>
         <div className="mesa3-header__actions">
@@ -151,16 +155,17 @@ export function Mesa3AdmissibilityDesk({
         </div>
       </header>
 
-      <p className="mesa3-mission">
-        <strong>Control de procedencia:</strong> Verifica el reloj de {MAX_FILING_BUSINESS_DAYS} días hábiles, la
-        existencia de requisitos subsanables (prevención de {PREVENTION_BUSINESS_DAYS} días hábiles) y las causales de
-        improcedencia o sobreseimiento antes de turnar al estudio de fondo.
+      <p className="mesa3-mission-brief">
+        Revisa el plazo de {MAX_FILING_BUSINESS_DAYS} días hábiles y verifica si el recurso procede antes de pasar al estudio de fondo.
       </p>
 
       {isFixedFacts && fixedFacts ? (
         <div className="mesa3-workspace" data-testid="mesa3-fixed-facts-admissibility">
           <div className="mesa3-sheet">
-            <h2>Reloj procesal de interposición (Solo lectura · {MAX_FILING_BUSINESS_DAYS} días hábiles)</h2>
+            <h2>
+              <ClockIcon style={{ marginRight: 6, verticalAlign: '-2px' }} />
+              Reloj procesal de interposición ({MAX_FILING_BUSINESS_DAYS} días hábiles)
+            </h2>
             <div className="mesa3-clock" data-testid="mesa3-filing-clock">
               <p className="mesa3-clock__readonly">
                 <strong>Cómputo acreditado en autos:</strong> Día hábil <strong>{input.businessDaysElapsed}</strong> de{' '}

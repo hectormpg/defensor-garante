@@ -43,6 +43,19 @@ test.describe('UGCaseBank longitudinal selector and fixed-facts gameplay', () =>
     const cleanDoc = page.getByTestId('mesa2-clean-document');
     await expect(cleanDoc).toContainText('enlace.dcsh@ugto.mx');
     await expect(cleanDoc).toContainText('ext. 3142');
+
+    // Verify floating official remision email button & modal on Mesa 2
+    await page.getByTestId('open-remision-email-btn').click();
+    const remisionModal = page.getByTestId('solicitud-remision-modal');
+    await expect(remisionModal).toBeVisible();
+    await expect(remisionModal).toContainText('110197200021526');
+    await expect(remisionModal).toContainText('"Solicito conocer el número total de denuncias formales por acoso');
+    await expect(remisionModal).toContainText('transparencia@ugto.mx');
+    await expect(remisionModal).toContainText('473-732-0006');
+    await expect(remisionModal).toContainText('34, 36, 37, 38, 39, 40 y 50');
+    await page.keyboard.press('Escape');
+    await expect(remisionModal).toHaveCount(0);
+
     await testado.getByRole('button', { name: 'Confirmar versión pública' }).click();
 
     await expect(testado.getByTestId('mesa2-redaction-verdict')).toContainText('6/6 (100%)');
@@ -55,13 +68,13 @@ test.describe('UGCaseBank longitudinal selector and fixed-facts gameplay', () =>
     await expect(comite).toContainText('cero estadístico', { ignoreCase: true });
 
     // Wrong: try confirming formal inexistence
-    await comite.getByRole('button', { name: 'Confirmar (CONFIRM)' }).click();
+    await comite.getByRole('button', { name: 'Confirmar', exact: true }).click();
     await comite.getByText(/Declarar inexistencia formal de la información/).click();
     await comite.getByRole('button', { name: 'Emitir acuerdo del Comité UG' }).click();
     await expect(comite.getByTestId('mesa2-comite-errors')).toBeVisible();
 
-    // Correct: REVOKE and order direct delivery of 0
-    await comite.getByRole('button', { name: 'Revocar (REVOKE)' }).click();
+    // Correct: Revocar and order direct delivery of 0
+    await comite.getByRole('button', { name: 'Revocar', exact: true }).click();
     await comite.getByText(/Rechazar declaratoria de inexistencia y ordenar entrega directa/).click();
     await comite.getByRole('button', { name: 'Emitir acuerdo del Comité UG' }).click();
 
@@ -99,13 +112,13 @@ test.describe('UGCaseBank longitudinal selector and fixed-facts gameplay', () =>
     await expect(comite.getByTestId('mesa2-fixed-harm-test-doc')).toContainText('5 años');
 
     // Wrong: try confirming 5-year reservation despite corruption acts
-    await comite.getByRole('button', { name: 'Confirmar (CONFIRM)' }).click();
+    await comite.getByRole('button', { name: 'Confirmar', exact: true }).click();
     await comite.getByText(/Confirmar reserva temporal por 5 años/).click();
     await comite.getByRole('button', { name: 'Emitir acuerdo del Comité UG' }).click();
     await expect(comite.getByTestId('mesa2-comite-errors')).toBeVisible();
 
-    // Correct: REVOKE reservation by absolute exception
-    await comite.getByRole('button', { name: 'Revocar (REVOKE)' }).click();
+    // Correct: Revocar reservation by absolute exception
+    await comite.getByRole('button', { name: 'Revocar', exact: true }).click();
     await comite.getByText(/Revocar la reserva por excepción absoluta/).click();
     await comite.getByRole('button', { name: 'Emitir acuerdo del Comité UG' }).click();
 
@@ -150,6 +163,20 @@ test.describe('UGCaseBank longitudinal selector and fixed-facts gameplay', () =>
     const adm = page.getByTestId('mesa3-admissibility-desk');
     await expect(adm.getByTestId('mesa3-fixed-facts-admissibility')).toContainText('Día hábil 12 de 15');
     await expect(adm.locator('input[type="number"]')).toHaveCount(0);
+
+    // Verify floating remision modal on Mesa 3 & mobile responsive layout without overflow
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByTestId('open-remision-email-btn').click();
+    const remisionModal = page.getByTestId('solicitud-remision-modal');
+    await expect(remisionModal).toBeVisible();
+    await expect(remisionModal).toContainText('110197200041926');
+    await expect(remisionModal).toContainText('transparencia@ugto.mx');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBe(true);
+    await remisionModal.getByRole('button', { name: 'Cerrar' }).click();
+    await expect(remisionModal).toHaveCount(0);
+    await page.setViewportSize({ width: 1280, height: 800 });
 
     // Wrong classification check
     await adm.getByTestId('mesa3-claim-c419_contratos_2025').getByRole('button', { name: 'Admitir a fondo' }).click();

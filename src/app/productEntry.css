@@ -236,6 +236,59 @@
   outline-offset: 3px;
 }
 
+/* Franja discreta inferior de práctica libre por mesa */
+.dg-home__free-practice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  width: min(100%, 1060px);
+  margin: 0.75rem auto 0;
+  padding: 0.85rem 1.15rem;
+  background: rgba(9, 23, 36, 0.56);
+  border: 1px solid rgba(212, 162, 56, 0.36);
+  border-radius: var(--ug-radius-md);
+}
+
+.dg-home__free-practice-copy .dg-home__entry-label {
+  color: var(--ug-gold-bright) !important;
+  font-size: 0.62rem;
+}
+
+.dg-home__free-practice-copy h2 {
+  margin: 2px 0 0 !important;
+  color: var(--ug-paper) !important;
+  font: 700 0.96rem/1.25 var(--ug-font-display) !important;
+}
+
+.dg-home__free-practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dg-home__quiet-button {
+  min-height: 36px;
+  padding: 6px 13px;
+  color: var(--ug-paper);
+  background: rgba(23, 52, 79, 0.86);
+  border: 1px solid rgba(212, 162, 56, 0.52);
+  border-radius: 7px;
+  font: 700 0.76rem/1.2 var(--ug-font-ui);
+  cursor: pointer;
+}
+
+.dg-home__quiet-button:hover {
+  background: var(--ug-navy-mid);
+  border-color: var(--ug-gold-bright);
+}
+
+.dg-home__quiet-button:focus-visible {
+  outline: 3px solid var(--ug-paper);
+  outline-offset: 2px;
+}
+
 @media (max-width: 940px) {
   .dg-home__entries {
     grid-template-columns: minmax(0, 1fr);

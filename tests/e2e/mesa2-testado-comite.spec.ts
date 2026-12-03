@@ -5,15 +5,28 @@ test('Mesa 2 UG-2026-0142 enforces clean DOM without hints, generic labeled reda
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { name: 'Expediente de Mesa 2', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Entrar a Mesa 2/ })).toBeVisible();
   await page.getByRole('button', { name: /Entrar a Mesa 2/ }).click();
 
   const desk = page.getByTestId('mesa2-testado-desk');
   await expect(desk).toBeVisible();
   await expect(desk).toContainText('UG-2026-0142');
 
-  // Anti-leak invariant: zero dotted hints, zero semantic attributes, and uniform discrete hover on all 12 fields
+  // Verify UG payroll receipt layout (PERCEPCIONES / DEDUCCIONES / NETO A PAGAR) and 6-digit NUE
   const cleanDoc = page.getByTestId('mesa2-clean-document');
+  await expect(cleanDoc).toContainText('UNIVERSIDAD DE GUANAJUATO · RECIBO DE PAGO');
+  await expect(cleanDoc).toContainText('104512');
+  await expect(cleanDoc).toContainText('PERCEPCIONES');
+  await expect(cleanDoc).toContainText('DEDUCCIONES');
+  await expect(cleanDoc).toContainText('NETO A PAGAR');
+
+  // Verify HelpTooltip (?) on Testado / Versión pública and NUE works with click and Escape
+  await desk.getByTestId('help-trigger-nue').click();
+  await expect(desk.getByTestId('help-popover-nue')).toContainText('Número Único de Empleado');
+  await page.keyboard.press('Escape');
+  await expect(desk.getByTestId('help-popover-nue')).toHaveCount(0);
+
+  // Anti-leak invariant: zero dotted hints, zero semantic attributes, and uniform discrete hover on all 12 fields
   await cleanDoc.locator('[data-field-id="nom_nombre"]').hover();
   const hoverPublic = await cleanDoc.locator('[data-field-id="nom_nombre"]').evaluate((el) => {
     const s = getComputedStyle(el);
@@ -66,6 +79,8 @@ test('Mesa 2 UG-2026-0142 enforces clean DOM without hints, generic labeled reda
   await desk.getByRole('button', { name: 'Confirmar versión pública' }).click();
 
   await expect(desk.getByTestId('mesa2-redaction-stamp')).toContainText('REGISTRADA');
+  await expect(cleanDoc.getByTestId('mesa2-redaction-references')).toContainText('REFERENCIAS DE TESTADO - PÁG. 1');
+  await expect(cleanDoc.getByTestId('mesa2-redaction-references')).toContainText('Art. 111 Fracc. I LTAIPEG');
   await expect(desk.getByTestId('mesa2-under-redactions')).toHaveText('1');
   await expect(desk.getByTestId('mesa2-over-redactions')).toHaveText('1');
   await expect(desk.getByTestId('mesa2-redaction-verdict')).toContainText('Sobretestado');
@@ -103,8 +118,8 @@ test('Mesa 2 UG-2026-0142 enforces clean DOM without hints, generic labeled reda
   await comite.getByLabel(/actos de corrupción acreditados/i).check();
   await expect(comite.getByTestId('mesa2-prueba-de-dano-issues')).toContainText('Excepción absoluta');
 
-  // Verify Criterio 1/16 IACIP / SO-012-2023 + Cero estadistico + Criterio SO/005/2024 rejections on CONFIRM
-  await comite.getByRole('button', { name: 'Confirmar (CONFIRM)' }).click();
+  // Verify Criterio 1/16 IACIP / SO-012-2023 + Cero estadistico + Criterio SO/005/2024 rejections on Confirmar
+  await comite.getByRole('button', { name: 'Confirmar', exact: true }).click();
   await comite.getByLabel(/declarar inexistencia formal simultánea/).check();
   await comite.getByLabel(/cero estadístico/).check();
   await comite.getByLabel(/confirma o niega la existencia de la denuncia/).check();
@@ -118,13 +133,13 @@ test('Mesa 2 UG-2026-0142 enforces clean DOM without hints, generic labeled reda
   await expect(errors).toContainText('Criterio SO/005/2024');
   await expect(errors).toContainText('Prueba de Daño');
 
-  // Switch to valid resolution for UG-2026-0142 (Criterio SO/005/2024 + MODIFY, clear invalid toggles)
+  // Switch to valid resolution for UG-2026-0142 (Criterio SO/005/2024 + Modificar, clear invalid toggles)
   await comite.getByLabel(/Someter clasificación de reserva temporal/).uncheck();
   await comite.getByLabel(/declarar inexistencia formal simultánea/).uncheck();
   await comite.getByLabel(/cero estadístico/).uncheck();
   await comite.getByLabel(/confirma o niega la existencia de la denuncia/).uncheck();
   await comite.getByLabel(/Proteger el pronunciamiento/).check();
-  await comite.getByRole('button', { name: 'Modificar (MODIFY)' }).click();
+  await comite.getByRole('button', { name: 'Modificar', exact: true }).click();
   await comite.getByRole('button', { name: 'Emitir acuerdo del Comité UG' }).click();
 
   await expect(comite.getByTestId('mesa2-comite-seal')).toContainText('COMITÉ DE TRANSPARENCIA UG · MODIFICADA');

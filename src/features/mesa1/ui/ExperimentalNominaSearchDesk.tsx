@@ -230,12 +230,12 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
   return <section ref={root} className="nomina-search" data-testid="experimental-nomina-search-desk" data-point-id="ARCHIVE" aria-label="Investigación documental de Práctica" onSubmitCapture={interceptSubmit}>
     <header className="nomina-search__header">
       <div className="nomina-search__brand"><span aria-hidden="true">DG</span><div>DEFENSOR GARANTE<strong>Mesa 1 · Búsqueda</strong></div></div>
-      <div><p className="nomina-search__eyebrow">MISIÓN DE PRÁCTICA · NÓMINA</p><h1>Investiga las constancias turnadas</h1><p>Compara cada texto con la solicitud y prepara tu actuación.</p></div>
+      <div><p className="nomina-search__eyebrow">MISIÓN DE PRÁCTICA · NÓMINA</p><h1>Investiga las constancias turnadas</h1><p>Compara las constancias con la solicitud y prepara tu valoración.</p></div>
       <button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}>Volver a la oficina</button>
     </header>
 
     <section className="nomina-search__mission" aria-label="Progreso de la misión">
-      <div className="nomina-search__mission-title"><p className="nomina-search__eyebrow">{submitted ? 'ACTUACIÓN REGISTRADA · SOLO LECTURA' : 'INVESTIGACIÓN EN CURSO'}</p><h2>{submitted ? 'La búsqueda quedó incorporada al expediente' : 'Contrasta las constancias y organiza lo que dicen'}</h2><p>{submitted ? 'El expediente conserva tus decisiones. Revisa el recorrido realizado; el registro no califica su corrección.' : 'Sigue el recorrido a tu ritmo. El progreso marca acciones realizadas; no califica tus decisiones.'}</p></div>
+      <div className="nomina-search__mission-title"><p className="nomina-search__eyebrow">{submitted ? 'ACTUACIÓN REGISTRADA · SOLO LECTURA' : 'INVESTIGACIÓN EN CURSO'}</p><h2>{submitted ? 'La búsqueda quedó incorporada al expediente' : 'Contrasta las constancias y organiza lo que dicen'}</h2><p>{submitted ? 'El expediente conserva tus decisiones en solo lectura.' : 'Revisa las constancias paso a paso y registra tu valoración al terminar.'}</p></div>
       <ol aria-label={`${progress.completedCount} de 4 acciones completadas`}>{progress.steps.map((step, index) => <li key={step.label} data-state={step.complete ? 'complete' : index === progress.completedCount ? 'current' : 'waiting'}><span aria-hidden="true">{step.complete ? '✓' : index + 1}</span>{step.label}</li>)}</ol>
       <div className="nomina-search__mission-cue">
         <p className="nomina-search__registration-status" role="status" aria-label="Estado del registro" data-state={submitted ? 'registered' : props.canRegisterAssessment ? 'ready' : 'draft'}><strong>Estado del registro</strong>{submitted ? 'Actuación registrada · solo lectura' : props.canRegisterAssessment ? 'Borrador preparado · falta confirmar el registro' : 'Borrador en preparación · todavía sin registrar'}</p>
