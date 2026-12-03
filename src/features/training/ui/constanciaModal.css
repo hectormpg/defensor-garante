@@ -323,8 +323,8 @@
 .ug-constancia-sheet__folio-box {
   padding: 6px 10px;
   text-align: right;
-  background: #f5ebd5;
-  border: 1px solid var(--ug-gold-edge);
+  background: transparent;
+  border: 1px solid #cbb994;
   border-radius: 5px;
 }
 
