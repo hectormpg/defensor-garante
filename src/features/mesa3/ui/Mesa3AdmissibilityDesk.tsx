@@ -4,6 +4,7 @@ import type {
   Mesa3AdmissibilityFixedFacts,
   Mesa3ClaimDisposition,
   UGCaseFactsMode,
+  UGCaseFolio,
 } from '../../casebank/domain/ugCaseBankTypes';
 import {
   MAX_FILING_BUSINESS_DAYS,
@@ -12,12 +13,15 @@ import {
   type AdmissibilityInput,
   type AdmissibilityVerdict,
 } from '../domain/admissibilityEngine';
+import { getProceduralClockForCaseStage } from '../../shared/domain/proceduralClock';
 import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { ProceduralClock } from '../../shared/ui/ProceduralClock';
 import { ClockIcon } from '../../shared/ui/UgIcons';
 import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './mesa3Desk.css';
 
 export interface Mesa3AdmissibilityDeskProps {
+  readonly caseFolio?: UGCaseFolio;
   readonly resourceFolio: string;
   readonly factsMode?: UGCaseFactsMode;
   readonly fixedFacts?: Mesa3AdmissibilityFixedFacts;
@@ -45,6 +49,7 @@ const CLAIM_DISPOSITION_OPTIONS: readonly { readonly id: Mesa3ClaimDisposition; 
 ];
 
 export function Mesa3AdmissibilityDesk({
+  caseFolio,
   resourceFolio,
   factsMode = 'FREE_LAB',
   fixedFacts,
@@ -154,6 +159,15 @@ export function Mesa3AdmissibilityDesk({
           </button>
         </div>
       </header>
+
+      <ProceduralClock
+        data={getProceduralClockForCaseStage({
+          folio: caseFolio,
+          stageKey: 'RECURSO_15_DIAS',
+          overrideCurrentDay: input.businessDaysElapsed,
+        })}
+        contextNote="Cómputo legal de interposición"
+      />
 
       <p className="mesa3-mission-brief">
         Revisa el plazo de {MAX_FILING_BUSINESS_DAYS} días hábiles y verifica si el recurso procede antes de pasar al estudio de fondo.

@@ -11,6 +11,8 @@ import {
   type ComplianceStatusOutcome,
   type Mesa3ResolutionSense,
 } from '../domain/resolutionAndComplianceEngine';
+import { getProceduralClockForCaseStage } from '../../shared/domain/proceduralClock';
+import { ProceduralClock } from '../../shared/ui/ProceduralClock';
 import { ClockIcon } from '../../shared/ui/UgIcons';
 import { CaseImpactEpilogue } from '../../training/ui/CaseImpactEpilogue';
 import './mesa3Desk.css';
@@ -157,6 +159,18 @@ export function Mesa3ComplianceDesk({
           </button>
         </div>
       </header>
+
+      <ProceduralClock
+        data={getProceduralClockForCaseStage({
+          folio: caseFolio,
+          stageKey: 'CUMPLIMIENTO_10_DIAS',
+          overrideCurrentDay:
+            isFixedFacts && fixedEvaluationInput
+              ? fixedEvaluationInput.daysSinceNotification
+              : daysSinceNotification,
+        })}
+        contextNote="Plazo ordinario de ejecución"
+      />
 
       <p className="mesa3-mission-brief">
         Verifica los plazos oficiales UG ({COMPLIANCE_EXECUTION_DAYS} días cumplimiento, {COMPLIANCE_REPORT_DAYS} informe,{' '}

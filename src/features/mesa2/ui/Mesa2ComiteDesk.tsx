@@ -18,7 +18,15 @@ import {
 } from '../domain/comiteResolutionContract';
 import { validatePruebaDeDano, type PruebaDeDanoInput, type PruebaDeDanoValidationResult } from '../domain/pruebaDeDanoValidator';
 import type { RedactionEvaluationResult } from '../domain/redactionEngine';
+import {
+  assembleLegalBasisMotivation,
+  evaluateLegalBasisSelection,
+  getLegalBasisBlocksForStage,
+} from '../../shared/domain/legalBasisBlocks';
+import { getProceduralClockForCaseStage } from '../../shared/domain/proceduralClock';
 import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { LegalBasisBlockSelector } from '../../shared/ui/LegalBasisBlockSelector';
+import { ProceduralClock } from '../../shared/ui/ProceduralClock';
 import { ScaleIcon } from '../../shared/ui/UgIcons';
 import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import { CaseImpactEpilogue } from '../../training/ui/CaseImpactEpilogue';
@@ -77,11 +85,16 @@ export function Mesa2ComiteDesk({
   const [selectedRemedyId, setSelectedRemedyId] = useState<ComiteRemedyOptionId | null>(
     isFixedFacts && locked ? (fixedFacts?.expectedRemedyId ?? null) : null,
   );
-  const [motivation, setMotivation] = useState<string>(
+  const fallbackMotivationDraft =
     initialComiteProposal?.motivation ??
-      fixedFacts?.defaultMotivationDraft ??
-      'El Comité de Transparencia UG determina proteger como confidencial cualquier pronunciamiento sobre existencia de denuncias administrativas en trámite sin sanción firme conforme al Criterio SO/005/2024 y ordenar la corrección de la versión pública.',
+    fixedFacts?.defaultMotivationDraft ??
+    'El Comité de Transparencia UG determina proteger como confidencial cualquier pronunciamiento sobre existencia de denuncias administrativas en trámite sin sanción firme conforme al Criterio SO/005/2024 y ordenar la corrección de la versión pública.';
+  const legalBlocks = useMemo(
+    () => getLegalBasisBlocksForStage('MESA2_COMITE', caseFolio ?? 'UG-2026-0142'),
+    [caseFolio],
   );
+  const [selectedBlockIds, setSelectedBlockIds] = useState<readonly string[]>([]);
+  const [motivation, setMotivation] = useState<string>(fallbackMotivationDraft);
   const [votes, setVotes] = useState<Record<ComiteMemberId, ComiteVoteChoice>>(() => {
     if (!initialComiteProposal) return { ...DEFAULT_VOTES };
     const next = { ...DEFAULT_VOTES };
@@ -154,6 +167,33 @@ export function Mesa2ComiteDesk({
     [pruebaDeDanoInput],
   );
 
+  const handleToggleLegalBlock = (blockId: string): void => {
+    if (locked) return;
+    const nextIds = selectedBlockIds.includes(blockId)
+      ? selectedBlockIds.filter((id) => id !== blockId)
+      : [...selectedBlockIds, blockId];
+    setSelectedBlockIds(nextIds);
+    setMotivation(assembleLegalBasisMotivation(legalBlocks, nextIds, fallbackMotivationDraft));
+  };
+
+  const appendDistractorIssues = (result: ComiteResolutionEvaluation): ComiteResolutionEvaluation => {
+    const blockEval = evaluateLegalBasisSelection(legalBlocks, selectedBlockIds, fallbackMotivationDraft);
+    if (!blockEval.hasDistractor) return result;
+    const distractorIssues = blockEval.distractorsSelected.map((block) =>
+      Object.freeze({
+        code: 'MISSING_MOTIVATION' as const,
+        message: block.distractorFeedback ?? `Criterio improcedente seleccionado (${block.citation}).`,
+        normativeCriterion: block.citation,
+      }),
+    );
+    return Object.freeze({
+      ...result,
+      valid: false,
+      sealText: null,
+      issues: Object.freeze([...result.issues, ...distractorIssues]),
+    });
+  };
+
   const handleEmitAgreement = (): void => {
     if (locked) return;
     const memberVotes: readonly ComiteMemberVote[] = UG_COMITE_TRANSPARENCIA_COMPOSITION.map((member) => ({
@@ -175,12 +215,13 @@ export function Mesa2ComiteDesk({
         ? validatePruebaDeDano(fixedFacts.submittedPruebaDeDano)
         : null;
 
-      const result = evaluateCaseBankComiteDecision({
+      const rawResult = evaluateCaseBankComiteDecision({
         folio: caseFolio,
         sense,
         selectedRemedyId,
         proposal,
       });
+      const result = appendDistractorIssues(rawResult);
 
       setValidationAttempt(result);
       if (result.valid) {
@@ -217,7 +258,7 @@ export function Mesa2ComiteDesk({
       },
     };
 
-    const result = validateComiteResolution(proposal);
+    const result = appendDistractorIssues(validateComiteResolution(proposal));
     setValidationAttempt(result);
     if (result.valid) {
       onSealAgreement({
@@ -262,6 +303,14 @@ export function Mesa2ComiteDesk({
           </button>
         </div>
       </header>
+
+      <ProceduralClock
+        data={getProceduralClockForCaseStage({
+          folio: caseFolio ?? expedienteFolio,
+          stageKey: 'COMITE_UG_4_DIAS',
+        })}
+        contextNote="Sesión colegiada ante el Comité UG"
+      />
 
       <p className="mesa2-mission-brief">
         Revisa el informe del área y el correo de solicitud (recuerda el plazo de 4 días hábiles
@@ -599,15 +648,17 @@ export function Mesa2ComiteDesk({
               ))}
             </div>
 
-            <label>
-              Motivación del acuerdo colegiado
-              <textarea
-                rows={4}
-                disabled={locked}
-                value={motivation}
-                onChange={(event) => setMotivation(event.currentTarget.value)}
-              />
-            </label>
+            <LegalBasisBlockSelector
+              heading="Bloques de fundamentación jurídica"
+              blocks={legalBlocks}
+              selectedIds={selectedBlockIds}
+              motivationValue={motivation}
+              locked={locked}
+              testIdPrefix="mesa2"
+              previewLabel="Vista previa editable de motivación del acuerdo"
+              onToggleBlock={handleToggleLegalBlock}
+              onMotivationChange={setMotivation}
+            />
 
             {!locked && (
               <button type="button" className="mesa2-btn-gold" onClick={handleEmitAgreement}>

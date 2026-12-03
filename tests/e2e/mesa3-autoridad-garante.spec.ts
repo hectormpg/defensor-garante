@@ -22,10 +22,14 @@ test('Mesa 3 Autoridad Garante consumes Mesa 2 UG-2026-0142 errors, validates ad
   await expect(adm).toBeVisible();
   await expect(adm).toContainText('RR-AGU-UG-2026-0142');
   await expect(adm).toContainText('mayo de 2026');
+  await expect(adm.getByTestId('ug-procedural-clock')).toContainText('Día 10 de 15 hábiles · Recurso');
+  await expect(adm.getByTestId('ug-procedural-clock')).toHaveAttribute('data-clock-tone', 'green');
 
   // Extemporaneous (16 days)
   await adm.getByLabel('Días hábiles transcurridos').fill('16');
   await expect(adm.getByTestId('mesa3-admissibility-verdict')).toContainText('DESECHAMIENTO');
+  await expect(adm.getByTestId('ug-procedural-clock')).toContainText('Día 16 de 15 hábiles · Recurso');
+  await expect(adm.getByTestId('ug-procedural-clock')).toHaveAttribute('data-clock-tone', 'red');
 
   // IACIP 5/22 + 4/22 criteria
   await adm.getByLabel('Días hábiles transcurridos').fill('10');
@@ -48,6 +52,8 @@ test('Mesa 3 Autoridad Garante consumes Mesa 2 UG-2026-0142 errors, validates ad
   // 3. Phase 2 — Longitudinal grievance + Public Interest Test + Binding Resolution
   const res = page.getByTestId('mesa3-resolution-desk');
   await expect(res).toBeVisible();
+  await expect(res.getByTestId('ug-procedural-clock')).toContainText('Día 14 de 20 hábiles · Fondo AG');
+  await expect(res.getByTestId('ug-procedural-clock')).toHaveAttribute('data-clock-tone', 'green');
   await expect(res).toContainText('Expediente recibido de Mesa 1 y Mesa 2');
   await expect(res.getByTestId('mesa3-inherited-under')).toHaveText('1');
   await expect(res.getByTestId('mesa3-inherited-over')).toHaveText('1');
@@ -66,9 +72,14 @@ test('Mesa 3 Autoridad Garante consumes Mesa 2 UG-2026-0142 errors, validates ad
   await res.getByRole('button', { name: 'Emitir resolución vinculante' }).click();
   await expect(res.getByTestId('mesa3-resolution-errors')).toContainText('1 subtestados, 1 sobretestados');
 
-  // Enable Public Interest Test (Idoneidad, Necesidad, Proporcionalidad) and emit MODIFICAR
+  // Enable Public Interest Test (Idoneidad, Necesidad, Proporcionalidad), assemble legal basis blocks, and emit MODIFICAR
   await res.getByLabel(/Aplicar Prueba de Interés Público/).check();
   await expect(res.getByTestId('mesa3-public-interest-builder')).toContainText('3/3');
+  await res.getByTestId('mesa3-block-m3-142-suplencia-nomina').click();
+  await res.getByTestId('mesa3-block-m3-142-interes-publico-so005').click();
+  await expect(res.getByTestId('mesa3-legal-blocks-count')).toContainText('2 bloques seleccionados');
+  await res.getByTestId('mesa3-motivation-preview').locator('summary').click();
+  await expect(res.getByTestId('mesa3-motivation-textarea')).toHaveValue(/suplencia de la queja/i);
   await res.getByRole('button', { name: 'MODIFICAR', exact: true }).click();
   await res.getByRole('button', { name: 'Emitir resolución vinculante' }).click();
 
@@ -82,6 +93,8 @@ test('Mesa 3 Autoridad Garante consumes Mesa 2 UG-2026-0142 errors, validates ad
 
   await comp.getByLabel(/Entregó versión pública corregida/).uncheck();
   await comp.getByLabel('Días desde notificación').fill('12');
+  await expect(comp.getByTestId('ug-procedural-clock')).toContainText('Día 12 de 10 hábiles · Cumplimiento');
+  await expect(comp.getByTestId('ug-procedural-clock')).toHaveAttribute('data-clock-tone', 'red');
   await expect(comp.getByTestId('mesa3-compliance-outcome')).toContainText('Requerimiento al superior jerárquico (7 días hábiles)');
 
   await comp.getByLabel(/requerimiento al superior jerárquico por 7 días/).check();
@@ -93,6 +106,8 @@ test('Mesa 3 Autoridad Garante consumes Mesa 2 UG-2026-0142 errors, validates ad
   await comp.getByLabel(/Persiste el desacato/).uncheck();
   await comp.getByLabel(/requerimiento al superior jerárquico por 7 días/).uncheck();
   await comp.getByLabel('Días desde notificación').fill('9');
+  await expect(comp.getByTestId('ug-procedural-clock')).toContainText('Día 9 de 10 hábiles · Cumplimiento');
+  await expect(comp.getByTestId('ug-procedural-clock')).toHaveAttribute('data-clock-tone', 'amber');
   await comp.getByLabel(/Entregó versión pública corregida/).check();
   await comp.getByLabel(/vista al recurrente por 5 días/).check();
   await expect(comp.getByTestId('mesa3-compliance-outcome')).toContainText('Cumplimiento verificado · Expediente archivado');

@@ -279,6 +279,7 @@ export function Mesa3Experience({
 
       {phase === 'ADMISSIBILITY' && (
         <Mesa3AdmissibilityDesk
+          caseFolio={caseEntry.folio}
           resourceFolio={grievanceAnalysis.resourceFolio}
           factsMode={factsMode}
           fixedFacts={mesa3Config.admissibilityFixedFacts}
