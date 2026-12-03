@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Mesa3ComplianceFixedFacts, UGCaseFactsMode } from '../../casebank/domain/ugCaseBankTypes';
+import type { Mesa3ComplianceFixedFacts, UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
 import {
   APPELLANT_VIEW_DAYS,
   COMPLIANCE_EXECUTION_DAYS,
@@ -12,6 +12,7 @@ import {
   type Mesa3ResolutionSense,
 } from '../domain/resolutionAndComplianceEngine';
 import { ClockIcon } from '../../shared/ui/UgIcons';
+import { CaseImpactEpilogue } from '../../training/ui/CaseImpactEpilogue';
 import './mesa3Desk.css';
 
 const COMPLIANCE_OUTCOME_LABELS: Readonly<Record<ComplianceStatusOutcome, string>> = {
@@ -33,6 +34,8 @@ const FIXED_COMPLIANCE_OPTIONS: readonly ComplianceStatusOutcome[] = [
 ];
 
 export interface Mesa3ComplianceDeskProps {
+  readonly caseFolio?: UGCaseFolio;
+  readonly meritScorePercent?: number;
   readonly resourceFolio: string;
   readonly resolutionSense: Mesa3ResolutionSense;
   readonly factsMode?: UGCaseFactsMode;
@@ -45,6 +48,8 @@ export interface Mesa3ComplianceDeskProps {
 }
 
 export function Mesa3ComplianceDesk({
+  caseFolio,
+  meritScorePercent = 100,
   resourceFolio,
   resolutionSense,
   factsMode = 'FREE_LAB',
@@ -296,6 +301,10 @@ export function Mesa3ComplianceDesk({
                   <strong>Medidas coercitivas activadas:</strong> Se imponen medidas de apremio y se da vista formal al
                   Órgano Interno de Control de la Universidad de Guanajuato.
                 </div>
+              )}
+
+              {locked && caseFolio && (
+                <CaseImpactEpilogue folio={caseFolio} scorePercent={meritScorePercent} />
               )}
 
               {!locked ? (

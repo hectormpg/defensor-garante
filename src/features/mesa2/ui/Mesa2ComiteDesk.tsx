@@ -21,6 +21,7 @@ import type { RedactionEvaluationResult } from '../domain/redactionEngine';
 import { HelpTooltip } from '../../shared/ui/HelpTooltip';
 import { ScaleIcon } from '../../shared/ui/UgIcons';
 import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
+import { CaseImpactEpilogue } from '../../training/ui/CaseImpactEpilogue';
 import './mesa2Desk.css';
 
 export interface Mesa2ComiteDeskProps {
@@ -642,6 +643,12 @@ export function Mesa2ComiteDesk({
                 <strong>Resultado del testado guardado:</strong>{' '}
                 {redactionResult.underRedactions} subtestados · {redactionResult.overRedactions} sobretestados.
               </p>
+              {!continuesToMesa3 && (
+                <CaseImpactEpilogue
+                  folio={caseFolio ?? 'UG-2026-0215'}
+                  scorePercent={redactionResult.accuracyPercent}
+                />
+              )}
               {continuesToMesa3 && onContinueToMesa3 ? (
                 <button type="button" className="mesa2-btn-gold" onClick={onContinueToMesa3}>
                   Continuar a Mesa 3 (Autoridad Garante) →

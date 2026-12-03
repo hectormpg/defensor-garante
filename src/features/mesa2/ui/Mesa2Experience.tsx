@@ -3,6 +3,8 @@ import { getMesa2StorageKeyForFolio, getUGCaseByFolio } from '../../casebank/dom
 import type { UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
 import { createBrowserCaseBankProgressStore } from '../../casebank/persistence/caseBankProgressStore';
 import { SolicitudRemisionModal } from '../../casebank/ui/SolicitudRemisionModal';
+import { getMeritLabel, UG_CASE_IMPACT_EPILOGUES } from '../../training/domain/trainingProfile';
+import { createBrowserTrainingStore } from '../../training/persistence/trainingStore';
 import type { ComiteResolutionEvaluation, ComiteSessionProposal } from '../domain/comiteResolutionContract';
 import {
   buildMesa2ToMesa3Handoff,
@@ -94,10 +96,23 @@ export function Mesa2Experience({
     setSealedHandoff(nextHandoff);
     try {
       createBrowserMesa2ExpedienteStore(undefined, storageKey).saveHandoff(nextHandoff);
+      const summaryText = `${input.comiteResult.sealText ?? 'Acuerdo sellado'} · ${redactionResult.accuracyPercent}% testado`;
       createBrowserCaseBankProgressStore().markMesa2Completed(
         caseEntry.folio,
-        `${input.comiteResult.sealText ?? 'Acuerdo sellado'} · ${redactionResult.accuracyPercent}% testado`,
+        summaryText,
       );
+      if (!mesa2Config.continuesToMesa3) {
+        const epilogue = UG_CASE_IMPACT_EPILOGUES[caseEntry.folio];
+        createBrowserTrainingStore().recordCaseMerit({
+          folio: caseEntry.folio,
+          scorePercent: redactionResult.accuracyPercent,
+          meritLabel: getMeritLabel(redactionResult.accuracyPercent),
+          resolutionSummary: summaryText,
+          impactHeadline: epilogue.headline,
+          impactText: epilogue.impactText,
+          completedAt: nextHandoff.sealedAt,
+        });
+      }
       onProgressUpdated?.();
     } catch {
       // Safe fallback when storage is unavailable
@@ -108,6 +123,7 @@ export function Mesa2Experience({
     try {
       createBrowserMesa2ExpedienteStore(undefined, storageKey).clearHandoff();
       createBrowserCaseBankProgressStore().resetCase(caseEntry.folio);
+      createBrowserTrainingStore().clearCaseMerit(caseEntry.folio);
       onProgressUpdated?.();
     } catch {
       // Ignore storage failures

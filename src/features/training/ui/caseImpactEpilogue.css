@@ -1,0 +1,47 @@
+@import '../../../styles/designTokens.css';
+
+.ug-impact-epilogue {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 11px 13px;
+  color: var(--ug-ink);
+  background: var(--ug-green-soft);
+  border: 1px solid var(--ug-green);
+  border-left: 4px solid var(--ug-green);
+  border-radius: 7px;
+}
+
+.ug-impact-epilogue__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.ug-impact-epilogue__eyebrow {
+  color: var(--ug-green);
+  font: 800 10.5px/1.2 var(--ug-font-ui);
+  letter-spacing: 0.08em;
+}
+
+.ug-impact-epilogue__merit {
+  padding: 2px 8px;
+  color: #ffffff;
+  background: var(--ug-green);
+  border-radius: 999px;
+  font: 800 11px/1.25 var(--ug-font-ui);
+}
+
+.ug-impact-epilogue h4 {
+  margin: 0;
+  color: var(--ug-navy);
+  font: 700 13.5px/1.25 var(--ug-font-display);
+}
+
+.ug-impact-epilogue p {
+  margin: 0;
+  color: var(--ug-ink);
+  font: 500 12px/1.45 var(--ug-font-ui);
+}

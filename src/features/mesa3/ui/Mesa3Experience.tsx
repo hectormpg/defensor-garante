@@ -7,6 +7,8 @@ import {
 import type { UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
 import { createBrowserCaseBankProgressStore } from '../../casebank/persistence/caseBankProgressStore';
 import { SolicitudRemisionModal } from '../../casebank/ui/SolicitudRemisionModal';
+import { getMeritLabel, UG_CASE_IMPACT_EPILOGUES } from '../../training/domain/trainingProfile';
+import { createBrowserTrainingStore } from '../../training/persistence/trainingStore';
 import type { Mesa2ToMesa3Handoff } from '../../mesa2/domain/longitudinalCase';
 import { createBrowserMesa2ExpedienteStore } from '../../mesa2/persistence/mesa2ExpedienteStore';
 import {
@@ -168,6 +170,11 @@ export function Mesa3Experience({
     });
   };
 
+  const meritScorePercent =
+    caseEntry.entryMesa === 'MESA3'
+      ? 100
+      : source.handoff.redactionResult.accuracyPercent;
+
   const handleRecordCompliance = (nextInput: ComplianceEvaluationInput, result: ComplianceEvaluationResult): void => {
     if (!sealedResolution) return;
     setComplianceInput(nextInput);
@@ -189,6 +196,16 @@ export function Mesa3Experience({
 
     try {
       createBrowserCaseBankProgressStore().markMesa3Completed(caseEntry.folio, result.sealText);
+      const epilogue = UG_CASE_IMPACT_EPILOGUES[caseEntry.folio];
+      createBrowserTrainingStore().recordCaseMerit({
+        folio: caseEntry.folio,
+        scorePercent: meritScorePercent,
+        meritLabel: getMeritLabel(meritScorePercent),
+        resolutionSummary: result.sealText,
+        impactHeadline: epilogue.headline,
+        impactText: epilogue.impactText,
+        completedAt: new Date().toISOString(),
+      });
       onProgressUpdated?.();
     } catch {
       // Safe fallback
@@ -198,6 +215,7 @@ export function Mesa3Experience({
   const handleReset = (): void => {
     try {
       createBrowserMesa3ExpedienteStore(undefined, mesa3StorageKey).clearRecord();
+      createBrowserTrainingStore().clearCaseMerit(caseEntry.folio);
       if (caseEntry.entryMesa === 'MESA3') {
         createBrowserCaseBankProgressStore().resetCase(caseEntry.folio);
         onProgressUpdated?.();
@@ -300,6 +318,8 @@ export function Mesa3Experience({
 
       {phase === 'COMPLIANCE' && sealedResolution?.valid && (
         <Mesa3ComplianceDesk
+          caseFolio={caseEntry.folio}
+          meritScorePercent={meritScorePercent}
           resourceFolio={grievanceAnalysis.resourceFolio}
           resolutionSense={sealedResolution.sense}
           factsMode={factsMode}
