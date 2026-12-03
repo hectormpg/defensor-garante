@@ -11,6 +11,8 @@ test('Mesa 2 UG-2026-0142 enforces clean DOM without hints, generic labeled reda
   const desk = page.getByTestId('mesa2-testado-desk');
   await expect(desk).toBeVisible();
   await expect(desk).toContainText('UG-2026-0142');
+  await expect(desk.getByTestId('ug-procedural-clock')).toContainText('Día 4 de 5 hábiles · Respuesta');
+  await expect(desk.getByTestId('ug-procedural-clock')).toHaveAttribute('data-clock-tone', 'amber');
 
   // Verify UG payroll receipt layout (PERCEPCIONES / DEDUCCIONES / NETO A PAGAR) and 6-digit NUE
   const cleanDoc = page.getByTestId('mesa2-clean-document');
@@ -90,6 +92,8 @@ test('Mesa 2 UG-2026-0142 enforces clean DOM without hints, generic labeled reda
   await desk.getByRole('button', { name: /Ir a Sesión del Comité UG/ }).click();
   const comite = page.getByTestId('mesa2-comite-desk');
   await expect(comite).toBeVisible();
+  await expect(comite.getByTestId('ug-procedural-clock')).toContainText('Día 3 de 4 hábiles · Comité UG');
+  await expect(comite.getByTestId('ug-procedural-clock')).toHaveAttribute('data-clock-tone', 'amber');
 
   // Verify official 3 voting members + UT voice-only and desktop select compactness
   const membersList = comite.getByRole('list', { name: 'Integrantes del Comité de Transparencia UG' });
@@ -133,13 +137,26 @@ test('Mesa 2 UG-2026-0142 enforces clean DOM without hints, generic labeled reda
   await expect(errors).toContainText('Criterio SO/005/2024');
   await expect(errors).toContainText('Prueba de Daño');
 
-  // Switch to valid resolution for UG-2026-0142 (Criterio SO/005/2024 + Modificar, clear invalid toggles)
+  // Switch to valid resolution for UG-2026-0142, test legal basis distractor vs valid assembly, then emit
   await comite.getByLabel(/Someter clasificación de reserva temporal/).uncheck();
   await comite.getByLabel(/declarar inexistencia formal simultánea/).uncheck();
   await comite.getByLabel(/cero estadístico/).uncheck();
   await comite.getByLabel(/confirma o niega la existencia de la denuncia/).uncheck();
   await comite.getByLabel(/Proteger el pronunciamiento/).check();
   await comite.getByRole('button', { name: 'Modificar', exact: true }).click();
+
+  await comite.getByTestId('mesa2-block-m2-142-distractor-inexistencia').click();
+  await comite.getByRole('button', { name: 'Emitir acuerdo del Comité UG' }).click();
+  await expect(comite.getByTestId('mesa2-comite-errors')).toContainText('no aplica al expediente UG-2026-0142');
+
+  await comite.getByTestId('mesa2-block-m2-142-distractor-inexistencia').click();
+  await comite.getByTestId('mesa2-block-m2-142-so-005').click();
+  await comite.getByTestId('mesa2-block-m2-142-ltaipeg-111').click();
+  await expect(comite.getByTestId('mesa2-legal-blocks-count')).toContainText('2 bloques seleccionados');
+  await comite.getByTestId('mesa2-motivation-preview').locator('summary').click();
+  await expect(comite.getByTestId('mesa2-motivation-textarea')).toHaveValue(/Criterio SO\/005\/2024/);
+  await expect(comite.getByTestId('mesa2-motivation-textarea')).toHaveValue(/artículos 26 fracción VIII/);
+
   await comite.getByRole('button', { name: 'Emitir acuerdo del Comité UG' }).click();
 
   await expect(comite.getByTestId('mesa2-comite-seal')).toContainText('COMITÉ DE TRANSPARENCIA UG · MODIFICADA');

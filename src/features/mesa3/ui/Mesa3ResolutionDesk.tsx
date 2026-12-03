@@ -16,7 +16,15 @@ import {
   type Mesa3ResolutionEvaluation,
   type Mesa3ResolutionSense,
 } from '../domain/resolutionAndComplianceEngine';
+import {
+  assembleLegalBasisMotivation,
+  evaluateLegalBasisSelection,
+  getLegalBasisBlocksForStage,
+} from '../../shared/domain/legalBasisBlocks';
+import { getProceduralClockForCaseStage } from '../../shared/domain/proceduralClock';
 import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { LegalBasisBlockSelector } from '../../shared/ui/LegalBasisBlockSelector';
+import { ProceduralClock } from '../../shared/ui/ProceduralClock';
 import { ScaleIcon } from '../../shared/ui/UgIcons';
 import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './mesa3Desk.css';
@@ -71,13 +79,18 @@ export function Mesa3ResolutionDesk({
   const locked = Boolean(sealedResolution?.valid);
 
   const defaultSense: Mesa3ResolutionSense = initialSense ?? 'CONFIRMAR';
+  const fallbackMotivationDraft =
+    initialMotivation ??
+    defaultMotivationDraft ??
+    'Con fundamento en los artículos de transparencia y protección de datos aplicables y en suplencia de la queja, esta Autoridad Garante Universitaria analiza el expediente recibido y emite la resolución vinculante correspondiente.';
+  const legalBlocks = useMemo(
+    () => getLegalBasisBlocksForStage('MESA3_RESOLUTION', caseFolio ?? 'UG-2026-0142'),
+    [caseFolio],
+  );
+  const [selectedBlockIds, setSelectedBlockIds] = useState<readonly string[]>([]);
 
   const [sense, setSense] = useState<Mesa3ResolutionSense>(defaultSense);
-  const [motivation, setMotivation] = useState<string>(
-    initialMotivation ??
-      defaultMotivationDraft ??
-      'Con fundamento en los artículos de transparencia y protección de datos aplicables y en suplencia de la queja, esta Autoridad Garante Universitaria analiza el expediente recibido y emite la resolución vinculante correspondiente.',
-  );
+  const [motivation, setMotivation] = useState<string>(fallbackMotivationDraft);
 
   const [usePublicInterestTest, setUsePublicInterestTest] = useState<boolean>(Boolean(initialPublicInterest));
   const [collidingRights, setCollidingRights] = useState<string>(
@@ -108,6 +121,15 @@ export function Mesa3ResolutionDesk({
     [publicInterestInput],
   );
 
+  const handleToggleLegalBlock = (blockId: string): void => {
+    if (locked) return;
+    const nextIds = selectedBlockIds.includes(blockId)
+      ? selectedBlockIds.filter((id) => id !== blockId)
+      : [...selectedBlockIds, blockId];
+    setSelectedBlockIds(nextIds);
+    setMotivation(assembleLegalBasisMotivation(legalBlocks, nextIds, fallbackMotivationDraft));
+  };
+
   const handleEmitResolution = (): void => {
     if (locked) return;
     const resolutionInput = {
@@ -118,10 +140,28 @@ export function Mesa3ResolutionDesk({
       grievanceAnalysis,
       publicInterestTest: publicInterestResult,
     };
-    const evaluation =
+    const baseEvaluation =
       factsMode === 'FIXED_FACTS' && caseFolio
         ? evaluateCaseBankMesa3Resolution(caseFolio, resolutionInput)
         : validateMesa3Resolution(resolutionInput);
+    const blockEval = evaluateLegalBasisSelection(legalBlocks, selectedBlockIds, fallbackMotivationDraft);
+    const evaluation: Mesa3ResolutionEvaluation = blockEval.hasDistractor
+      ? Object.freeze({
+          ...baseEvaluation,
+          valid: false,
+          bindingSeal: null,
+          requiresCompliancePhase: false,
+          issues: Object.freeze([
+            ...baseEvaluation.issues,
+            ...blockEval.distractorsSelected.map((block) =>
+              Object.freeze({
+                code: 'MISSING_MOTIVATION' as const,
+                message: block.distractorFeedback ?? `Criterio improcedente seleccionado (${block.citation}).`,
+              }),
+            ),
+          ]),
+        })
+      : baseEvaluation;
     setAttemptResult(evaluation);
     if (evaluation.valid) {
       onSealResolution({
@@ -168,6 +208,14 @@ export function Mesa3ResolutionDesk({
           </button>
         </div>
       </header>
+
+      <ProceduralClock
+        data={getProceduralClockForCaseStage({
+          folio: caseFolio,
+          stageKey: 'FONDO_AUTORIDAD_GARANTE',
+        })}
+        contextNote="Sustanciación y resolución ante Autoridad Garante UG"
+      />
 
       <p className="mesa3-mission-brief">
         Contrasta las actuaciones previas con el correo de solicitud y dicta la resolución de la Autoridad Garante.
@@ -330,15 +378,17 @@ export function Mesa3ResolutionDesk({
           </div>
 
           <div className="mesa3-panel">
-            <label>
-              Considerandos y puntos resolutivos
-              <textarea
-                rows={4}
-                disabled={locked}
-                value={motivation}
-                onChange={(event) => setMotivation(event.currentTarget.value)}
-              />
-            </label>
+            <LegalBasisBlockSelector
+              heading="Bloques de fundamento jurídico y criterios"
+              blocks={legalBlocks}
+              selectedIds={selectedBlockIds}
+              motivationValue={motivation}
+              locked={locked}
+              testIdPrefix="mesa3"
+              previewLabel="Vista previa editable de considerandos y resolutivos"
+              onToggleBlock={handleToggleLegalBlock}
+              onMotivationChange={setMotivation}
+            />
 
             {!locked ? (
               <button type="button" className="mesa3-btn-gold" onClick={handleEmitResolution}>

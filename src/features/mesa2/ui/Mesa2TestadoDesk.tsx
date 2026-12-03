@@ -12,7 +12,9 @@ import type {
   RedactionMarkerType,
 } from '../domain/semanticRegion';
 import type { Mesa1ToMesa2Handoff } from '../domain/longitudinalCase';
+import { getProceduralClockForCaseStage } from '../../shared/domain/proceduralClock';
 import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { ProceduralClock } from '../../shared/ui/ProceduralClock';
 import { HourglassIcon, LockIcon } from '../../shared/ui/UgIcons';
 import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './mesa2Desk.css';
@@ -160,6 +162,14 @@ export function Mesa2TestadoDesk({
           </button>
         </div>
       </header>
+
+      <ProceduralClock
+        data={getProceduralClockForCaseStage({
+          folio: expedienteFolio,
+          stageKey: 'RESPUESTA_5_DIAS',
+        })}
+        contextNote="Plazo de respuesta PNT"
+      />
 
       <p className="mesa2-mission-brief">
         Consulta el correo de solicitud (botón inferior derecho), elige un plumón y marca solo los datos que deban protegerse.
