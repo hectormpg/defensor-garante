@@ -213,15 +213,17 @@ test.describe('UG Enlace training mode, impact epilogue and Letter certificate g
         docHorizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         optionCount: options.length,
         hasAuthority: options.includes('Autoridad Garante en Materia de Transparencia y Protección de Datos Personales'),
-        hasCnms: options.includes('Colegio del Nivel Medio Superior (CNMS)'),
+        hasCnms: options.includes('Colegio del Nivel Medio Superior'),
+        hasPatronato: options.includes('Patronato de la Universidad de Guanajuato'),
         hasCampusDivision: options.includes('División de Ciencias Sociales y Humanidades (Campus Guanajuato)'),
       };
     });
     expect(modalMetrics.formHorizontalOverflow).toBe(false);
     expect(modalMetrics.docHorizontalOverflow).toBe(false);
-    expect(modalMetrics.optionCount).toBeGreaterThanOrEqual(40);
+    expect(modalMetrics.optionCount).toBe(50);
     expect(modalMetrics.hasAuthority).toBe(true);
     expect(modalMetrics.hasCnms).toBe(true);
+    expect(modalMetrics.hasPatronato).toBe(true);
     expect(modalMetrics.hasCampusDivision).toBe(true);
 
     // Invalid inputs show domain validation errors

@@ -127,6 +127,7 @@ test.describe('UGCaseBank longitudinal selector and fixed-facts gameplay', () =>
 
     // Mesa 3 Phase 1 (read-only day 8/15)
     const adm = page.getByTestId('mesa3-admissibility-desk');
+    await expect(adm).toContainText('AG-UG-RRAIP-019-2026');
     await expect(adm.getByTestId('mesa3-fixed-facts-admissibility')).toContainText('Día hábil 8 de 15');
     await expect(adm.locator('input[type="number"]')).toHaveCount(0);
     await adm.getByRole('button', { name: 'Admitir a estudio de fondo' }).click();
@@ -161,6 +162,7 @@ test.describe('UGCaseBank longitudinal selector and fixed-facts gameplay', () =>
     await page.getByTestId('open-case-UG-2026-0419').click();
 
     const adm = page.getByTestId('mesa3-admissibility-desk');
+    await expect(adm).toContainText('AG-UG-RRAIP-022-2026');
     await expect(adm.getByTestId('mesa3-fixed-facts-admissibility')).toContainText('Día hábil 12 de 15');
     await expect(adm.locator('input[type="number"]')).toHaveCount(0);
 

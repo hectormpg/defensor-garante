@@ -143,7 +143,7 @@ export function Mesa3AdmissibilityDesk({
           <span aria-hidden="true">AGU</span>
           <div>
             AUTORIDAD GARANTE UG
-            <strong>Creada en mayo de 2026</strong>
+            <strong>Control de Admisibilidad</strong>
           </div>
         </div>
         <div>
@@ -265,7 +265,7 @@ export function Mesa3AdmissibilityDesk({
             <div className="mesa3-stamp" data-testid="mesa3-admissibility-badge">
               <span>{admissibilityValidated ? 'ACUERDO INICIAL SELLADO' : 'POR ACORDAR'}</span>
               <strong>{admissibilityValidated ? verdictLabel : 'PENDIENTE DE VALIDACIÓN'}</strong>
-              <small>Autoridad Garante Universitaria · Mayo 2026</small>
+              <small>Autoridad Garante Universitaria</small>
             </div>
 
             <h2>Control de admisibilidad</h2>
@@ -468,7 +468,7 @@ export function Mesa3AdmissibilityDesk({
           <div className="mesa3-stamp" data-testid="mesa3-admissibility-badge">
             <span>ACUERDO INICIAL</span>
             <strong>{verdictLabel}</strong>
-            <small>Autoridad Garante Universitaria · Mayo 2026</small>
+            <small>Autoridad Garante Universitaria</small>
           </div>
 
           <h2>Dictamen de admisibilidad</h2>

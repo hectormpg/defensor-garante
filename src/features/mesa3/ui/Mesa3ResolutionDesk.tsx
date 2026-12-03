@@ -354,7 +354,7 @@ export function Mesa3ResolutionDesk({
             <div className="mesa3-stamp" data-testid="mesa3-resolution-seal">
               <span>RESOLUCIÓN VINCULANTE</span>
               <strong>{activeResult.bindingSeal}</strong>
-              <small>Mayo 2026 · Notificada</small>
+              <small>Autoridad Garante Universitaria · Notificada</small>
             </div>
           )}
 

@@ -12,6 +12,16 @@ import {
 } from '../../mesa2/domain/longitudinalCase';
 import { evaluateRedactions, type PlayerRedactionMark } from '../../mesa2/domain/redactionEngine';
 
+const OFFICIAL_RRAIP_FOLIOS: Readonly<Record<string, string>> = Object.freeze({
+  'UG-2026-0142': 'AG-UG-RRAIP-014-2026',
+  'UG-2026-0308': 'AG-UG-RRAIP-019-2026',
+  'UG-2026-0419': 'AG-UG-RRAIP-022-2026',
+});
+
+export function resolveOfficialRraipFolio(expedienteFolio: string): string {
+  return OFFICIAL_RRAIP_FOLIOS[expedienteFolio] ?? 'AG-UG-RRAIP-022-2026';
+}
+
 export type GrievanceOrigin = 'MESA2_STORED' | 'DIRECT_FALLBACK_SNAPSHOT';
 
 export type SubstantiveDefectCode =
@@ -187,7 +197,7 @@ export function analyzeLongitudinalGrievance(
   const justifiedReportSummary = `Informe justificado del Sujeto Obligado (${expedienteFolio}): defiende el acuerdo ${comiteResult.sealText ?? 'emitido por el Comité UG'} y la versión pública registrada con ${handoff.redactionResult.accuracyPercent}% de precisión técnica (${persistedErrorsForMesa3.underRedactions} subtestados, ${persistedErrorsForMesa3.overRedactions} sobretestados).`;
 
   return Object.freeze({
-    resourceFolio: `RR-AGU-${expedienteFolio}`,
+    resourceFolio: resolveOfficialRraipFolio(expedienteFolio),
     origin,
     appellantGrievance: parts.join(' '),
     justifiedReportSummary,

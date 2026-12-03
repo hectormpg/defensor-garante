@@ -20,8 +20,10 @@ test('Mesa 3 Autoridad Garante consumes Mesa 2 UG-2026-0142 errors, validates ad
   // 2. Phase 1 — Admissibility (15-day clock, 5-day prevention, IACIP criteria)
   const adm = page.getByTestId('mesa3-admissibility-desk');
   await expect(adm).toBeVisible();
-  await expect(adm).toContainText('RR-AGU-UG-2026-0142');
-  await expect(adm).toContainText('mayo de 2026');
+  await expect(adm).toContainText('AG-UG-RRAIP-014-2026');
+  await expect(adm).toContainText('AUTORIDAD GARANTE UG');
+  await expect(adm).not.toContainText(/mayo de 2026/i);
+  await expect(adm.getByTestId('mesa3-admissibility-badge')).not.toContainText(/Mayo 2026/i);
   await expect(adm.getByTestId('ug-procedural-clock')).toContainText('Día 10 de 15 hábiles · Recurso');
   await expect(adm.getByTestId('ug-procedural-clock')).toHaveAttribute('data-clock-tone', 'green');
 

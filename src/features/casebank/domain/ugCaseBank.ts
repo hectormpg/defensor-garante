@@ -557,7 +557,7 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
       }),
     }),
     mesa3: Object.freeze({
-      resourceFolio: 'RR-AGU-UG-2026-0142',
+      resourceFolio: 'AG-UG-RRAIP-014-2026',
       admissibilityFixedFacts: Object.freeze({
         filingNarrative: 'El recurso de revisión fue interpuesto al día hábil 10 desde la notificación, cumpliendo requisitos formales y sin desistimiento.',
         originalRequestSummary: 'Versión pública del recibo de nómina (mayo 2026) y pronunciamiento sobre denuncia administrativa en trámite.',
@@ -815,7 +815,7 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
       }),
     }),
     mesa3: Object.freeze({
-      resourceFolio: 'RR-AGU-UG-2026-0308',
+      resourceFolio: 'AG-UG-RRAIP-019-2026',
       admissibilityFixedFacts: Object.freeze({
         filingNarrative: 'Recurso interpuesto en el día hábil 8 de 15 dentro del plazo legal sin causales de improcedencia o sobreseimiento.',
         originalRequestSummary: 'Versión pública de la resolución OIC-UG-AUD-2026-088 por acto de corrupción en obra pública.',
@@ -877,7 +877,7 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
       dirigidoA: 'Dirección de Infraestructura y Servicios Universitarios (Universidad de Guanajuato)',
       asuntoEnPrimeraPersona:
         '"Solicito copia de los contratos de mantenimiento preventivo 2025, el padrón de proveedores adjudicados en 2025 y el anexo técnico con desglose presupuestal de obra pública del ejercicio 2025."',
-      anexos: 'Respuesta inicial entregada por el área y escrito de recurso de revisión RR-AGU-UG-2026-0419.',
+      anexos: 'Respuesta inicial entregada por el área y escrito de recurso de revisión AG-UG-RRAIP-022-2026.',
       formaEntrega: 'Plataforma Nacional de Transparencia (PNT)',
       fechaIngreso: '06 de mayo de 2026',
       fechaHoraLimite: '13 de mayo de 2026 a las 16:00 h (5 días hábiles)',
@@ -892,7 +892,7 @@ export const UG_CASE_BANK: readonly UGCaseBankEntry[] = Object.freeze([
         'Previsión legal: La respuesta incompleta habilita recurso de revisión dentro de los 15 días hábiles siguientes. Contacto en transparencia@ugto.mx o al conmutador 473-732-0006.',
     }),
     mesa3: Object.freeze({
-      resourceFolio: 'RR-AGU-UG-2026-0419',
+      resourceFolio: 'AG-UG-RRAIP-022-2026',
       admissibilityFixedFacts: Object.freeze({
         filingNarrative:
           'Recurso de revisión interpuesto en el día hábil 12 de 15 contra una respuesta parcial de la UG sobre obra pública 2025. Contiene 4 pretensiones diferenciadas que deben depurarse antes del estudio de fondo.',

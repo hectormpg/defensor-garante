@@ -76,33 +76,39 @@ export const UG_AUTHORITY_SHORT_NAME =
 export const UG_AUTHORITY_URL = 'https://ugto.mx/ag';
 
 export const UG_COMMON_AREAS: readonly string[] = Object.freeze([
-  // Órganos de gobierno, autoridad y administración central
-  'Autoridad Garante en Materia de Transparencia y Protección de Datos Personales',
-  'Rectoría General',
-  'Secretaría General',
-  'Secretaría Académica',
-  'Secretaría de Gestión y Desarrollo',
-  'Oficina del Abogado General',
-  'Unidad de Transparencia',
-  'Órgano Interno de Control',
-  'Defensoría de los Derechos Humanos en el Entorno Universitario',
-
-  // Direcciones de Administración Central
-  'Dirección de Recursos Humanos',
-  'Dirección de Recursos Financieros',
-  'Dirección de Infraestructura y Servicios Universitarios',
-  'Dirección de Administración Escolar',
-  'Dirección de Asuntos Académicos',
-  'Dirección de Desarrollo Estudiantil',
+  'Junta Directiva',
+  'Secretaría Particular de la Rectoría General',
+  'Oficina de la Abogada General',
   'Dirección de Comunicación y Enlace',
-  'Dirección de Extensión Cultural',
-  'Dirección de Servicios y Tecnologías de la Información',
-  'Dirección de Vinculación',
+  'Dirección de Desarrollo Estudiantil',
+  'Ecosistema para la Cultura de Paz, Igualdad de Género e Inclusión',
+  'Unidad de Transparencia',
+  'Secretaría General',
+  'Archivo General',
+  'Ecosistema de Vinculación, Innovación, Desarrollo y Aplicación del Conocimiento (VIDA UG)',
+  'Dirección de Internacionalización e Interculturalidad',
+  'Secretaría Técnica de Órganos Colegiados',
+  'Programa Institucional de Igualdad de Género',
+  'Unidad de Mediación y Conciliación',
+  'Unidad de Prevención y Seguridad Universitaria',
+  'Secretaría Académica',
   'Dirección de Apoyo a la Investigación y al Posgrado',
-  'Dirección de Igualdad y Corresponsabilidad Social',
-  'Dirección de Internacionalización',
-
-  // Campus Guanajuato y sus 6 Divisiones
+  'Dirección de Administración Escolar',
+  'Dirección de Extensión Cultural',
+  'Programa Editorial Universitario',
+  'Unidad de Innovación Educativa',
+  'Sistema de Educación Digital',
+  'Sistema Bibliotecario de la Universidad de Guanajuato',
+  'Secretaría de Gestión y Desarrollo',
+  'Dirección de Planeación',
+  'Dirección de Infraestructura y Sustentabilidad Universitaria',
+  'Red Médica',
+  'Dirección de Recursos Financieros',
+  'Dirección de Recursos Humanos',
+  'Dirección de Servicios de Tecnologías de la Información',
+  'Unidad de Gestión de Calidad',
+  'Unidad de Seguimiento a la Fiscalización',
+  'Campus Celaya-Salvatierra',
   'Campus Guanajuato',
   'División de Arquitectura, Arte y Diseño (Campus Guanajuato)',
   'División de Ciencias Económico Administrativas (Campus Guanajuato)',
@@ -110,36 +116,16 @@ export const UG_COMMON_AREAS: readonly string[] = Object.freeze([
   'División de Ciencias Sociales y Humanidades (Campus Guanajuato)',
   'División de Derecho, Política y Gobierno (Campus Guanajuato)',
   'División de Ingenierías (Campus Guanajuato)',
-
-  // Campus León y sus 3 Divisiones
+  'Campus Irapuato-Salamanca',
   'Campus León',
   'División de Ciencias de la Salud (Campus León)',
   'División de Ciencias e Ingenierías (Campus León)',
   'División de Ciencias Sociales y Humanidades (Campus León)',
-
-  // Campus Irapuato-Salamanca y sus 2 Divisiones
-  'Campus Irapuato-Salamanca',
-  'División de Ciencias de la Vida (Campus Irapuato-Salamanca)',
-  'División de Ingenierías (Campus Irapuato-Salamanca)',
-
-  // Campus Celaya-Salvatierra y sus 2 Divisiones
-  'Campus Celaya-Salvatierra',
-  'División de Ciencias de la Salud e Ingenierías (Campus Celaya-Salvatierra)',
-  'División de Ciencias Sociales y Administrativas (Campus Celaya-Salvatierra)',
-
-  // Nivel Medio Superior (CNMS y ENMS)
-  'Colegio del Nivel Medio Superior (CNMS)',
-  'ENMS Celaya',
-  'ENMS Centro Histórico León',
-  'ENMS Guanajuato',
-  'ENMS Irapuato',
-  'ENMS León',
-  'ENMS Moroleón',
-  'ENMS Pénjamo',
-  'ENMS Salamanca',
-  'ENMS Salvatierra',
-  'ENMS San Luis de la Paz',
-  'ENMS Silao',
+  'Colegio del Nivel Medio Superior',
+  'Órgano Interno de Control',
+  'Defensoría de los Derechos Humanos en el Entorno Universitario',
+  'Autoridad Garante en Materia de Transparencia y Protección de Datos Personales',
+  'Patronato de la Universidad de Guanajuato',
 ]);
 
 export const UG_CASE_IMPACT_EPILOGUES: Readonly<Record<UGCaseFolio, UGCaseImpactEpilogue>> = Object.freeze({

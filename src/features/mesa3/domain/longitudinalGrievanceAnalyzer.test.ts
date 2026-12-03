@@ -10,6 +10,7 @@ import { evaluateRedactions, type PlayerRedactionMark } from '../../mesa2/domain
 import {
   analyzeLongitudinalGrievance,
   createFallbackUG20260142Mesa2Snapshot,
+  resolveOfficialRraipFolio,
 } from './longitudinalGrievanceAnalyzer';
 
 describe('LongitudinalGrievanceAnalyzer (Mesa 2 -> Mesa 3)', () => {
@@ -17,7 +18,10 @@ describe('LongitudinalGrievanceAnalyzer (Mesa 2 -> Mesa 3)', () => {
     const snapshot = createFallbackUG20260142Mesa2Snapshot();
     const analysis = analyzeLongitudinalGrievance(snapshot, 'DIRECT_FALLBACK_SNAPSHOT');
 
-    expect(analysis.resourceFolio).toBe('RR-AGU-UG-2026-0142');
+    expect(analysis.resourceFolio).toBe('AG-UG-RRAIP-014-2026');
+    expect(resolveOfficialRraipFolio('UG-2026-0308')).toBe('AG-UG-RRAIP-019-2026');
+    expect(resolveOfficialRraipFolio('UG-2026-0419')).toBe('AG-UG-RRAIP-022-2026');
+    expect(resolveOfficialRraipFolio('BASE-MESA3')).toBe('AG-UG-RRAIP-022-2026');
     expect(analysis.origin).toBe('DIRECT_FALLBACK_SNAPSHOT');
     expect(analysis.overRedactionsCount).toBe(1);
     expect(analysis.underRedactionsCount).toBe(1);

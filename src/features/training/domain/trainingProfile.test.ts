@@ -205,14 +205,17 @@ describe('UG Enlace Training & Certificate Domain', () => {
     expect(store.loadProfile()).toBeNull();
   });
 
-  it('includes complete UG organizational areas and generates valid deterministic SVG QR codes for ugto.mx/ag', () => {
+  it('includes the official 50 UG organizational units and generates valid deterministic SVG QR codes for ugto.mx/ag', () => {
     expect(UG_AUTHORITY_NAME).toContain('Autoridad Garante');
     expect(UG_AUTHORITY_URL).toBe('https://ugto.mx/ag');
+    expect(UG_COMMON_AREAS).toHaveLength(50);
+    expect(new Set(UG_COMMON_AREAS).size).toBe(50);
+    expect(UG_COMMON_AREAS).toContain('Junta Directiva');
+    expect(UG_COMMON_AREAS).toContain('Oficina de la Abogada General');
     expect(UG_COMMON_AREAS).toContain('Autoridad Garante en Materia de Transparencia y Protección de Datos Personales');
-    expect(UG_COMMON_AREAS).toContain('Rectoría General');
-    expect(UG_COMMON_AREAS).toContain('Colegio del Nivel Medio Superior (CNMS)');
-    expect(UG_COMMON_AREAS).toContain('ENMS Guanajuato');
-    expect(UG_COMMON_AREAS.filter((a) => a.startsWith('División de '))).toHaveLength(13);
+    expect(UG_COMMON_AREAS).toContain('Colegio del Nivel Medio Superior');
+    expect(UG_COMMON_AREAS).toContain('Patronato de la Universidad de Guanajuato');
+    expect(UG_COMMON_AREAS.filter((a) => a.startsWith('División de '))).toHaveLength(9);
 
     const url = buildCertificateVerificationUrl('UG-CAP-2026-AB12');
     expect(url).toBe('https://ugto.mx/ag?folio=UG-CAP-2026-AB12');
