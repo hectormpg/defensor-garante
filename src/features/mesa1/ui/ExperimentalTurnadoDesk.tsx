@@ -9,6 +9,7 @@ import type { RoutingDraft } from './RoutingTask';
 import { DecisionReviewDialog } from '../../documents/DecisionReviewDialog';
 import { HelpTooltip } from '../../shared/ui/HelpTooltip';
 import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
+import { getUGDisplayAreaLabel } from './ugAreaDisplayLabels';
 import './experimentalTurnadoDesk.css';
 import './mesa1DeskChassis.css';
 
@@ -129,7 +130,10 @@ export function ExperimentalTurnadoDesk({ variant, seed = 0, receptionDecision, 
   const confirmed = useRef(false);
   const editing = useRef(false);
   const [mobileFocus, setMobileFocus] = useState<'file' | 'document' | 'tools'>('file');
-  const areas = orderMesa1CaseOptions(variant.options.areas, seed, variant.caseDefinition.caseId, 'areas');
+  const areas = orderMesa1CaseOptions(variant.options.areas, seed, variant.caseDefinition.caseId, 'areas').map(area => ({
+    ...area,
+    label: getUGDisplayAreaLabel(area.id, area.label),
+  }));
   const selected = areas.filter(area => draft.selectedAreaIds.includes(area.id));
   const areaLabels = selected.map(area => area.label);
   const ready = selected.length > 0 && !locked;
@@ -176,7 +180,7 @@ export function ExperimentalTurnadoDesk({ variant, seed = 0, receptionDecision, 
   }}>
     <header className="experimental-turnado__header">
       <div><span>DG · EXPEDIENTE DE PRÁCTICA <HelpTooltip {...UG_HELP_GLOSSARY.TURNADO} /></span><h1>Preparar Turnado</h1><p>{variant.caseDefinition.title}</p></div>
-      <button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}>{submitted ? 'Regresar a la oficina' : 'Volver a la oficina'}</button>
+      <button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}><span aria-hidden="true">← </span>{submitted ? 'Regresar a la oficina' : 'Volver a la oficina'}</button>
     </header>
 
     <section className="experimental-turnado__mission" role="region" aria-label="Misión de Turnado">
@@ -201,7 +205,7 @@ export function ExperimentalTurnadoDesk({ variant, seed = 0, receptionDecision, 
 
     {submitted && <section className="experimental-turnado__registered" tabIndex={-1} aria-label="Documento de Turnado registrado">
       <h2>Documento de turnado registrado</h2><span className="experimental-turnado__stamp">REGISTRADO · SOLO LECTURA</span>
-      <p>Actuación incorporada al expediente de práctica. Este documento de entrenamiento no se envía a una unidad administrativa real.</p>
+      <p>Actuación incorporada al expediente de práctica. Regresa a la oficina para continuar con la búsqueda en Archivo.</p>
     </section>}
 
     <div className="experimental-turnado__layout" data-mobile-focus={mobileFocus}>
@@ -245,7 +249,19 @@ export function ExperimentalTurnadoDesk({ variant, seed = 0, receptionDecision, 
       </aside>
     </div>
 
-    <DecisionReviewDialog dialogRef={dialog} titleId="experimental-turnado-review-title" introduction="Revisa el documento completo y sus referencias antes de registrar. La observación, si aparece, trata de integridad textual; no es una valoración jurídica." notice="El controller registrará únicamente las áreas elegidas. Las citas y la instrucción descriptiva no agregan decisiones." summary={[{ label: 'Áreas destinatarias', values: areaLabels }]} editNames={['asignaciones']} onEdit={() => { editing.current = true; dialog.current?.close(); root.current?.querySelector<HTMLElement>('.experimental-turnado__directory summary')?.focus(); }} onClose={() => { if (!editing.current) root.current?.querySelector<HTMLButtonElement>('.experimental-turnado__register button[type=submit]')?.focus(); editing.current = false; }} onConfirm={() => { if (ready) { confirmed.current = true; dialog.current?.close(); root.current?.querySelector('form')?.requestSubmit(); } }}>
+    {submitted && (
+      <div className="mesa1-desk-continue-bar" role="region" aria-label="Continuar expediente">
+        <div className="mesa1-desk-continue-bar__copy">
+          <strong>Turnado registrado en el expediente</strong>
+          <span>Siguiente estación disponible: Búsqueda en Archivo</span>
+        </div>
+        <button type="button" className="mesa1-desk-continue-bar__cta" onClick={onReturnToOffice}>
+          Continuar a Búsqueda <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    )}
+
+    <DecisionReviewDialog dialogRef={dialog} titleId="experimental-turnado-review-title" introduction="Revisa el documento completo y sus referencias antes de registrar." notice="Al confirmar, las áreas elegidas quedarán incorporadas al expediente de práctica." summary={[{ label: 'Áreas destinatarias', values: areaLabels }]} editNames={['asignaciones']} onEdit={() => { editing.current = true; dialog.current?.close(); root.current?.querySelector<HTMLElement>('.experimental-turnado__directory summary')?.focus(); }} onClose={() => { if (!editing.current) root.current?.querySelector<HTMLButtonElement>('.experimental-turnado__register button[type=submit]')?.focus(); editing.current = false; }} onConfirm={() => { if (ready) { confirmed.current = true; dialog.current?.close(); root.current?.querySelector('form')?.requestSubmit(); } }}>
       <section className="experimental-turnado__review-content" aria-label="Documento que se registrará">
         <header><span>DOCUMENTO DE ENTRENAMIENTO · NO OFICIAL</span><h3>Documento que se registrará</h3><p>Referencia del caso: {variant.caseDefinition.caseId}</p></header>
         {instructionSections}

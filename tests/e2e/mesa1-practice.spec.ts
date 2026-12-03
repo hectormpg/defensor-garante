@@ -118,13 +118,13 @@ async function completeMesa1PracticeFlow(page: Page, renderer: 'WEBGL_3D' | 'FAL
   await expect(page.locator('.scene-shell__instruction')).toContainText('Recepción quedó registrada. Siguiente acción: continúa en Turnado.');
   expect(await openOutput(page, false)).toBe(false);
   await openOfficeStation(page, 'Directorio y turnado');
-  await page.getByRole('list', {name:'Áreas del expediente'}).getByRole('button', { name: /Área responsable de la información/ }).click();
+  await page.getByRole('list', {name:'Áreas del expediente'}).getByRole('button', { name: /Dirección de Recursos Humanos/ }).click();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await expect(page.getByRole('button', { name: 'Directorio y turnado' })).toHaveAttribute('aria-pressed', 'true');
   expect(await completedStages(page)).toEqual(['Recepción']);
 
   await openOfficeStation(page, 'Directorio y turnado');
-  await expect(page.getByRole('list', {name:'Áreas del expediente'}).getByRole('button', { name: /Área responsable de la información/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('list', {name:'Áreas del expediente'}).getByRole('button', { name: /Dirección de Recursos Humanos/ })).toHaveAttribute('aria-pressed', 'true');
   await registerRouting(page);
   const routingStatus = page.locator('[role="status"][data-decision-point-id]');
   const routingDecisionPointId = await routingStatus.getAttribute('data-decision-point-id');
@@ -261,7 +261,7 @@ test('Practice clearly closes after four controller-recorded decisions', async (
   await returnFromPracticeFeedback(page);
 
   await openOfficeStation(page, 'Directorio y turnado');
-  await page.getByRole('list', {name:'Áreas del expediente'}).getByRole('button', { name: /Área responsable de la información/ }).click();
+  await page.getByRole('list', {name:'Áreas del expediente'}).getByRole('button', { name: /Dirección de Recursos Humanos/ }).click();
   await registerRouting(page);
   await returnFromPracticeFeedback(page);
 

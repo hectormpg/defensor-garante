@@ -45,7 +45,7 @@
   font-family: var(--ug-font-ui);
 }
 
-/* Institutional navy + gold header bar aligned with 15_49_07-2 concept */
+/* Institutional navy + gold header bar aligned across all Mesa 1 desks */
 .routing-desk .reception-desk__header,
 .search-desk .reception-desk__header,
 .output-desk .output-desk__header,
@@ -70,13 +70,24 @@
 
 .experimental-turnado .experimental-turnado__header,
 .nomina-output .nomina-output__mission {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.routing-desk .reception-desk__header > .desk-button--quiet,
+.search-desk .reception-desk__header > .desk-button--quiet,
+.output-desk .output-desk__header > .output-desk__back,
+.experimental-turnado .experimental-turnado__header > .desk-button--quiet,
+.nomina-search .nomina-search__header > .desk-button--quiet {
+  order: -1;
+  justify-self: start;
 }
 
 .routing-desk .reception-desk__brand,
 .search-desk .reception-desk__brand,
 .output-desk .output-desk__brand,
 .nomina-search .nomina-search__brand {
+  order: 2;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -175,7 +186,7 @@
   background: #1e4d70;
 }
 
-/* Cream instruction ribbon aligned with 15_49_07-2 concept */
+/* Cream instruction & mission ribbons aligned across all desks */
 .routing-desk .reception-desk__instruction,
 .search-desk .reception-desk__instruction,
 .output-desk .output-desk__instruction,
@@ -191,6 +202,17 @@
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.4;
+}
+
+.experimental-turnado .experimental-turnado__mission,
+.nomina-search .nomina-search__mission {
+  max-width: 1540px;
+  margin: 0 auto 10px;
+  color: var(--ug-ink);
+  background: linear-gradient(180deg, #fbf7ec 0%, #f4ecd7 100%);
+  border: 1px solid #d2ad63;
+  border-left: 4px solid var(--ug-gold);
+  border-radius: 9px;
 }
 
 /* Warm parchment toolbars (Turnado & Búsqueda) */
@@ -294,7 +316,9 @@
   color: var(--ug-ink);
   background: var(--ug-surface-parchment);
   background-color: var(--ug-paper-alt);
-  border: 1px solid var(--ug-gold-edge);
+  border: 5px solid #6c4623;
+  outline: 1.5px solid var(--ug-gold);
+  outline-offset: -1px;
   border-radius: 10px;
   box-shadow: var(--ug-shadow-tray);
 }
@@ -303,15 +327,15 @@
 .output-desk .output-desk__tray p,
 .output-desk .output-desk__tray-heading b,
 .output-desk .output-desk__tray-heading span {
-  color: #102b43;
+  color: var(--ug-navy);
 }
 
 .output-desk .output-desk__tray-heading {
-  border-bottom-color: #c2b08e;
+  border-bottom: 2px solid #d5b779;
 }
 
 .output-desk .output-desk__tray .mesa1-choice {
-  color: #102b43;
+  color: var(--ug-ink);
   background: linear-gradient(#fffdf7, #f4ebda);
   background-color: #faf3e5;
   border: 1px solid #ab9670;
@@ -321,9 +345,9 @@
 .output-desk .output-desk__tray .mesa1-choice.is-selected {
   color: #fffdf7;
   background: linear-gradient(#173a54, #102b43);
-  background-color: #102b43;
-  border-color: #efc34f;
-  box-shadow: inset 4px 0 #efc34f;
+  background-color: var(--ug-navy);
+  border-color: var(--ug-gold);
+  box-shadow: inset 4px 0 var(--ug-gold);
 }
 
 /* Primary action buttons inside trays */
@@ -379,6 +403,117 @@
 .experimental-turnado .desk-button--quiet:hover {
   color: #fffdf7;
   background: #102b43;
+}
+
+/* Modal Revisar y registrar con marco dorado UG y cabecera azul marino */
+dialog.document-review {
+  box-sizing: border-box;
+  width: min(660px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  padding: 0 24px 22px;
+  color: var(--ug-ink);
+  background: var(--ug-surface-parchment);
+  background-color: var(--ug-paper);
+  border: 2px solid var(--ug-gold);
+  border-radius: 12px;
+  box-shadow:
+    0 22px 48px rgba(7, 21, 34, 0.58),
+    0 0 0 1px rgba(212, 162, 56, 0.25);
+  font-family: var(--ug-font-ui);
+}
+
+dialog.document-review::backdrop {
+  background: rgba(9, 23, 36, 0.74);
+  backdrop-filter: blur(3px);
+}
+
+.document-review__banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -24px 16px;
+  padding: 10px 24px;
+  color: var(--ug-gold-bright);
+  background: var(--ug-surface-navy);
+  background-color: var(--ug-navy);
+  border-bottom: 2px solid var(--ug-gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+dialog.document-review > h2 {
+  margin: 0 0 6px;
+  color: var(--ug-navy);
+  font: 700 24px/1.2 var(--ug-font-display);
+}
+
+dialog.document-review > p {
+  margin: 0 0 10px;
+  color: var(--ug-ink-muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+dialog.document-review > ol {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+dialog.document-review > ol > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  background: #fffdf7;
+  border: 1px solid #d5c39e;
+  border-left: 3px solid var(--ug-gold);
+  border-radius: 8px;
+}
+
+dialog.document-review .document-review__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #d7c7a6;
+}
+
+dialog.document-review .desk-button {
+  min-height: 44px;
+  padding: 9px 16px;
+  color: var(--ug-navy);
+  background: #fff8e8;
+  border: 1px solid #a98750;
+  border-radius: var(--ug-radius-sm);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+dialog.document-review .desk-button:hover {
+  background: #f5ebd5;
+}
+
+dialog.document-review .desk-button--gold {
+  color: var(--ug-navy);
+  background: var(--ug-gold);
+  border: 1.5px solid var(--ug-gold-edge);
+  box-shadow: inset 0 1px 0 #fff1b5, 0 2px 0 var(--ug-gold-edge);
+  font-weight: 800;
+}
+
+dialog.document-review .desk-button--gold:hover:not(:disabled) {
+  background: var(--ug-gold-bright);
+  border-color: var(--ug-gold-edge);
 }
 
 /* Receipts & feedback blocks inside paper/wood theme */
@@ -486,9 +621,17 @@
   .experimental-turnado .experimental-turnado__header,
   .nomina-search .nomina-search__header,
   .nomina-output .nomina-output__mission {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 6px 10px;
     padding: 8px 10px;
+  }
+
+  .routing-desk .reception-desk__header > div,
+  .search-desk .reception-desk__header > div,
+  .output-desk .output-desk__header > div,
+  .experimental-turnado .experimental-turnado__header > div,
+  .nomina-search .nomina-search__header > div {
+    min-width: 0;
   }
 
   .routing-desk .reception-desk__brand,

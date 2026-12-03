@@ -65,7 +65,7 @@ for(const width of [1440,390]) {
   const feedback=page.locator('.routing-feedback');await feedback.evaluate(element=>element.scrollIntoView({block:'start'}));
   await page.screenshot({path:evidencePath(`04-feedback-${width}.png`)});
   const heading=feedback.getByRole('heading',{name:'Decisión registrada',exact:true});expect(await contrast(heading)).toBeGreaterThanOrEqual(4.5);
-  await expect(feedback.getByText('Sin calificación',{exact:true})).toBeVisible();await expect(feedback.getByText(/Este caso no tiene reglas Mesa 1 verificadas aplicables/)).toBeVisible();
+  await expect(feedback.getByText('Sin calificación',{exact:true})).toBeVisible();await expect(feedback.getByText(/Tu actuación quedó registrada correctamente en el expediente/)).toBeVisible();
   for(const button of await feedback.getByRole('button').all()) {await expect(button).toHaveClass(/desk-button/);expect(await contrast(button)).toBeGreaterThanOrEqual(4.5);await button.focus();expect(await button.evaluate(el=>Number.parseFloat(getComputedStyle(el).outlineWidth))).toBeGreaterThanOrEqual(2);}
   await page.screenshot({path:evidencePath(`05-feedback-actions-${width}.png`)});
   await feedback.getByRole('button',{name:'Revisar decisión',exact:true}).press('Enter');await expect(page.getByRole('navigation',{name:'Estaciones de la oficina'})).toBeVisible();

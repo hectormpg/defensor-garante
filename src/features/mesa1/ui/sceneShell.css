@@ -1,6 +1,8 @@
+@import '../../../styles/designTokens.css';
+
 .scene-shell {
-  --scene-ink: #162638;
-  --scene-gold: #bd9850;
+  --scene-ink: var(--ug-ink, #102438);
+  --scene-gold: var(--ug-gold, #d4a238);
   position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -9,13 +11,15 @@
   min-height: 0;
   overflow: hidden;
   color: var(--scene-ink);
-  background: radial-gradient(ellipse at 52% -15%, #f6efe0 0%, #e4d8c2 54%, #c7b69a 100%);
+  background: var(--ug-texture-wood);
+  background-color: var(--ug-wood-light);
 }
 body:has(.scene-shell),
 body:has(.mesa1-game-viewport) { margin:0; overflow:hidden; }
 
 .mesa1-desk-overlay > .scene-shell > .scene-shell__stage {
-  background: radial-gradient(ellipse at 52% -15%, #f6efe0 0%, #e4d8c2 54%, #c7b69a 100%);
+  background: var(--ug-texture-wood);
+  background-color: var(--ug-wood-light);
 }
 .scene-shell__mission {
   z-index: 2;
@@ -24,18 +28,18 @@ body:has(.mesa1-game-viewport) { margin:0; overflow:hidden; }
   gap: 0.25rem 1rem;
   align-items: center;
   padding: 0.65rem clamp(0.8rem, 2vw, 1.6rem);
-  color: #f7f0e2;
-  background: linear-gradient(145deg, #1b2d40, #263b50 72%, #34485a);
-  border-bottom: 2px solid var(--scene-gold);
-  box-shadow: 0 5px 18px #101d2a55;
+  color: #fff8e7;
+  background: linear-gradient(180deg, #0d243a 0%, #091a2a 100%);
+  border-bottom: 2px solid var(--ug-gold, #d4a238);
+  box-shadow: 0 6px 18px rgb(6 18 30 / 34%);
 }
 .scene-shell__heading { display: flex; align-items: baseline; gap: 0.75rem; min-width: 0; }
-.scene-shell__eyebrow { margin: 0; color: #dcc48f; font: 700 0.68rem/1.2 system-ui, sans-serif; letter-spacing: 0.13em; text-transform: uppercase; }
-.scene-shell__heading h1 { margin: 0; overflow: hidden; color: inherit; font: 700 clamp(1rem, 1.7vw, 1.3rem)/1.2 Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
-.scene-shell__back { min-height: 40px; padding: 0.4rem 0.8rem; color: #fff7e9; background: #ffffff12; border: 1px solid #bba16b; border-radius: 0.45rem; font: 650 0.8rem system-ui, sans-serif; cursor: pointer; }
-.scene-shell__back:hover, .scene-shell__back:focus-visible { background: #ffffff28; outline: 2px solid #e6ca83; outline-offset: 2px; }
-.scene-shell__instruction { grid-column: 1 / -1; display: flex; gap: 0.55rem; align-items: center; margin: 0; padding: 0.4rem 0.65rem; color: #fff6e5; background: #ffffff10; border-left: 3px solid var(--scene-gold); border-radius: 0.15rem 0.45rem 0.45rem 0.15rem; font: 650 0.85rem/1.25 system-ui, sans-serif; }
-.scene-shell__instruction > span { color: #e6c978; }
+.scene-shell__eyebrow { margin: 0; color: var(--ug-gold-bright, #ebc25d); font: 700 0.68rem/1.2 system-ui, sans-serif; letter-spacing: 0.13em; text-transform: uppercase; }
+.scene-shell__heading h1 { margin: 0; overflow: hidden; color: #fffcf3; font: 700 clamp(1rem, 1.7vw, 1.3rem)/1.2 Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
+.scene-shell__back { min-height: 40px; padding: 0.4rem 0.9rem; color: #fff6dc; background: #163b57; border: 1.5px solid var(--ug-gold, #d4a238); border-radius: 0.45rem; font: 700 0.8rem system-ui, sans-serif; cursor: pointer; }
+.scene-shell__back:hover, .scene-shell__back:focus-visible { background: #1e4d70; outline: 2px solid var(--ug-gold-bright, #ebc25d); outline-offset: 2px; }
+.scene-shell__instruction { grid-column: 1 / -1; display: flex; gap: 0.55rem; align-items: center; margin: 0; padding: 0.42rem 0.75rem; color: #142f44; background: linear-gradient(180deg, #fbf7ec 0%, #f4ecd7 100%); border: 1px solid #d2ad63; border-left: 4px solid var(--ug-gold, #d4a238); border-radius: 0.45rem; font: 650 0.84rem/1.25 system-ui, sans-serif; }
+.scene-shell__instruction > span { color: #8c631f; font-weight: 800; }
 .scene-shell__progress { grid-column: 1 / -1; display: flex; gap: 0.4rem; margin: 0; padding: 0; overflow-x: auto; list-style: none; scrollbar-width: thin; }
 .scene-shell__progress li { display: flex; flex: 1 0 max-content; gap: 0.35rem; align-items: center; min-height: 26px; padding: 0.15rem 0.5rem; color: #d5d9dd; background: #0c1d2d55; border: 1px solid #ffffff18; border-radius: 999px; font: 650 0.68rem/1 system-ui, sans-serif; }
 .scene-shell__progress li.is-complete { color: #fff1c9; border-color: #bea25c; }

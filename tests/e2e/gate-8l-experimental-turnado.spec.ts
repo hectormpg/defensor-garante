@@ -98,8 +98,13 @@ test('experimental Turnado creates and registers a document from the immutable R
   await page.screenshot({ path: evidencePath('01-consulta-directorio.png'), fullPage: true });
   await cardFor(variant.options.areas[0]).locator('summary').click();
 
-  const firstArea = variant.options.areas[0];
-  const secondArea = variant.options.areas[1];
+  const displayAreaLabel = (area: (typeof variant.options.areas)[number]) =>
+    area.id.endsWith(':responsible-area') ? 'Dirección de Recursos Humanos'
+      : area.id.endsWith(':archive-area') ? 'Archivo General de la UG'
+        : area.id.endsWith(':finance-area') ? 'Dirección de Recursos Financieros'
+          : area.label;
+  const firstArea = { ...variant.options.areas[0], label: displayAreaLabel(variant.options.areas[0]) };
+  const secondArea = { ...variant.options.areas[1], label: displayAreaLabel(variant.options.areas[1]) };
   const firstButton = editableAreaButton(firstArea.label);
   const secondButton = editableAreaButton(secondArea.label);
   await cardFor(firstArea).locator('summary').click();

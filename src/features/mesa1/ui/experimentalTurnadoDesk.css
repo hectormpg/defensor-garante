@@ -51,7 +51,7 @@
 .experimental-turnado__directory button[aria-pressed=true] { border-color:#547b5b; background:#edf1e9; }
 .experimental-turnado__tray h2 { margin:0; font:21px Georgia,serif; }
 .experimental-turnado__tray li button { flex-shrink:0; }
-.experimental-turnado__register form > button { width:100%; min-height:44px; margin-top:14px; padding:10px; border:1px solid #8c6e39; border-radius:2px; background:#ffd300; color:#0a263d; font:700 12px 'Segoe UI',sans-serif; cursor:pointer; }
+.experimental-turnado__register form > button { width:100%; min-height:44px; margin-top:14px; padding:10px; border:1px solid #936b1a; border-radius:6px; background:#d4a238; color:#102438; font:700 12px 'Segoe UI',sans-serif; cursor:pointer; }
 .experimental-turnado__registered { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; max-width:1500px; margin:0 auto 14px; border:2px double #8c6e39; }
 .experimental-turnado__registered p { flex-basis:100%; margin:0; color:#52616d; font-size:12px; }
 .experimental-turnado__stamp { padding:5px 8px; transform:rotate(-3deg); border:2px solid #8c6e39; color:#795c2c; font-size:9px; font-weight:700; letter-spacing:.07em; }

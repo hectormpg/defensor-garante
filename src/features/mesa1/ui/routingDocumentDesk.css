@@ -16,13 +16,13 @@
 .routing-area-state { display:block; font-size:12px; color:#425566; }
 .routing-directory li[data-state=Preparada] .routing-area-state, .routing-directory li[data-state=Registrada] .routing-area-state { color:#245441; font-weight:700; }
 .routing-directory button { flex-shrink:0; max-width:130px; }
-.routing-directory button[aria-pressed=true]:not(:disabled) { color:#ffd300; }
+.routing-directory button[aria-pressed=true]:not(:disabled) { color:#d4a238; }
 .routing-desk .routing-directory button:disabled { opacity:1; background:#e1e0d9; color:#425566; border-color:#9b9f9e; }
 .routing-tray h2 { margin:0; font:24px/1.3 Georgia,serif; }
 .routing-tray li { padding:12px 0; border-bottom:1px solid #c5c3ba; display:grid; gap:8px; }
 .routing-tray .desk-button--quiet { color:#0a263d; border-color:#89949c; justify-self:start; }
 .routing-tray .desk-button--quiet:hover { color:#fffefa; }
-.routing-tray form > button { width:100%; background:#ffd300; color:#0a263d; border:1px solid #8c6e39; padding:12px; border-radius:3px; font-weight:600; margin-top:12px; }
+.routing-tray form > button { width:100%; background:#d4a238; color:#102438; border:1px solid #936b1a; padding:12px; border-radius:6px; font-weight:700; margin-top:12px; }
 .routing-prior div { margin-top:12px; }
 .routing-prior dt { font-weight:600; font-size:12px; }
 .routing-prior dd { margin:4px 0; font-size:14px; }
@@ -32,7 +32,7 @@
 .routing-desk .routing-feedback h1 { color:#0a263d; }
 .routing-feedback .mesa1-task__eyebrow { color:#52616d; }
 .routing-feedback .mesa1-task__actions { flex-wrap:wrap; }
-.routing-receipt:focus,.routing-tray:focus,.routing-documents article:focus,.routing-directory summary:focus { outline:3px solid #ffd300; outline-offset:3px; }
+.routing-receipt:focus,.routing-tray:focus,.routing-documents article:focus,.routing-directory summary:focus { outline:3px solid #d4a238; outline-offset:3px; }
 .routing-tray:focus,.routing-documents article:focus,.routing-directory summary:focus,.routing-directory button:focus-visible,.routing-tray button:focus-visible,.routing-feedback button:focus-visible { outline-color:#0a263d; }
 @media(max-width:1000px){
  .routing-workspace{grid-template-columns:minmax(0,1fr)}

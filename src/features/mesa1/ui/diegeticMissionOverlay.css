@@ -293,10 +293,10 @@
 }
 
 .dg-eval-card.is-selected {
-  border-color: #ffd300;
-  background: #0a263d;
+  border-color: var(--ug-gold, #d4a238);
+  background: var(--ug-navy, #0a263d);
   color: #fffdf7;
-  box-shadow: inset 0.25rem 0 #ffd300, 0 0 0 1px #ffd300;
+  box-shadow: inset 0.25rem 0 var(--ug-gold, #d4a238), 0 0 0 1px var(--ug-gold, #d4a238);
 }
 
 .dg-eval-panel__actions {

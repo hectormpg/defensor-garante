@@ -435,11 +435,13 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       setActivePoint(practiceOfficeReturn.current.nextPoint);
       practiceOfficeReturn.current = { pending: false, nextPoint: null };
     }
+    setStatus('');
     setScreen('OFFICE');
   }, []);
   const returnFromIntroReception = useCallback((): void => {
     setIntroductoryPhase(current => current === 'EXPERIMENT_RETURN_TO_OFFICE' ? 'EXPERIMENT_NEXT_TURNADO' : 'NEXT_TURNADO');
     setActivePoint('AREA_DIRECTORY');
+    setStatus('');
     setScreen('OFFICE');
   }, []);
   const prepareAnotherSearch = (): void => { setSearchRecordId(null); setSearchRecoveryRecordId(null); setSearchDraft(emptySearchDraft); setScreen('TASK'); };
@@ -934,14 +936,30 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       } else {
         stationView = (
           <div className="mesa1-desk-overlay">
-            <SceneShell sceneId="PRACTICE_FEEDBACK" eyebrow="Práctica · cierre de misión" title="Expediente revisado" instruction="Consulta la retroalimentación o vuelve al expediente registrado." reducedMotion={reducedMotion}>
+            <SceneShell sceneId="PRACTICE_FEEDBACK" eyebrow="Práctica · cierre de misión" title="Expediente revisado" instruction="Consulta el resumen de tu actuación registrada o regresa a la oficina." reducedMotion={reducedMotion}>
               <main className="mesa1-experience">
-                <PracticeFeedback result={practiceResult} seed={attempt.seed} completedStages={completedStageCount} decisionCount={practiceDecisions.length} onRevise={() => setScreen('TASK')} onReviewWalkthrough={() => setScreen('OFFICE')} onRetryEquivalent={retryEquivalent} />
-                {status && <p role="status" data-decision-point-id={lastDecisionPointId ?? undefined}>{status}</p>}
-                <div className="mesa1-task__actions mesa1-feedback-footer">
-                  {canContinueToMesa2 && <button type="button" className="mesa1-button mesa1-button--primary" onClick={launchMesa2FromPractice}>Continuar a Mesa 2 (UG-2026-0142)</button>}
-                  <button type="button" className="mesa1-button mesa1-button--desk-return" onClick={returnToOffice}>Volver a la oficina</button>
-                </div>
+                <PracticeFeedback
+                  result={practiceResult}
+                  seed={attempt.seed}
+                  completedStages={completedStageCount}
+                  decisionCount={practiceDecisions.length}
+                  onRevise={() => setScreen('TASK')}
+                  onReviewWalkthrough={() => setScreen('OFFICE')}
+                  onRetryEquivalent={retryEquivalent}
+                  statusBanner={status ? <p className="mesa1-feedback-status" role="status" data-decision-point-id={lastDecisionPointId ?? undefined}>{status}</p> : undefined}
+                  footerActions={(
+                    <>
+                      {canContinueToMesa2 && (
+                        <button type="button" className="mesa1-button mesa1-button--primary" onClick={launchMesa2FromPractice}>
+                          Continuar a Mesa 2 (UG-2026-0142)
+                        </button>
+                      )}
+                      <button type="button" className="mesa1-button mesa1-button--desk-return" onClick={returnToOffice}>
+                        Volver a la oficina
+                      </button>
+                    </>
+                  )}
+                />
               </main>
             </SceneShell>
           </div>
@@ -1021,14 +1039,16 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
         { id: 'ARCHIVE', label: 'Búsqueda', complete: Boolean(savedSearch) },
         { id: 'OUTPUT', label: 'Salida', complete: Boolean(savedResponse) },
       ] as const;
-      const taskTitle = sceneSteps.find(({ id }) => id === activePoint)?.label ?? 'Herramienta';
+      const taskTitle = sceneSteps.find(({ id }) => id === activePoint)?.label ?? (activePoint === 'DESK' ? 'Mesa de expediente' : 'Mesa de actuación');
       const taskInstruction = activePoint === 'INBOX'
         ? 'Examina la solicitud y prepara las valoraciones que registrarás.'
-        : activePoint === 'AREA_DIRECTORY'
-          ? 'Consulta el expediente y asigna conscientemente las áreas destinatarias.'
-          : activePoint === 'ARCHIVE'
-            ? 'Examina la evidencia disponible y prepara la valoración de búsqueda.'
-            : 'Revisa el expediente y prepara una decisión con las opciones disponibles.';
+        : activePoint === 'DESK'
+          ? 'Examina la solicitud completa y prepara tu análisis por componente.'
+          : activePoint === 'AREA_DIRECTORY'
+            ? 'Consulta el expediente y asigna conscientemente las áreas destinatarias.'
+            : activePoint === 'ARCHIVE'
+              ? 'Examina la evidencia disponible y prepara la valoración de búsqueda.'
+              : 'Revisa el expediente y prepara una decisión con las opciones disponibles.';
 
       if (activePoint === 'INBOX') {
         stationView = (

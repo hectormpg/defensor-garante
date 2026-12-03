@@ -65,7 +65,7 @@ describe('ExperimentalTurnadoDesk', () => {
     expect(html.match(/Procedencia: Solicitud ficticia · Práctica/g)).toHaveLength(9);
     expect(html).toContain('Área que conserva la documentación');
     expect(html).toContain('Existencia de versiones públicas');
-    expect(html).toContain(variant.options.areas[0].label);
+    expect(html).toContain('Dirección de Recursos Humanos');
     expect(html).toContain('DOCUMENTO DE ENTRENAMIENTO · NO OFICIAL');
     expect(html).toContain('no transmite información');
   });
