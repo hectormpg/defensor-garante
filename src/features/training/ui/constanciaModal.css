@@ -1,0 +1,483 @@
+@import '../../../styles/designTokens.css';
+
+.ug-constancia-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(9, 23, 36, 0.82);
+  backdrop-filter: blur(2px);
+}
+
+.ug-constancia-dialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(100%, 920px);
+  max-height: 94dvh;
+  overflow: hidden;
+  background: var(--ug-navy-deep);
+  border: 2px solid var(--ug-gold);
+  border-radius: var(--ug-radius-lg);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+  font-family: var(--ug-font-ui);
+}
+
+.ug-constancia-dialog *,
+.ug-constancia-dialog *::before,
+.ug-constancia-dialog *::after,
+.ug-constancia-print-portal *,
+.ug-constancia-print-portal *::before,
+.ug-constancia-print-portal *::after {
+  box-sizing: border-box;
+}
+
+.ug-constancia-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 11px 16px;
+  color: var(--ug-paper);
+  background: var(--ug-surface-navy);
+  border-bottom: 2px solid var(--ug-gold);
+}
+
+.ug-constancia-toolbar__status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 300px;
+}
+
+.ug-constancia-toolbar__status strong {
+  display: block;
+  color: var(--ug-gold-bright);
+  font-size: 13.5px;
+}
+
+.ug-constancia-toolbar__status span {
+  display: block;
+  color: #dce6ef;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.ug-constancia-blocked-notice {
+  color: #fde68a !important;
+  font-weight: 700;
+}
+
+.ug-constancia-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ug-constancia-btn-print {
+  min-height: 38px;
+  padding: 7px 14px;
+  color: var(--ug-navy);
+  background: var(--ug-surface-gold-btn);
+  border: 1px solid var(--ug-gold-edge);
+  border-radius: 7px;
+  box-shadow: 0 2px 0 var(--ug-gold-edge);
+  font: 800 12.5px var(--ug-font-ui);
+  cursor: pointer;
+}
+
+.ug-constancia-btn-print:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f3ce6c 0%, var(--ug-gold-bright) 100%);
+}
+
+.ug-constancia-btn-print:disabled {
+  color: #64748b;
+  background: #e2e8f0;
+  border: 1px dashed #94a3b8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.ug-constancia-btn-close {
+  min-height: 38px;
+  padding: 7px 13px;
+  color: var(--ug-paper);
+  background: var(--ug-navy-mid);
+  border: 1px solid var(--ug-gold);
+  border-radius: 7px;
+  font: 700 12.5px var(--ug-font-ui);
+  cursor: pointer;
+}
+
+.ug-constancia-scroll {
+  overflow: auto;
+  padding: 18px;
+  background: #1b2836;
+}
+
+/* Portal dedicado oculto en pantalla */
+.ug-constancia-print-portal {
+  display: none;
+}
+
+/* Hoja Carta (8.5 x 11 in = 215.9mm x 279.4mm) */
+.ug-constancia-sheet {
+  --ug-font-constancia: 'Raleway', var(--ug-font-ui), sans-serif;
+  position: relative;
+  width: min(100%, 760px);
+  min-height: 940px;
+  margin: 0 auto;
+  padding: 20px;
+  color: var(--ug-ink);
+  background: linear-gradient(160deg, #ffffff 0%, #fcfaf3 55%, #f5edd9 100%);
+  border: 1px solid #b99b62;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  font-family: var(--ug-font-constancia);
+}
+
+.ug-constancia-sheet__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ug-constancia-sheet__watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-32deg);
+  z-index: 2;
+  width: 130%;
+  text-align: center;
+  color: rgba(143, 36, 36, 0.14);
+  font: 800 clamp(28px, 4.5vw, 44px)/1.1 var(--ug-font-constancia);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ug-constancia-sheet__frame {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 15px;
+  min-height: 900px;
+  align-content: space-between;
+  padding: 22px 26px;
+  border: 3px double var(--ug-gold-edge);
+  outline: 1.5px solid var(--ug-navy);
+  outline-offset: -8px;
+  background: rgba(255, 253, 247, 0.9);
+  font-family: var(--ug-font-constancia);
+}
+
+.ug-constancia-sheet__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ug-navy);
+}
+
+.ug-constancia-sheet__crest {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: var(--ug-gold-bright);
+  background: var(--ug-navy);
+  border: 2px solid var(--ug-gold);
+  border-radius: 50%;
+  font: 800 15px var(--ug-font-constancia);
+}
+
+.ug-constancia-sheet__inst {
+  display: block;
+  color: var(--ug-navy);
+  font: 800 13.5px/1.2 var(--ug-font-constancia);
+  letter-spacing: 0.08em;
+}
+
+.ug-constancia-sheet__unit {
+  display: block;
+  margin-top: 2px;
+  color: var(--ug-wood-light);
+  font: 700 9.5px/1.3 var(--ug-font-constancia);
+  letter-spacing: 0.04em;
+}
+
+.ug-constancia-sheet__folio-box {
+  padding: 6px 10px;
+  text-align: right;
+  background: #f5ebd5;
+  border: 1px solid var(--ug-gold-edge);
+  border-radius: 5px;
+}
+
+.ug-constancia-sheet__folio-box span {
+  display: block;
+  color: var(--ug-wood-light);
+  font: 800 9px/1.2 var(--ug-font-constancia);
+  letter-spacing: 0.08em;
+}
+
+.ug-constancia-sheet__folio-box strong {
+  color: var(--ug-navy);
+  font: 700 12px/1.25 var(--ug-font-constancia);
+  letter-spacing: 0.04em;
+}
+
+.ug-constancia-sheet__title-block {
+  text-align: center;
+}
+
+.ug-constancia-sheet__grant {
+  display: block;
+  color: var(--ug-wood-light);
+  font: 700 10.5px var(--ug-font-constancia);
+  letter-spacing: 0.14em;
+}
+
+.ug-constancia-sheet__title-block h1 {
+  margin: 4px 0;
+  color: var(--ug-navy);
+  font: 800 clamp(21px, 2.8vw, 27px)/1.15 var(--ug-font-constancia);
+  letter-spacing: 0.04em;
+}
+
+.ug-constancia-sheet__subtitle {
+  margin: 0;
+  color: var(--ug-ink-muted);
+  font: 600 12.5px/1.35 var(--ug-font-constancia);
+}
+
+.ug-constancia-sheet__recipient {
+  padding: 14px 18px;
+  background: #ffffff;
+  border: 1px solid #cbb994;
+  border-left: 4px solid var(--ug-gold);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.ug-constancia-sheet__to {
+  display: block;
+  color: var(--ug-ink-muted);
+  font: 600 11px/1.2 var(--ug-font-constancia);
+}
+
+.ug-constancia-sheet__name {
+  display: block;
+  margin: 4px 0 10px;
+  color: var(--ug-navy);
+  font: 800 clamp(19px, 2.3vw, 24px)/1.2 var(--ug-font-constancia);
+}
+
+.ug-constancia-sheet__area {
+  padding-top: 9px;
+  border-top: 1px solid #e5dbc3;
+}
+
+.ug-constancia-sheet__area span {
+  display: block;
+  color: var(--ug-wood-light);
+  font: 700 9.5px/1.2 var(--ug-font-constancia);
+  letter-spacing: 0.08em;
+}
+
+.ug-constancia-sheet__area strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--ug-ink);
+  font: 600 12.5px/1.35 var(--ug-font-constancia);
+  overflow-wrap: anywhere;
+}
+
+.ug-constancia-sheet__statement {
+  margin: 0;
+  color: var(--ug-ink);
+  font: 500 12.5px/1.52 var(--ug-font-constancia);
+  text-align: justify;
+}
+
+.ug-constancia-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font: 500 11.5px/1.35 var(--ug-font-constancia);
+}
+
+.ug-constancia-table th,
+.ug-constancia-table td {
+  padding: 6.5px 9px;
+  border: 1px solid #cbb994;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ug-constancia-table th {
+  color: var(--ug-paper);
+  background: var(--ug-navy);
+  font-weight: 700;
+}
+
+.ug-constancia-sheet__footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+  padding-top: 10px;
+  border-top: 1px solid #d5cab2;
+}
+
+.ug-constancia-sheet__date {
+  display: grid;
+  gap: 2px;
+  font-size: 11.5px;
+}
+
+.ug-constancia-sheet__date span {
+  color: var(--ug-ink-muted);
+}
+
+.ug-constancia-sheet__date small {
+  margin-top: 4px;
+  color: var(--ug-green);
+  font-weight: 700;
+}
+
+.ug-constancia-sheet__qr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  background: #ffffff;
+  border: 1px solid #cbb994;
+  border-radius: 6px;
+}
+
+.ug-constancia-sheet__qr-svg {
+  display: block;
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  border: 1px solid #e4d8bf;
+}
+
+.ug-constancia-sheet__qr-caption {
+  display: grid;
+  gap: 2px;
+  max-width: 185px;
+  font: 500 10px/1.3 var(--ug-font-constancia);
+}
+
+.ug-constancia-sheet__qr-caption strong {
+  color: var(--ug-navy);
+  font-weight: 800;
+}
+
+.ug-constancia-sheet__qr-caption span {
+  color: var(--ug-ink-muted);
+  font-weight: 700;
+}
+
+.ug-constancia-sheet__qr-url {
+  color: var(--ug-navy-mid) !important;
+  font-weight: 600 !important;
+}
+
+@media (max-width: 640px) {
+  .ug-constancia-scroll {
+    padding: 8px;
+  }
+
+  .ug-constancia-sheet {
+    padding: 10px;
+    min-height: 0;
+  }
+
+  .ug-constancia-sheet__frame {
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .ug-constancia-sheet__header,
+  .ug-constancia-sheet__footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ug-constancia-sheet__folio-box {
+    text-align: left;
+  }
+}
+
+@page {
+  size: letter;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 215.9mm !important;
+    height: 279.4mm !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+  }
+
+  #root {
+    display: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .ug-constancia-print-portal {
+    display: block !important;
+    position: static !important;
+    width: 215.9mm !important;
+    height: 279.4mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .ug-constancia-print-portal .constancia-sheet {
+    position: static !important;
+    width: 215.9mm !important;
+    height: 279.4mm !important;
+    min-height: 279.4mm !important;
+    max-height: 279.4mm !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 10mm !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    font-family: 'Raleway', var(--ug-font-ui), sans-serif !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .ug-constancia-print-portal .ug-constancia-sheet__frame {
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 10mm 12mm !important;
+    gap: 10px !important;
+  }
+}

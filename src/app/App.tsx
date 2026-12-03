@@ -17,6 +17,15 @@ import { Mesa1Experience } from '../features/mesa1/ui/Mesa1Experience';
 import type { Mesa1ToMesa2Handoff, Mesa2ToMesa3Handoff } from '../features/mesa2/domain/longitudinalCase';
 import { Mesa2Experience } from '../features/mesa2/ui/Mesa2Experience';
 import { Mesa3Experience } from '../features/mesa3/ui/Mesa3Experience';
+import {
+  evaluateCertificateEligibility,
+  type EnlaceTrainingProfile,
+  type TrainingCaseMeritRecord,
+} from '../features/training/domain/trainingProfile';
+import { createBrowserTrainingStore } from '../features/training/persistence/trainingStore';
+import { ConstanciaModal } from '../features/training/ui/ConstanciaModal';
+import { EnlaceRegistrationModal } from '../features/training/ui/EnlaceRegistrationModal';
+import { TrainingBanner } from '../features/training/ui/TrainingBanner';
 import './productEntry.css';
 
 const fixture = createFoundationGoldenCase();
@@ -174,6 +183,22 @@ function loadCaseBankProgress(): Readonly<Record<UGCaseFolio, UGCaseProgressReco
   }
 }
 
+function loadTrainingProfile(): EnlaceTrainingProfile | null {
+  try {
+    return createBrowserTrainingStore().loadProfile();
+  } catch {
+    return null;
+  }
+}
+
+function loadTrainingMerits(): Readonly<Partial<Record<UGCaseFolio, TrainingCaseMeritRecord>>> {
+  try {
+    return createBrowserTrainingStore().loadMerits();
+  } catch {
+    return {};
+  }
+}
+
 export default function App(): React.JSX.Element {
   const [activeView, setActiveView] = useState<'HOME' | 'MESA1' | 'MESA2' | 'MESA3'>('HOME');
   const [activeCaseFolio, setActiveCaseFolio] = useState<UGCaseFolio>('UG-2026-0142');
@@ -181,6 +206,12 @@ export default function App(): React.JSX.Element {
   const [progressByFolio, setProgressByFolio] = useState<Readonly<Record<UGCaseFolio, UGCaseProgressRecord>>>(() =>
     loadCaseBankProgress(),
   );
+  const [trainingProfile, setTrainingProfile] = useState<EnlaceTrainingProfile | null>(() => loadTrainingProfile());
+  const [trainingMerits, setTrainingMerits] = useState<
+    Readonly<Partial<Record<UGCaseFolio, TrainingCaseMeritRecord>>>
+  >(() => loadTrainingMerits());
+  const [registrationModalOpen, setRegistrationModalOpen] = useState<boolean>(false);
+  const [certificateModalOpen, setCertificateModalOpen] = useState<boolean>(false);
   const [mesa2Handoff, setMesa2Handoff] = useState<Mesa1ToMesa2Handoff | null>(null);
   const [mesa3Handoff, setMesa3Handoff] = useState<Mesa2ToMesa3Handoff | null>(null);
   const pathname = typeof window === 'undefined' ? '/' : window.location.pathname;
@@ -188,7 +219,35 @@ export default function App(): React.JSX.Element {
 
   const refreshProgress = (): void => {
     setProgressByFolio(loadCaseBankProgress());
+    setTrainingProfile(loadTrainingProfile());
+    setTrainingMerits(loadTrainingMerits());
   };
+
+  const handleSaveTrainingProfile = (profile: EnlaceTrainingProfile): void => {
+    try {
+      createBrowserTrainingStore().saveProfile(profile);
+    } catch {
+      // Safe fallback
+    }
+    setTrainingProfile(profile);
+    setRegistrationModalOpen(false);
+  };
+
+  const handleClearTrainingProfile = (): void => {
+    try {
+      createBrowserTrainingStore().clearProfile();
+    } catch {
+      // Safe fallback
+    }
+    setTrainingProfile(null);
+    setRegistrationModalOpen(false);
+  };
+
+  const certificateEligibility = evaluateCertificateEligibility({
+    profile: trainingProfile,
+    progressByFolio,
+    meritsByFolio: trainingMerits,
+  });
 
   const handleOpenCaseFromBank = (entry: UGCaseBankEntry): void => {
     try {
@@ -288,8 +347,17 @@ export default function App(): React.JSX.Element {
           <div className="product-entry__topline"><span className="dg-home__wordmark">SIMULADOR PROFESIONAL</span><span className="product-entry__seal" aria-hidden="true">DG</span><span className="product-entry__location">GUANAJUATO · MESAS 1, 2 Y 3</span></div>
           <h1>Defensor Garante</h1>
           <span className="dg-home__rule" aria-hidden="true" />
-          <p className="dg-home__intro">Unidad de Transparencia, Comité de Transparencia UG y Autoridad Garante Universitaria.</p>
+          <p className="dg-home__intro">
+            Autoridad Garante en Materia de Transparencia y Protección de Datos Personales de la Universidad de Guanajuato (ugto.mx/ag) · Mesas 1, 2 y 3.
+          </p>
         </header>
+
+        <TrainingBanner
+          profile={trainingProfile}
+          eligibility={certificateEligibility}
+          onOpenRegistration={() => setRegistrationModalOpen(true)}
+          onOpenCertificate={() => setCertificateModalOpen(true)}
+        />
 
         <CaseBankSelector
           progressByFolio={progressByFolio}
@@ -341,6 +409,23 @@ export default function App(): React.JSX.Element {
           </div>
         </footer>
       </div>
+
+      {registrationModalOpen && (
+        <EnlaceRegistrationModal
+          initialProfile={trainingProfile}
+          onSave={handleSaveTrainingProfile}
+          onClear={handleClearTrainingProfile}
+          onClose={() => setRegistrationModalOpen(false)}
+        />
+      )}
+
+      {certificateModalOpen && (
+        <ConstanciaModal
+          profile={trainingProfile}
+          eligibility={certificateEligibility}
+          onClose={() => setCertificateModalOpen(false)}
+        />
+      )}
     </main>
   );
 }
