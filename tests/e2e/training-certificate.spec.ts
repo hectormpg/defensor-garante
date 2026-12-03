@@ -83,7 +83,11 @@ async function extractChromiumPdfMetrics(pdfBytes: Uint8Array): Promise<{ pageCo
       objBodyById.set(objId, objRaw);
       continue;
     }
-    objBodyById.set(objId, objRaw.slice(0, streamRel));
+    const objHeader = objRaw.slice(0, streamRel);
+    objBodyById.set(objId, objHeader);
+    if (objHeader.includes('/Subtype /Image') || objHeader.includes('/Subtype/Image')) {
+      continue;
+    }
     let dataStart = objStart + streamRel + 6;
     if (raw[dataStart] === '\r') dataStart += 1;
     if (raw[dataStart] === '\n') dataStart += 1;
@@ -149,11 +153,11 @@ async function extractChromiumPdfMetrics(pdfBytes: Uint8Array): Promise<{ pageCo
 
   const decodedPieces: string[] = [];
   for (const s of streamTextByObjId.values()) {
-    if (!s.includes('BT')) continue;
+    if (!s.includes('BT') || !s.includes('Tf')) continue;
     let activeFont: FontCMap | undefined;
-    let currentLine = '';
     const tokenRegex =
-      /\/(F\d+)\s+[\d.]+\s+Tf|\[((?:[^\]\\]|\\.)*)\]\s*TJ|<([0-9A-Fa-f]+)>\s*Tj|\(((?:[^()\\]|\\.)*)\)\s*Tj|\b(?:ET|T\*)\b/g;
+      /\/(F\d+)\s+[\d.]+\s+Tf|\[([^\]]*)\]\s*TJ|<([0-9A-Fa-f]+)>\s*Tj|\(([^()]*)\)\s*Tj|\b(?:ET|T\*)\b/g;
+    let currentLine = '';
     for (const op of s.matchAll(tokenRegex)) {
       if (op[0] === 'ET' || op[0] === 'T*') {
         if (currentLine.trim()) decodedPieces.push(currentLine.trim());
@@ -162,7 +166,7 @@ async function extractChromiumPdfMetrics(pdfBytes: Uint8Array): Promise<{ pageCo
         activeFont = cmapByFontName.get(op[1]);
       } else if (op[2] !== undefined) {
         let run = '';
-        for (const item of op[2].matchAll(/<([0-9A-Fa-f]+)>|\(((?:[^()\\]|\\.)*)\)|(-?\d+(?:\.\d+)?)/g)) {
+        for (const item of op[2].matchAll(/<([0-9A-Fa-f]+)>|\(([^()]*)\)|(-?\d+(?:\.\d+)?)/g)) {
           if (item[1]) {
             run += decodeHexWithFont(item[1], activeFont);
           } else if (item[2] !== undefined) {
@@ -363,7 +367,34 @@ test.describe('UG Enlace training mode, impact epilogue and Letter certificate g
     await expect(qrSvg.locator('path')).toHaveAttribute('d', /^M/);
     await expect(sheet).toContainText('Validación institucional · Autoridad Garante UG');
 
-    // Verify dedicated 1-page Letter print portal is mounted directly on document.body
+    // Verify official UG background artwork loads with transparent non-duplicating CSS frame and safe framing
+    const officialBgMetrics = await sheet.evaluate((el) => {
+      const img = el.querySelector<HTMLImageElement>('.ug-constancia-sheet__bg');
+      const frame = el.querySelector<HTMLElement>('.ug-constancia-sheet__frame')!;
+      const body = el.querySelector<HTMLElement>('.ug-constancia-sheet__body')!;
+      const sheetRect = el.getBoundingClientRect();
+      const bodyRect = body.getBoundingClientRect();
+      return {
+        hasOfficialClass: el.classList.contains('is-official-bg'),
+        bgComplete: Boolean(img?.complete),
+        bgNaturalWidth: img?.naturalWidth ?? 0,
+        bgSrc: img?.getAttribute('src') ?? '',
+        frameBg: getComputedStyle(frame).backgroundColor,
+        frameBorderWidth: getComputedStyle(frame).borderTopWidth,
+        bodyTopRatio: (bodyRect.top - sheetRect.top) / sheetRect.height,
+        bodyFitsInsideSheet: bodyRect.bottom <= sheetRect.bottom + 2,
+      };
+    });
+    expect(officialBgMetrics.hasOfficialClass).toBe(true);
+    expect(officialBgMetrics.bgComplete).toBe(true);
+    expect(officialBgMetrics.bgNaturalWidth).toBe(2506);
+    expect(officialBgMetrics.bgSrc).toContain('assets/constancia-ug-bg.png');
+    expect(officialBgMetrics.frameBg).toBe('rgba(0, 0, 0, 0)');
+    expect(officialBgMetrics.frameBorderWidth).toBe('0px');
+    expect(officialBgMetrics.bodyTopRatio).toBeGreaterThanOrEqual(0.35);
+    expect(officialBgMetrics.bodyFitsInsideSheet).toBe(true);
+
+    // Verify dedicated 1-page Letter landscape print portal is mounted directly on document.body
     await expect(page.locator('.ug-constancia-print-portal .constancia-sheet')).toHaveCount(1);
     await page.emulateMedia({ media: 'print' });
     const printStyles = await page.evaluate(() => {
@@ -383,11 +414,18 @@ test.describe('UG Enlace training mode, impact epilogue and Letter certificate g
     expect(printStyles.rootDisplay).toBe('none');
     expect(printStyles.portalDisplay).toBe('block');
     expect(printStyles.printFontFamily.toLowerCase()).toContain('raleway');
-    expect(printStyles.sheetHeight).toBeGreaterThan(900);
+    expect(printStyles.sheetWidth).toBeGreaterThan(1000);
+    expect(printStyles.sheetHeight).toBeGreaterThan(780);
+    expect(printStyles.sheetWidth).toBeGreaterThan(printStyles.sheetHeight);
     expect(printStyles.sheetScrollHeight).toBeLessThanOrEqual(printStyles.sheetClientHeight + 2);
 
-    // Real Chromium print-to-PDF verification: exactly 1 Letter page, certificate text present, no NUE/email
-    const pdfBuffer = await page.pdf({ format: 'Letter', printBackground: true });
+    // Real Chromium print-to-PDF verification: exactly 1 Letter page with official background, no NUE/email
+    const pdfBuffer = await page.pdf({
+      format: 'Letter',
+      landscape: true,
+      preferCSSPageSize: true,
+      printBackground: true,
+    });
     const pdfMetrics = await extractChromiumPdfMetrics(pdfBuffer);
     expect(pdfMetrics.pageCount).toBe(1);
     expect(pdfMetrics.text).toContain('CONSTANCIA DE CAPACITACIÓN');

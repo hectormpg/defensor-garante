@@ -14,7 +14,7 @@
 .ug-constancia-dialog {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  width: min(100%, 920px);
+  width: min(100%, 960px);
   max-height: 94dvh;
   overflow: hidden;
   background: var(--ug-navy-deep);
@@ -139,12 +139,22 @@
   font-family: var(--ug-font-constancia);
 }
 
+.ug-constancia-sheet.is-official-bg {
+  width: min(100%, 880px);
+  aspect-ratio: 279.4 / 215.9;
+  min-height: 0;
+  padding: 0;
+  background: #ffffff;
+  border: 0;
+}
+
 .ug-constancia-sheet__bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   pointer-events: none;
   z-index: 0;
 }
@@ -178,6 +188,100 @@
   outline-offset: -8px;
   background: rgba(255, 253, 247, 0.9);
   font-family: var(--ug-font-constancia);
+}
+
+.ug-constancia-sheet__body {
+  display: grid;
+  gap: 15px;
+  align-content: space-between;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__frame {
+  height: 100%;
+  min-height: 0;
+  padding: 27.6% 42px 22px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  align-content: stretch;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__header {
+  position: absolute;
+  top: 8.2%;
+  left: 42px;
+  right: 42px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__header-text {
+  max-width: 31%;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__unit {
+  color: var(--ug-navy);
+  font: 700 9px/1.3 var(--ug-font-constancia);
+  letter-spacing: 0.04em;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__body {
+  gap: 9px;
+  align-content: space-between;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__title-block h1 {
+  margin: 0 0 2px;
+  font-size: clamp(19px, 2.3vw, 24px);
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__subtitle {
+  font-size: 11.5px;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__recipient {
+  padding: 9px 14px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__name {
+  margin: 2px 0 6px;
+  font-size: clamp(17px, 2vw, 21px);
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__area {
+  padding-top: 6px;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__statement {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-table {
+  font-size: 10.5px;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-table th,
+.ug-constancia-sheet.is-official-bg .ug-constancia-table td {
+  padding: 4.5px 8px;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__footer {
+  padding-top: 7px;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__qr {
+  padding: 5px 8px;
+}
+
+.ug-constancia-sheet.is-official-bg .ug-constancia-sheet__qr-svg {
+  width: 66px;
+  height: 66px;
 }
 
 .ug-constancia-sheet__header {
@@ -401,14 +505,36 @@
     padding: 8px;
   }
 
-  .ug-constancia-sheet {
+  .ug-constancia-sheet,
+  .ug-constancia-sheet.is-official-bg {
+    aspect-ratio: auto;
     padding: 10px;
     min-height: 0;
   }
 
-  .ug-constancia-sheet__frame {
+  .ug-constancia-sheet__bg {
+    height: auto;
+    object-fit: contain;
+  }
+
+  .ug-constancia-sheet__frame,
+  .ug-constancia-sheet.is-official-bg .ug-constancia-sheet__frame {
     min-height: 0;
     padding: 14px;
+  }
+
+  .ug-constancia-sheet.is-official-bg .ug-constancia-sheet__frame {
+    padding-top: 38%;
+  }
+
+  .ug-constancia-sheet.is-official-bg .ug-constancia-sheet__header {
+    position: static;
+    flex-direction: column;
+    margin-bottom: 10px;
+  }
+
+  .ug-constancia-sheet.is-official-bg .ug-constancia-sheet__header-text {
+    max-width: 100%;
   }
 
   .ug-constancia-sheet__header,
@@ -422,7 +548,7 @@
 }
 
 @page {
-  size: letter;
+  size: letter landscape;
   margin: 0;
 }
 
@@ -431,8 +557,8 @@
   body {
     margin: 0 !important;
     padding: 0 !important;
-    width: 215.9mm !important;
-    height: 279.4mm !important;
+    width: 279.4mm !important;
+    height: 215.9mm !important;
     overflow: hidden !important;
     background: #ffffff !important;
   }
@@ -448,8 +574,8 @@
   .ug-constancia-print-portal {
     display: block !important;
     position: static !important;
-    width: 215.9mm !important;
-    height: 279.4mm !important;
+    width: 279.4mm !important;
+    height: 215.9mm !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
@@ -457,11 +583,12 @@
 
   .ug-constancia-print-portal .constancia-sheet {
     position: static !important;
-    width: 215.9mm !important;
-    height: 279.4mm !important;
-    min-height: 279.4mm !important;
-    max-height: 279.4mm !important;
+    width: 279.4mm !important;
+    height: 215.9mm !important;
+    min-height: 215.9mm !important;
+    max-height: 215.9mm !important;
     max-width: none !important;
+    aspect-ratio: auto !important;
     margin: 0 !important;
     padding: 10mm !important;
     border: 0 !important;
@@ -474,10 +601,31 @@
     -webkit-print-color-adjust: exact !important;
   }
 
+  .ug-constancia-print-portal .constancia-sheet.is-official-bg {
+    padding: 0 !important;
+  }
+
   .ug-constancia-print-portal .ug-constancia-sheet__frame {
     height: 100% !important;
     min-height: 0 !important;
     padding: 10mm 12mm !important;
     gap: 10px !important;
+  }
+
+  .ug-constancia-print-portal .is-official-bg .ug-constancia-sheet__frame {
+    padding: 77.5mm 14mm 8mm !important;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+  }
+
+  .ug-constancia-print-portal .is-official-bg .ug-constancia-sheet__header {
+    top: 17mm !important;
+    left: 14mm !important;
+    right: 14mm !important;
+  }
+
+  .ug-constancia-print-portal .is-official-bg .ug-constancia-sheet__body {
+    gap: 2.5mm !important;
   }
 }

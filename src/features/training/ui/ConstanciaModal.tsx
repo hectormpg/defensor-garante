@@ -72,7 +72,7 @@ export function ConstanciaModal({
 
   const renderSheet = (isPrintPortal: boolean): React.JSX.Element => (
     <article
-      className="constancia-sheet ug-constancia-sheet"
+      className={`constancia-sheet ug-constancia-sheet${customBgAvailable ? ' is-official-bg' : ''}`}
       data-testid={isPrintPortal ? 'ug-constancia-print-sheet' : 'ug-constancia-sheet'}
       aria-label={isPrintPortal ? undefined : 'Documento imprimible de Constancia Oficial UG'}
     >
@@ -98,9 +98,13 @@ export function ConstanciaModal({
 
       <div className="ug-constancia-sheet__frame">
         <header className="ug-constancia-sheet__header">
-          <div className="ug-constancia-sheet__crest" aria-hidden="true">UG</div>
-          <div>
-            <span className="ug-constancia-sheet__inst">UNIVERSIDAD DE GUANAJUATO</span>
+          {!customBgAvailable && (
+            <div className="ug-constancia-sheet__crest" aria-hidden="true">UG</div>
+          )}
+          <div className="ug-constancia-sheet__header-text">
+            {!customBgAvailable && (
+              <span className="ug-constancia-sheet__inst">UNIVERSIDAD DE GUANAJUATO</span>
+            )}
             <span className="ug-constancia-sheet__unit">{UG_AUTHORITY_SHORT_NAME}</span>
           </div>
           <div
@@ -112,84 +116,88 @@ export function ConstanciaModal({
           </div>
         </header>
 
-        <div className="ug-constancia-sheet__title-block">
-          <span className="ug-constancia-sheet__grant">OTORGA LA PRESENTE</span>
-          <h1>CONSTANCIA DE CAPACITACIÓN</h1>
-          <p className="ug-constancia-sheet__subtitle">
-            Simulador Práctico Institucional «Defensor Garante» · Mesas 1, 2 y 3
-          </p>
-        </div>
-
-        <section className="ug-constancia-sheet__recipient" aria-label="Datos de la persona acreditada">
-          <span className="ug-constancia-sheet__to">A favor de:</span>
-          <strong className="ug-constancia-sheet__name">{holderName}</strong>
-          <div className="ug-constancia-sheet__area">
-            <span>ÁREA O DIVISIÓN UNIVERSITARIA</span>
-            <strong>{holderArea}</strong>
-          </div>
-        </section>
-
-        <p className="ug-constancia-sheet__statement">
-          Por haber completado satisfactoriamente el análisis normativo, la elaboración de versiones públicas, la
-          deliberación ante Comité y la sustanciación ante la Autoridad Garante en Materia de Transparencia y
-          Protección de Datos Personales de la Universidad de Guanajuato en los siguientes expedientes:
-        </p>
-
-        <table className="ug-constancia-table" aria-label="Expedientes acreditados en capacitación">
-          <thead>
-            <tr>
-              <th scope="col">Folio</th>
-              <th scope="col">Expediente formativo</th>
-              <th scope="col">Estatus</th>
-              <th scope="col">Mérito</th>
-            </tr>
-          </thead>
-          <tbody>
-            {eligibility.caseRows.map((row) => (
-              <tr key={row.folio}>
-                <td><strong>{row.folio}</strong></td>
-                <td>{row.shortTitle}</td>
-                <td>{row.accredited ? 'Acreditado' : 'Pendiente'}</td>
-                <td>
-                  {row.accredited && row.scorePercent !== null
-                    ? `${row.meritLabel} (${row.scorePercent}%)`
-                    : 'Por acreditar'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <footer className="ug-constancia-sheet__footer">
-          <div className="ug-constancia-sheet__date">
-            <span>Lugar y fecha de emisión:</span>
-            <strong>Guanajuato, Gto., a {formattedDate}</strong>
-            {eligibility.averageScore !== null && (
-              <small>
-                Promedio de acreditación: {eligibility.averageScore}% ({eligibility.accreditedCount}/{eligibility.totalRequired} expedientes)
-              </small>
+        <div className="ug-constancia-sheet__body">
+          <div className="ug-constancia-sheet__title-block">
+            {!customBgAvailable && (
+              <span className="ug-constancia-sheet__grant">OTORGA LA PRESENTE</span>
             )}
+            <h1>CONSTANCIA DE CAPACITACIÓN</h1>
+            <p className="ug-constancia-sheet__subtitle">
+              Simulador Práctico Institucional «Defensor Garante» · Mesas 1, 2 y 3
+            </p>
           </div>
 
-          <div className="ug-constancia-sheet__qr">
-            <svg
-              className="ug-constancia-sheet__qr-svg"
-              data-testid={isPrintPortal ? undefined : 'certificate-qr-svg'}
-              data-qr-url={verificationUrl}
-              viewBox={`0 0 ${qrSvg.viewBoxSize} ${qrSvg.viewBoxSize}`}
-              role="img"
-              aria-label={`Código QR de validación institucional para folio ${eligibility.certificateFolio}`}
-            >
-              <rect width={qrSvg.viewBoxSize} height={qrSvg.viewBoxSize} fill="#ffffff" />
-              <path d={qrSvg.pathD} fill="#102438" />
-            </svg>
-            <div className="ug-constancia-sheet__qr-caption">
-              <strong>Validación institucional · Autoridad Garante UG</strong>
-              <span>Folio: {eligibility.certificateFolio}</span>
-              <span className="ug-constancia-sheet__qr-url">{UG_AUTHORITY_URL}</span>
+          <section className="ug-constancia-sheet__recipient" aria-label="Datos de la persona acreditada">
+            <span className="ug-constancia-sheet__to">A favor de:</span>
+            <strong className="ug-constancia-sheet__name">{holderName}</strong>
+            <div className="ug-constancia-sheet__area">
+              <span>ÁREA O DIVISIÓN UNIVERSITARIA</span>
+              <strong>{holderArea}</strong>
             </div>
-          </div>
-        </footer>
+          </section>
+
+          <p className="ug-constancia-sheet__statement">
+            Por haber completado satisfactoriamente el análisis normativo, la elaboración de versiones públicas, la
+            deliberación ante Comité y la sustanciación ante la Autoridad Garante en Materia de Transparencia y
+            Protección de Datos Personales de la Universidad de Guanajuato en los siguientes expedientes:
+          </p>
+
+          <table className="ug-constancia-table" aria-label="Expedientes acreditados en capacitación">
+            <thead>
+              <tr>
+                <th scope="col">Folio</th>
+                <th scope="col">Expediente formativo</th>
+                <th scope="col">Estatus</th>
+                <th scope="col">Mérito</th>
+              </tr>
+            </thead>
+            <tbody>
+              {eligibility.caseRows.map((row) => (
+                <tr key={row.folio}>
+                  <td><strong>{row.folio}</strong></td>
+                  <td>{row.shortTitle}</td>
+                  <td>{row.accredited ? 'Acreditado' : 'Pendiente'}</td>
+                  <td>
+                    {row.accredited && row.scorePercent !== null
+                      ? `${row.meritLabel} (${row.scorePercent}%)`
+                      : 'Por acreditar'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <footer className="ug-constancia-sheet__footer">
+            <div className="ug-constancia-sheet__date">
+              <span>Lugar y fecha de emisión:</span>
+              <strong>Guanajuato, Gto., a {formattedDate}</strong>
+              {eligibility.averageScore !== null && (
+                <small>
+                  Promedio de acreditación: {eligibility.averageScore}% ({eligibility.accreditedCount}/{eligibility.totalRequired} expedientes)
+                </small>
+              )}
+            </div>
+
+            <div className="ug-constancia-sheet__qr">
+              <svg
+                className="ug-constancia-sheet__qr-svg"
+                data-testid={isPrintPortal ? undefined : 'certificate-qr-svg'}
+                data-qr-url={verificationUrl}
+                viewBox={`0 0 ${qrSvg.viewBoxSize} ${qrSvg.viewBoxSize}`}
+                role="img"
+                aria-label={`Código QR de validación institucional para folio ${eligibility.certificateFolio}`}
+              >
+                <rect width={qrSvg.viewBoxSize} height={qrSvg.viewBoxSize} fill="#ffffff" />
+                <path d={qrSvg.pathD} fill="#102438" />
+              </svg>
+              <div className="ug-constancia-sheet__qr-caption">
+                <strong>Validación institucional · Autoridad Garante UG</strong>
+                <span>Folio: {eligibility.certificateFolio}</span>
+                <span className="ug-constancia-sheet__qr-url">{UG_AUTHORITY_URL}</span>
+              </div>
+            </div>
+          </footer>
+        </div>
       </div>
     </article>
   );
