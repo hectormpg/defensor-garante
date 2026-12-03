@@ -3,6 +3,8 @@ import type { DecisionSummaryItem } from '../../documents/DecisionReviewDialog';
 import { DecisionReviewDialog } from '../../documents/DecisionReviewDialog';
 import type { Mesa1CaseVariant } from '../content/caseVariants/types';
 import { NOMINA_FULL_PROCESS_PRACTICE_ID } from '../content/caseVariants/nominaFullProcessPractice';
+import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './receptionEvidenceWorkbench.css';
 
 export type ReceptionEvidenceId = 'OBJECT' | 'PERIOD' | 'FORMAT';
@@ -165,8 +167,8 @@ export function ReceptionEvidenceWorkbench({ variant, summary, canRegister, lock
       <aside className="reception-workbench__mission" role="region" aria-label="Misión de Recepción">
         <div className="reception-workbench__mission-heading"><span aria-hidden="true" className="reception-workbench__mission-icon">◎</span><div><span>EXPEDIENTE · {registered ? 'ACTUACIÓN REGISTRADA' : 'MISIÓN EN CURSO'}</span><h2>Tu misión</h2></div><span className="reception-workbench__mission-count">{evidence.length} / {factDefinitions.length}</span></div>
         <div className="reception-workbench__mission-grid">
-          <section><h3>Qué debes hacer</h3><p>Identifica Objeto, Periodo y Modalidad en la solicitud. Vincula cada cita a la ficha y prepara la actuación.</p></section>
-          <section><h3>Por qué importa</h3><p>La ficha conserva las citas y su procedencia para revisar qué información registraste. Las fuentes externas siguen pendientes.</p></section>
+          <section><h3>Qué debes hacer</h3><p>Identifica Objeto, Periodo y Modalidad en la solicitud y vincúlalos a la ficha.</p></section>
+          <section><h3>Por qué importa</h3><p>La ficha guarda tus citas antes de turnar el expediente.</p></section>
           <section className="reception-workbench__mission-next"><h3>Siguiente acción</h3><p data-testid="reception-next-action" aria-live="polite">{nextAction}</p></section>
         </div>
         <ol className="reception-workbench__mission-progress" aria-label="Progreso de identificación" data-testid="reception-evidence-progress" aria-live="polite">
@@ -227,7 +229,11 @@ export function ReceptionEvidenceWorkbench({ variant, summary, canRegister, lock
           {factDefinitions.map(item => {
             const collected = evidence.find(entry => entry.id === item.id);
             return <li key={item.id} data-collected={Boolean(collected)}>
-              <strong>{item.label}</strong>
+              <strong>
+                {item.label}
+                {item.id === 'OBJECT' && <HelpTooltip {...UG_HELP_GLOSSARY.OBJETO} />}
+                {item.id === 'FORMAT' && <HelpTooltip {...UG_HELP_GLOSSARY.MODALIDAD} />}
+              </strong>
               {collected ? <><blockquote>{collected.quote}</blockquote><small>Procedencia: {collected.sourceDocument}</small>{!registered && <button type="button" className="reception-workbench__correct" onClick={() => { setTargetField(item.id); root.current?.querySelector<HTMLDivElement>('.reception-workbench__source-text')?.focus(); }}>Rectificar {item.label}</button>}</> : <span className="reception-workbench__empty">Fragmento pendiente de identificar</span>}
             </li>;
           })}

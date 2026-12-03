@@ -245,4 +245,11 @@ describe('UGCaseBank deterministic registry and fixed-facts cases', () => {
       expect(remisionEmail.previsionLegal).toContain('473-732-0006');
     }
   });
+
+  it('uses a realistic 6-digit numeric NUE in UG-2026-0142 payroll receipt', () => {
+    const entry142 = getUGCaseByFolio('UG-2026-0142');
+    const nueField = entry142.mesa2?.cleanDocument.fields.find((f) => f.fieldId === 'nom_empleado');
+    expect(nueField?.value).toBe('104512');
+    expect(nueField?.value).toMatch(/^\d{6}$/);
+  });
 });

@@ -25,7 +25,7 @@ export function OutputDocumentDesk({ mode, title, submitted, outcomeLabel, onRet
   };
   return <section ref={root} className="output-desk" data-testid="output-document-desk" data-state={submitted ? 'registered' : 'draft'} aria-label="Preparar la salida del expediente" onSubmitCapture={submit}>
     <header className="output-desk__header"><div className="output-desk__brand"><span aria-hidden="true">DG</span><div>DEFENSOR GARANTE<strong>Mesa 1 · Salida</strong></div></div><div><p className="output-desk__eyebrow">{mode === 'EVALUATION' ? 'Expediente de evaluación' : 'Expediente de práctica'}</p><h1>Preparación de salida</h1><p>{title}</p></div><button type="button" className="output-desk__back" onClick={onReturnToOffice}>Volver a la oficina</button></header>
-    <p className="output-desk__instruction">Consulta las actuaciones registradas, elige una opción disponible y revisa el expediente antes de registrar.</p>
+    <p className="output-desk__instruction">Revisa las actuaciones previas, elige una decisión de salida y regístrala.</p>
     <nav className="output-desk__focus" aria-label="Enfoque de trabajo">
       <button type="button" aria-pressed={mobilePanel === 'DOCUMENT'} onClick={() => setMobilePanel('DOCUMENT')}>Expediente</button>
       <button type="button" aria-pressed={mobilePanel === 'DECISION'} onClick={() => setMobilePanel('DECISION')}>Hoja de actuación</button>

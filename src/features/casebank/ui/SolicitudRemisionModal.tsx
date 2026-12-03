@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { UGRemisionEmailData } from '../domain/ugCaseBankTypes';
+import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { MailIcon } from '../../shared/ui/UgIcons';
+import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './solicitudRemisionModal.css';
 
 export interface SolicitudRemisionModalProps {
@@ -31,7 +34,7 @@ export function SolicitudRemisionModal({ folio, email }: SolicitudRemisionModalP
         data-testid="open-remision-email-btn"
         onClick={() => setOpen(true)}
       >
-        <span aria-hidden="true">✉</span>
+        <MailIcon />
         <span>Ver correo de solicitud</span>
       </button>
 
@@ -57,7 +60,10 @@ export function SolicitudRemisionModal({ folio, email }: SolicitudRemisionModalP
                 <span className="ug-remision-dialog__eyebrow">
                   UNIDAD DE TRANSPARENCIA · UNIVERSIDAD DE GUANAJUATO
                 </span>
-                <h2 id="ug-remision-title">Correo oficial de remisión de solicitud · {folio}</h2>
+                <h2 id="ug-remision-title">
+                  <MailIcon />
+                  <span>Correo oficial de remisión · {folio}</span>
+                </h2>
               </div>
               <button
                 type="button"
@@ -119,7 +125,11 @@ export function SolicitudRemisionModal({ folio, email }: SolicitudRemisionModalP
                           <strong>Persona de seguimiento:</strong> {email.personaSeguimiento}
                         </li>
                         <li>
-                          <strong>Aviso de Comité de Transparencia:</strong> {email.avisoComiteCuatroDias}
+                          <strong>
+                            Aviso de Comité de Transparencia
+                            <HelpTooltip {...UG_HELP_GLOSSARY.PLAZO_4_DIAS} />:
+                          </strong>{' '}
+                          {email.avisoComiteCuatroDias}
                         </li>
                         <li>
                           <strong>Fundamento reglamentario:</strong> {email.articulosReglamento}

@@ -18,6 +18,9 @@ import {
 } from '../domain/comiteResolutionContract';
 import { validatePruebaDeDano, type PruebaDeDanoInput, type PruebaDeDanoValidationResult } from '../domain/pruebaDeDanoValidator';
 import type { RedactionEvaluationResult } from '../domain/redactionEngine';
+import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { ScaleIcon } from '../../shared/ui/UgIcons';
+import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './mesa2Desk.css';
 
 export interface Mesa2ComiteDeskProps {
@@ -246,6 +249,7 @@ export function Mesa2ComiteDesk({
           <p className="mesa2-header__sub">
             Expediente <strong>{expedienteFolio}</strong> · Testado: {redactionResult.accuracyPercent}% precisión (
             {redactionResult.underRedactions} subtestado · {redactionResult.overRedactions} sobretestado)
+            <HelpTooltip {...UG_HELP_GLOSSARY.COMITE_TRANSPARENCIA} />
           </p>
         </div>
         <div className="mesa2-header__actions">
@@ -259,7 +263,8 @@ export function Mesa2ComiteDesk({
       </header>
 
       <p className="mesa2-mission-brief">
-        Revisa el informe del área y el correo de solicitud, y emite el acuerdo colegiado del Comité UG.
+        Revisa el informe del área y el correo de solicitud (recuerda el plazo de 4 días hábiles
+        <HelpTooltip {...UG_HELP_GLOSSARY.PLAZO_4_DIAS} />), y emite el acuerdo colegiado del Comité UG.
       </p>
 
       <div className="mesa2-workspace">
@@ -311,7 +316,10 @@ export function Mesa2ComiteDesk({
 
               {fixedFacts.submittedPruebaDeDano && (
                 <div className="mesa2-panel" data-testid="mesa2-fixed-harm-test-doc">
-                  <h4>Prueba de Daño remitida por el área (3/3 apartados · {fixedFacts.submittedPruebaDeDano.initialYears} años)</h4>
+                  <h4>
+                    Prueba de Daño remitida por el área (3/3 apartados · {fixedFacts.submittedPruebaDeDano.initialYears} años)
+                    <HelpTooltip {...UG_HELP_GLOSSARY.PRUEBA_DE_DANO} />
+                  </h4>
                   <p>
                     <strong>Causal invocada:</strong> {fixedFacts.submittedPruebaDeDano.legalCause}
                   </p>
@@ -329,7 +337,10 @@ export function Mesa2ComiteDesk({
             </div>
           ) : (
             <>
-              <h3>Constructor de Prueba de Daño</h3>
+              <h3>
+                Constructor de Prueba de Daño
+                <HelpTooltip {...UG_HELP_GLOSSARY.PRUEBA_DE_DANO} />
+              </h3>
               <label className="mesa2-check">
                 <input
                   type="checkbox"
@@ -468,7 +479,10 @@ export function Mesa2ComiteDesk({
             </div>
           )}
 
-          <h2>Determinación del Comité UG</h2>
+          <h2>
+            <ScaleIcon style={{ marginRight: 6, verticalAlign: '-2px' }} />
+            Determinación del Comité UG
+          </h2>
 
           <div className="mesa2-panel">
             {isFixedFacts && fixedFacts ? (

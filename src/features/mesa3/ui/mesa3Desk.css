@@ -84,8 +84,8 @@
 
 .mesa3-header__sub {
   margin: 2px 0 0;
-  color: #2b4052;
-  font-size: 12.5px;
+  color: var(--ug-ink-muted);
+  font-size: 12px;
 }
 
 .mesa3-header__actions {

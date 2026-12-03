@@ -12,12 +12,19 @@ test('Mesa 2 UG-2026-0142 enforces clean DOM without hints, generic labeled reda
   await expect(desk).toBeVisible();
   await expect(desk).toContainText('UG-2026-0142');
 
-  // Verify UG payroll receipt layout (PERCEPCIONES / DEDUCCIONES / NETO A PAGAR)
+  // Verify UG payroll receipt layout (PERCEPCIONES / DEDUCCIONES / NETO A PAGAR) and 6-digit NUE
   const cleanDoc = page.getByTestId('mesa2-clean-document');
   await expect(cleanDoc).toContainText('UNIVERSIDAD DE GUANAJUATO · RECIBO DE PAGO');
+  await expect(cleanDoc).toContainText('104512');
   await expect(cleanDoc).toContainText('PERCEPCIONES');
   await expect(cleanDoc).toContainText('DEDUCCIONES');
   await expect(cleanDoc).toContainText('NETO A PAGAR');
+
+  // Verify HelpTooltip (?) on Testado / Versión pública and NUE works with click and Escape
+  await desk.getByTestId('help-trigger-nue').click();
+  await expect(desk.getByTestId('help-popover-nue')).toContainText('Número Único de Empleado');
+  await page.keyboard.press('Escape');
+  await expect(desk.getByTestId('help-popover-nue')).toHaveCount(0);
 
   // Anti-leak invariant: zero dotted hints, zero semantic attributes, and uniform discrete hover on all 12 fields
   await cleanDoc.locator('[data-field-id="nom_nombre"]').hover();

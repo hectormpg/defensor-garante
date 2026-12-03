@@ -28,7 +28,7 @@ export const payroll: readonly PayrollField[] = Object.freeze([
   {
     "id": "nom_empleado",
     "label": "Número de empleado / usuario institucional",
-    "value": "EMP-04512",
+    "value": "104512",
     "kind": "text"
   },
   {

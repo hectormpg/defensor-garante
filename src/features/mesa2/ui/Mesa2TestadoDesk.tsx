@@ -12,6 +12,9 @@ import type {
   RedactionMarkerType,
 } from '../domain/semanticRegion';
 import type { Mesa1ToMesa2Handoff } from '../domain/longitudinalCase';
+import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { HourglassIcon, LockIcon } from '../../shared/ui/UgIcons';
+import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './mesa2Desk.css';
 
 export interface Mesa2TestadoDeskProps {
@@ -148,6 +151,7 @@ export function Mesa2TestadoDesk({
               : expedienteFolio === 'UG-2026-0142'
                 ? 'Expediente UG-2026-0142'
                 : 'Banco de Expedientes UG'}
+            <HelpTooltip {...UG_HELP_GLOSSARY.TESTADO} />
           </p>
         </div>
         <div className="mesa2-header__actions">
@@ -171,7 +175,8 @@ export function Mesa2TestadoDesk({
             onClick={() => setActiveMarker('BLACK_CONFIDENTIAL')}
           >
             <span className="mesa2-swatch mesa2-swatch--black" aria-hidden="true" />
-            Plumón Negro · Confidencial (sin temporalidad)
+            <LockIcon />
+            <span>Plumón Negro · Confidencial</span>
           </button>
           <button
             type="button"
@@ -181,7 +186,8 @@ export function Mesa2TestadoDesk({
             onClick={() => setActiveMarker('AMBER_RESERVED')}
           >
             <span className="mesa2-swatch mesa2-swatch--amber" aria-hidden="true" />
-            Plumón Ámbar · Reservada (máx. {MAX_RESERVATION_INITIAL_YEARS} + {MAX_RESERVATION_EXTENSION_YEARS} años)
+            <HourglassIcon />
+            <span>Plumón Ámbar · Reservada (máx. {MAX_RESERVATION_INITIAL_YEARS}+{MAX_RESERVATION_EXTENSION_YEARS} a.)</span>
           </button>
 
           {activeMarker === 'AMBER_RESERVED' && !locked && (
@@ -267,7 +273,10 @@ export function Mesa2TestadoDesk({
                   {renderReceiptFieldButton('nom_nombre')}
                 </div>
                 <div className="ug-receipt__box">
-                  <span className="ug-receipt__label">No. DE EMPLEADO (NUE)</span>
+                  <span className="ug-receipt__label">
+                    No. DE EMPLEADO (NUE)
+                    <HelpTooltip {...UG_HELP_GLOSSARY.NUE} />
+                  </span>
                   {renderReceiptFieldButton('nom_empleado')}
                 </div>
                 <div className="ug-receipt__box">

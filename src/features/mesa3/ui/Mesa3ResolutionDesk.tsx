@@ -16,6 +16,9 @@ import {
   type Mesa3ResolutionEvaluation,
   type Mesa3ResolutionSense,
 } from '../domain/resolutionAndComplianceEngine';
+import { HelpTooltip } from '../../shared/ui/HelpTooltip';
+import { ScaleIcon } from '../../shared/ui/UgIcons';
+import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import './mesa3Desk.css';
 
 const DEFECT_LABELS: Readonly<Record<SubstantiveDefectCode, string>> = {
@@ -153,6 +156,7 @@ export function Mesa3ResolutionDesk({
             {grievanceAnalysis.origin === 'MESA2_STORED'
               ? 'Expediente recibido de Mesa 1 y Mesa 2'
               : 'Expediente de referencia UG-2026-0142'}
+            <HelpTooltip {...UG_HELP_GLOSSARY.RECURSO_REVISION} />
           </p>
         </div>
         <div className="mesa3-header__actions">
@@ -306,7 +310,10 @@ export function Mesa3ResolutionDesk({
             </div>
           )}
 
-          <h2>Sentido de la resolución</h2>
+          <h2>
+            <ScaleIcon style={{ marginRight: 6, verticalAlign: '-2px' }} />
+            Sentido de la resolución
+          </h2>
           <div className="mesa3-sense-row" role="group" aria-label="Sentido de resolución de Mesa 3">
             {MESA3_RESOLUTION_SENSES.map((option) => (
               <button

@@ -1,9 +1,11 @@
-.experimental-turnado.mesa1-task { box-sizing:border-box; min-height:100dvh; max-width:none; padding:22px clamp(12px,3vw,40px) 40px; background:#d6d0c3; color:#172c3b; font-family:'Segoe UI',sans-serif; }
+@import '../../../styles/designTokens.css';
+
+.experimental-turnado.mesa1-task { box-sizing:border-box; min-height:100dvh; max-width:none; padding:18px clamp(12px,3vw,32px) 36px; background:var(--ug-paper-alt); color:var(--ug-ink); font-family:var(--ug-font-ui); }
 .experimental-turnado *, .experimental-turnado *::before, .experimental-turnado *::after { box-sizing:border-box; }
-.experimental-turnado__header { display:flex; justify-content:space-between; align-items:center; gap:18px; max-width:1500px; margin:0 auto 16px; padding:16px 20px; background:#12334b; color:#fffefa; box-shadow:0 3px 12px #1b2b3533; }
-.experimental-turnado__header span,.experimental-turnado__section-heading span { color:#e6cc80; font-size:10px; letter-spacing:.12em; }
-.experimental-turnado__header h1 { margin:3px 0; color:#fffefa; font:clamp(22px,3vw,32px)/1.15 Georgia,serif; }
-.experimental-turnado__header p { margin:0; color:#d5dce0; font-size:13px; }
+.experimental-turnado__header { display:flex; justify-content:space-between; align-items:center; gap:18px; max-width:1500px; margin:0 auto 14px; padding:14px 18px; background:var(--ug-surface-navy); background-color:var(--ug-navy); border:1px solid var(--ug-gold); border-radius:var(--ug-radius-md); color:var(--ug-paper); box-shadow:0 4px 14px rgba(9, 23, 36, 0.24); }
+.experimental-turnado__header span,.experimental-turnado__section-heading span { color:var(--ug-gold-bright); font-size:10.5px; font-weight:800; letter-spacing:.12em; }
+.experimental-turnado__header h1 { margin:3px 0; color:var(--ug-paper); font:clamp(20px,2.5vw,28px)/1.18 var(--ug-font-display); }
+.experimental-turnado__header p { margin:0; color:#dce6ef; font-size:13px; }
 .experimental-turnado__instruction { max-width:1500px; margin:0 auto 12px; color:#253d4c; font-size:13px; line-height:1.5; }
 .experimental-turnado__layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr); align-items:start; gap:18px; max-width:1500px; margin:auto; }
 .experimental-turnado__file-column { display:grid; gap:16px; min-width:0; }

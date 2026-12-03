@@ -11,6 +11,7 @@ import {
   type ComplianceStatusOutcome,
   type Mesa3ResolutionSense,
 } from '../domain/resolutionAndComplianceEngine';
+import { ClockIcon } from '../../shared/ui/UgIcons';
 import './mesa3Desk.css';
 
 const COMPLIANCE_OUTCOME_LABELS: Readonly<Record<ComplianceStatusOutcome, string>> = {
@@ -159,7 +160,10 @@ export function Mesa3ComplianceDesk({
 
       <div className="mesa3-workspace">
         <div className="mesa3-sheet">
-          <h2>Cronograma legal de ejecución</h2>
+          <h2>
+            <ClockIcon style={{ marginRight: 6, verticalAlign: '-2px' }} />
+            Cronograma legal de ejecución
+          </h2>
           <div className="mesa3-timeline" aria-label="Plazos legales de cumplimiento UG">
             <div className="mesa3-deadline-card">
               <strong>{COMPLIANCE_EXECUTION_DAYS} d</strong>
