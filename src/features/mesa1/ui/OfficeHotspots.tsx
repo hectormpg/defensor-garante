@@ -4,10 +4,11 @@ import type { InteractionPointId } from '../domain/interactionGraph';
 import { getOfficeObjectPosition } from './officePresentation';
 import { OfficePointObject } from './OfficeObjects';
 
-export function OfficeHotspots({ activePoint, availablePoints, completedPoints, onSelectPoint, onActivatePoint, onSceneSelectPoint }: {
+export function OfficeHotspots({ activePoint, availablePoints, completedPoints, neutralStatus = false, onSelectPoint, onActivatePoint, onSceneSelectPoint }: {
   readonly activePoint: InteractionPointId | null;
   readonly availablePoints?: readonly InteractionPointId[];
   readonly completedPoints?: ReadonlySet<InteractionPointId>;
+  readonly neutralStatus?: boolean;
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
   readonly onActivatePoint?: (pointId: InteractionPointId) => void;
   readonly onSceneSelectPoint?: (pointId: InteractionPointId) => void;
@@ -43,7 +44,7 @@ export function OfficeHotspots({ activePoint, availablePoints, completedPoints, 
             onPointerOver={(event) => { event.stopPropagation(); setCursor('pointer'); }}
             onPointerOut={(event) => { event.stopPropagation(); setCursor('auto'); }}
           >
-            <OfficePointObject pointId={pointId} activePoint={activePoint} available={available} completed={completed} />
+            <OfficePointObject pointId={pointId} activePoint={activePoint} available={available} completed={completed} neutralStatus={neutralStatus} />
           </group>
         );
       })}

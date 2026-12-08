@@ -120,11 +120,11 @@ test('Gate 8P: Recepción orienta, conserva borrador móvil y entrega Turnado co
   await capture(page, '09-movil-390-registro');
 
   const office = page.getByTestId('office-navigation-hud');
-  await expect(office.getByRole('button', { name: 'Directorio y turnado' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.scene-shell__instruction')).toContainText('Recepción quedó registrada');
-  await expect(page.locator('.scene-shell__instruction')).toContainText('Turnado');
-  const turnadoStep = page.locator('.mesa1-progress__step.is-current');
-  await expect(turnadoStep).toContainText('Turnado');
+  await expect(office.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('data-availability', 'registered');
+  await expect(office.getByRole('button', { name: 'Directorio y turnado' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.scene-shell__instruction')).toContainText('sin pistas ni orden guiado');
+  await expect(page.locator('.scene-shell__instruction')).not.toContainText('Turnado');
+  await expect(page.locator('.mesa1-progress__step.is-current')).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 900 });
   await expectNoPageScroll(page);
   await capture(page, '10-desktop-oficina-turnado-siguiente');

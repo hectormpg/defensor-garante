@@ -44,10 +44,12 @@ const TAG_ICONS: Readonly<Record<InteractionPointId, string>> = {
 export function OfficeStationTags({
   activePoint,
   stationStates,
+  neutralStatus = false,
   onSelectPoint,
 }: {
   readonly activePoint: InteractionPointId | null;
   readonly stationStates: OfficeNavigationHudProps['states'];
+  readonly neutralStatus?: boolean;
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
 }): React.JSX.Element {
   const [tags, setTags] = useState<readonly StationTagCoord[]>(() => latestTags);
@@ -62,27 +64,30 @@ export function OfficeStationTags({
   }, []);
 
   return (
-    <div className="mesa1-station-tags" aria-hidden="false">
+    <div className="mesa1-station-tags" data-neutral={neutralStatus ? 'true' : undefined} aria-hidden="true">
       {tags.map((tag) => {
         if (!tag.visible) return null;
         const pointState = stationStates[tag.pointId];
         const isActive = activePoint === tag.pointId;
         const isCompleted = Boolean(pointState?.completed);
         const isBlocked = pointState?.unavailableReason !== null;
+        const statusWord = isCompleted ? 'Registrada ✓' : 'Pendiente';
         return (
           <button
             key={tag.pointId}
             type="button"
+            tabIndex={-1}
+            aria-hidden="true"
             className={
               'mesa1-station-tag' +
               (isActive ? ' is-active' : '') +
               (isCompleted ? ' is-complete' : '') +
-              (isBlocked ? ' is-blocked' : '')
+              (isBlocked ? ' is-blocked' : '') +
+              (neutralStatus ? ' is-neutral' : '')
             }
             data-station-tag={tag.pointId}
             style={{ left: `${tag.xPct}%`, top: `${tag.yPct}%` }}
-            aria-label={`Estación en escena: ${INTERACTION_POINTS[tag.pointId].label}`}
-            title={pointState?.unavailableReason ?? INTERACTION_POINTS[tag.pointId].label}
+            title={pointState?.unavailableReason ?? (neutralStatus ? `${INTERACTION_POINTS[tag.pointId].label} · ${statusWord}` : INTERACTION_POINTS[tag.pointId].label)}
             onClick={() => onSelectPoint(tag.pointId)}
           >
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

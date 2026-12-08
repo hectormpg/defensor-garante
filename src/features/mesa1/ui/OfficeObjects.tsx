@@ -7,17 +7,18 @@ import { OfficeDirectory } from './OfficeDirectory';
 
 const POINT_OBJECTS = { INBOX: OfficeInbox, DESK: OfficeDesk, AREA_DIRECTORY: OfficeDirectory, ARCHIVE: OfficeArchive, LEGAL_LIBRARY: OfficeLibrary, OUTPUT: OfficeOutput } satisfies Record<InteractionPointId, () => React.JSX.Element>;
 
-export function OfficePointObject({ pointId, activePoint, available = true, completed = false }: {
+export function OfficePointObject({ pointId, activePoint, available = true, completed = false, neutralStatus = false }: {
   readonly pointId: InteractionPointId;
   readonly activePoint: InteractionPointId | null;
   readonly available?: boolean;
   readonly completed?: boolean;
+  readonly neutralStatus?: boolean;
 }): React.JSX.Element {
   const position = getOfficeObjectPosition(pointId);
   const ObjectVisual = POINT_OBJECTS[pointId];
   const markerRadii: [number, number] = pointId === 'DESK' ? [1.22, 1.28] : pointId === 'LEGAL_LIBRARY' || pointId === 'AREA_DIRECTORY' ? [0.98, 1.04] : [0.76, 0.82];
   const haloRadii: [number, number] = [markerRadii[0] - 0.08, markerRadii[1] + 0.05];
-  const haloColor = completed ? '#49b879' : '#f4c24d';
+  const haloColor = !neutralStatus && completed ? '#49b879' : '#f4c24d';
   const showHalo = available || completed;
   return <group scale={pointId === activePoint ? 1.02 : 1}>
     <ObjectVisual />

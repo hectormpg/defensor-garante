@@ -178,4 +178,26 @@ describe('OfficeScene', () => {
     const text = findElements(tree).map(({ props: elementProps }) => String((elementProps as { children?: ReactNode }).children ?? '')).join(' ');
     expect(text).not.toMatch(/score|puntaje|respuesta correcta|fundamento esperado/i);
   });
+
+  it('uses neutral uniform halo and pending HUD labels in Evaluation neutralStatus mode', () => {
+    const testProps = props(vi.fn());
+    const tree = OfficeScene({
+      ...testProps,
+      neutralStatus: true,
+      stationStates: {
+        ...testProps.stationStates,
+        INBOX: { completed: true, unavailableReason: null },
+        AREA_DIRECTORY: { completed: false, unavailableReason: null },
+      },
+    });
+    const buttons = findElements(tree).filter(({ type }) => type === 'button');
+    const inboxButton = buttons.find(({ props: buttonProps }) => (buttonProps as { 'aria-label'?: string })['aria-label'] === 'Bandeja de solicitudes');
+    const routingButton = buttons.find(({ props: buttonProps }) => (buttonProps as { 'aria-label'?: string })['aria-label'] === 'Directorio y turnado');
+    expect((inboxButton?.props as Record<string, unknown>)['data-availability']).toBe('registered');
+    expect((routingButton?.props as Record<string, unknown>)['data-availability']).toBe('pending');
+    const neutralHalo = findElements(OfficePointObject({ pointId: 'INBOX', activePoint: null, available: true, completed: true, neutralStatus: true }))
+      .find(({ type, props: itemProps }) => type === 'mesh' && (itemProps as { name?: string }).name === 'station-halo-ring');
+    const material = findElements(neutralHalo).find(({ type }) => type === 'meshBasicMaterial');
+    expect((material?.props as { color?: string } | undefined)?.color).toBe('#f4c24d');
+  });
 });

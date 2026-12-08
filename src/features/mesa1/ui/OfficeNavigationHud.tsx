@@ -10,6 +10,7 @@ export interface OfficeNavigationHudProps {
   readonly onOpenPoint: (pointId: InteractionPointId) => void;
   readonly transition?: boolean;
   readonly queuedOpenPoint?: InteractionPointId | null;
+  readonly neutralStatus?: boolean;
 }
 
 const shortLabels: Readonly<Record<InteractionPointId, string>> = Object.freeze({
@@ -89,16 +90,18 @@ function OfficeHudScroll({ activePoint, children }: { readonly activePoint: Inte
   );
 }
 
-export function OfficeNavigationHud({ activePoint, states, onSelectPoint, onOpenPoint, transition = false, queuedOpenPoint = null }: OfficeNavigationHudProps): React.JSX.Element {
+export function OfficeNavigationHud({ activePoint, states, onSelectPoint, onOpenPoint, transition = false, queuedOpenPoint = null, neutralStatus = false }: OfficeNavigationHudProps): React.JSX.Element {
   const active = activePoint ? INTERACTION_POINTS[activePoint] : null;
   const activeState = activePoint ? states[activePoint] : null;
   const activeAvailable = activeState !== null && activeState.unavailableReason === null;
   const isComingSoon = Boolean(activeState?.unavailableReason?.startsWith('Próximamente'));
   const isQueued = Boolean(activePoint && queuedOpenPoint === activePoint && activeAvailable);
-  const activeStatus = activeState?.completed ? 'Registrada' : activeAvailable ? 'Disponible' : isComingSoon ? 'Próximamente' : 'No disponible';
+  const activeStatus = neutralStatus
+    ? (activeState?.completed ? 'Registrada ✓' : 'Pendiente')
+    : activeState?.completed ? 'Registrada' : activeAvailable ? 'Disponible' : isComingSoon ? 'Próximamente' : 'No disponible';
 
   return (
-    <div className="mesa1-office-hud" data-testid="office-navigation-hud">
+    <div className="mesa1-office-hud" data-testid="office-navigation-hud" data-neutral={neutralStatus ? 'true' : undefined}>
       {active && activeState && activePoint && (
         <details key={activePoint} open className="mesa1-office-hud__context" aria-label={'Estación seleccionada: ' + active.label}>
           <summary className="mesa1-office-hud__context-summary">
@@ -137,8 +140,8 @@ export function OfficeNavigationHud({ activePoint, states, onSelectPoint, onOpen
                 aria-label={INTERACTION_POINTS[pointId].label}
                 aria-pressed={activePoint === pointId}
                 aria-disabled={transition}
-                data-availability={pointState.completed ? 'registered' : blocked ? 'blocked' : 'available'}
-                aria-description={pointState.unavailableReason ?? (pointState.completed ? 'Actuación registrada' : 'Actividad disponible')}
+                data-availability={pointState.completed ? 'registered' : blocked ? 'blocked' : neutralStatus ? 'pending' : 'available'}
+                aria-description={pointState.unavailableReason ?? (pointState.completed ? 'Actuación registrada' : neutralStatus ? 'Pendiente' : 'Actividad disponible')}
                 title={INTERACTION_POINTS[pointId].label}
                 onClick={() => { if (!transition) onSelectPoint(pointId); }}
               >

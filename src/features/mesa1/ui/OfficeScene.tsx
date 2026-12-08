@@ -25,6 +25,7 @@ export interface OfficeSceneProps {
   readonly transition: boolean;
   readonly queuedOpenPoint?: InteractionPointId | null;
   readonly hideHud?: boolean;
+  readonly neutralStatus?: boolean;
   readonly cameraMode?: OfficeCameraMode;
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
   readonly onOpenPoint: (pointId: InteractionPointId) => void;
@@ -65,6 +66,7 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
     transition,
     queuedOpenPoint = null,
     hideHud = false,
+    neutralStatus = false,
     cameraMode = 'OVERVIEW',
     onSelectPoint,
     onOpenPoint,
@@ -122,6 +124,7 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
             activePoint={activePoint}
             availablePoints={availablePoints}
             completedPoints={completedPoints}
+            neutralStatus={neutralStatus}
             onSelectPoint={handleSelectPoint}
             onSceneSelectPoint={hideHud ? undefined : handleSceneSelectPoint}
             onProximityPoint={handleProximityPoint}
@@ -139,6 +142,7 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
           <OfficeStationTags
             activePoint={activePoint}
             stationStates={stationStates}
+            neutralStatus={neutralStatus}
             onSelectPoint={handleSceneSelectPoint}
           />
           <InteractionOverlay pointLabel={pointLabel} transitioning={transition} />
@@ -147,6 +151,7 @@ export function OfficeScene(props: OfficeSceneProps): React.JSX.Element {
             states={stationStates}
             transition={transition || scheduler.isTransitioning()}
             queuedOpenPoint={queuedOpenPoint}
+            neutralStatus={neutralStatus}
             onSelectPoint={handleSelectPoint}
             onOpenPoint={handleOpenStation}
           />

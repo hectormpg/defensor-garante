@@ -33,9 +33,11 @@ describe('Mesa1Experience presentation parity', () => {
     expect(getMesa1NextAction(new Set(['INBOX', 'AREA_DIRECTORY', 'ARCHIVE', 'OUTPUT']))).toBeNull();
     expect(getMesa1NextAction(new Set(['INBOX']), ['ARCHIVE'])).toBe('Búsqueda');
     expect(getMesa1StationUnavailableReason('OUTPUT', 'PRACTICE', new Set(['INBOX']))).toContain('Turnado y Búsqueda');
-    expect(getMesa1StationUnavailableReason('DESK', 'EVALUATION', new Set(), [])).toContain('Práctica');
+    expect(getMesa1StationUnavailableReason('DESK', 'EVALUATION', new Set(), [])).toBeNull();
     expect(getMesa1StationUnavailableReason('LEGAL_LIBRARY', 'PRACTICE', new Set())).toBeNull();
-    expect(getMesa1StationUnavailableReason('LEGAL_LIBRARY', 'EVALUATION', new Set(), [])).toContain('Práctica');
+    expect(getMesa1StationUnavailableReason('LEGAL_LIBRARY', 'EVALUATION', new Set(), [])).toBeNull();
+    expect(getMesa1StationUnavailableReason('AREA_DIRECTORY', 'EVALUATION', new Set(), [])).toBeNull();
+    expect(getMesa1StationUnavailableReason('OUTPUT', 'EVALUATION', new Set(), [])).toBeNull();
   });
 
   it('derives the visually focused office station from the next registered-available step', () => {
@@ -91,7 +93,7 @@ describe('Mesa1Experience presentation parity', () => {
     expect(markup).not.toContain('mesa documental experimental');
   });
 
-  it('restores a submitted Golden Reception as read-only with only Routing available', () => {
+  it('restores a submitted Golden Reception with neutral Registrada/Pendiente states, zero hints and all stations openable', () => {
     const store = createMesa1AttemptStore(new MemoryStorage(), 'test:experience:');
     const { controller, attempt } = createGoldenEvaluationAttempt('SERVICIOS_CONTRATO_GOLDEN_V1', 42, '2026-10-29T12:00:00.000Z');
     const variant = attempt.roster[0];
@@ -108,14 +110,18 @@ describe('Mesa1Experience presentation parity', () => {
     expect(markup).toContain('Bandeja de solicitudes');
     expect(markup).toContain('aria-label="Directorio y turnado" aria-pressed="false" aria-disabled="false"');
     expect(markup).toContain('data-point-id="ARCHIVE" aria-label=');
-    expect(markup).toContain('data-availability="blocked"');
+    expect(markup).not.toContain('data-availability="blocked"');
+    expect(markup).toContain('data-availability="pending"');
+    expect(markup).toContain('Recepción: registrada');
+    expect(markup).toContain('Turnado: pendiente');
     expect(markup).toContain('data-testid="finalize-evaluation" disabled=""');
+    expect(markup).not.toContain('Siguiente acción:');
     expect(markup).not.toContain('Solicitar pista');
     expect(markup).not.toContain('Correcto');
     expect(markup).not.toContain('Incorrecto');
   });
 
-  it('restores a submitted Golden Routing with Search available and Response still locked', () => {
+  it('restores a submitted Golden Routing keeping neutral Registrada and Pendiente labels with zero hints', () => {
     const store = createMesa1AttemptStore(new MemoryStorage(), 'test:experience:routing:');
     const { controller, attempt } = createGoldenEvaluationAttempt('SERVICIOS_CONTRATO_GOLDEN_V1', 43, '2026-10-29T12:00:00.000Z');
     const variant = attempt.roster[0];
@@ -134,8 +140,9 @@ describe('Mesa1Experience presentation parity', () => {
     const markup = renderToStaticMarkup(createElement(Mesa1Experience, { presentation: '2D', attemptStore: store }));
     expect(markup).toContain('data-point-id="ARCHIVE" aria-label=');
     expect(markup).toContain('data-point-id="OUTPUT" aria-label=');
-    expect(markup).toContain('Turnado: respondida');
-    expect(markup).toContain('Búsqueda: disponible');
+    expect(markup).toContain('Turnado: registrada');
+    expect(markup).toContain('Búsqueda: pendiente');
+    expect(markup).not.toContain('Siguiente acción:');
   });
 
   it('enables finalization only when the controller reports all four stages submitted', () => {

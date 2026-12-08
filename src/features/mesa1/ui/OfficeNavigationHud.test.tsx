@@ -66,4 +66,23 @@ describe('OfficeNavigationHud accessible presentation', () => {
     expect(librarySoonMarkup).toContain('Próximamente');
     expect(librarySoonMarkup).toMatch(/class="mesa1-office-hud__open" disabled=""/);
   });
+
+  it('uses neutral Registrada ✓ and Pendiente badges without correctness cues when neutralStatus is enabled', () => {
+    const evalStates: OfficeNavigationHudProps['states'] = {
+      INBOX: { completed: true, unavailableReason: null },
+      DESK: { completed: false, unavailableReason: null },
+      AREA_DIRECTORY: { completed: false, unavailableReason: null },
+      ARCHIVE: { completed: false, unavailableReason: null },
+      LEGAL_LIBRARY: { completed: false, unavailableReason: null },
+      OUTPUT: { completed: false, unavailableReason: null },
+    };
+    const pendingMarkup = renderHud({ activePoint: 'AREA_DIRECTORY', states: evalStates, neutralStatus: true });
+    expect(pendingMarkup).toContain('data-neutral="true"');
+    expect(pendingMarkup).toContain('Pendiente');
+    expect(pendingMarkup).not.toContain('Disponible');
+    expect(pendingMarkup).not.toContain('No disponible');
+
+    const registeredMarkup = renderHud({ activePoint: 'INBOX', states: evalStates, neutralStatus: true });
+    expect(registeredMarkup).toContain('Registrada ✓');
+  });
 });

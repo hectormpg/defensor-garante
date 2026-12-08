@@ -106,11 +106,19 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
   }).map(({ label }) => label);
 
   return (
-    <section className="mesa1-task" aria-label="Resultado de evaluación de solo lectura">
-      <header className="mesa1-task__header">
-        <div><p className="mesa1-task__eyebrow">Evaluación finalizada</p><h1>Resultado</h1></div>
+    <section className="mesa1-task mesa1-feedback-card is-procedure-complete" aria-label="Resultado de evaluación de solo lectura">
+      <header className="mesa1-task__header mesa1-feedback-card__seal-head">
+        <div className="mesa1-feedback-card__seal-title">
+          <span className="mesa1-feedback-card__medal" aria-hidden="true">✓</span>
+          <div>
+            <p className="mesa1-feedback-card__seal-tag">SELLO INSTITUCIONAL · DICTAMEN DE EVALUACIÓN</p>
+            <p className="mesa1-task__eyebrow">Evaluación finalizada</p>
+            <h1>Resultado</h1>
+          </div>
+        </div>
         <strong className="mesa1-result__score">{review.evaluation.globalScore}/100</strong>
       </header>
+      <div className="mesa1-feedback-card__body">
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-accreditation">
         {resultSummary}
         <h2>Qué se resolvió correctamente</h2>
@@ -184,6 +192,7 @@ export function ResultReview({ review, onReviewStage }: ResultReviewProps): Reac
       <section className="mesa1-task__case" aria-labelledby="mesa1-result-audit"><h2 id="mesa1-result-audit">Registro de auditoría</h2><pre>{JSON.stringify(review.record.auditTrail, null, 2)}</pre></section>
       </details>
       <p className="mesa1-task__note">El intento quedó bloqueado y esta revisión no permite cambiar decisiones.</p>
+      </div>
     </section>
   );
 }

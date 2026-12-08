@@ -25,7 +25,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.getByRole('button', { name: /Iniciar evaluación/ }).click();
 
   const officeHud = page.getByTestId('office-navigation-hud');
-  await expect(officeHud.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(officeHud.locator('[aria-pressed="true"]')).toHaveCount(0);
 
   await openOfficeStation(page, 'Bandeja de solicitudes');
   const receptionRequest = page.getByTestId('golden-reception-request');
@@ -97,9 +97,9 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.getByRole('button', { name: 'Revisar y registrar' }).click();
   await page.getByRole('button', { name: 'Confirmar registro' }).click();
   await expect(page.getByText('Respuesta registrada.', { exact: true })).toBeVisible();
-  await expect(officeHud.getByRole('button', { name: 'Directorio y turnado' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(officeHud.getByRole('button', { name: 'Directorio y turnado' })).toHaveAttribute('data-availability', 'available');
-  await expect(page.locator('.scene-shell__instruction')).toContainText('Turnado');
+  await expect(officeHud.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await expect(officeHud.getByRole('button', { name: 'Directorio y turnado' })).toHaveAttribute('data-availability', 'pending');
+  await expect(page.locator('.scene-shell__instruction')).not.toContainText(/Siguiente acci|Turnado/);
   await expect(page.getByTestId('finalize-evaluation')).toBeDisabled();
   await expect(page.getByText('El cierre se habilita al registrar las cuatro etapas del expediente.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Resultado', exact: true })).toHaveCount(0);
@@ -113,8 +113,8 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await expect(page.getByRole('button', { name: 'Copia del contrato' })).toBeDisabled();
   await expect(receptionSheet).toContainText('Solo lectura');
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
-  await expect(officeHud.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.scene-shell__instruction')).toContainText(/Consultando Recepción.*Turnado/);
+  await expect(page.locator('.scene-shell__instruction')).toContainText('sin pistas ni orden guiado');
+  await expect(page.locator('.scene-shell__instruction')).not.toContainText('Turnado');
 
   await openOfficeStation(page, 'Directorio y turnado');
   await page.getByRole('button', { name: 'Dirección de Recursos Humanos · Contratos' }).click();
@@ -136,7 +136,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await expect(page.getByRole('heading', { name: 'Revisar y registrar' })).toBeVisible();
   await page.getByRole('button', { name: 'Confirmar registro' }).click();
   await expect(officeHud.getByRole('button', { name: 'Archivo' })).toHaveAttribute('data-availability', 'registered');
-  await expect(officeHud.getByRole('button', { name: 'Salida y notificación' })).toHaveAttribute('data-availability', 'available');
+  await expect(officeHud.getByRole('button', { name: 'Salida y notificación' })).toHaveAttribute('data-availability', 'pending');
 
   await openOfficeStation(page, 'Salida y notificación');
   await page.getByRole('button', { name: 'Continuar a análisis de Mesa 2' }).click();
@@ -149,6 +149,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.getByTestId('finalize-evaluation').click();
 
   await expect(page.getByRole('heading', { name: 'Resultado', exact: true })).toBeVisible();
+  await expect(page.getByText('SELLO INSTITUCIONAL · DICTAMEN DE EVALUACIÓN')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Resultado formativo' })).toBeVisible();
   await expect(page.getByText('Este caso ayuda a conocer la dinámica de Mesa 1 y no acredita competencia profesional.')).toBeVisible();
   await expect(page.getByText('Evaluación finalizada')).toBeVisible();
@@ -162,6 +163,7 @@ test('Golden Evaluation finaliza, muestra el resultado, restaura la revisión y 
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: 'Revisar resultado' }).click();
   await expect(page.getByRole('heading', { name: 'Resultado', exact: true })).toBeVisible();
+  await expect(page.getByText('SELLO INSTITUCIONAL · DICTAMEN DE EVALUACIÓN')).toBeVisible();
   await page.locator('details > summary').click();
   await page.getByRole('button', { name: 'Revisar recepción' }).click();
   await expect(page.getByRole('button', { name: 'Copia del contrato' })).toBeDisabled();
