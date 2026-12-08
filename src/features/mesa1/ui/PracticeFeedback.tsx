@@ -27,19 +27,31 @@ export function PracticeFeedback({ result, seed, completedStages = 0, decisionCo
   const hasApplicableRules = result.ruleEvaluations.some(({ applicable }) => applicable);
   const secondaryClass = appearance === 'DESK' ? 'desk-button desk-button--quiet' : 'mesa1-button mesa1-button--quiet';
   const primaryClass = appearance === 'DESK' ? 'desk-button desk-button--gold' : 'mesa1-button mesa1-button--primary';
+  const isProcedureComplete = completedStages === 4;
   return (
-    <section className="mesa1-task mesa1-feedback-card" aria-label={hasApplicableRules ? 'Retroalimentación de Práctica' : 'Registro de Práctica'}>
+    <section
+      className={'mesa1-task mesa1-feedback-card' + (isProcedureComplete ? ' is-procedure-complete' : '')}
+      aria-label={hasApplicableRules ? 'Retroalimentación de Práctica' : 'Registro de Práctica'}
+    >
       <header className="mesa1-task__header mesa1-feedback-card__seal-head">
         <div className="mesa1-feedback-card__seal-title">
           <span className="mesa1-feedback-card__medal" aria-hidden="true">✓</span>
           <div>
             <p className="mesa1-feedback-card__seal-tag">
-              EXPEDIENTE SELLADO Y REGISTRADO · {hasApplicableRules ? 'PRÁCTICA CON ORIENTACIÓN' : 'PRÁCTICA'}
+              {isProcedureComplete
+                ? 'EXPEDIENTE COMPLETO SELLADO · MESA 1'
+                : `EXPEDIENTE SELLADO Y REGISTRADO · ${hasApplicableRules ? 'PRÁCTICA CON ORIENTACIÓN' : 'PRÁCTICA'}`}
             </p>
-            <h1>{hasApplicableRules ? 'Revisa tu actuación' : 'Decisión registrada'}</h1>
+            <h1>
+              {isProcedureComplete
+                ? '¡Procedimiento completado!'
+                : hasApplicableRules
+                  ? 'Revisa tu actuación'
+                  : 'Decisión registrada'}
+            </h1>
             <p className="mesa1-feedback-card__subtitle">
-              {completedStages === 4
-                ? 'Ciclo completo en la Unidad de Transparencia de la Universidad de Guanajuato.'
+              {isProcedureComplete
+                ? 'Has concluido las cuatro etapas de la Mesa 1 en la Unidad de Transparencia de la Universidad de Guanajuato.'
                 : 'Constancia formativa asentada en el expediente de práctica.'}
             </p>
           </div>

@@ -23,7 +23,11 @@ export function OfficePointObject({ pointId, activePoint, available = true, comp
     <ObjectVisual />
     {showHalo && <mesh name="station-halo-ring" position={[0, 0.015 - position[1], 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={0}>
       <ringGeometry args={[...haloRadii, 48]} />
-      <meshBasicMaterial color={haloColor} transparent opacity={pointId === activePoint ? 0.62 : 0.34} depthWrite={false} />
+      <meshBasicMaterial color={haloColor} transparent opacity={pointId === activePoint ? 0.68 : 0.34} depthWrite={false} />
+    </mesh>}
+    {pointId === activePoint && <mesh name="active-point-disc" position={[0, 0.014 - position[1], 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={0}>
+      <circleGeometry args={[haloRadii[0], 48]} />
+      <meshBasicMaterial color="#f5cd67" transparent opacity={0.14} depthWrite={false} />
     </mesh>}
     {pointId === activePoint && <mesh name="active-point-marker" position={[0, 0.018 - position[1], 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
       <ringGeometry args={[...markerRadii, 48]} />
