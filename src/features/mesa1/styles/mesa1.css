@@ -217,10 +217,56 @@
   font-weight: 800;
 }
 
+.mesa1-mission-ribbon--five {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.55fr);
+  gap: 0.35rem 0.75rem;
+}
+
+.mesa1-mission-ribbon--five .scene-shell__instruction {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .mesa1-mission-ribbon .mesa1-progress {
   border-color: #d6c397;
   border-radius: 0.45rem;
   background: #fffcf3;
+}
+
+.mesa1-mission-ribbon .mesa1-progress--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.mesa1-mission-ribbon--five .mesa1-progress__step {
+  min-height: 2.05rem;
+  min-width: 0;
+  padding: 0.16rem 0.32rem;
+  gap: 0.26rem;
+}
+
+.mesa1-mission-ribbon--five .mesa1-progress__marker {
+  flex: 0 0 1.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  font-size: 0.6rem;
+}
+
+.mesa1-mission-ribbon--five .mesa1-progress__label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.69rem;
+}
+
+.mesa1-mission-ribbon--five .mesa1-progress__state {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.57rem;
 }
 
 .mesa1-mission-ribbon .mesa1-progress__step {
@@ -432,6 +478,56 @@
     0 0 0 1px rgb(255 243 207 / 45%);
 }
 
+.mesa1-mission-card--chamber {
+  top: clamp(8.75rem, 14.2vh, 9.3rem);
+  right: 0.85rem;
+  width: min(16.6rem, 21.5vw);
+  max-height: calc(100dvh - 17.8rem);
+}
+
+@media (min-width: 1024px) {
+  .mesa1-game-viewport--chamber .mesa1-experience__topbar.mesa1-game-topbar {
+    gap: 0.35rem 0.7rem;
+    padding: 0.34rem 0.85rem;
+  }
+
+  .mesa1-game-viewport--chamber .mesa1-game-topbar__title {
+    font-size: clamp(0.95rem, 1.3vw, 1.18rem);
+    white-space: nowrap;
+  }
+
+  .mesa1-game-viewport--chamber .mesa1-game-topbar__subtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mesa1-game-viewport--chamber .mesa1-experience__office-actions {
+    flex-wrap: nowrap;
+    gap: 0.28rem;
+  }
+
+  .mesa1-game-viewport--chamber .mesa1-game-topbar .mesa1-button,
+  .mesa1-game-viewport--chamber .mesa1-game-topbar .mesa1-office-toggle-btn {
+    min-height: 1.92rem;
+    padding: 0.24rem 0.54rem;
+    font-size: 0.71rem;
+  }
+
+  .mesa1-game-viewport--chamber .mesa1-audio-control {
+    gap: 0.24rem;
+    padding-right: 0.32rem;
+  }
+
+  .mesa1-game-viewport--chamber .mesa1-audio-control__volume input[type='range'] {
+    width: 3rem;
+  }
+
+  .mesa1-game-viewport--chamber .mesa1-mission-ribbon--five {
+    padding: 0.3rem 0.85rem;
+  }
+}
+
 .mesa1-mission-card__header {
   padding: 0.56rem 0.85rem;
   background: linear-gradient(180deg, #0e273e 0%, #091d30 100%);
@@ -608,6 +704,16 @@
   min-height: 0;
   margin: 0;
   padding: 0;
+}
+
+.mesa1-desk-overlay > .mesa1-experience--overlay > .mesa2-shell,
+.mesa1-desk-overlay > .mesa1-experience--overlay > .mesa3-shell,
+.mesa1-desk-overlay > .mesa1-experience--overlay > .mesa1-feedback-card {
+  width: min(100%, 1440px);
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  justify-self: center;
 }
 
 .mesa1-desk-overlay > .scene-shell {
@@ -1295,6 +1401,10 @@
   border: 1px solid #d3c7b0;
   border-radius: 0.35rem;
   background: var(--mesa1-paper);
+}
+
+.mesa1-progress--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .mesa1-progress__step {

@@ -1,4 +1,10 @@
 import type { InteractionPointId } from '../domain/interactionGraph';
+import {
+  computeRoomWalkPath,
+  findClosestRoomStation,
+  isWalkSegmentClearInRoom,
+  resolveWalkablePositionInRoom,
+} from '../../office3d/roomNavigation';
 
 export type PresentationVector3 = readonly [number, number, number];
 
@@ -81,44 +87,17 @@ const OFFICE_WALK_OBSTACLES: readonly WalkObstacle[] = [
   { minX: 2.08, maxX: 3.45, minZ: 1.0, maxZ: 2.35 }, // OUTPUT
 ];
 
-function isBlockedPosition(x: number, z: number): boolean {
-  return OFFICE_WALK_OBSTACLES.some(
-    (box) => x > box.minX && x < box.maxX && z > box.minZ && z < box.maxZ,
-  );
-}
-
 export function resolveWalkablePosition(
   targetX: number,
   targetZ: number,
   currentX: number,
   currentZ: number,
 ): readonly [number, number] {
-  const clampedX = Math.max(OFFICE_WALK_BOUNDS.minX, Math.min(OFFICE_WALK_BOUNDS.maxX, targetX));
-  const clampedZ = Math.max(OFFICE_WALK_BOUNDS.minZ, Math.min(OFFICE_WALK_BOUNDS.maxZ, targetZ));
-  // If exiting a seated spot inside the desk-chair zone, allow stepping out freely.
-  if (isBlockedPosition(currentX, currentZ)) return [clampedX, clampedZ];
-  if (!isBlockedPosition(clampedX, clampedZ)) return [clampedX, clampedZ];
-  if (!isBlockedPosition(clampedX, currentZ)) return [clampedX, currentZ];
-  if (!isBlockedPosition(currentX, clampedZ)) return [currentX, clampedZ];
-  return [currentX, currentZ];
+  return resolveWalkablePositionInRoom(targetX, targetZ, currentX, currentZ, OFFICE_WALK_BOUNDS, OFFICE_WALK_OBSTACLES);
 }
 
 export function findClosestOfficeStation(x: number, z: number, maxDistance = 1.85): InteractionPointId | null {
-  let closestId: InteractionPointId | null = null;
-  let bestScore = Number.POSITIVE_INFINITY;
-
-  for (const pointId of Object.keys(OFFICE_SCENE_LAYOUT.points) as InteractionPointId[]) {
-    const entry = OFFICE_SCENE_LAYOUT.points[pointId];
-    const objectDist = Math.hypot(x - entry.objectPosition[0], z - entry.objectPosition[2]);
-    const avatarDist = Math.hypot(x - entry.avatarPosition[0], z - entry.avatarPosition[2]);
-    const effectiveDist = Math.min(objectDist, avatarDist + 0.35);
-    if (effectiveDist <= maxDistance && effectiveDist < bestScore) {
-      bestScore = effectiveDist;
-      closestId = pointId;
-    }
-  }
-
-  return closestId;
+  return findClosestRoomStation(x, z, OFFICE_SCENE_LAYOUT.points, maxDistance);
 }
 
 let lastNavigationSource: 'pointer' | 'keyboard' = 'pointer';
@@ -155,36 +134,8 @@ const FLOOR_CORRIDOR_WAYPOINTS: readonly Point2D[] = [
   [-0.1, -1.82],  // N corridor (behind desk chair)
 ];
 
-function segmentIntersectsBox(ax: number, az: number, bx: number, bz: number, box: WalkObstacle): boolean {
-  let t0 = 0;
-  let t1 = 1;
-  const dx = bx - ax;
-  const dz = bz - az;
-  const checks: ReadonlyArray<readonly [number, number]> = [
-    [-dx, ax - box.minX],
-    [dx, box.maxX - ax],
-    [-dz, az - box.minZ],
-    [dz, box.maxZ - az],
-  ];
-  for (const [p, q] of checks) {
-    if (Math.abs(p) < 1e-8) {
-      if (q < 0) return false;
-      continue;
-    }
-    const r = q / p;
-    if (p < 0) {
-      if (r > t1) return false;
-      if (r > t0) t0 = r;
-    } else {
-      if (r < t0) return false;
-      if (r < t1) t1 = r;
-    }
-  }
-  return t0 <= t1;
-}
-
 export function isWalkSegmentClear(ax: number, az: number, bx: number, bz: number): boolean {
-  return !OFFICE_WALK_OBSTACLES.some((box) => segmentIntersectsBox(ax, az, bx, bz, box));
+  return isWalkSegmentClearInRoom(ax, az, bx, bz, OFFICE_WALK_OBSTACLES);
 }
 
 export function computeOfficeWalkPath(
@@ -193,51 +144,7 @@ export function computeOfficeWalkPath(
   goalX: number,
   goalZ: number,
 ): readonly Point2D[] {
-  const goal: Point2D = [goalX, goalZ];
-  if (Math.hypot(goalX - startX, goalZ - startZ) < 0.08) return [goal];
-  if (isWalkSegmentClear(startX, startZ, goalX, goalZ)) return [goal];
-
-  const nodes: Point2D[] = [[startX, startZ], ...FLOOR_CORRIDOR_WAYPOINTS, goal];
-  const n = nodes.length;
-  const goalIndex = n - 1;
-  const dist = new Array<number>(n).fill(Number.POSITIVE_INFINITY);
-  const prev = new Array<number>(n).fill(-1);
-  const visited = new Array<boolean>(n).fill(false);
-  dist[0] = 0;
-
-  for (let step = 0; step < n; step++) {
-    let bestNode = -1;
-    let bestDist = Number.POSITIVE_INFINITY;
-    for (let i = 0; i < n; i++) {
-      if (!visited[i] && dist[i] < bestDist) {
-        bestDist = dist[i];
-        bestNode = i;
-      }
-    }
-    if (bestNode === -1 || bestNode === goalIndex) break;
-    visited[bestNode] = true;
-
-    const [ux, uz] = nodes[bestNode];
-    for (let v = 0; v < n; v++) {
-      if (visited[v]) continue;
-      const [vx, vz] = nodes[v];
-      if (!isWalkSegmentClear(ux, uz, vx, vz)) continue;
-      const alt = dist[bestNode] + Math.hypot(vx - ux, vz - uz);
-      if (alt < dist[v]) {
-        dist[v] = alt;
-        prev[v] = bestNode;
-      }
-    }
-  }
-
-  if (prev[goalIndex] === -1) return [goal];
-
-  const path: Point2D[] = [];
-  for (let cur = goalIndex; cur > 0; cur = prev[cur]) {
-    path.push(nodes[cur]);
-  }
-  path.reverse();
-  return path.length > 0 ? path : [goal];
+  return computeRoomWalkPath(startX, startZ, goalX, goalZ, OFFICE_WALK_OBSTACLES, FLOOR_CORRIDOR_WAYPOINTS);
 }
 
 type VoidListener = () => void;

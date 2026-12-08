@@ -33,6 +33,12 @@ import type { ResponseDecisionDraft } from './ResponseDecisionTask';
 import { ResponseDecisionTask } from './ResponseDecisionTask';
 import { PracticeFeedback } from './PracticeFeedback';
 import { ResultReview } from './ResultReview';
+import {
+  chooseRoomPresentation,
+  detectRoomWebGLAvailability,
+  type RoomPresentation,
+  type RoomPresentationPreference,
+} from '../../office3d/roomNavigation';
 import { finalizeMesa1Evaluation, restoreMesa1EvaluationReview, type Mesa1EvaluationReview } from '../application/goldenEvaluationResult';
 import { createBrowserSessionStore } from '../../../persistence/browser-session-store';
 import type { SessionStore } from '../../../persistence/session-store';
@@ -48,16 +54,15 @@ import '../styles/mesa1.css';
 
 const OfficeScene = lazy(() => import('./OfficeScene').then(({ OfficeScene: scene }) => ({ default: scene })));
 
-export type Mesa1PresentationPreference = 'AUTO' | '2D' | '3D';
-export type Mesa1Presentation = '2D' | '3D';
+export type Mesa1PresentationPreference = RoomPresentationPreference;
+export type Mesa1Presentation = RoomPresentation;
 
 export function chooseMesa1Presentation(
   preference: Mesa1PresentationPreference,
   reducedMotion: boolean,
   webglAvailable: boolean,
 ): Mesa1Presentation {
-  if (preference === '2D' || reducedMotion || !webglAvailable) return '2D';
-  return '3D';
+  return chooseRoomPresentation(preference, reducedMotion, webglAvailable);
 }
 
 export function canOpenMesa1Response(completedPoints: ReadonlySet<InteractionPointId>): boolean {
@@ -107,13 +112,7 @@ export function normalizeMesa1PracticeSeed(seed: number, fallbackSeed: number): 
 }
 
 export function detectMesa1WebGLAvailability(): boolean {
-  if (typeof document === 'undefined') return false;
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
-  } catch {
-    return false;
-  }
+  return detectRoomWebGLAvailability();
 }
 
 interface CanvasBoundaryProps {

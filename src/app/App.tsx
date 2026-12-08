@@ -203,6 +203,7 @@ export default function App(): React.JSX.Element {
   const [activeView, setActiveView] = useState<'HOME' | 'MESA1' | 'MESA2' | 'MESA3'>('HOME');
   const [activeCaseFolio, setActiveCaseFolio] = useState<UGCaseFolio>('UG-2026-0142');
   const [activeFactsMode, setActiveFactsMode] = useState<UGCaseFactsMode>('FREE_LAB');
+  const [activeOffice3d, setActiveOffice3d] = useState<boolean>(false);
   const [progressByFolio, setProgressByFolio] = useState<Readonly<Record<UGCaseFolio, UGCaseProgressRecord>>>(() =>
     loadCaseBankProgress(),
   );
@@ -258,6 +259,22 @@ export default function App(): React.JSX.Element {
     }
     setActiveCaseFolio(entry.folio);
     setActiveFactsMode('FIXED_FACTS');
+    setActiveOffice3d(false);
+    setMesa2Handoff(null);
+    setMesa3Handoff(null);
+    setActiveView(entry.entryMesa);
+  };
+
+  const handleOpenOffice3dForCase = (entry: UGCaseBankEntry): void => {
+    try {
+      createBrowserCaseBankProgressStore().markStarted(entry.folio);
+      refreshProgress();
+    } catch {
+      // Safe fallback
+    }
+    setActiveCaseFolio(entry.folio);
+    setActiveFactsMode('FIXED_FACTS');
+    setActiveOffice3d(true);
     setMesa2Handoff(null);
     setMesa3Handoff(null);
     setActiveView(entry.entryMesa);
@@ -293,10 +310,12 @@ export default function App(): React.JSX.Element {
         <Mesa1Experience
           ugCaseFolio={activeFactsMode === 'FIXED_FACTS' ? activeCaseFolio : undefined}
           onOpenMesa2Direct={() => {
+            setActiveOffice3d(false);
             setMesa2Handoff(null);
             setActiveView('MESA2');
           }}
           onContinueToMesa2={(handoff) => {
+            setActiveOffice3d(false);
             setMesa2Handoff(handoff);
             setActiveView('MESA2');
           }}
@@ -308,16 +327,19 @@ export default function App(): React.JSX.Element {
   if (activeView === 'MESA2') {
     return (
       <Mesa2Experience
-        key={`mesa2-${activeCaseFolio}-${activeFactsMode}`}
+        key={`mesa2-${activeCaseFolio}-${activeFactsMode}-${activeOffice3d ? '3d' : 'desk'}`}
         caseFolio={activeCaseFolio}
         factsMode={activeFactsMode}
         initialHandoff={mesa2Handoff}
+        initialViewMode={activeOffice3d ? '3D' : 'DESK'}
         onProgressUpdated={refreshProgress}
         onContinueToMesa3={(handoff) => {
+          setActiveOffice3d(false);
           setMesa3Handoff(handoff);
           setActiveView('MESA3');
         }}
         onBack={() => {
+          setActiveOffice3d(false);
           setMesa2Handoff(null);
           refreshProgress();
           setActiveView('HOME');
@@ -329,12 +351,14 @@ export default function App(): React.JSX.Element {
   if (activeView === 'MESA3') {
     return (
       <Mesa3Experience
-        key={`mesa3-${activeCaseFolio}-${activeFactsMode}`}
+        key={`mesa3-${activeCaseFolio}-${activeFactsMode}-${activeOffice3d ? '3d' : 'desk'}`}
         caseFolio={activeCaseFolio}
         factsMode={activeFactsMode}
         initialHandoff={mesa3Handoff}
+        initialViewMode={activeOffice3d ? '3D' : 'DESK'}
         onProgressUpdated={refreshProgress}
         onBack={() => {
+          setActiveOffice3d(false);
           setMesa3Handoff(null);
           refreshProgress();
           setActiveView('HOME');
@@ -368,6 +392,7 @@ export default function App(): React.JSX.Element {
           progressByFolio={progressByFolio}
           onOpenCase={handleOpenCaseFromBank}
           onOpenMesa1ForCase={handleOpenMesa1ForCase}
+          onOpenOffice3dForCase={handleOpenOffice3dForCase}
         />
 
         <footer className="dg-home__free-practice" aria-label="Práctica libre por mesa">
@@ -382,6 +407,7 @@ export default function App(): React.JSX.Element {
               onClick={() => {
                 setActiveCaseFolio('UG-2026-0142');
                 setActiveFactsMode('FREE_LAB');
+                setActiveOffice3d(false);
                 setActiveView('MESA1');
               }}
             >
@@ -393,6 +419,7 @@ export default function App(): React.JSX.Element {
               onClick={() => {
                 setActiveCaseFolio('UG-2026-0142');
                 setActiveFactsMode('FREE_LAB');
+                setActiveOffice3d(false);
                 setMesa2Handoff(null);
                 setActiveView('MESA2');
               }}
@@ -402,14 +429,43 @@ export default function App(): React.JSX.Element {
             <button
               type="button"
               className="dg-home__quiet-button"
+              data-testid="free-practice-mesa2-3d"
               onClick={() => {
                 setActiveCaseFolio('UG-2026-0142');
                 setActiveFactsMode('FREE_LAB');
+                setActiveOffice3d(true);
+                setMesa2Handoff(null);
+                setActiveView('MESA2');
+              }}
+            >
+              Oficina 3D · Mesa 2
+            </button>
+            <button
+              type="button"
+              className="dg-home__quiet-button"
+              onClick={() => {
+                setActiveCaseFolio('UG-2026-0142');
+                setActiveFactsMode('FREE_LAB');
+                setActiveOffice3d(false);
                 setMesa3Handoff(null);
                 setActiveView('MESA3');
               }}
             >
               Entrar a Mesa 3
+            </button>
+            <button
+              type="button"
+              className="dg-home__quiet-button"
+              data-testid="free-practice-mesa3-3d"
+              onClick={() => {
+                setActiveCaseFolio('UG-2026-0142');
+                setActiveFactsMode('FREE_LAB');
+                setActiveOffice3d(true);
+                setMesa3Handoff(null);
+                setActiveView('MESA3');
+              }}
+            >
+              Oficina 3D · Mesa 3
             </button>
           </div>
         </footer>
