@@ -34,7 +34,7 @@ export function TrainingBanner({
           </div>
         ) : (
           <p className="ug-training-banner__prompt">
-            Registra tu nombre, correo <code>@ugto.mx</code>, NUE (6 dígitos) y área para emitir tu constancia oficial.
+            Registra tu nombre, correo <code>@ugto.mx</code>, NUE (4 a 6 dígitos) y área para emitir tu constancia oficial.
           </p>
         )}
       </div>

@@ -192,7 +192,7 @@ async function extractChromiumPdfMetrics(pdfBytes: Uint8Array): Promise<{ pageCo
 }
 
 test.describe('UG Enlace training mode, impact epilogue and Letter certificate generator', () => {
-  test('registers UG Enlace with @ugto.mx and 6-digit NUE validation, full UG area catalog, zero modal overflow and reload persistence', async ({ page }) => {
+  test('registers UG Enlace with @ugto.mx and 4-to-6-digit NUE validation preserving leading zeros, full UG area catalog, zero modal overflow and reload persistence', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
@@ -233,29 +233,30 @@ test.describe('UG Enlace training mode, impact epilogue and Letter certificate g
     // Invalid inputs show domain validation errors
     await modal.getByLabel('Nombre completo').fill('Ana');
     await modal.getByLabel('Correo institucional (@ugto.mx)').fill('ana@gmail.com');
-    await modal.getByLabel('NUE (6 dígitos numéricos)').fill('EMP-12');
+    await modal.getByLabel('NUE (4 a 6 dígitos numéricos)').fill('EMP-12');
     await modal.getByLabel('Área o División universitaria').fill('UG');
     await modal.getByTestId('save-training-profile-btn').click();
 
     await expect(modal).toContainText('@ugto.mx');
-    await expect(modal).toContainText('6 dígitos');
+    await expect(modal).toContainText('entre 4 y 6 dígitos');
 
-    // Valid Enlace registration
+    // Valid Enlace registration preserving leading zero on 5-digit NUE (02279)
     await modal.getByLabel('Nombre completo').fill('Ana Sofía Herrera Gómez');
     await modal.getByLabel('Correo institucional (@ugto.mx)').fill('as.herrera@ugto.mx');
-    await modal.getByLabel('NUE (6 dígitos numéricos)').fill('208415');
+    await modal.getByLabel('NUE (4 a 6 dígitos numéricos)').fill('02279');
     await modal.getByLabel('Área o División universitaria').fill('División de Ciencias Sociales y Humanidades (Campus Guanajuato)');
     await modal.getByTestId('save-training-profile-btn').click();
 
     await expect(modal).toHaveCount(0);
     const activeProfile = page.getByTestId('training-active-profile');
     await expect(activeProfile).toContainText('Ana Sofía Herrera Gómez');
-    await expect(activeProfile).toContainText('NUE 208415');
+    await expect(activeProfile).toContainText('NUE 02279');
     await expect(activeProfile).toContainText('as.herrera@ugto.mx');
 
-    // Persistence across reload and responsive mobile layout
+    // Persistence across reload preserves leading zero and responsive mobile layout
     await page.reload();
     await expect(page.getByTestId('training-active-profile')).toContainText('Ana Sofía Herrera Gómez');
+    await expect(page.getByTestId('training-active-profile')).toContainText('NUE 02279');
 
     await page.setViewportSize({ width: 390, height: 844 });
     const mobileOverflow = await page.evaluate(
@@ -274,7 +275,7 @@ test.describe('UG Enlace training mode, impact epilogue and Letter certificate g
     const modal = page.getByTestId('enlace-registration-modal');
     await modal.getByLabel('Nombre completo').fill('Ana Sofía Herrera Gómez');
     await modal.getByLabel('Correo institucional (@ugto.mx)').fill('as.herrera@ugto.mx');
-    await modal.getByLabel('NUE (6 dígitos numéricos)').fill('208415');
+    await modal.getByLabel('NUE (4 a 6 dígitos numéricos)').fill('208415');
     await modal.getByLabel('Área o División universitaria').fill('División de Ciencias Sociales y Humanidades (Campus Guanajuato)');
     await modal.getByTestId('save-training-profile-btn').click();
 

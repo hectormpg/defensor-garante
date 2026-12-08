@@ -1,6 +1,6 @@
 import type { UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
 import {
-  isValidSixDigitNue,
+  isValidNue,
   isValidUgtoEmail,
   type EnlaceTrainingProfile,
   type TrainingCaseMeritRecord,
@@ -36,7 +36,7 @@ function isProfileShape(value: unknown): value is EnlaceTrainingProfile {
     typeof r.email === 'string' &&
     isValidUgtoEmail(r.email) &&
     typeof r.nue === 'string' &&
-    isValidSixDigitNue(r.nue) &&
+    isValidNue(r.nue) &&
     typeof r.areaOrDivision === 'string' &&
     r.areaOrDivision.trim().length >= 3 &&
     typeof r.registeredAt === 'string'

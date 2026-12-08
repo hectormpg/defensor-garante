@@ -156,15 +156,17 @@ export const UG_CASE_IMPACT_EPILOGUES: Readonly<Record<UGCaseFolio, UGCaseImpact
 });
 
 const UGTO_EMAIL_PATTERN = /^[a-z0-9._%+-]+@ugto\.mx$/i;
-const SIX_DIGIT_NUE_PATTERN = /^\d{6}$/;
+const NUE_PATTERN = /^\d{4,6}$/;
 
 export function isValidUgtoEmail(email: string): boolean {
   return UGTO_EMAIL_PATTERN.test(email.trim());
 }
 
-export function isValidSixDigitNue(nue: string): boolean {
-  return SIX_DIGIT_NUE_PATTERN.test(nue.trim());
+export function isValidNue(nue: string): boolean {
+  return NUE_PATTERN.test(nue.trim());
 }
+
+export const isValidSixDigitNue = isValidNue;
 
 export function getMeritLabel(scorePercent: number): TrainingMeritLabel {
   if (scorePercent >= 95) return 'Sobresaliente';
@@ -189,8 +191,8 @@ export function validateEnlaceProfile(
   if (!isValidUgtoEmail(email)) {
     errors.email = 'Ingresa un correo institucional válido terminado en @ugto.mx.';
   }
-  if (!isValidSixDigitNue(nue)) {
-    errors.nue = 'El NUE debe contener exactamente 6 dígitos numéricos (ej. 104512).';
+  if (!isValidNue(nue)) {
+    errors.nue = 'El NUE debe contener entre 4 y 6 dígitos numéricos (ej. 02279 o 104512).';
   }
   if (areaOrDivision.length < 3) {
     errors.areaOrDivision = 'Indica tu Área o División universitaria.';
@@ -232,7 +234,7 @@ export function evaluateCertificateEligibility(input: {
   const hasValidProfile = Boolean(
     input.profile &&
       isValidUgtoEmail(input.profile.email) &&
-      isValidSixDigitNue(input.profile.nue) &&
+      isValidNue(input.profile.nue) &&
       input.profile.fullName.trim().length >= 5 &&
       input.profile.areaOrDivision.trim().length >= 3,
   );
@@ -272,7 +274,7 @@ export function evaluateCertificateEligibility(input: {
 
   const missingReasons: string[] = [];
   if (!hasValidProfile) {
-    missingReasons.push('Registra tu perfil de Enlace UG (nombre, correo @ugto.mx, NUE de 6 dígitos y área).');
+    missingReasons.push('Registra tu perfil de Enlace UG (nombre, correo @ugto.mx, NUE de 4 a 6 dígitos y área).');
   }
   if (!allCasesAccredited) {
     missingReasons.push(`Faltan ${remainingCount} de ${totalRequired} expedientes acreditados para habilitar la impresión oficial.`);

@@ -6,6 +6,7 @@ import {
   evaluateCertificateEligibility,
   generateCertificateFolio,
   getMeritLabel,
+  isValidNue,
   isValidSixDigitNue,
   isValidUgtoEmail,
   UG_AUTHORITY_NAME,
@@ -61,16 +62,20 @@ describe('UG Enlace Training & Certificate Domain', () => {
     expect(isValidUgtoEmail('')).toBe(false);
   });
 
-  it('validates 6-digit numeric NUE strictly', () => {
-    expect(isValidSixDigitNue('104512')).toBe(true);
-    expect(isValidSixDigitNue('000999')).toBe(true);
-    expect(isValidSixDigitNue('EMP-04512')).toBe(false);
-    expect(isValidSixDigitNue('10451')).toBe(false);
-    expect(isValidSixDigitNue('1045123')).toBe(false);
-    expect(isValidSixDigitNue('10451A')).toBe(false);
+  it('validates 4-to-6-digit numeric NUE and preserves leading zeros cleanly', () => {
+    expect(isValidNue('02279')).toBe(true);
+    expect(isValidNue('2279')).toBe(true);
+    expect(isValidNue('0421')).toBe(true);
+    expect(isValidNue('104512')).toBe(true);
+    expect(isValidNue('000999')).toBe(true);
+    expect(isValidSixDigitNue('02279')).toBe(true);
+    expect(isValidNue('EMP-04512')).toBe(false);
+    expect(isValidNue('123')).toBe(false);
+    expect(isValidNue('1045123')).toBe(false);
+    expect(isValidNue('10451A')).toBe(false);
   });
 
-  it('validates complete Enlace profile and returns normalized frozen record', () => {
+  it('validates complete Enlace profile and preserves 4-5 digit NUE with leading zeros as string', () => {
     const invalid = validateEnlaceProfile({
       fullName: 'Ana',
       email: 'ana@hotmail.com',
@@ -81,8 +86,33 @@ describe('UG Enlace Training & Certificate Domain', () => {
     expect(invalid.profile).toBeNull();
     expect(invalid.errors.fullName).toBeDefined();
     expect(invalid.errors.email).toContain('@ugto.mx');
-    expect(invalid.errors.nue).toContain('6 dígitos');
+    expect(invalid.errors.nue).toContain('entre 4 y 6 dígitos');
     expect(invalid.errors.areaOrDivision).toBeDefined();
+
+    const validFiveWithLeadingZero = validateEnlaceProfile(
+      {
+        fullName: '  Héctor   Pérez  ',
+        email: ' HM.PEREZ@UGTO.MX ',
+        nue: ' 02279 ',
+        areaOrDivision: ' Unidad de Transparencia ',
+      },
+      '2026-12-08T12:00:00.000Z',
+    );
+    expect(validFiveWithLeadingZero.valid).toBe(true);
+    expect(validFiveWithLeadingZero.profile?.nue).toBe('02279');
+    expect(typeof validFiveWithLeadingZero.profile?.nue).toBe('string');
+
+    const validFour = validateEnlaceProfile(
+      {
+        fullName: 'Lucía Ramírez',
+        email: 'l.ramirez@ugto.mx',
+        nue: '4821',
+        areaOrDivision: 'Campus León',
+      },
+      '2026-12-08T12:00:00.000Z',
+    );
+    expect(validFour.valid).toBe(true);
+    expect(validFour.profile?.nue).toBe('4821');
 
     const valid = validateEnlaceProfile(
       {
@@ -186,6 +216,24 @@ describe('UG Enlace Training & Certificate Domain', () => {
 
     store.saveProfile(profile);
     expect(store.loadProfile()).toEqual(profile);
+
+    const shortLeadingZeroProfile = validateEnlaceProfile({
+      fullName: 'María López',
+      email: 'm.lopez@ugto.mx',
+      nue: '02279',
+      areaOrDivision: 'Unidad de Transparencia',
+    }).profile!;
+    store.saveProfile(shortLeadingZeroProfile);
+    expect(store.loadProfile()?.nue).toBe('02279');
+
+    const fourDigitProfile = validateEnlaceProfile({
+      fullName: 'José García',
+      email: 'j.garcia@ugto.mx',
+      nue: '4821',
+      areaOrDivision: 'Campus Celaya-Salvatierra',
+    }).profile!;
+    store.saveProfile(fourDigitProfile);
+    expect(store.loadProfile()?.nue).toBe('4821');
 
     store.recordCaseMerit({
       folio: 'UG-2026-0215',
