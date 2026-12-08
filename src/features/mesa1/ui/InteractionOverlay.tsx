@@ -2,13 +2,15 @@ import type { InteractionPointId } from '../domain/interactionGraph';
 
 export const MESA1_TRANSITION_DURATION_MS = 520;
 
-export interface InteractionTransitionScheduler {
-  select(pointId: InteractionPointId, onComplete: (pointId: InteractionPointId) => void, onStateChange?: (transitioning: boolean, pointId: InteractionPointId) => void): boolean;
+export interface InteractionTransitionScheduler<Id extends string = InteractionPointId> {
+  select(pointId: Id, onComplete: (pointId: Id) => void, onStateChange?: (transitioning: boolean, pointId: Id) => void): boolean;
   isTransitioning(): boolean;
   cancel(): void;
 }
 
-export function createInteractionTransitionScheduler(reducedMotion: boolean): InteractionTransitionScheduler {
+export function createInteractionTransitionScheduler<Id extends string = InteractionPointId>(
+  reducedMotion: boolean,
+): InteractionTransitionScheduler<Id> {
   let transitioning = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
   return {
@@ -33,12 +35,12 @@ export function createInteractionTransitionScheduler(reducedMotion: boolean): In
   };
 }
 
-const schedulerCache = new WeakMap<(pointId: InteractionPointId) => void, Map<boolean, InteractionTransitionScheduler>>();
+const schedulerCache = new WeakMap<object, Map<boolean, InteractionTransitionScheduler<string>>>();
 
-export function getInteractionTransitionScheduler(
-  owner: (pointId: InteractionPointId) => void,
+export function getInteractionTransitionScheduler<Id extends string = InteractionPointId>(
+  owner: (pointId: Id) => void,
   reducedMotion: boolean,
-): InteractionTransitionScheduler {
+): InteractionTransitionScheduler<Id> {
   let schedulers = schedulerCache.get(owner);
   if (!schedulers) {
     schedulers = new Map();
@@ -46,10 +48,10 @@ export function getInteractionTransitionScheduler(
   }
   let scheduler = schedulers.get(reducedMotion);
   if (!scheduler) {
-    scheduler = createInteractionTransitionScheduler(reducedMotion);
+    scheduler = createInteractionTransitionScheduler<string>(reducedMotion);
     schedulers.set(reducedMotion, scheduler);
   }
-  return scheduler;
+  return scheduler as InteractionTransitionScheduler<Id>;
 }
 
 export interface InteractionOverlayProps {

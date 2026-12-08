@@ -7,6 +7,7 @@ export interface CaseBankSelectorProps {
   readonly progressByFolio: Readonly<Record<UGCaseFolio, UGCaseProgressRecord>>;
   readonly onOpenCase: (entry: UGCaseBankEntry) => void;
   readonly onOpenMesa1ForCase: (entry: UGCaseBankEntry) => void;
+  readonly onOpenOffice3dForCase?: (entry: UGCaseBankEntry) => void;
 }
 
 const STATUS_LABELS: Readonly<Record<UGCaseProgressStatus, string>> = {
@@ -25,6 +26,7 @@ export function CaseBankSelector({
   progressByFolio,
   onOpenCase,
   onOpenMesa1ForCase,
+  onOpenOffice3dForCase,
 }: CaseBankSelectorProps): React.JSX.Element {
   const completedCount = UG_CASE_BANK.filter((entry) => progressByFolio[entry.folio]?.status === 'COMPLETED').length;
 
@@ -113,6 +115,16 @@ export function CaseBankSelector({
                     onClick={() => onOpenMesa1ForCase(entry)}
                   >
                     Oficina 3D (Mesa 1)
+                  </button>
+                )}
+                {!includesMesa1 && onOpenOffice3dForCase && (
+                  <button
+                    type="button"
+                    className="ug-casebank-card__secondary"
+                    data-testid={`open-case-3d-${entry.folio}`}
+                    onClick={() => onOpenOffice3dForCase(entry)}
+                  >
+                    {entry.entryMesa === 'MESA2' ? 'Oficina 3D (Mesa 2)' : 'Oficina 3D (Mesa 3)'}
                   </button>
                 )}
               </div>

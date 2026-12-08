@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import {
   getMesa2StorageKeyForFolio,
   getMesa3StorageKeyForFolio,
@@ -31,10 +31,16 @@ import { Mesa3ComplianceDesk } from './Mesa3ComplianceDesk';
 import { Mesa3ResolutionDesk } from './Mesa3ResolutionDesk';
 import './mesa3Desk.css';
 
+const LazyMesa3PonenciaRoom3D = lazy(async () => {
+  const mod = await import('./Mesa3PonenciaRoom3D');
+  return { default: mod.Mesa3PonenciaRoom3D };
+});
+
 export interface Mesa3ExperienceProps {
   readonly caseFolio?: UGCaseFolio;
   readonly factsMode?: UGCaseFactsMode;
   readonly initialHandoff?: Mesa2ToMesa3Handoff | null;
+  readonly initialViewMode?: '3D' | 'DESK';
   readonly onProgressUpdated?: () => void;
   readonly onBack: () => void;
 }
@@ -77,15 +83,18 @@ export function Mesa3Experience({
   caseFolio = 'UG-2026-0142',
   factsMode = 'FREE_LAB',
   initialHandoff = null,
+  initialViewMode = 'DESK',
   onProgressUpdated,
   onBack,
 }: Mesa3ExperienceProps): React.JSX.Element {
   const caseEntry = getUGCaseByFolio(caseFolio);
   const mesa3Config = caseEntry.mesa3 ?? getUGCaseByFolio('UG-2026-0142').mesa3!;
+  const resolvedCaseEntry = caseEntry.mesa3 ? caseEntry : { ...caseEntry, mesa3: mesa3Config };
   const mesa2StorageKey = getMesa2StorageKeyForFolio(caseFolio);
   const mesa3StorageKey = getMesa3StorageKeyForFolio(caseFolio);
   const isFixedFacts = factsMode === 'FIXED_FACTS';
 
+  const [viewMode, setViewMode] = useState<'3D' | 'DESK'>(initialViewMode);
   const [storedRecord, setStoredRecord] = useState<Mesa3ExpedienteRecord | null>(() => loadMesa3Record(mesa3StorageKey));
   const [phase, setPhase] = useState<'ADMISSIBILITY' | 'RESOLUTION' | 'COMPLIANCE'>('ADMISSIBILITY');
   const [admissibilityValidated, setAdmissibilityValidated] = useState<boolean>(
@@ -238,6 +247,45 @@ export function Mesa3Experience({
     setPhase('ADMISSIBILITY');
   };
 
+  if (viewMode === '3D') {
+    return (
+      <Suspense
+        fallback={
+          <div className="mesa1-office-loading" role="status">
+            Cargando Sala de Ponencia de Autoridad Garante 3D…
+          </div>
+        }
+      >
+        <LazyMesa3PonenciaRoom3D
+          caseEntry={resolvedCaseEntry}
+          factsMode={factsMode}
+          handoff={source.handoff}
+          grievanceAnalysis={grievanceAnalysis}
+          admissibilityValidated={admissibilityValidated}
+          filteredLitisSummary={filteredLitisSummary}
+          admissibilityInput={admissibilityInput}
+          admissibilityResult={admissibilityResult}
+          resolutionMotivation={resolutionMotivation}
+          publicInterestInput={publicInterestInput}
+          sealedResolution={sealedResolution}
+          complianceInput={complianceInput}
+          sealedCompliance={sealedCompliance}
+          meritScorePercent={meritScorePercent}
+          onAdmissibilityInputChange={setAdmissibilityInput}
+          onAdmissibilityValidated={(summary) => {
+            setAdmissibilityValidated(true);
+            if (summary) setFilteredLitisSummary(summary);
+          }}
+          onSealResolution={handleSealResolution}
+          onRecordCompliance={handleRecordCompliance}
+          onOpenDeskMode={() => setViewMode('DESK')}
+          onReset={handleReset}
+          onBack={onBack}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <main className="mesa3-shell" data-testid="mesa3-experience">
       <div className="mesa3-tabs" role="tablist" aria-label="Fases de Mesa 3 · Autoridad Garante">
@@ -269,6 +317,14 @@ export function Mesa3Experience({
           onClick={() => setPhase('COMPLIANCE')}
         >
           3. Cumplimiento y Apremio
+        </button>
+        <button
+          type="button"
+          className="mesa3-tab"
+          data-testid="mesa3-open-3d-btn"
+          onClick={() => setViewMode('3D')}
+        >
+          Sala 3D · Ponencia AG
         </button>
         {(sealedResolution || sealedCompliance) && (
           <button type="button" className="mesa3-tab" onClick={handleReset}>

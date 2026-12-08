@@ -1,7 +1,6 @@
 import type { MutableRefObject } from 'react';
 import type { AnimationAction, AnimationMixer, Bone, Group } from 'three';
 import { Quaternion, Shape, Vector3 } from 'three';
-import type { InteractionPointId } from '../domain/interactionGraph';
 
 export interface AvatarAppearance {
   readonly presentation: 'woman' | 'man';
@@ -43,7 +42,7 @@ export interface AvatarJointRefs {
 
 export interface StylizedAvatarProps {
   readonly appearance: AvatarAppearance;
-  readonly activePoint: InteractionPointId | null;
+  readonly activePoint: string | null;
   readonly jointRefs?: MutableRefObject<AvatarJointRefs>;
 }
 

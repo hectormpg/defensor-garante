@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { getMesa2StorageKeyForFolio, getUGCaseByFolio } from '../../casebank/domain/ugCaseBank';
 import type { UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
 import { createBrowserCaseBankProgressStore } from '../../casebank/persistence/caseBankProgressStore';
@@ -22,10 +22,16 @@ import { Mesa2ComiteDesk } from './Mesa2ComiteDesk';
 import { Mesa2TestadoDesk } from './Mesa2TestadoDesk';
 import './mesa2Desk.css';
 
+const LazyMesa2ComiteRoom3D = lazy(async () => {
+  const mod = await import('./Mesa2ComiteRoom3D');
+  return { default: mod.Mesa2ComiteRoom3D };
+});
+
 export interface Mesa2ExperienceProps {
   readonly caseFolio?: UGCaseFolio;
   readonly factsMode?: UGCaseFactsMode;
   readonly initialHandoff?: Mesa1ToMesa2Handoff | null;
+  readonly initialViewMode?: '3D' | 'DESK';
   readonly onContinueToMesa3?: (handoff: Mesa2ToMesa3Handoff) => void;
   readonly onProgressUpdated?: () => void;
   readonly onBack: () => void;
@@ -43,14 +49,17 @@ export function Mesa2Experience({
   caseFolio = 'UG-2026-0142',
   factsMode = 'FREE_LAB',
   initialHandoff = null,
+  initialViewMode = 'DESK',
   onContinueToMesa3,
   onProgressUpdated,
   onBack,
 }: Mesa2ExperienceProps): React.JSX.Element {
   const caseEntry = getUGCaseByFolio(caseFolio);
   const mesa2Config = caseEntry.mesa2 ?? getUGCaseByFolio('UG-2026-0142').mesa2!;
+  const resolvedCaseEntry = caseEntry.mesa2 ? caseEntry : { ...caseEntry, mesa2: mesa2Config };
   const storageKey = getMesa2StorageKeyForFolio(caseFolio);
 
+  const [viewMode, setViewMode] = useState<'3D' | 'DESK'>(initialViewMode);
   const [stored] = useState<Mesa2ToMesa3Handoff | null>(() => loadStoredExpediente(storageKey));
   const [phase, setPhase] = useState<'TESTADO' | 'COMITE'>('TESTADO');
   const [mesa1Handoff, setMesa1Handoff] = useState<Mesa1ToMesa2Handoff>(
@@ -135,6 +144,36 @@ export function Mesa2Experience({
     setPhase('TESTADO');
   };
 
+  if (viewMode === '3D') {
+    return (
+      <Suspense
+        fallback={
+          <div className="mesa1-office-loading" role="status">
+            Cargando Sala de Sesión del Comité de Transparencia 3D…
+          </div>
+        }
+      >
+        <LazyMesa2ComiteRoom3D
+          caseEntry={resolvedCaseEntry}
+          factsMode={factsMode}
+          mesa1Handoff={mesa1Handoff}
+          marks={marks}
+          redactionResult={redactionResult}
+          sealedHandoff={sealedHandoff}
+          initialComiteProposal={sealedHandoff?.comiteProposal ?? null}
+          initialPruebaDeDanoInput={sealedHandoff?.pruebaDeDanoInput ?? null}
+          onMarksChange={setMarks}
+          onConfirmRedactions={handleConfirmRedactions}
+          onSealAgreement={handleSealComiteAgreement}
+          onContinueToMesa3={mesa2Config.continuesToMesa3 ? onContinueToMesa3 : undefined}
+          onOpenDeskMode={() => setViewMode('DESK')}
+          onReset={handleResetPilot}
+          onBack={onBack}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <main className="mesa2-shell" data-testid="mesa2-experience">
       <div className="mesa2-tabs" role="tablist" aria-label="Fases de Mesa 2">
@@ -156,6 +195,14 @@ export function Mesa2Experience({
           onClick={() => setPhase('COMITE')}
         >
           2. Sesión del Comité de Transparencia UG
+        </button>
+        <button
+          type="button"
+          className="mesa2-tab"
+          data-testid="mesa2-open-3d-btn"
+          onClick={() => setViewMode('3D')}
+        >
+          Sala 3D · Comité UG
         </button>
         {(redactionResult || sealedHandoff) && (
           <button type="button" className="mesa2-tab" onClick={handleResetPilot}>
