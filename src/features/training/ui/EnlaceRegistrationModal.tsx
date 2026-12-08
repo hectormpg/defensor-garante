@@ -125,13 +125,13 @@ export function EnlaceRegistrationModal({
           </div>
 
           <div className="ug-training-field">
-            <label htmlFor="training-nue">NUE (6 dígitos numéricos)</label>
+            <label htmlFor="training-nue">NUE (4 a 6 dígitos numéricos)</label>
             <input
               id="training-nue"
               type="text"
               inputMode="numeric"
               maxLength={6}
-              placeholder="Ej. 104512"
+              placeholder="Ej. 02279 o 104512"
               value={nue}
               onChange={(event) => setNue(event.currentTarget.value)}
               aria-invalid={Boolean(errors.nue)}
