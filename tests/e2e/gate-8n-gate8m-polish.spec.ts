@@ -76,7 +76,7 @@ test('Reception mobile focus is operable by touch and keyboard at 320px without 
     await expect(folder).toBeHidden();
     await page.screenshot({ path: evidencePath('01-recepcion-movil-inicial-320.png'), fullPage: true });
     const bounds = await Promise.all([
-      desk.locator('.reception-workbench__mission-heading h2').boundingBox(),
+      desk.locator('.reception-workbench__mission-text strong').boundingBox(),
       desk.locator('.reception-workbench__mission-count').boundingBox(),
     ]);
     expect(bounds[0] && bounds[1]).toBeTruthy();

@@ -99,9 +99,9 @@ test('Triplex Evaluation integra la evidencia, recupera la búsqueda y restaura 
 
   await page.reload();
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
-  await openOfficeStation(page, 'Salida');
-  await expect(page.locator('.mesa1-office-hud__context')).toContainText('No disponible');
-  await expect(page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' })).toBeDisabled();
+  await page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Salida y notificación' }).click();
+  await expect(page.locator('.mesa1-office-hud__context')).toContainText('Pendiente');
+  await expect(page.getByTestId('office-navigation-hud').getByRole('button', { name: 'Abrir actividad' })).toBeEnabled();
   await openOfficeStation(page, 'Archivo');
   await expect(page.getByRole('button', { name: 'Registrar valoración' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Registrar recuperación' })).toBeDisabled();

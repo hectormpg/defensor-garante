@@ -860,6 +860,44 @@
   text-transform: uppercase;
 }
 
+.mesa1-feedback-card__seal-head .mesa1-task__eyebrow {
+  margin: 0.14rem 0 0;
+  color: #d6e2ec;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.mesa1-eval-task-alert {
+  position: fixed;
+  top: 0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(92vw, 38rem);
+  padding: 0.55rem 0.95rem;
+  border: 1.5px solid var(--ug-gold, #d4a238);
+  border-radius: 8px;
+  background: #102438;
+  color: #fdf8ec;
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: 0 12px 26px rgb(6 18 30 / 42%);
+}
+
+.mesa1-eval-task-alert button {
+  padding: 0.24rem 0.6rem;
+  border: 1px solid var(--ug-gold-bright, #ebc25d);
+  border-radius: 6px;
+  background: var(--ug-gold, #d4a238);
+  color: #102438;
+  font-weight: 700;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
 .mesa1-task__header.mesa1-feedback-card__seal-head h1 {
   margin: 0.12rem 0 0;
   color: #fdfbf6;
@@ -1441,6 +1479,10 @@
   border-color: #49b879;
 }
 
+.mesa1-station-tag.is-neutral.is-complete:not(.is-active) {
+  border-color: var(--ug-gold, #d4a238);
+}
+
 .mesa1-station-tag.is-blocked:not(.is-active) {
   border-style: dashed;
   opacity: 0.76;
@@ -1449,6 +1491,10 @@
 .mesa1-station-tag__mark {
   color: #7ee3a8;
   font-weight: 800;
+}
+
+.mesa1-station-tag.is-neutral:not(.is-active) .mesa1-station-tag__mark {
+  color: var(--ug-gold-bright, #ebc25d);
 }
 
 .mesa1-station-tag.is-active .mesa1-station-tag__mark {
@@ -2230,6 +2276,12 @@
   pointer-events: none;
 }
 
+.mesa1-task__document button,
+.mesa1-task__document a {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
 .mesa1-task__document h3 {
   color: var(--mesa1-navy);
 }
@@ -2606,6 +2658,10 @@
   border-color: #49b879;
 }
 
+.mesa1-station-tag.is-neutral.is-complete:not(.is-active) {
+  border-color: var(--ug-gold, #d4a238);
+}
+
 .mesa1-station-tag.is-blocked:not(.is-active) {
   border-style: dashed;
   opacity: 0.76;
@@ -2614,6 +2670,10 @@
 .mesa1-station-tag__mark {
   color: #7ee3a8;
   font-weight: 800;
+}
+
+.mesa1-station-tag.is-neutral:not(.is-active) .mesa1-station-tag__mark {
+  color: var(--ug-gold-bright, #ebc25d);
 }
 
 .mesa1-station-tag.is-active .mesa1-station-tag__mark {

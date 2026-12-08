@@ -38,6 +38,7 @@ export interface OfficeSceneContentProps {
   readonly activePoint?: InteractionPointId | null;
   readonly availablePoints?: readonly InteractionPointId[];
   readonly completedPoints?: ReadonlySet<InteractionPointId>;
+  readonly neutralStatus?: boolean;
   readonly onSelectPoint?: (pointId: InteractionPointId) => void;
   readonly onSceneSelectPoint?: (pointId: InteractionPointId) => void;
   readonly onProximityPoint?: (pointId: InteractionPointId) => void;
@@ -906,6 +907,7 @@ export function OfficeSceneContent({
   activePoint = null,
   availablePoints = INTERACTION_POINT_IDS,
   completedPoints,
+  neutralStatus = false,
   onSelectPoint = () => undefined,
   onSceneSelectPoint,
   onProximityPoint,
@@ -926,6 +928,7 @@ export function OfficeSceneContent({
         activePoint={activePoint}
         availablePoints={availablePoints}
         completedPoints={completedPoints}
+        neutralStatus={neutralStatus}
         onSelectPoint={onSelectPoint}
         onSceneSelectPoint={onSceneSelectPoint}
         onActivatePoint={onActivatePoint}

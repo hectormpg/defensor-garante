@@ -54,8 +54,11 @@ test('Reception receipt stays tied to its INBOX registration when Mesa is used s
   await page.getByRole('button', { name: 'Iniciar Práctica' }).click();
   await openOfficeStation(page, 'Mesa de expediente');
   await page.getByRole('button', { name: 'Montos de remuneraciones pagadas', exact: true }).click();
+  await page.getByRole('list', { name: 'Pasos de valoración del expediente' }).getByRole('button', { name: /Aclaración/ }).click();
   await page.getByRole('button', { name: /La solicitud permite continuar/ }).click();
+  await page.getByRole('list', { name: 'Pasos de valoración del expediente' }).getByRole('button', { name: /Competencia/ }).click();
   await page.getByRole('button', { name: 'Competencia parcial', exact: true }).click();
+  await page.getByRole('list', { name: 'Pasos de valoración del expediente' }).getByRole('button', { name: /Publicación/ }).click();
   await page.getByRole('button', { name: 'La información no está publicada', exact: true }).click();
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
@@ -70,6 +73,7 @@ test('Reception receipt stays tied to its INBOX registration when Mesa is used s
   await expect(page.getByTestId('golden-reception-acting-sheet')).toContainText('Competencia parcial');
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await openOfficeStation(page, 'Mesa de expediente');
+  await page.getByRole('list', { name: 'Pasos de valoración del expediente' }).getByRole('button', { name: /Competencia/ }).click();
   await page.getByRole('button', { name: 'Competencia completa', exact: true }).click();
   await page.getByRole('button', { name: 'Registrar decisión' }).click();
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();

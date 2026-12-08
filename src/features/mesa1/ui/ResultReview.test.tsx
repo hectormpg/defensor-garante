@@ -57,6 +57,7 @@ describe('ResultReview', () => {
     const markup = renderToStaticMarkup(createElement(ResultReview, { review }));
 
     expect(review.evaluation.ruleEvaluations.map(({ trace }) => String(trace.ruleId))).toContain('golden-publication');
+    expect(markup).toContain('SELLO INSTITUCIONAL · DICTAMEN DE EVALUACIÓN');
     expect(markup).toContain(`${review.evaluation.globalScore}/100`);
     expect(markup).toContain('Resultado formativo');
     expect(markup).toContain('no acredita competencia profesional');

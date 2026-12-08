@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { getOfficeCameraPose } from '../../src/features/mesa1/ui/officePresentation';
+import { getOfficeOverviewCameraPose } from '../../src/features/mesa1/ui/officePresentation';
 
 import { evidencePath } from './helpers/evidence';
 async function enterOffice(page: Page, evaluation = false): Promise<void> {
@@ -82,22 +82,22 @@ test('context collapses without losing selection or opening an activity, then re
 });
 
 for (const width of [320, 390, 1366, 1440]) {
-  test(`procedure remains independent of selected station and locks stay explained at ${width}`, async ({ page }) => {
+  test(`procedure remains neutral without sequential locks or hints at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width < 680 ? 844 : 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await enterOffice(page, true);
     const stages = page.getByRole('navigation', { name: 'Etapas del expediente' });
-    const reception = stages.locator('[aria-current="step"]');
-    await expect(reception).toContainText('Recepción');
+    await expect(stages.locator('[aria-current="step"]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Directorio y turnado', exact: true }).click();
-    await expect(reception).toContainText('Recepción');
+    await expect(stages.locator('[aria-current="step"]')).toHaveCount(0);
     const context = page.locator('.mesa1-office-hud__context');
     await expect(context).toContainText('Estación seleccionada');
-    await expect(context).toContainText('No disponible');
-    await expect(context).toContainText('Completa primero Recepción.');
-    await expect(context.getByRole('button', { name: 'Abrir actividad' })).toBeDisabled();
+    await expect(context).toContainText('Pendiente');
+    await expect(context).not.toContainText(/No disponible|Completa primero/);
+    await expect(context.getByRole('button', { name: 'Abrir actividad' })).toBeEnabled();
     await expect(page.getByTestId('finalize-evaluation')).toBeDisabled();
-    await expect(page.locator('.scene-shell__instruction[aria-live]')).toContainText(/Siguiente acción:.*Recepción/);
+    await expect(page.locator('.scene-shell__instruction[aria-live]')).toContainText('sin pistas ni orden guiado');
+    await expect(page.locator('.scene-shell__instruction[aria-live]')).not.toContainText('Siguiente acción');
     await expect(stages.locator('.mesa1-progress__step')).toHaveCount(4);
     const layout = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -166,8 +166,8 @@ test('furniture selection reveals an offscreen station after resizing and keeps 
   await page.screenshot({ path: evidencePath(`08-desktop-3d-initial-1440.png`), fullPage: true });
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error('Office canvas is not visible');
-  const pose = getOfficeCameraPose('INBOX');
-  const camera = new PerspectiveCamera(50, bounds.width / bounds.height, 0.1, 100);
+  const pose = getOfficeOverviewCameraPose();
+  const camera = new PerspectiveCamera(pose.fov, bounds.width / bounds.height, 0.1, 100);
   camera.position.set(...pose.position);
   camera.lookAt(new Vector3(...pose.target));
   camera.updateMatrixWorld();

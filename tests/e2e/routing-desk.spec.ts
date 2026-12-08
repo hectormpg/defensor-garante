@@ -55,8 +55,11 @@ test('Practice prior Reception comes from INBOX rather than a Mesa draft or subm
  await page.getByRole('button',{name:'Entrar a Mesa 1'}).click();await page.getByRole('button',{name:'Iniciar Práctica'}).click();
  await openOfficeStation(page,'Mesa de expediente');
  await page.getByRole('button',{name:'Montos de remuneraciones pagadas',exact:true}).click();
+ await page.getByRole('list',{name:'Pasos de valoración del expediente'}).getByRole('button',{name:/Aclaración/}).click();
  await page.getByRole('button',{name:/La solicitud permite continuar/}).click();
+ await page.getByRole('list',{name:'Pasos de valoración del expediente'}).getByRole('button',{name:/Competencia/}).click();
  await page.getByRole('button',{name:'Competencia parcial',exact:true}).click();
+ await page.getByRole('list',{name:'Pasos de valoración del expediente'}).getByRole('button',{name:/Publicación/}).click();
  await page.getByRole('button',{name:'La información no está publicada',exact:true}).click();
  await registerReception(page);await page.getByRole('button',{name:'Volver a la oficina'}).click();
  await openOfficeStation(page,'Directorio y turnado');

@@ -121,8 +121,10 @@ test('Recepción orienta, anota, rectifica, registra y continúa a Turnado', asy
   await page.getByRole('button', { name: 'Confirmar registro' }).click();
   await expect(page.getByText('Respuesta registrada.', { exact: true })).toBeVisible();
   const office = page.getByTestId('office-navigation-hud');
-  await expect(office.getByRole('button', { name: 'Directorio y turnado' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.scene-shell__instruction')).toContainText('Turnado');
+  await expect(office.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('data-availability', 'registered');
+  await expect(office.getByRole('button', { name: 'Directorio y turnado' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.scene-shell__instruction')).toContainText('sin pistas ni orden guiado');
+  await expect(page.locator('.scene-shell__instruction')).not.toContainText('Turnado');
   await capturePair(page, '07-oficina-turnado-siguiente');
 
   await openOfficeStation(page, 'Bandeja de solicitudes');
@@ -134,5 +136,6 @@ test('Recepción orienta, anota, rectifica, registra y continúa a Turnado', asy
   await capturePair(page, '08-actuacion-registrada-solo-lectura', 'Hoja de actuación');
   await page.getByRole('button', { name: 'Volver a la oficina' }).click();
   await expect(office.getByRole('button', { name: 'Bandeja de solicitudes' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.scene-shell__instruction')).toContainText(/Consultando Recepción.*Turnado/);
+  await expect(page.locator('.scene-shell__instruction')).toContainText('sin pistas ni orden guiado');
+  await expect(page.locator('.scene-shell__instruction')).not.toContainText('Turnado');
 });

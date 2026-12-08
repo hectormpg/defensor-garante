@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { getOfficeCameraPose } from '../../src/features/mesa1/ui/officePresentation';
+import { getOfficeOverviewCameraPose } from '../../src/features/mesa1/ui/officePresentation';
 import { evidencePath } from './helpers/evidence';
 
 async function capture(page: Page, name: string): Promise<void> {
@@ -58,8 +58,8 @@ test('direct furniture click selects the same HUD station through the directed 3
 
   const canvasBounds = await canvas.boundingBox();
   if (!canvasBounds) throw new Error('Office canvas has no visible bounds');
-  const pose = getOfficeCameraPose('INBOX');
-  const camera = new PerspectiveCamera(50, canvasBounds.width / canvasBounds.height, 0.1, 100);
+  const pose = getOfficeOverviewCameraPose();
+  const camera = new PerspectiveCamera(pose.fov, canvasBounds.width / canvasBounds.height, 0.1, 100);
   camera.position.set(...pose.position);
   camera.lookAt(new Vector3(...pose.target));
   camera.updateMatrixWorld();
@@ -71,20 +71,21 @@ test('direct furniture click selects the same HUD station through the directed 3
   await capture(page, '04-selected-via-furniture-1440.png');
 });
 
-test('locked Evaluation destination explains its status without opening it', async ({ page }) => {
+test('Evaluation destinations show neutral status and open freely without sequential hints', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrar a Mesa 1' }).click();
   await page.getByRole('button', { name: /Evaluaci/ }).click();
   await page.getByRole('button', { name: /Solicitud de contrato de servicios profesionales/ }).click();
-  await page.getByRole('button', { name: /Iniciar evaluaci/ }).click();
+  await page.getByRole('button', { name: /Iniciar evaluaci/i }).click();
   await expect(page.getByTestId('office-navigation-hud')).toBeVisible();
+  await expect(page.locator('.scene-shell__instruction')).not.toContainText('Siguiente acción');
   await page.getByRole('button', { name: 'Directorio y turnado', exact: true }).click();
   const context = page.locator('.mesa1-office-hud__context');
-  await expect(context).toContainText('No disponible');
-  await expect(context).toContainText(/Completa primero Recepci/);
-  await expect(context.getByRole('button', { name: 'Abrir actividad' })).toBeDisabled();
-  await capture(page, '05-blocked-station-1440.png');
+  await expect(context).toContainText('Pendiente');
+  await expect(context).not.toContainText(/No disponible|Completa primero/);
+  await expect(context.getByRole('button', { name: 'Abrir actividad' })).toBeEnabled();
+  await capture(page, '05-neutral-evaluation-1440.png');
 });
 
 test('HUD supports keyboard focus and selection in the accessible 2D office', async ({ page }) => {
