@@ -1,6 +1,10 @@
-import { useMemo } from 'react';
-import { CanvasTexture, DoubleSide, Path, Shape, SRGBColorSpace } from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { CanvasTexture, Color, DoubleSide, Path, Shape, SRGBColorSpace, type DirectionalLight, type Group, type MeshBasicMaterial } from 'three';
 import { getOfficeObjectPosition } from './officePresentation';
+
+const SUN_WARM_LOW = new Color('#ffd18d');
+const SUN_WARM_HIGH = new Color('#ffe4b5');
 
 const NAVY = '#0A263D';
 const GOLD = '#8C6E39';
@@ -127,10 +131,10 @@ function InstitutionalWallSign(): React.JSX.Element {
     ctx.lineWidth = 8;
     ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
     ctx.fillStyle = '#f5da88';
-    ctx.font = '700 54px Georgia, "Times New Roman", serif';
+    ctx.font = '700 48px Georgia, "Times New Roman", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('UNIDAD DE TRANSPARENCIA', canvas.width / 2, canvas.height / 2 + 2);
+    ctx.fillText('UNIVERSIDAD DE GUANAJUATO', canvas.width / 2, canvas.height / 2 + 2);
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     texture.needsUpdate = true;
@@ -190,10 +194,87 @@ function FloorWorkflowPaths(): React.JSX.Element {
   );
 }
 
-function AfternoonLightRays(): React.JSX.Element {
+function InstitutionalWallClock({
+  hourRef,
+  minuteRef,
+  secondRef,
+}: {
+  readonly hourRef: React.RefObject<Group | null>;
+  readonly minuteRef: React.RefObject<Group | null>;
+  readonly secondRef: React.RefObject<Group | null>;
+}): React.JSX.Element {
+  const hourTicks = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, index) => {
+        const angle = (index / 12) * Math.PI * 2;
+        const radius = 0.315;
+        return {
+          key: index,
+          x: Math.sin(angle) * radius,
+          y: Math.cos(angle) * radius,
+          rotZ: -angle,
+          major: index % 3 === 0,
+        };
+      }),
+    [],
+  );
+
+  return (
+    <group name="institutional-wall-clock" position={[-1.45, 2.72, -4.33]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.42, 0.43, 0.06, 32]} />
+        <meshStandardMaterial color={NAVY} roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 0, 0.025]}>
+        <torusGeometry args={[0.415, 0.032, 10, 36]} />
+        <meshStandardMaterial color="#d4a238" metalness={0.38} roughness={0.32} />
+      </mesh>
+      <mesh position={[0, 0, 0.033]}>
+        <circleGeometry args={[0.38, 32]} />
+        <meshStandardMaterial color="#fdfbf6" roughness={0.78} />
+      </mesh>
+      {hourTicks.map((tick) => (
+        <mesh key={tick.key} position={[tick.x, tick.y, 0.037]} rotation={[0, 0, tick.rotZ]}>
+          <boxGeometry args={[tick.major ? 0.024 : 0.014, tick.major ? 0.062 : 0.038, 0.008]} />
+          <meshStandardMaterial color={tick.major ? '#8c6e39' : NAVY} roughness={0.45} />
+        </mesh>
+      ))}
+      <group ref={hourRef} name="clock-hour-hand" position={[0, 0, 0.043]} rotation={[0, 0, -((10 + 10 / 60) / 12) * Math.PI * 2]}>
+        <mesh position={[0, 0.08, 0]}>
+          <boxGeometry args={[0.026, 0.19, 0.01]} />
+          <meshStandardMaterial color={NAVY} roughness={0.4} />
+        </mesh>
+      </group>
+      <group ref={minuteRef} name="clock-minute-hand" position={[0, 0, 0.05]} rotation={[0, 0, -(10 / 60) * Math.PI * 2]}>
+        <mesh position={[0, 0.125, 0]}>
+          <boxGeometry args={[0.018, 0.275, 0.01]} />
+          <meshStandardMaterial color="#17344f" roughness={0.4} />
+        </mesh>
+      </group>
+      <group ref={secondRef} name="clock-second-hand" position={[0, 0, 0.057]} rotation={[0, 0, 0]}>
+        <mesh position={[0, 0.135, 0]}>
+          <boxGeometry args={[0.008, 0.305, 0.008]} />
+          <meshStandardMaterial color="#b88228" metalness={0.3} roughness={0.3} />
+        </mesh>
+      </group>
+      <mesh position={[0, 0, 0.062]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.024, 0.024, 0.014, 16]} />
+        <meshStandardMaterial color="#d4a238" metalness={0.42} roughness={0.3} />
+      </mesh>
+    </group>
+  );
+}
+
+function AfternoonLightRays({
+  rayMat0Ref,
+  rayMat1Ref,
+}: {
+  readonly rayMat0Ref: React.RefObject<MeshBasicMaterial | null>;
+  readonly rayMat1Ref: React.RefObject<MeshBasicMaterial | null>;
+}): React.JSX.Element {
   const beams = [
-    { x: -3.25, y: 1.48, z: -0.25, w: 1.35, h: 3.35, opacity: 0.075 },
-    { x: -2.45, y: 1.15, z: 0.5, w: 1.55, h: 3.15, opacity: 0.055 },
+    { x: -3.25, y: 1.48, z: -0.25, w: 1.35, h: 3.35, opacity: 0.075, matRef: rayMat0Ref },
+    { x: -2.45, y: 1.15, z: 0.5, w: 1.55, h: 3.15, opacity: 0.055, matRef: rayMat1Ref },
   ] as const;
   return (
     <group name="afternoon-window-rays">
@@ -206,36 +287,80 @@ function AfternoonLightRays(): React.JSX.Element {
           raycast={() => null}
         >
           <planeGeometry args={[beam.w, beam.h]} />
-          <meshBasicMaterial color="#ffe5a3" transparent opacity={beam.opacity} side={DoubleSide} depthWrite={false} />
+          <meshBasicMaterial ref={beam.matRef} color="#ffe5a3" transparent opacity={beam.opacity} side={DoubleSide} depthWrite={false} />
         </mesh>
       ))}
     </group>
   );
 }
 
-export function OfficeEnvironment(): React.JSX.Element {
+export function OfficeEnvironment({ animated = true }: { readonly animated?: boolean }): React.JSX.Element {
+  const keyLightRef = useRef<DirectionalLight>(null);
+  const sunPatchMatRef = useRef<MeshBasicMaterial>(null);
+  const rayMat0Ref = useRef<MeshBasicMaterial>(null);
+  const rayMat1Ref = useRef<MeshBasicMaterial>(null);
+  const hourRef = useRef<Group>(null);
+  const minuteRef = useRef<Group>(null);
+  const secondRef = useRef<Group>(null);
+  const invalidate = useThree((state) => (state as { invalidate?: () => void }).invalidate);
+
+  useEffect(() => {
+    if (!animated || typeof window === 'undefined') return undefined;
+    const timer = window.setInterval(() => invalidate?.(), 100);
+    return () => window.clearInterval(timer);
+  }, [animated, invalidate]);
+
+  useFrame((state) => {
+    const wave = animated ? Math.sin(state.clock.elapsedTime * 0.45) : 0;
+    const warmth = (wave + 1) * 0.5;
+    if (keyLightRef.current) {
+      keyLightRef.current.intensity = OFFICE_SCENE_LIGHTING.keyIntensity + wave * 0.14;
+      keyLightRef.current.color.copy(SUN_WARM_LOW).lerp(SUN_WARM_HIGH, warmth);
+    }
+    if (sunPatchMatRef.current) {
+      sunPatchMatRef.current.opacity = 0.18 + wave * 0.025;
+    }
+    if (rayMat0Ref.current) {
+      rayMat0Ref.current.opacity = 0.075 + wave * 0.015;
+    }
+    if (rayMat1Ref.current) {
+      rayMat1Ref.current.opacity = 0.055 + wave * 0.012;
+    }
+
+    if (animated && hourRef.current && minuteRef.current && secondRef.current) {
+      const now = new Date();
+      const secs = now.getSeconds() + now.getMilliseconds() / 1000;
+      const mins = now.getMinutes() + secs / 60;
+      const hrs = (now.getHours() % 12) + mins / 60;
+      secondRef.current.rotation.z = -(secs / 60) * Math.PI * 2;
+      minuteRef.current.rotation.z = -(mins / 60) * Math.PI * 2;
+      hourRef.current.rotation.z = -(hrs / 12) * Math.PI * 2;
+    }
+  });
+
   return (
     <>
       <color attach="background" args={['#cbb89b']} />
       <ambientLight intensity={OFFICE_SCENE_LIGHTING.ambientIntensity} color={OFFICE_SCENE_LIGHTING.ambientColor} />
       <hemisphereLight args={['#dce7f2', '#826a51', 0.8]} />
       <directionalLight position={[4.5, 5.2, 8.2]} intensity={0.92} color="#fff1dc" />
-      <directionalLight position={OFFICE_SCENE_LIGHTING.keyPosition} intensity={OFFICE_SCENE_LIGHTING.keyIntensity} color={OFFICE_SCENE_LIGHTING.keyColor} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-normalBias={0.035} shadow-radius={5} />
+      <directionalLight ref={keyLightRef} position={OFFICE_SCENE_LIGHTING.keyPosition} intensity={OFFICE_SCENE_LIGHTING.keyIntensity} color={OFFICE_SCENE_LIGHTING.keyColor} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-normalBias={0.035} shadow-radius={5} />
       <group name="office-diorama-shell">
         <Box position={[0, -0.17, 0]} size={[10.2, 0.32, 9.2]} color="#b4a18d" />
         {Array.from({ length: 10 }, (_, x) => Array.from({ length: 9 }, (_, z) => <Box key={`${x}:${z}`} position={[x - 4.5, 0, z - 4]} size={[0.985, 0.035, 0.985]} color={(x + z) % 3 === 0 ? '#d8c5a8' : '#e6d7c0'} roughness={0.76} />))}
         {/* Warm sunlit patches and afternoon light rays cast through the arched window */}
         <mesh position={[-2.2, 0.022, 0.3]} rotation={[-Math.PI / 2, 0, -0.22]} raycast={() => null}>
           <planeGeometry args={[3.1, 2.35]} />
-          <meshBasicMaterial color="#ffe4a6" transparent opacity={0.18} depthWrite={false} />
+          <meshBasicMaterial ref={sunPatchMatRef} color="#ffe4a6" transparent opacity={0.18} depthWrite={false} />
         </mesh>
-        <AfternoonLightRays />
+        <AfternoonLightRays rayMat0Ref={rayMat0Ref} rayMat1Ref={rayMat1Ref} />
         <FloorWorkflowPaths />
         <Box position={[0, 2.4, -4.48]} size={[10, 4.8, 0.18]} color={IVORY} />
         {/* Warm architectural recessed backdrop panel, brass trim, and raised institutional plaque */}
         <Box position={[1.8, 2.8, -4.37]} size={[4.6, 2.8, 0.04]} color="#e7dac2" roughness={0.92} />
         <Box position={[1.8, 3.35, -4.34]} size={[2.9, 0.035, 0.03]} color={GOLD} roughness={0.42} />
         <InstitutionalWallSign />
+        <InstitutionalWallClock hourRef={hourRef} minuteRef={minuteRef} secondRef={secondRef} />
         <ArchedWindow />
         <PottedPlant />
         {[0.25, 1.15, 4.56].map(y => <group key={y}><Box position={[0, y, -4.32]} size={[10, 0.1, 0.13]} color={y > 4 ? GOLD : '#c7b291'} />{y === 1.15 ? [-3.2, 3.2].map(z => <Box key={z} position={[-4.76, y, z]} size={[0.13, 0.1, 2.6]} color="#c7b291" />) : <Box position={[-4.76, y, 0]} size={[0.13, 0.1, 9]} color={y > 4 ? GOLD : '#c7b291'} />}</group>)}

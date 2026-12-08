@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { Canvas } from '@react-three/fiber';
 import { INTERACTION_POINT_IDS } from '../content/interactionPoints';
+import { OfficeEnvironment } from './OfficeEnvironment';
 import { OfficePointObject, OfficeScene, type OfficeSceneProps } from './OfficeScene';
 import { OfficeHotspots } from './OfficeHotspots';
 import { OFFICE_DESK_DIMENSIONS } from './OfficeDesk';
@@ -199,5 +201,13 @@ describe('OfficeScene', () => {
       .find(({ type, props: itemProps }) => type === 'mesh' && (itemProps as { name?: string }).name === 'station-halo-ring');
     const material = findElements(neutralHalo).find(({ type }) => type === 'meshBasicMaterial');
     expect((material?.props as { color?: string } | undefined)?.color).toBe('#f4c24d');
+  });
+
+  it('renders an animated institutional wall clock and dynamic window light rays in OfficeEnvironment', () => {
+    const markup = renderToStaticMarkup(<OfficeEnvironment animated />);
+    expect(markup).toContain('name="institutional-wall-clock"');
+    expect(markup).toContain('name="clock-minute-hand"');
+    expect(markup).toContain('name="clock-second-hand"');
+    expect(markup).toContain('name="afternoon-window-rays"');
   });
 });

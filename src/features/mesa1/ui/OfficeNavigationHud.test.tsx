@@ -1,6 +1,6 @@
 ﻿import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { OfficeNavigationHud, type OfficeNavigationHudProps } from './OfficeNavigationHud';
+import { OfficeAudioControl, OfficeNavigationHud, type OfficeNavigationHudProps } from './OfficeNavigationHud';
 
 const states: OfficeNavigationHudProps['states'] = {
   INBOX: { completed: false, unavailableReason: null },
@@ -84,5 +84,22 @@ describe('OfficeNavigationHud accessible presentation', () => {
 
     const registeredMarkup = renderHud({ activePoint: 'INBOX', states: evalStates, neutralStatus: true });
     expect(registeredMarkup).toContain('Registrada ✓');
+  });
+
+  it('renders compact accessible audio mute and master volume controls', () => {
+    const activeMarkup = renderToStaticMarkup(
+      <OfficeAudioControl muted={false} volume={0.65} onToggleMute={vi.fn()} onVolumeChange={vi.fn()} />,
+    );
+    expect(activeMarkup).toContain('data-testid="office-audio-toggle"');
+    expect(activeMarkup).toContain('Audio: Activo');
+    expect(activeMarkup).toContain('data-testid="office-audio-volume"');
+    expect(activeMarkup).toContain('value="65"');
+    expect(activeMarkup).toContain('65%');
+
+    const mutedMarkup = renderToStaticMarkup(
+      <OfficeAudioControl muted volume={0.4} onToggleMute={vi.fn()} onVolumeChange={vi.fn()} />,
+    );
+    expect(mutedMarkup).toContain('Audio: Silencio');
+    expect(mutedMarkup).toContain('disabled=""');
   });
 });
