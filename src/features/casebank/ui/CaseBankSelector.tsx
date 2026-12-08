@@ -8,6 +8,8 @@ export interface CaseBankSelectorProps {
   readonly onOpenCase: (entry: UGCaseBankEntry) => void;
   readonly onOpenMesa1ForCase: (entry: UGCaseBankEntry) => void;
   readonly onOpenOffice3dForCase?: (entry: UGCaseBankEntry) => void;
+  readonly onViewConstancia?: (entry: UGCaseBankEntry) => void;
+  readonly onResetCase?: (entry: UGCaseBankEntry) => void;
 }
 
 const STATUS_LABELS: Readonly<Record<UGCaseProgressStatus, string>> = {
@@ -27,6 +29,8 @@ export function CaseBankSelector({
   onOpenCase,
   onOpenMesa1ForCase,
   onOpenOffice3dForCase,
+  onViewConstancia,
+  onResetCase,
 }: CaseBankSelectorProps): React.JSX.Element {
   const completedCount = UG_CASE_BANK.filter((entry) => progressByFolio[entry.folio]?.status === 'COMPLETED').length;
 
@@ -95,6 +99,45 @@ export function CaseBankSelector({
                 ))}
               </ul>
 
+              <div className="ug-casebank-card__stages" aria-label={`Avance por mesa en ${entry.folio}`}>
+                {entry.mesasInvolved.map((mesaId) => {
+                  const done =
+                    mesaId === 'MESA1'
+                      ? Boolean(progress?.mesa1Completed)
+                      : mesaId === 'MESA2'
+                        ? Boolean(progress?.mesa2Completed)
+                        : Boolean(progress?.mesa3Completed);
+                  return (
+                    <span
+                      key={mesaId}
+                      className={`ug-casebank-card__stage-pill${done ? ' is-done' : ''}`}
+                    >
+                      {MESA_LABELS[mesaId]} {done ? '✓' : '·'}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {(progress?.mesa1Deliverable || progress?.mesa2Deliverable || progress?.mesa3Deliverable) && (
+                <ul className="ug-casebank-card__timeline" aria-label={`Resoluciones acumuladas en ${entry.folio}`}>
+                  {progress.mesa1Deliverable && (
+                    <li>
+                      <strong>M1:</strong> {progress.mesa1Deliverable.sentidoSalida}
+                    </li>
+                  )}
+                  {progress.mesa2Deliverable && (
+                    <li>
+                      <strong>M2:</strong> {progress.mesa2Deliverable.sentidoComite} ({progress.mesa2Deliverable.accuracyPercent}% testado)
+                    </li>
+                  )}
+                  {progress.mesa3Deliverable && (
+                    <li>
+                      <strong>M3:</strong> {progress.mesa3Deliverable.sentidoResolucion} · {progress.mesa3Deliverable.dictamenFinal}
+                    </li>
+                  )}
+                </ul>
+              )}
+
               {progress?.lastSummary && (
                 <p className="ug-casebank-card__progress-note">{progress.lastSummary}</p>
               )}
@@ -112,6 +155,7 @@ export function CaseBankSelector({
                   <button
                     type="button"
                     className="ug-casebank-card__secondary"
+                    data-testid={`open-case-3d-${entry.folio}`}
                     onClick={() => onOpenMesa1ForCase(entry)}
                   >
                     Oficina 3D (Mesa 1)
@@ -125,6 +169,26 @@ export function CaseBankSelector({
                     onClick={() => onOpenOffice3dForCase(entry)}
                   >
                     {entry.entryMesa === 'MESA2' ? 'Oficina 3D (Mesa 2)' : 'Oficina 3D (Mesa 3)'}
+                  </button>
+                )}
+                {status === 'COMPLETED' && onViewConstancia && (
+                  <button
+                    type="button"
+                    className="ug-casebank-card__secondary"
+                    data-testid={`view-constancia-${entry.folio}`}
+                    onClick={() => onViewConstancia(entry)}
+                  >
+                    Ver constancia final
+                  </button>
+                )}
+                {status !== 'NOT_STARTED' && onResetCase && (
+                  <button
+                    type="button"
+                    className="ug-casebank-card__quiet"
+                    data-testid={`reset-case-${entry.folio}`}
+                    onClick={() => onResetCase(entry)}
+                  >
+                    Reiniciar
                   </button>
                 )}
               </div>

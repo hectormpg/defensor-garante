@@ -172,6 +172,8 @@ export interface Mesa3PonenciaRoom3DProps {
   readonly complianceInput: ComplianceEvaluationInput | null;
   readonly sealedCompliance: ComplianceEvaluationResult | null;
   readonly meritScorePercent: number;
+  readonly initialMode?: RoomPracticeMode;
+  readonly accumulatedAntecedents?: string | null;
   readonly onAdmissibilityInputChange: (next: AdmissibilityInput) => void;
   readonly onAdmissibilityValidated: (summary?: string) => void;
   readonly onSealResolution: (input: {
@@ -181,6 +183,7 @@ export interface Mesa3PonenciaRoom3DProps {
     readonly resolutionResult: Mesa3ResolutionEvaluation;
   }) => void;
   readonly onRecordCompliance: (nextInput: ComplianceEvaluationInput, result: ComplianceEvaluationResult) => void;
+  readonly onOpenFinalConstancia?: () => void;
   readonly onOpenDeskMode: () => void;
   readonly onReset: () => void;
   readonly onBack: () => void;
@@ -252,17 +255,20 @@ export function Mesa3PonenciaRoom3D({
   complianceInput,
   sealedCompliance,
   meritScorePercent,
+  initialMode = 'PRACTICE',
+  accumulatedAntecedents = null,
   onAdmissibilityInputChange,
   onAdmissibilityValidated,
   onSealResolution,
   onRecordCompliance,
+  onOpenFinalConstancia,
   onOpenDeskMode,
   onReset,
   onBack,
 }: Mesa3PonenciaRoom3DProps): React.JSX.Element {
   const mesa3Config = caseEntry.mesa3!;
   const isFixedFacts = factsMode === 'FIXED_FACTS';
-  const [mode, setMode] = useState<RoomPracticeMode>('PRACTICE');
+  const [mode, setMode] = useState<RoomPracticeMode>(initialMode);
   const [activePoint, setActivePoint] = useState<Mesa3StationId | null>('ADMISIBILIDAD');
   const [openStation, setOpenStation] = useState<Mesa3StationId | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -444,6 +450,7 @@ export function Mesa3PonenciaRoom3D({
                 if (isEvaluation) returnToRoom();
                 else setOpenStation('FONDO');
               }}
+              accumulatedAntecedents={accumulatedAntecedents}
               onReturnHome={returnToRoom}
             />
           </div>
@@ -602,6 +609,7 @@ export function Mesa3PonenciaRoom3D({
                 sealedCompliance={sealedCompliance}
                 onRecordCompliance={onRecordCompliance}
                 onBackToResolution={() => setOpenStation('RESOLUCION')}
+                onOpenFinalConstancia={onOpenFinalConstancia}
                 onReturnHome={returnToRoom}
               />
             </div>

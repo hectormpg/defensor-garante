@@ -190,6 +190,40 @@
   font: 650 0.72rem/1.35 var(--ug-font-ui);
 }
 
+.ug-casebank-card__stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ug-casebank-card__stage-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #cdb88a;
+  background: #f8f3e6;
+  color: #54462c;
+  font: 700 0.68rem/1.3 var(--ug-font-ui);
+}
+
+.ug-casebank-card__stage-pill.is-done {
+  border-color: #2f7d4f;
+  background: #e8f5ee;
+  color: #165a33;
+}
+
+.ug-casebank-card__timeline {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 6px 8px;
+  list-style: none;
+  background: #faf5e7;
+  border: 1px solid #decba2;
+  border-radius: 6px;
+  font: 600 0.7rem/1.35 var(--ug-font-ui);
+  color: #1f3344;
+}
+
 .ug-casebank-card__actions {
   display: flex;
   flex-wrap: wrap;
@@ -229,10 +263,153 @@
   cursor: pointer;
 }
 
+.ug-casebank-card__quiet {
+  min-height: 36px;
+  padding: 6px 10px;
+  color: #17334a;
+  background: #f6efde;
+  border: 1px solid #c5b182;
+  border-radius: 7px;
+  font: 700 0.71rem/1.2 var(--ug-font-ui);
+  cursor: pointer;
+}
+
 .ug-casebank-card__primary:focus-visible,
-.ug-casebank-card__secondary:focus-visible {
+.ug-casebank-card__secondary:focus-visible,
+.ug-casebank-card__quiet:focus-visible {
   outline: 3px solid var(--ug-navy);
   outline-offset: 2px;
+}
+
+.ug-case-constancia-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(8, 22, 36, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+.ug-case-constancia-dialog {
+  display: grid;
+  gap: 0.85rem;
+  width: min(100%, 760px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 1.1rem 1.25rem;
+  background: #fdf9ef;
+  color: #132c42;
+  border: 2px solid #c99e44;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(7, 19, 32, 0.45);
+}
+
+.ug-case-constancia-dialog__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #d4a238;
+}
+
+.ug-case-constancia-dialog__eyebrow {
+  display: block;
+  color: #846023;
+  font: 800 0.66rem/1.2 var(--ug-font-ui);
+  letter-spacing: 0.08em;
+}
+
+.ug-case-constancia-dialog__header h2 {
+  margin: 0.18rem 0 0;
+  font: 700 1.2rem/1.25 Georgia, 'Times New Roman', serif;
+  color: #0e2840;
+}
+
+.ug-case-constancia-dialog__subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: #465b6b;
+}
+
+.ug-case-constancia-dialog__close {
+  padding: 6px 10px;
+  border: 1px solid #c2ad7c;
+  border-radius: 6px;
+  background: #fffdf6;
+  color: #132c42;
+  font: 700 0.74rem var(--ug-font-ui);
+  cursor: pointer;
+}
+
+.ug-case-constancia-dialog__body {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.ug-case-constancia-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.55rem;
+  padding: 0.65rem 0.75rem;
+  background: #f4ecda;
+  border: 1px solid #d7c398;
+  border-radius: 8px;
+}
+
+.ug-case-constancia-meta span {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #775921;
+  text-transform: uppercase;
+}
+
+.ug-case-constancia-meta strong {
+  font-size: 0.8rem;
+  color: #0e2840;
+}
+
+.ug-case-constancia-stages {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.ug-case-constancia-stage {
+  padding: 0.7rem 0.85rem;
+  background: #fffdf7;
+  border: 1px solid #d9c89f;
+  border-left: 4px solid #123654;
+  border-radius: 7px;
+}
+
+.ug-case-constancia-stage h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.84rem;
+  color: #123654;
+}
+
+.ug-case-constancia-stage ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+}
+
+.ug-case-constancia-stage p {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.ug-case-constancia-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 0.5rem;
+  border-top: 1px solid #dfd1af;
 }
 
 @media (max-width: 780px) {
@@ -244,12 +421,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ug-casebank-card__actions {
+  .ug-casebank-card__actions,
+  .ug-case-constancia-dialog__footer {
     flex-direction: column;
   }
 
   .ug-casebank-card__primary,
-  .ug-casebank-card__secondary {
+  .ug-casebank-card__secondary,
+  .ug-casebank-card__quiet {
     flex: 0 0 auto;
     width: 100%;
   }

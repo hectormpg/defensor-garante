@@ -171,6 +171,18 @@ export function Mesa2TestadoDesk({
         contextNote="Plazo de respuesta PNT"
       />
 
+      <section className="mesa2-panel" data-testid="mesa2-mesa1-antecedents" aria-label="Antecedentes de Mesa 1">
+        <strong>Antecedentes remitidos desde Mesa 1 · {mesa1Handoff.receptionFolio ?? mesa1Handoff.sourceCaseId}</strong>
+        <p style={{ margin: '0.25rem 0 0' }}>
+          <strong>Unidades turnadas:</strong>{' '}
+          {mesa1Handoff.routingAreaIds.length > 0 ? mesa1Handoff.routingAreaIds.join(', ') : 'Turnado institucional UG'}
+          {' · '}
+          <strong>Búsqueda:</strong> {mesa1Handoff.searchOutcome}
+          {mesa1Handoff.outputLabel ? ` · Salida: ${mesa1Handoff.outputLabel}` : ''}
+          {mesa1Handoff.verdictLabel ? ` · ${mesa1Handoff.verdictLabel}` : ''}
+        </p>
+      </section>
+
       <p className="mesa2-mission-brief">
         Consulta el correo de solicitud (botón inferior derecho), elige un plumón y marca solo los datos que deban protegerse.
       </p>

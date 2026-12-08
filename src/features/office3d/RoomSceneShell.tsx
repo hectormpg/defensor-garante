@@ -230,9 +230,9 @@ function RoomHudRail<Id extends string>({
               type="button"
               className="mesa1-office-hud__open"
               data-queued={isQueued ? 'true' : undefined}
-              disabled={!activeAvailable}
+              disabled={!activeAvailable || transition}
               onClick={() => {
-                if (activeAvailable) onOpenPoint(activePoint);
+                if (activeAvailable && !transition) onOpenPoint(activePoint);
               }}
             >
               {isQueued ? 'Abrir actividad · al llegar…' : 'Abrir actividad'}

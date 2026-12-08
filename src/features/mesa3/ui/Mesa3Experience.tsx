@@ -4,7 +4,7 @@ import {
   getMesa3StorageKeyForFolio,
   getUGCaseByFolio,
 } from '../../casebank/domain/ugCaseBank';
-import type { UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
+import type { UGCaseFactsMode, UGCaseFolio, UGCaseMesa3Deliverable } from '../../casebank/domain/ugCaseBankTypes';
 import { createBrowserCaseBankProgressStore } from '../../casebank/persistence/caseBankProgressStore';
 import { SolicitudRemisionModal } from '../../casebank/ui/SolicitudRemisionModal';
 import { getMeritLabel, UG_CASE_IMPACT_EPILOGUES } from '../../training/domain/trainingProfile';
@@ -41,6 +41,8 @@ export interface Mesa3ExperienceProps {
   readonly factsMode?: UGCaseFactsMode;
   readonly initialHandoff?: Mesa2ToMesa3Handoff | null;
   readonly initialViewMode?: '3D' | 'DESK';
+  readonly initialMode?: 'PRACTICE' | 'EVALUATION';
+  readonly onOpenFinalConstancia?: (folio: UGCaseFolio) => void;
   readonly onProgressUpdated?: () => void;
   readonly onBack: () => void;
 }
@@ -84,6 +86,8 @@ export function Mesa3Experience({
   factsMode = 'FREE_LAB',
   initialHandoff = null,
   initialViewMode = 'DESK',
+  initialMode,
+  onOpenFinalConstancia,
   onProgressUpdated,
   onBack,
 }: Mesa3ExperienceProps): React.JSX.Element {
@@ -95,6 +99,8 @@ export function Mesa3Experience({
   const isFixedFacts = factsMode === 'FIXED_FACTS';
 
   const [viewMode, setViewMode] = useState<'3D' | 'DESK'>(initialViewMode);
+  const resolvedInitialMode: 'PRACTICE' | 'EVALUATION' =
+    initialMode ?? initialHandoff?.mesa1Handoff.sourceMode ?? 'PRACTICE';
   const [storedRecord, setStoredRecord] = useState<Mesa3ExpedienteRecord | null>(() => loadMesa3Record(mesa3StorageKey));
   const [phase, setPhase] = useState<'ADMISSIBILITY' | 'RESOLUTION' | 'COMPLIANCE'>('ADMISSIBILITY');
   const [admissibilityValidated, setAdmissibilityValidated] = useState<boolean>(
@@ -204,7 +210,22 @@ export function Mesa3Experience({
     });
 
     try {
-      createBrowserCaseBankProgressStore().markMesa3Completed(caseEntry.folio, result.sealText);
+      const completedAt = new Date().toISOString();
+      const mesa3Deliverable: UGCaseMesa3Deliverable = {
+        admisibilidad:
+          admissibilityResult.verdict === 'ADMIT'
+            ? 'Admitido a estudio de fondo'
+            : admissibilityResult.verdict === 'PREVENT'
+              ? 'Prevención procesal'
+              : admissibilityResult.verdict === 'DISMISS_SOBRESEIMIENTO'
+                ? 'Sobreseimiento'
+                : 'Desechamiento',
+        sentidoResolucion: sealedResolution.sense,
+        medidasCumplimiento: result.outcome,
+        dictamenFinal: result.sealText,
+        completedAt,
+      };
+      createBrowserCaseBankProgressStore().markMesa3Completed(caseEntry.folio, result.sealText, mesa3Deliverable);
       const epilogue = UG_CASE_IMPACT_EPILOGUES[caseEntry.folio];
       createBrowserTrainingStore().recordCaseMerit({
         folio: caseEntry.folio,
@@ -213,7 +234,7 @@ export function Mesa3Experience({
         resolutionSummary: result.sealText,
         impactHeadline: epilogue.headline,
         impactText: epilogue.impactText,
-        completedAt: new Date().toISOString(),
+        completedAt,
       });
       onProgressUpdated?.();
     } catch {
@@ -247,6 +268,18 @@ export function Mesa3Experience({
     setPhase('ADMISSIBILITY');
   };
 
+  const accumulatedAntecedents = useMemo(() => {
+    const h = source.handoff;
+    const m1 = h.mesa1Handoff;
+    if (h.mesa1Handoff.origin === 'DIRECT_PILOT' && caseEntry.entryMesa === 'MESA3') return null;
+    const m1Part =
+      m1.origin === 'MESA1_CONTINUITY'
+        ? `Mesa 1 (${m1.receptionFolio ?? m1.sourceCaseId}, Turnado: ${m1.routingAreaIds.join(', ') || 'UG'}, Búsqueda: ${m1.searchOutcome}${m1.outputLabel ? `, Salida: ${m1.outputLabel}` : ''})`
+        : `Mesa 1 (${m1.sourceCaseId})`;
+    const m2Part = `Mesa 2 (${h.comiteResult.sealText ?? 'Acuerdo Comité'} · ${h.redactionResult.accuracyPercent}% testado)`;
+    return `${m1Part} → ${m2Part}`;
+  }, [caseEntry.entryMesa, source.handoff]);
+
   if (viewMode === '3D') {
     return (
       <Suspense
@@ -271,6 +304,8 @@ export function Mesa3Experience({
           complianceInput={complianceInput}
           sealedCompliance={sealedCompliance}
           meritScorePercent={meritScorePercent}
+          initialMode={resolvedInitialMode}
+          accumulatedAntecedents={accumulatedAntecedents}
           onAdmissibilityInputChange={setAdmissibilityInput}
           onAdmissibilityValidated={(summary) => {
             setAdmissibilityValidated(true);
@@ -278,6 +313,7 @@ export function Mesa3Experience({
           }}
           onSealResolution={handleSealResolution}
           onRecordCompliance={handleRecordCompliance}
+          onOpenFinalConstancia={onOpenFinalConstancia ? () => onOpenFinalConstancia(caseEntry.folio) : undefined}
           onOpenDeskMode={() => setViewMode('DESK')}
           onReset={handleReset}
           onBack={onBack}
@@ -349,6 +385,7 @@ export function Mesa3Experience({
           locked={Boolean(sealedResolution?.valid)}
           onInputChange={setAdmissibilityInput}
           onContinueToResolution={() => setPhase('RESOLUTION')}
+          accumulatedAntecedents={accumulatedAntecedents}
           onReturnHome={onBack}
         />
       )}
@@ -385,6 +422,7 @@ export function Mesa3Experience({
           sealedCompliance={sealedCompliance}
           onRecordCompliance={handleRecordCompliance}
           onBackToResolution={() => setPhase('RESOLUTION')}
+          onOpenFinalConstancia={onOpenFinalConstancia ? () => onOpenFinalConstancia(caseEntry.folio) : undefined}
           onReturnHome={onBack}
         />
       )}

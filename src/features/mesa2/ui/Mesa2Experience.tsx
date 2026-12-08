@@ -1,6 +1,6 @@
 import { Suspense, lazy, useState } from 'react';
 import { getMesa2StorageKeyForFolio, getUGCaseByFolio } from '../../casebank/domain/ugCaseBank';
-import type { UGCaseFactsMode, UGCaseFolio } from '../../casebank/domain/ugCaseBankTypes';
+import type { UGCaseFactsMode, UGCaseFolio, UGCaseMesa2Deliverable } from '../../casebank/domain/ugCaseBankTypes';
 import { createBrowserCaseBankProgressStore } from '../../casebank/persistence/caseBankProgressStore';
 import { SolicitudRemisionModal } from '../../casebank/ui/SolicitudRemisionModal';
 import { getMeritLabel, UG_CASE_IMPACT_EPILOGUES } from '../../training/domain/trainingProfile';
@@ -32,7 +32,9 @@ export interface Mesa2ExperienceProps {
   readonly factsMode?: UGCaseFactsMode;
   readonly initialHandoff?: Mesa1ToMesa2Handoff | null;
   readonly initialViewMode?: '3D' | 'DESK';
-  readonly onContinueToMesa3?: (handoff: Mesa2ToMesa3Handoff) => void;
+  readonly initialMode?: 'PRACTICE' | 'EVALUATION';
+  readonly onContinueToMesa3?: (handoff: Mesa2ToMesa3Handoff, context: { readonly viewMode: '3D' | 'DESK'; readonly mode: 'PRACTICE' | 'EVALUATION' }) => void;
+  readonly onOpenFinalConstancia?: (folio: UGCaseFolio) => void;
   readonly onProgressUpdated?: () => void;
   readonly onBack: () => void;
 }
@@ -50,7 +52,9 @@ export function Mesa2Experience({
   factsMode = 'FREE_LAB',
   initialHandoff = null,
   initialViewMode = 'DESK',
+  initialMode,
   onContinueToMesa3,
+  onOpenFinalConstancia,
   onProgressUpdated,
   onBack,
 }: Mesa2ExperienceProps): React.JSX.Element {
@@ -60,11 +64,34 @@ export function Mesa2Experience({
   const storageKey = getMesa2StorageKeyForFolio(caseFolio);
 
   const [viewMode, setViewMode] = useState<'3D' | 'DESK'>(initialViewMode);
+  const resolvedInitialMode: 'PRACTICE' | 'EVALUATION' = initialMode ?? initialHandoff?.sourceMode ?? 'PRACTICE';
   const [stored] = useState<Mesa2ToMesa3Handoff | null>(() => loadStoredExpediente(storageKey));
   const [phase, setPhase] = useState<'TESTADO' | 'COMITE'>('TESTADO');
-  const [mesa1Handoff, setMesa1Handoff] = useState<Mesa1ToMesa2Handoff>(
-    () => initialHandoff ?? stored?.mesa1Handoff ?? mesa2Config.defaultMesa1Handoff,
-  );
+  const [mesa1Handoff, setMesa1Handoff] = useState<Mesa1ToMesa2Handoff>(() => {
+    if (initialHandoff) return initialHandoff;
+    if (stored?.mesa1Handoff) return stored.mesa1Handoff;
+    try {
+      const m1 = createBrowserCaseBankProgressStore().getCaseProgress(caseEntry.folio).mesa1Deliverable;
+      if (m1) {
+        return {
+          handoffVersion: 1,
+          origin: 'MESA1_CONTINUITY',
+          sourceCaseId: caseEntry.folio,
+          sourceMode: resolvedInitialMode,
+          routingAreaIds: m1.unidadesTurnadas,
+          searchOutcome: m1.resultadoBusqueda,
+          resolutionOutcome: 'CONTINUE_TO_MESA2',
+          handedOffAt: m1.completedAt,
+          receptionFolio: m1.folioRecepcion,
+          outputLabel: m1.sentidoSalida,
+          verdictLabel: m1.dictamen,
+        };
+      }
+    } catch {
+      // Fallback below
+    }
+    return mesa2Config.defaultMesa1Handoff;
+  });
   const [marks, setMarks] = useState<readonly PlayerRedactionMark[]>(() => stored?.lockedMarks ?? []);
   const [redactionResult, setRedactionResult] = useState<RedactionEvaluationResult | null>(
     () => stored?.redactionResult ?? null,
@@ -105,10 +132,25 @@ export function Mesa2Experience({
     setSealedHandoff(nextHandoff);
     try {
       createBrowserMesa2ExpedienteStore(undefined, storageKey).saveHandoff(nextHandoff);
+      const senseLabel =
+        input.proposal.sense === 'CONFIRM'
+          ? 'Confirmada'
+          : input.proposal.sense === 'MODIFY'
+            ? 'Modificada'
+            : 'Revocada';
       const summaryText = `${input.comiteResult.sealText ?? 'Acuerdo sellado'} · ${redactionResult.accuracyPercent}% testado`;
+      const mesa2Deliverable: UGCaseMesa2Deliverable = {
+        sentidoComite: senseLabel,
+        accuracyPercent: redactionResult.accuracyPercent,
+        redactionSummary: `${marks.length} bloque(s) testado(s) · ${redactionResult.underRedactions} subtestados · ${redactionResult.overRedactions} sobretestados`,
+        blocksAppliedCount: marks.length,
+        actaSummary: summaryText,
+        completedAt: nextHandoff.sealedAt,
+      };
       createBrowserCaseBankProgressStore().markMesa2Completed(
         caseEntry.folio,
         summaryText,
+        mesa2Deliverable,
       );
       if (!mesa2Config.continuesToMesa3) {
         const epilogue = UG_CASE_IMPACT_EPILOGUES[caseEntry.folio];
@@ -162,10 +204,21 @@ export function Mesa2Experience({
           sealedHandoff={sealedHandoff}
           initialComiteProposal={sealedHandoff?.comiteProposal ?? null}
           initialPruebaDeDanoInput={sealedHandoff?.pruebaDeDanoInput ?? null}
+          initialMode={resolvedInitialMode}
           onMarksChange={setMarks}
           onConfirmRedactions={handleConfirmRedactions}
           onSealAgreement={handleSealComiteAgreement}
-          onContinueToMesa3={mesa2Config.continuesToMesa3 ? onContinueToMesa3 : undefined}
+          onContinueToMesa3={
+            mesa2Config.continuesToMesa3 && onContinueToMesa3
+              ? (handoff, currentMode) =>
+                  onContinueToMesa3(handoff, { viewMode: '3D', mode: currentMode ?? resolvedInitialMode })
+              : undefined
+          }
+          onOpenFinalConstancia={
+            !mesa2Config.continuesToMesa3 && onOpenFinalConstancia
+              ? () => onOpenFinalConstancia(caseEntry.folio)
+              : undefined
+          }
           onOpenDeskMode={() => setViewMode('DESK')}
           onReset={handleResetPilot}
           onBack={onBack}
@@ -242,7 +295,12 @@ export function Mesa2Experience({
           onBackToTestado={() => setPhase('TESTADO')}
           onContinueToMesa3={
             mesa2Config.continuesToMesa3 && onContinueToMesa3 && sealedHandoff
-              ? () => onContinueToMesa3(sealedHandoff)
+              ? () => onContinueToMesa3(sealedHandoff, { viewMode: 'DESK', mode: resolvedInitialMode })
+              : undefined
+          }
+          onOpenFinalConstancia={
+            !mesa2Config.continuesToMesa3 && onOpenFinalConstancia
+              ? () => onOpenFinalConstancia(caseEntry.folio)
               : undefined
           }
           onReturnHome={onBack}

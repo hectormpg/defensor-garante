@@ -51,6 +51,7 @@ export interface Mesa2ComiteDeskProps {
   }) => void;
   readonly onBackToTestado: () => void;
   readonly onContinueToMesa3?: () => void;
+  readonly onOpenFinalConstancia?: () => void;
   readonly onReturnHome: () => void;
 }
 
@@ -74,6 +75,7 @@ export function Mesa2ComiteDesk({
   onSealAgreement,
   onBackToTestado,
   onContinueToMesa3,
+  onOpenFinalConstancia,
   onReturnHome,
 }: Mesa2ComiteDeskProps): React.JSX.Element {
   const locked = Boolean(sealedEvaluation?.valid);
@@ -701,13 +703,25 @@ export function Mesa2ComiteDesk({
                 />
               )}
               {continuesToMesa3 && onContinueToMesa3 ? (
-                <button type="button" className="mesa2-btn-gold" onClick={onContinueToMesa3}>
+                <button type="button" className="mesa2-btn-gold" data-testid="mesa2-continue-to-mesa3" onClick={onContinueToMesa3}>
                   Continuar a Mesa 3 (Autoridad Garante) →
                 </button>
               ) : (
-                <button type="button" className="mesa2-btn-gold" onClick={onReturnHome}>
-                  Volver al Banco de Expedientes →
-                </button>
+                <div className="mesa2-toolbar__group">
+                  {onOpenFinalConstancia && (
+                    <button
+                      type="button"
+                      className="mesa2-btn-gold"
+                      data-testid="mesa2-view-constancia"
+                      onClick={onOpenFinalConstancia}
+                    >
+                      Ver constancia de expediente concluido →
+                    </button>
+                  )}
+                  <button type="button" className="mesa2-btn-quiet" onClick={onReturnHome}>
+                    Volver al Banco de Expedientes →
+                  </button>
+                </div>
               )}
             </div>
           )}

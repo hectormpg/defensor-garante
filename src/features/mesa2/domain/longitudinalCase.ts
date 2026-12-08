@@ -12,6 +12,10 @@ export interface Mesa1ToMesa2Handoff {
   readonly searchOutcome: string;
   readonly resolutionOutcome: 'CONTINUE_TO_MESA2' | 'PILOT_DIRECT';
   readonly handedOffAt: string;
+  readonly receptionFolio?: string;
+  readonly outputLabel?: string;
+  readonly verdictLabel?: string;
+  readonly viewPreference?: '3D' | '2D';
 }
 
 export interface Mesa2ToMesa3Handoff {

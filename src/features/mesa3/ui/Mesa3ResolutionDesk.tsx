@@ -224,6 +224,13 @@ export function Mesa3ResolutionDesk({
       <div className="mesa3-workspace">
         <div className="mesa3-sheet">
           <h2>Antecedentes recibidos de Mesa 1 y Mesa 2</h2>
+          <div className="mesa3-panel" data-testid="mesa3-resolution-mesa1-summary" style={{ marginBottom: '0.75rem' }}>
+            <strong>Mesa 1 · {handoff.mesa1Handoff.receptionFolio ?? handoff.mesa1Handoff.sourceCaseId}:</strong>{' '}
+            Turnado a {handoff.mesa1Handoff.routingAreaIds.join(', ') || 'UG'} · Búsqueda: {handoff.mesa1Handoff.searchOutcome}
+            {handoff.mesa1Handoff.outputLabel ? ` · Salida: ${handoff.mesa1Handoff.outputLabel}` : ''}
+            {' · '}
+            <strong>Comité UG ({handoff.redactionResult.accuracyPercent}% testado):</strong> {handoff.comiteResult.sealText ?? 'Acuerdo'}
+          </div>
           <div className="mesa3-metrics" data-testid="mesa3-longitudinal-metrics">
             <div className="mesa3-metric">
               <span>Subtestado en Mesa 2 (fuga personal)</span>

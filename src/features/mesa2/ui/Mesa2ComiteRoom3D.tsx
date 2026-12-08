@@ -154,6 +154,7 @@ export interface Mesa2ComiteRoom3DProps {
   readonly sealedHandoff: Mesa2ToMesa3Handoff | null;
   readonly initialComiteProposal?: ComiteSessionProposal | null;
   readonly initialPruebaDeDanoInput?: PruebaDeDanoInput | null;
+  readonly initialMode?: RoomPracticeMode;
   readonly onMarksChange: (marks: readonly PlayerRedactionMark[]) => void;
   readonly onConfirmRedactions: () => void;
   readonly onSealAgreement: (input: {
@@ -162,7 +163,8 @@ export interface Mesa2ComiteRoom3DProps {
     readonly pruebaDeDanoInput: PruebaDeDanoInput | null;
     readonly pruebaDeDanoResult: PruebaDeDanoValidationResult | null;
   }) => void;
-  readonly onContinueToMesa3?: (handoff: Mesa2ToMesa3Handoff) => void;
+  readonly onContinueToMesa3?: (handoff: Mesa2ToMesa3Handoff, currentMode?: RoomPracticeMode) => void;
+  readonly onOpenFinalConstancia?: () => void;
   readonly onOpenDeskMode: () => void;
   readonly onReset: () => void;
   readonly onBack: () => void;
@@ -214,16 +216,18 @@ export function Mesa2ComiteRoom3D({
   sealedHandoff,
   initialComiteProposal = null,
   initialPruebaDeDanoInput = null,
+  initialMode = 'PRACTICE',
   onMarksChange,
   onConfirmRedactions,
   onSealAgreement,
   onContinueToMesa3,
+  onOpenFinalConstancia,
   onOpenDeskMode,
   onReset,
   onBack,
 }: Mesa2ComiteRoom3DProps): React.JSX.Element {
   const mesa2Config = caseEntry.mesa2!;
-  const [mode, setMode] = useState<RoomPracticeMode>('PRACTICE');
+  const [mode, setMode] = useState<RoomPracticeMode>(initialMode);
   const [activePoint, setActivePoint] = useState<Mesa2StationId | null>('ANALISIS');
   const [openStation, setOpenStation] = useState<Mesa2StationId | null>(null);
   const [convocatoriaReviewed, setConvocatoriaReviewed] = useState(false);
@@ -382,7 +386,11 @@ export function Mesa2ComiteRoom3D({
                 <h2>{caseEntry.shortTitle}</h2>
                 <p><strong>Tema:</strong> {caseEntry.topic}</p>
                 <p><strong>Resumen del asunto:</strong> {caseEntry.summary}</p>
-                <p><strong>Antecedentes de Mesa 1:</strong> {mesa1Handoff.sourceCaseId} · {mesa1Handoff.searchOutcome}</p>
+                <p>
+                  <strong>Antecedentes de Mesa 1:</strong> {mesa1Handoff.receptionFolio ?? mesa1Handoff.sourceCaseId} ·{' '}
+                  Unidades: {mesa1Handoff.routingAreaIds.join(', ') || 'UG'} · Búsqueda: {mesa1Handoff.searchOutcome}
+                  {mesa1Handoff.outputLabel ? ` · Salida: ${mesa1Handoff.outputLabel}` : ''}
+                </p>
                 <p>
                   <strong>Oficio / remisión SISAI:</strong> Folio {caseEntry.remisionEmail.folioSisai} ·{' '}
                   {caseEntry.remisionEmail.asuntoEnPrimeraPersona}
@@ -523,9 +531,10 @@ export function Mesa2ComiteRoom3D({
                 onBackToTestado={() => setOpenStation('ANALISIS')}
                 onContinueToMesa3={
                   mesa2Config.continuesToMesa3 && onContinueToMesa3 && sealedHandoff
-                    ? () => onContinueToMesa3(sealedHandoff)
+                    ? () => onContinueToMesa3(sealedHandoff, mode)
                     : undefined
                 }
+                onOpenFinalConstancia={!mesa2Config.continuesToMesa3 ? onOpenFinalConstancia : undefined}
                 onReturnHome={returnToRoom}
               />
             </div>

@@ -5,6 +5,8 @@ import type { Mesa1Mode } from '../foundationAdapter';
 import type { InteractionPointId } from '../domain/interactionGraph';
 import { INTERACTION_POINT_IDS, INTERACTION_POINTS } from '../content/interactionPoints';
 import { UG_CASE_BANK } from '../../casebank/domain/ugCaseBank';
+import type { UGCaseMesa1Deliverable } from '../../casebank/domain/ugCaseBankTypes';
+import { createBrowserCaseBankProgressStore } from '../../casebank/persistence/caseBankProgressStore';
 import { SolicitudRemisionModal } from '../../casebank/ui/SolicitudRemisionModal';
 import { NormativeLibraryModal } from './NormativeLibraryModal';
 import { MESA1_EVALUATION_PROFILE } from '../content/mesa1EvaluationProfile';
@@ -159,13 +161,14 @@ export interface Mesa1ExperienceProps {
   readonly ugCaseFolio?: string;
   readonly onOpenMesa2Direct?: () => void;
   readonly onContinueToMesa2?: (handoff: Mesa1ToMesa2Handoff) => void;
+  readonly onProgressUpdated?: () => void;
 }
 
 function readReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 }
 
-export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reducedMotion = readReducedMotion(), attemptStore: suppliedAttemptStore, evaluationStore: suppliedEvaluationStore, ugCaseFolio, onOpenMesa2Direct, onContinueToMesa2 }: Mesa1ExperienceProps): React.JSX.Element {
+export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reducedMotion = readReducedMotion(), attemptStore: suppliedAttemptStore, evaluationStore: suppliedEvaluationStore, ugCaseFolio, onOpenMesa2Direct, onContinueToMesa2, onProgressUpdated }: Mesa1ExperienceProps): React.JSX.Element {
   const bundle = useMemo(() => createMesa1FoundationBundle(), []);
   const variants = useMemo(() => createMesa1CaseVariants(bundle), [bundle]);
   const [attemptStore] = useState<ActiveMesa1AttemptStore | null>(() => {
@@ -523,7 +526,40 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
         syntheticValues: {},
         decisionsSubmitted,
       });
-      setPracticeResult(controller.evaluateDecision(snapshot, submitted));
+      const evaluated = controller.evaluateDecision(snapshot, submitted);
+      setPracticeResult(evaluated);
+      const matchedUgCase = ugCaseFolio ? UG_CASE_BANK.find((entry) => entry.folio === ugCaseFolio) : undefined;
+      if (matchedUgCase && submitted.decisionPointId === 'mesa1-response-outcome') {
+        const allDecisions = controller.getSnapshot().decisions.filter(({ caseId }) => caseId === currentVariant.caseDefinition.caseId);
+        const routingSel = allDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-area-routing').at(-1)?.selectedValue as { readonly selectedAreaIds?: readonly string[] } | undefined;
+        const searchSel = allDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-search-assessment').at(-1)?.selectedValue as { readonly assessment?: string } | undefined;
+        const outcomeSel = submitted.selectedValue as { readonly outcome?: string } | undefined;
+        const outcomeLabel =
+          currentVariant.options.responseOutcomes.find(({ id }) => id === outcomeSel?.outcome)?.label ??
+          outcomeSel?.outcome ??
+          'Salida institucional';
+        const deliverable: UGCaseMesa1Deliverable = {
+          folioRecepcion: matchedUgCase.remisionEmail.folioInterno,
+          unidadesTurnadas: routingSel?.selectedAreaIds ?? [],
+          resultadoBusqueda: searchSel?.assessment ?? 'REGISTERED',
+          sentidoSalida: outcomeLabel,
+          dictamen:
+            evaluated.findings.length === 0
+              ? 'Conforme a criterios normativos UG · Práctica Mesa 1'
+              : 'Con observaciones · Práctica Mesa 1',
+          completedAt: new Date().toISOString(),
+        };
+        try {
+          createBrowserCaseBankProgressStore().markMesa1Completed(
+            matchedUgCase.folio,
+            deliverable,
+            `Mesa 1 cerrada · ${outcomeLabel}`,
+          );
+          onProgressUpdated?.();
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
       setScreen('FEEDBACK');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'No fue posible registrar la decisión.');
@@ -542,6 +578,32 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       setFinalizedReview(review);
       setPendingFinalization(null);
       setStatus('Evaluación finalizada.');
+      const matchedUgCase = ugCaseFolio ? UG_CASE_BANK.find((entry) => entry.folio === ugCaseFolio) : undefined;
+      if (matchedUgCase) {
+        const routingSel = review.record.decisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-area-routing').at(-1)?.selectedValue as { readonly selectedAreaIds?: readonly string[] } | undefined;
+        const searchSel = review.record.decisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-search-assessment').at(-1)?.selectedValue as { readonly assessment?: string } | undefined;
+        const outcomeSel = review.record.decisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-response-outcome').at(-1)?.selectedValue as { readonly outcome?: string } | undefined;
+        const deliverable: UGCaseMesa1Deliverable = {
+          folioRecepcion: matchedUgCase.remisionEmail.folioInterno,
+          unidadesTurnadas: routingSel?.selectedAreaIds ?? [],
+          resultadoBusqueda: searchSel?.assessment ?? 'EVALUATION_SUBMITTED',
+          sentidoSalida: outcomeSel?.outcome ?? 'EVALUATION_SUBMITTED',
+          dictamen: `Dictamen Evaluación Mesa 1 · ${review.evaluation.globalScore}/100 (${
+            review.accreditation.accredited ? 'Acreditado' : 'No acreditado'
+          })`,
+          completedAt: review.record.submittedAt,
+        };
+        try {
+          createBrowserCaseBankProgressStore().markMesa1Completed(
+            matchedUgCase.folio,
+            deliverable,
+            `Mesa 1 evaluada (${review.evaluation.globalScore}/100)`,
+          );
+          onProgressUpdated?.();
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
       refreshController();
       setScreen('EVALUATION_COMPLETE');
     } catch {
@@ -923,15 +985,51 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
                 <span className="mesa1-mission-card__label">Expediente UG activo · {ugCaseEntry.folio}</span>
                 <div className="mesa1-mission-card__ug-actions">
                   <SolicitudRemisionModal folio={ugCaseEntry.folio} email={ugCaseEntry.remisionEmail} />
-                  {onOpenMesa2Direct && (
+                  {onContinueToMesa2 && officeCompletedPoints.has('OUTPUT') ? (
                     <button
                       type="button"
                       className="mesa1-mission-card__mesa2-btn"
-                      data-testid="mesa1-goto-mesa2-direct"
-                      onClick={onOpenMesa2Direct}
+                      data-testid="mesa1-office-continue-to-mesa2"
+                      onClick={() => {
+                        const caseDecisions = controller?.getSnapshot().decisions.filter(
+                          ({ caseId }) => caseId === currentVariant?.caseDefinition.caseId,
+                        ) ?? [];
+                        const routingSel = caseDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-area-routing').at(-1)?.selectedValue as { readonly selectedAreaIds?: readonly string[] } | undefined;
+                        const searchSel = caseDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-search-assessment').at(-1)?.selectedValue as { readonly assessment?: string } | undefined;
+                        const outcomeSel = caseDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-response-outcome').at(-1)?.selectedValue as { readonly outcome?: string } | undefined;
+                        const outcomeLabel = currentVariant?.options.responseOutcomes.find(({ id }) => id === outcomeSel?.outcome)?.label;
+                        onContinueToMesa2({
+                          handoffVersion: 1,
+                          origin: 'MESA1_CONTINUITY',
+                          sourceCaseId: currentVariant?.caseDefinition.caseId ?? ugCaseEntry.folio,
+                          sourceMode: mode,
+                          routingAreaIds: routingSel?.selectedAreaIds ?? [],
+                          searchOutcome: searchSel?.assessment ?? 'REGISTERED',
+                          resolutionOutcome: 'CONTINUE_TO_MESA2',
+                          handedOffAt: new Date().toISOString(),
+                          receptionFolio: ugCaseEntry.remisionEmail.folioInterno,
+                          outputLabel: outcomeLabel ?? outcomeSel?.outcome,
+                          verdictLabel:
+                            mode === 'EVALUATION' && finalizedReview
+                              ? `Evaluación ${finalizedReview.evaluation.globalScore}/100`
+                              : 'Práctica Mesa 1',
+                          viewPreference: selectedPresentation === '3D' ? '3D' : '2D',
+                        });
+                      }}
                     >
-                      Ir a Mesa 2 (Testado y Comité)
+                      Continuar expediente en Mesa 2 →
                     </button>
+                  ) : (
+                    onOpenMesa2Direct && (
+                      <button
+                        type="button"
+                        className="mesa1-mission-card__mesa2-btn"
+                        data-testid="mesa1-goto-mesa2-direct"
+                        onClick={onOpenMesa2Direct}
+                      >
+                        Ir a Mesa 2 (Testado y Comité)
+                      </button>
+                    )
                   )}
                 </div>
               </div>
@@ -979,12 +1077,15 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       const canContinueToMesa2 = Boolean(onContinueToMesa2) && practiceDecisions.some(
         ({ decisionPointId, selectedValue }) =>
           decisionPointId === 'mesa1-response-outcome' &&
-          (selectedValue as { readonly outcome?: string } | undefined)?.outcome === 'CONTINUE_TO_MESA2',
+          (Boolean(ugCaseFolio) || (selectedValue as { readonly outcome?: string } | undefined)?.outcome === 'CONTINUE_TO_MESA2'),
       );
       const launchMesa2FromPractice = (): void => {
         if (!onContinueToMesa2 || !currentVariant) return;
         const routingSel = practiceDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-area-routing').at(-1)?.selectedValue as { readonly selectedAreaIds?: readonly string[] } | undefined;
         const searchSel = practiceDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-search-assessment').at(-1)?.selectedValue as { readonly assessment?: string } | undefined;
+        const outcomeSel = practiceDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-response-outcome').at(-1)?.selectedValue as { readonly outcome?: string } | undefined;
+        const matchedUg = ugCaseFolio ? UG_CASE_BANK.find((entry) => entry.folio === ugCaseFolio) : undefined;
+        const outcomeLabel = currentVariant.options.responseOutcomes.find(({ id }) => id === outcomeSel?.outcome)?.label;
         onContinueToMesa2({
           handoffVersion: 1,
           origin: 'MESA1_CONTINUITY',
@@ -994,6 +1095,10 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
           searchOutcome: searchSel?.assessment ?? 'REGISTERED',
           resolutionOutcome: 'CONTINUE_TO_MESA2',
           handedOffAt: new Date().toISOString(),
+          receptionFolio: matchedUg?.remisionEmail.folioInterno,
+          outputLabel: outcomeLabel ?? outcomeSel?.outcome,
+          verdictLabel: 'Práctica Mesa 1',
+          viewPreference: selectedPresentation === '3D' ? '3D' : '2D',
         });
       };
       if (activePoint === 'ARCHIVE' && searchRecord && currentVariant) {
@@ -1017,8 +1122,13 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
                   footerActions={(
                     <>
                       {canContinueToMesa2 && (
-                        <button type="button" className="mesa1-button mesa1-button--primary" onClick={launchMesa2FromPractice}>
-                          Continuar a Mesa 2 (UG-2026-0142)
+                        <button
+                          type="button"
+                          className="mesa1-button mesa1-button--primary"
+                          data-testid="mesa1-continue-to-mesa2"
+                          onClick={launchMesa2FromPractice}
+                        >
+                          Continuar expediente en Mesa 2 ({ugCaseFolio ?? 'UG-2026-0142'}) →
                         </button>
                       )}
                       <button type="button" className="mesa1-button mesa1-button--desk-return" onClick={returnToOffice}>
@@ -1044,12 +1154,14 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       const canContinueEvalToMesa2 = Boolean(onContinueToMesa2) && finalizedDecisions.some(
         ({ decisionPointId, selectedValue }) =>
           decisionPointId === 'mesa1-response-outcome' &&
-          (selectedValue as { readonly outcome?: string } | undefined)?.outcome === 'CONTINUE_TO_MESA2',
+          (Boolean(ugCaseFolio) || (selectedValue as { readonly outcome?: string } | undefined)?.outcome === 'CONTINUE_TO_MESA2'),
       );
       const launchMesa2FromEvaluation = (): void => {
         if (!onContinueToMesa2 || !finalizedReview) return;
         const routingSel = finalizedDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-area-routing').at(-1)?.selectedValue as { readonly selectedAreaIds?: readonly string[] } | undefined;
         const searchSel = finalizedDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-search-assessment').at(-1)?.selectedValue as { readonly assessment?: string } | undefined;
+        const outcomeSel = finalizedDecisions.filter(({ decisionPointId }) => decisionPointId === 'mesa1-response-outcome').at(-1)?.selectedValue as { readonly outcome?: string } | undefined;
+        const matchedUg = ugCaseFolio ? UG_CASE_BANK.find((entry) => entry.folio === ugCaseFolio) : undefined;
         onContinueToMesa2({
           handoffVersion: 1,
           origin: 'MESA1_CONTINUITY',
@@ -1059,9 +1171,13 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
           searchOutcome: searchSel?.assessment ?? 'EVALUATION_SUBMITTED',
           resolutionOutcome: 'CONTINUE_TO_MESA2',
           handedOffAt: new Date().toISOString(),
+          receptionFolio: matchedUg?.remisionEmail.folioInterno,
+          outputLabel: outcomeSel?.outcome,
+          verdictLabel: `Evaluación ${finalizedReview.evaluation.globalScore}/100`,
+          viewPreference: selectedPresentation === '3D' ? '3D' : '2D',
         });
       };
-      stationView = <div className="mesa1-desk-overlay"><SceneShell sceneId="EVALUATION_COMPLETE" eyebrow="Evaluación · misión cerrada" title="Resultado del expediente" instruction="La evaluación está cerrada. Consulta el resultado y las decisiones registradas." reducedMotion={reducedMotion} progress={MESA1_PRACTICE_STEPS.map(({ id, label }) => ({ label, complete: finalizedPoints.has(id) }))}><main className="mesa1-experience"><ResultReview review={finalizedReview} onReviewStage={openReviewStage} /><div className="mesa1-task__actions mesa1-feedback-footer">{canContinueEvalToMesa2 && <button type="button" className="mesa1-button mesa1-button--primary" onClick={launchMesa2FromEvaluation}>Continuar a Mesa 2 (UG-2026-0142)</button>}<button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('OFFICE')}>Volver a la oficina</button></div>{pendingFinalization && <p role="alert">El resultado aún no pudo guardarse. <button type="button" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>Reintentar guardar resultado</button></p>}</main></SceneShell></div>;
+      stationView = <div className="mesa1-desk-overlay"><SceneShell sceneId="EVALUATION_COMPLETE" eyebrow="Evaluación · misión cerrada" title="Resultado del expediente" instruction="La evaluación está cerrada. Consulta el resultado y las decisiones registradas." reducedMotion={reducedMotion} progress={MESA1_PRACTICE_STEPS.map(({ id, label }) => ({ label, complete: finalizedPoints.has(id) }))}><main className="mesa1-experience"><ResultReview review={finalizedReview} onReviewStage={openReviewStage} /><div className="mesa1-task__actions mesa1-feedback-footer">{canContinueEvalToMesa2 && <button type="button" className="mesa1-button mesa1-button--primary" data-testid="mesa1-continue-to-mesa2" onClick={launchMesa2FromEvaluation}>Continuar expediente en Mesa 2 ({ugCaseFolio ?? 'UG-2026-0142'}) →</button>}<button type="button" className="mesa1-button mesa1-button--quiet" onClick={() => setScreen('OFFICE')}>Volver a la oficina</button></div>{pendingFinalization && <p role="alert">El resultado aún no pudo guardarse. <button type="button" onClick={() => { void saveFinalizedReview(pendingFinalization); }}>Reintentar guardar resultado</button></p>}</main></SceneShell></div>;
     } else if (!currentVariant) {
       stationView = <main><p role="alert">No se encontró un caso activo.</p></main>;
     } else {
