@@ -10,6 +10,7 @@ import { DecisionReviewDialog } from '../../documents/DecisionReviewDialog';
 import { HelpTooltip } from '../../shared/ui/HelpTooltip';
 import { UG_HELP_GLOSSARY } from '../../shared/ui/ugHelpGlossary';
 import { getUGDisplayAreaLabel } from './ugAreaDisplayLabels';
+import { stripSyntheticPrefix } from './documentPresentation';
 import './experimentalTurnadoDesk.css';
 import './mesa1DeskChassis.css';
 
@@ -69,7 +70,7 @@ function getAreaResearchMaterial(variant: Mesa1CaseVariant, id: AreaId): AreaRes
 }
 
 function getCitation(evidence: readonly ReceptionEvidenceItem[], id: ReceptionEvidenceId): string {
-  return evidence.find(item => item.id === id)?.quote.trim() || 'sin fragmento registrado';
+  return stripSyntheticPrefix(evidence.find(item => item.id === id)?.quote.trim() || '') || 'sin fragmento registrado';
 }
 
 export function buildExperimentalTurnadoInstruction(evidence: readonly ReceptionEvidenceItem[], areaLabels: readonly string[]): string {
@@ -139,7 +140,7 @@ export function ExperimentalTurnadoDesk({ variant, seed = 0, receptionDecision, 
   const ready = selected.length > 0 && !locked;
   const receptionSummary = getReceptionSummary(variant, receptionDecision);
   const instruction = buildExperimentalTurnadoInstruction(receptionEvidence, areaLabels);
-  const requestText = variant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID ? variant.caseDefinition.narrative : RECEPTION_EXPERIMENTAL_PRACTICE_REQUEST;
+  const requestText = stripSyntheticPrefix(variant.variantId === NOMINA_FULL_PROCESS_PRACTICE_ID ? variant.caseDefinition.narrative : RECEPTION_EXPERIMENTAL_PRACTICE_REQUEST);
   const periodObservation = getExperimentalPeriodIntegrityObservation(receptionEvidence, requestText);
   const nextAction = submitted
     ? 'Consulta el Turnado que quedó incorporado al expediente.'
@@ -169,7 +170,7 @@ export function ExperimentalTurnadoDesk({ variant, seed = 0, receptionDecision, 
     {periodObservation && <PeriodIntegrityComparison registeredPeriod={getCitation(receptionEvidence, 'PERIOD')} requestText={requestText} />}
     <section><h3>Áreas destinatarias</h3>{areaLabels.length ? <ol>{areaLabels.map(label => <li key={label}>{label}</li>)}</ol> : <p>Sin área seleccionada</p>}</section>
     <section><h3>Instrucción para localizar la información</h3><p data-testid="experimental-turnado-instruction">{instruction}</p><small>Esta redacción se deriva de las citas de Recepción y de las áreas elegidas.</small></section>
-    <section><h3>Información de referencia</h3><ol>{receptionEvidence.map(item => <li key={item.id}><strong>{fieldLabels[item.id]}</strong><blockquote>{item.quote}</blockquote><small>Procedencia: {item.sourceDocument}</small></li>)}</ol></section>
+    <section><h3>Información de referencia</h3><ol>{receptionEvidence.map(item => <li key={item.id}><strong>{fieldLabels[item.id]}</strong><blockquote>{stripSyntheticPrefix(item.quote)}</blockquote><small>Procedencia: {item.sourceDocument}</small></li>)}</ol></section>
   </>;
 
   return <section ref={root} className="experimental-turnado mesa1-task" data-testid="experimental-turnado-desk" aria-label="Mesa experimental de Turnado" onSubmitCapture={event => {
@@ -179,22 +180,41 @@ export function ExperimentalTurnadoDesk({ variant, seed = 0, receptionDecision, 
     reviewAreas();
   }}>
     <header className="experimental-turnado__header">
-      <div><span>DG · EXPEDIENTE DE PRÁCTICA <HelpTooltip {...UG_HELP_GLOSSARY.TURNADO} /></span><h1>Preparar Turnado</h1><p>{variant.caseDefinition.title}</p></div>
       <button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}><span aria-hidden="true">← </span>{submitted ? 'Regresar a la oficina' : 'Volver a la oficina'}</button>
+      <div className="experimental-turnado__title">
+        <h1>Preparar Turnado</h1>
+        <p className="mesa1-task__case-context" data-case-id={variant.caseDefinition.caseId}>Expediente de práctica <strong>{variant.caseDefinition.title}</strong> <HelpTooltip {...UG_HELP_GLOSSARY.TURNADO} /></p>
+      </div>
+      <div className="experimental-turnado__brand" aria-hidden="true">
+        <span className="experimental-turnado__brand-medal">DG</span>
+        <div className="experimental-turnado__brand-copy"><span>DEFENSOR GARANTE</span><strong>Mesa 1 · Turnado</strong></div>
+      </div>
     </header>
 
     <section className="experimental-turnado__mission" role="region" aria-label="Misión de Turnado">
-      <div className="experimental-turnado__mission-heading"><span aria-hidden="true">◎</span><div><small>EXPEDIENTE · TURNO DE BÚSQUEDA</small><h2>{submitted ? 'Actuación registrada' : 'Tu misión'}</h2></div><b>{submitted ? '✓' : `${selected.length} ${selected.length === 1 ? 'área' : 'áreas'}`}</b></div>
-      <div className="experimental-turnado__mission-grid">
-        <p><strong>{submitted ? 'Actuación' : 'Qué debes hacer'}</strong>{submitted ? 'El Turnado está incorporado al expediente en modo de solo lectura.' : 'Revisa las fichas de área y asigna solo las que correspondan al turno.'}</p>
-        <p><strong>Por qué importa</strong>Las citas de Recepción guían qué áreas deben buscar la información.</p>
-        <p className="experimental-turnado__next-action" data-testid="turnado-next-action"><strong>Siguiente acción</strong>{nextAction}</p>
+      <div className="experimental-turnado__mission-top">
+        <div className="experimental-turnado__mission-copy">
+          <span aria-hidden="true" className="experimental-turnado__mission-icon">✦</span>
+          <div className="experimental-turnado__mission-text">
+            <strong>{submitted ? 'Actuación registrada' : 'Misión · Turnado'}</strong>
+            <p>
+              <span className="sr-only">Qué debes hacer: </span>
+              {submitted ? 'El Turnado está incorporado al expediente en modo de solo lectura.' : 'Revisa las fichas de área y asigna solo las que correspondan al turno.'}
+              <span className="sr-only"> Por qué importa: Las citas de Recepción guían qué áreas deben buscar la información.</span>
+              {' '}
+              <span className="experimental-turnado__next-action" data-testid="turnado-next-action">{nextAction}</span>
+            </p>
+          </div>
+        </div>
+        <div className="experimental-turnado__mission-right">
+          <ol className="experimental-turnado__progress" aria-label="Progreso del expediente">
+            <li data-state="registered"><span>✓</span>Recepción</li>
+            <li data-state={submitted ? 'registered' : selected.length ? 'filed' : 'current'}><span>{submitted ? '✓' : '2'}</span>Turnado</li>
+            <li data-state="pending"><span>3</span>Búsqueda</li>
+          </ol>
+          <span className="experimental-turnado__mission-count">{submitted ? '✓' : `${selected.length} ${selected.length === 1 ? 'área' : 'áreas'}`}</span>
+        </div>
       </div>
-      <ol className="experimental-turnado__progress" aria-label="Progreso del expediente">
-        <li data-state="registered"><span>✓</span>Recepción</li>
-        <li data-state={submitted ? 'registered' : selected.length ? 'filed' : 'current'}><span>{submitted ? '✓' : '2'}</span>Turnado</li>
-        <li data-state="pending"><span>3</span>Búsqueda pendiente</li>
-      </ol>
     </section>
 
     <nav className="experimental-turnado__mobile-focus" role="group" aria-label="Enfocar mesa de Turnado">
@@ -216,14 +236,18 @@ export function ExperimentalTurnadoDesk({ variant, seed = 0, receptionDecision, 
           <ol className="experimental-turnado__citations" aria-label="Citas registradas por Recepción">
             {(['OBJECT', 'PERIOD', 'FORMAT'] as const).map(id => {
               const item = receptionEvidence.find(evidenceItem => evidenceItem.id === id);
-              return <li key={id}><strong>{fieldLabels[id]}{id === 'OBJECT' && <HelpTooltip {...UG_HELP_GLOSSARY.OBJETO} />}{id === 'FORMAT' && <HelpTooltip {...UG_HELP_GLOSSARY.MODALIDAD} />}</strong>{item ? <><blockquote>{item.quote}</blockquote><small>Procedencia: {item.sourceDocument}</small></> : <span>Sin fragmento registrado</span>}</li>;
+              return <li key={id}><strong>{fieldLabels[id]}{id === 'OBJECT' && <HelpTooltip {...UG_HELP_GLOSSARY.OBJETO} />}{id === 'FORMAT' && <HelpTooltip {...UG_HELP_GLOSSARY.MODALIDAD} />}</strong>{item ? <><blockquote>{stripSyntheticPrefix(item.quote)}</blockquote><small>Procedencia: {item.sourceDocument}</small></> : <span>Sin fragmento registrado</span>}</li>;
             })}
           </ol>
           <section className="experimental-turnado__pending" aria-label="Cuestiones pendientes de investigación"><h3>Pendiente de fuente verificada</h3><ul>{pendingSources.map(item => <li key={item.label}><strong>{item.label}</strong><span>{item.status}</span></li>)}</ul></section>
         </section>
 
-        <article className={`experimental-turnado__document${submitted ? ' is-registered' : ''}`} id="turnado-draft-document" data-focus-panel="document" data-testid="experimental-turnado-document" aria-label="Documento de Turnado">
-          <header><span>DOCUMENTO DE ENTRENAMIENTO · NO OFICIAL</span><h2>Turnado para búsqueda</h2><p>Referencia del caso: {variant.caseDefinition.caseId}</p></header>
+        <article className={`experimental-turnado__document ug-paper-sheet${submitted ? ' is-registered' : ''}`} id="turnado-draft-document" data-focus-panel="document" data-testid="experimental-turnado-document" aria-label="Documento de Turnado">
+          <span className="ug-paper-sheet__clip" aria-hidden="true" />
+          <header className="ug-paper-sheet__header-row">
+            <div><h2>Turnado para búsqueda</h2><p>Referencia del caso: {variant.caseDefinition.caseId}</p></div>
+            <span className="ug-paper-sheet__seal">DOCUMENTO DE ENTRENAMIENTO · NO OFICIAL</span>
+          </header>
           <p className="experimental-turnado__document-status">Estado: {submitted ? 'Registrado · solo lectura' : 'Borrador'}</p>
           {instructionSections}
           <footer>No es un oficio institucional, no contiene folio oficial y no transmite información.</footer>

@@ -1033,22 +1033,6 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
       } : searchDraft;
       const activeResponseDraft: ResponseDecisionDraft = savedResponse ? { outcome: savedResponseValue.outcome ?? '' } : responseDraft;
       const evaluationAttemptLocked = mode === 'EVALUATION' && controller.getSnapshot().attempt.session.attempts.at(-1)?.state !== 'ACTIVE';
-      const sceneSteps = [
-        { id: 'INBOX', label: 'Recepción', complete: Boolean(savedReception) },
-        { id: 'AREA_DIRECTORY', label: 'Turnado', complete: Boolean(savedRouting) },
-        { id: 'ARCHIVE', label: 'Búsqueda', complete: Boolean(savedSearch) },
-        { id: 'OUTPUT', label: 'Salida', complete: Boolean(savedResponse) },
-      ] as const;
-      const taskTitle = sceneSteps.find(({ id }) => id === activePoint)?.label ?? (activePoint === 'DESK' ? 'Mesa de expediente' : 'Mesa de actuación');
-      const taskInstruction = activePoint === 'INBOX'
-        ? 'Examina la solicitud y prepara las valoraciones que registrarás.'
-        : activePoint === 'DESK'
-          ? 'Examina la solicitud completa y prepara tu análisis por componente.'
-          : activePoint === 'AREA_DIRECTORY'
-            ? 'Consulta el expediente y asigna conscientemente las áreas destinatarias.'
-            : activePoint === 'ARCHIVE'
-              ? 'Examina la evidencia disponible y prepara la valoración de búsqueda.'
-              : 'Revisa el expediente y prepara una decisión con las opciones disponibles.';
 
       if (activePoint === 'INBOX') {
         stationView = (
@@ -1071,12 +1055,10 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
         );
       } else {
         stationView = (
-          <div className="mesa1-desk-overlay">
-            <SceneShell sceneId={activePoint ?? 'TASK'} eyebrow={`${mode === 'EVALUATION' ? 'Evaluación' : 'Práctica'} · ${currentVariant.caseDefinition.title}`} title={taskTitle} instruction={taskInstruction} reducedMotion={reducedMotion} progress={sceneSteps.map(({ label, complete }) => ({ label, complete, active: false }))}>
-              <main className="mesa1-experience">
-                {activePoint === 'DESK' && mode === 'PRACTICE' && <RequestTriageTask pointId="DESK" variant={currentVariant} seed={attempt.seed} mode={mode} draft={requestDraft} locked={false} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: registra por separado cada componente de información.')} guidance={status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
-              </main>
-            </SceneShell>
+          <div className="mesa1-desk-overlay" data-scene-id={activePoint ?? 'DESK'}>
+            <main className="mesa1-experience mesa1-experience--overlay">
+              {activePoint === 'DESK' && mode === 'PRACTICE' && <RequestTriageTask pointId="DESK" variant={currentVariant} seed={attempt.seed} mode={mode} draft={requestDraft} locked={false} onDraftChange={setRequestDraft} onSubmitDecision={submitPracticeDecision} onRequestGuidance={() => setStatus('Pista: registra por separado cada componente de información.')} guidance={status.startsWith('Pista:') ? status : undefined} onReturnToOffice={returnToOffice} now={nextTimestamp} />}
+            </main>
           </div>
         );
       }

@@ -779,6 +779,227 @@
   gap: 0.65rem;
 }
 
+/* Ceremonial sealed certificate card for PracticeFeedback */
+.mesa1-task.mesa1-feedback-card {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(175deg, #fffefb 0%, #fdfbf6 60%, #f7f0e0 100%);
+  background-color: #fdfbf6;
+  border: 1.5px solid var(--ug-gold, #d4a238);
+  border-radius: 11px;
+  box-shadow: 0 18px 34px rgba(9, 23, 36, 0.24);
+}
+
+.mesa1-task__header.mesa1-feedback-card__seal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.25rem;
+  padding: 1rem 1.35rem;
+  background-color: var(--ug-navy, #102438);
+  background-image: linear-gradient(155deg, #17344f 0%, #102438 60%, #091724 100%);
+  border-bottom: 2px solid var(--ug-gold, #d4a238);
+  color: #fdfbf6;
+}
+
+.mesa1-feedback-card__seal-title {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.mesa1-feedback-card__medal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #102438;
+  background: linear-gradient(180deg, #ebc25d 0%, #d4a238 100%);
+  border: 2px solid #fff3c4;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  font: 900 1.25rem/1 Georgia, serif;
+}
+
+.mesa1-feedback-card__seal-tag {
+  margin: 0;
+  color: var(--ug-gold-bright, #ebc25d);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mesa1-task__header.mesa1-feedback-card__seal-head h1 {
+  margin: 0.12rem 0 0;
+  color: #fdfbf6;
+  font: 700 clamp(1.25rem, 2vw, 1.55rem)/1.18 Georgia, serif;
+}
+
+.mesa1-feedback-card__subtitle {
+  margin: 0.2rem 0 0;
+  color: #d6e2ec;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.mesa1-feedback-card__seal-head .mesa1-result__score {
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 162, 56, 0.72);
+  background-color: #16344f;
+  color: #f8de93;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.mesa1-feedback-card__body {
+  display: grid;
+  gap: 0.95rem;
+  padding: 1.15rem 1.35rem 1.25rem;
+  background-color: #fdfbf6;
+}
+
+.mesa1-feedback-card .mesa1-feedback-stages,
+.mesa1-feedback-card .mesa1-feedback-summary {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mesa1-feedback-stages__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(16, 36, 56, 0.14);
+}
+
+.mesa1-feedback-stages__head h2,
+.mesa1-feedback-summary h2 {
+  margin: 0;
+  color: var(--ug-navy, #102438);
+  font: 700 1.05rem/1.25 Georgia, serif;
+}
+
+.mesa1-feedback-stages__head span {
+  color: #5b6b78;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mesa1-feedback-stages__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mesa1-feedback-stages__item {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.65rem 0.75rem;
+  background: linear-gradient(180deg, #fffefb 0%, #f6eedb 100%);
+  border: 1px solid #d4bf92;
+  border-top: 3px solid var(--ug-gold, #d4a238);
+  border-radius: 8px;
+}
+
+.mesa1-feedback-stages__num {
+  color: #8c6e39;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.mesa1-feedback-stages__item strong {
+  color: var(--ug-navy, #102438);
+  font: 700 0.92rem/1.2 Georgia, serif;
+}
+
+.mesa1-feedback-stages__seal {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 0.15rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 92, 58, 0.35);
+  background: #e3f4eb;
+  color: #1e5c3a;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.mesa1-feedback-stages__disclaimer {
+  margin: 0.55rem 0 0;
+  color: #5b6b78;
+  font-size: 0.78rem;
+}
+
+.mesa1-feedback-summary {
+  padding-top: 0.85rem !important;
+  border-top: 1px solid rgba(16, 36, 56, 0.14) !important;
+}
+
+.mesa1-feedback-summary p {
+  margin: 0.35rem 0 0;
+  color: #263b4a;
+  font-size: 0.92rem;
+}
+
+.mesa1-feedback-card .desk-button--quiet {
+  color: var(--ug-navy, #102438);
+  background-color: #fffdf7;
+  border: 1px solid #936b1a;
+  border-radius: 7px;
+  font-weight: 700;
+}
+
+.mesa1-feedback-card .desk-button--quiet:hover {
+  background-color: #f4ead2;
+}
+
+.mesa1-feedback-card .desk-button--gold {
+  color: var(--ug-navy, #102438);
+  background-color: var(--ug-gold, #d4a238);
+  background-image: linear-gradient(180deg, var(--ug-gold-bright, #ebc25d) 0%, var(--ug-gold, #d4a238) 100%);
+  border: 1.5px solid var(--ug-gold-edge, #936b1a);
+  border-radius: 7px;
+  font-weight: 800;
+}
+
+.mesa1-feedback-card .mesa1-button--primary {
+  color: var(--ug-navy, #102438);
+  background-color: var(--ug-gold, #d4a238);
+  background-image: linear-gradient(180deg, var(--ug-gold-bright, #ebc25d) 0%, var(--ug-gold, #d4a238) 100%);
+  border: 1.5px solid var(--ug-gold-edge, #936b1a);
+  box-shadow: inset 0 1px 0 #fff1b5, 0 2px 0 var(--ug-gold-edge, #936b1a);
+}
+
+.mesa1-feedback-card .mesa1-button--quiet {
+  color: var(--ug-navy, #102438);
+  background-color: #fffdf7;
+  border: 1px solid #936b1a;
+}
+
+@media (max-width: 720px) {
+  .mesa1-feedback-stages__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .mesa1-desk-continue-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1405,33 +1626,64 @@
   box-shadow: var(--ug-shadow-sheet);
 }
 
+.scene-shell .mesa1-task > .mesa1-task__header--unified {
+  display: none;
+}
+
 .mesa1-task__header--unified {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.6rem 1rem;
-  margin: calc(-1 * clamp(1rem, 2.8vw, 1.85rem)) calc(-1 * clamp(1rem, 2.8vw, 1.85rem)) 0;
-  padding: 0.7rem 1.15rem;
-  border-bottom: 2px solid var(--ug-gold, #d4a238);
-  border-radius: var(--ug-radius-md, 9px) var(--ug-radius-md, 9px) 0 0;
+  gap: 8px 14px;
+  min-height: 56px;
+  padding: 7px 14px;
+  border: 1px solid #d4a238;
+  border-bottom: 2px solid #d4a238;
+  border-radius: var(--ug-radius-md, 9px);
   background: linear-gradient(180deg, #0d243a 0%, #091a2a 100%);
-  color: #fffcf3;
+  box-shadow: 0 6px 16px rgb(6 18 30 / 28%);
+  color: #f7f1e3;
 }
 
-.mesa1-task__header--unified .mesa1-task__eyebrow {
-  color: var(--ug-gold-bright, #ebc25d);
+.mesa1-task__header--unified .mesa1-task__return {
+  min-height: 34px;
+  padding: 5px 12px;
+  color: #fff6dc;
+  background: #163b57;
+  border: 1px solid #d4a238;
+  border-radius: 7px;
+  box-shadow: 0 2px 0 #071b2a;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mesa1-task__header--unified .mesa1-task__return:hover {
+  background: #1e4d70;
+}
+
+.mesa1-task__header--unified .mesa1-task__header-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  min-width: 0;
 }
 
 .mesa1-task__header--unified h1 {
-  margin: 0.1rem 0 0;
-  color: #fffcf3;
-  font: 700 clamp(1.1rem, 1.8vw, 1.38rem)/1.18 Georgia, serif;
+  margin: 0;
+  color: #f7f1e3;
+  font: 700 clamp(16px, 1.45vw, 20px)/1.18 Georgia, serif;
+  white-space: nowrap;
 }
 
 .mesa1-task__header--unified .mesa1-task__stage,
 .mesa1-task__header--unified .mesa1-task__case-context {
-  margin: 0.15rem 0 0;
-  color: #d0dce6;
+  margin: 0;
+  color: #f7f1e3;
+  font-size: 12.5px;
+  line-height: 1.3;
 }
 
 .mesa1-task__header--unified .mesa1-task__stage strong,
@@ -1439,53 +1691,113 @@
   color: #f8de93;
 }
 
-.mesa1-task__unit-pill {
-  padding: 0.25rem 0.65rem;
-  border: 1px solid rgb(212 162 56 / 65%);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 8%);
-  color: #f6df9d;
-  font-size: 0.7rem;
-  font-weight: 750;
+.mesa1-task__brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 12px;
+  border-left: 1px solid rgb(212 162 56 / 35%);
   white-space: nowrap;
 }
 
+.mesa1-task__brand-medal {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #ffd300;
+  background: #143652;
+  border: 1.5px solid #d4a238;
+  border-radius: 50%;
+  font: 700 12px Georgia, serif;
+}
+
+.mesa1-task__brand-copy {
+  display: grid;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.mesa1-task__brand-copy > span {
+  color: #e9c97a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.mesa1-task__brand-copy > strong {
+  color: #f7f1e3;
+  font: 700 12.5px/1.2 Georgia, serif;
+}
+
 .mesa1-task__ribbon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  padding: 0.5rem 0.85rem;
+  padding: 6px 12px;
   border: 1px solid #d2ad63;
   border-left: 4px solid var(--ug-gold, #d4a238);
-  border-radius: 7px;
+  border-radius: 8px;
   background: linear-gradient(180deg, #fbf7ec 0%, #f4ecd7 100%);
   color: #142f44;
-  font-size: 0.84rem;
-  font-weight: 650;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mesa1-task__ribbon-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: #f9dc87;
+  background: #0e2840;
+  border: 1px solid var(--ug-gold, #d4a238);
+  border-radius: 50%;
+  font-size: 11px;
 }
 
 .mesa1-task--split {
-  max-width: 78rem;
+  box-sizing: border-box;
+  width: min(100%, 1540px);
+  max-width: min(100%, 1540px);
+  margin: 0 auto;
+  padding: clamp(8px, 1vw, 14px);
   background: var(--ug-texture-wood);
   background-color: var(--ug-wood-light);
-  border: 1.5px solid var(--ug-gold, #d4a238);
+  border: 1px solid var(--ug-wood-rim, #d4a238);
+  border-radius: var(--ug-radius-lg, 14px);
+  box-shadow: var(--ug-shadow-desk);
 }
 
 .mesa1-task__desk-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(20rem, 0.95fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(23rem, 0.92fr);
   align-items: start;
-  gap: 1rem;
+  gap: 16px;
 }
 
 .mesa1-task__desk-document > .mesa1-task__case {
-  border: 1px solid #c9aa72;
-  border-top: 4px solid var(--ug-gold, #d4a238);
-  box-shadow: var(--ug-shadow-sheet);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(180, 146, 86, 0.035) 0%, transparent 48%),
+    linear-gradient(175deg, #fffefb 0%, #fdfbf6 60%, #f8f2e5 100%);
+  border: 1px solid #d5c5a7;
+  border-radius: 3px;
+  box-shadow:
+    4px 4px 0 0 #f4ecda,
+    4px 4px 0 1px #c7b89c,
+    8px 9px 0 0 #ebe0c9,
+    8px 9px 0 1px #b6a484,
+    0 18px 34px rgba(14, 9, 4, 0.42);
 }
 
 .mesa1-task__desk-panel {
-  display: grid;
-  gap: 0.85rem;
-  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
   border: 5px solid #6c4623;
   outline: 1.5px solid #c99e44;
   outline-offset: -1px;
@@ -1498,30 +1810,203 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding-bottom: 0.5rem;
+  gap: 8px;
+  padding-bottom: 7px;
   border-bottom: 2px solid #d5b779;
+}
+
+.mesa1-task__desk-panel-head > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .mesa1-task__desk-panel-head span {
   color: #80642e;
-  font-size: 0.65rem;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
 }
 
 .mesa1-task__desk-panel-head strong {
   color: var(--ug-navy, #102438);
-  font: 700 0.98rem/1.2 Georgia, serif;
+  font: 700 16px/1.2 Georgia, serif;
+}
+
+.mesa1-task__step-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #f9e3a4 !important;
+  background: #0e2840;
+  border: 1px solid var(--ug-gold, #d4a238);
+  font-size: 10.5px !important;
+  letter-spacing: 0.02em !important;
+}
+
+.mesa1-task__step-list {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mesa1-task__step-list > li > button {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 9px;
+  border: 1px solid #cbb68b;
+  border-radius: 7px;
+  color: #17364d;
+  background: linear-gradient(180deg, #fffefb 0%, #f5ebd8 100%);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mesa1-task__step-list > li.is-current > button {
+  border: 2px solid var(--ug-gold, #d4a238);
+  background: linear-gradient(180deg, #fff7dd 0%, #f7e6ac 100%);
+  box-shadow: 0 2px 6px rgba(147, 107, 26, 0.22);
+}
+
+.mesa1-task__step-list > li.is-answered:not(.is-current) > button {
+  border-color: #93b098;
+  background: #eff5ec;
+}
+
+.mesa1-task__step-badge {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #fff;
+  background: #193b53;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.mesa1-task__step-list > li.is-current .mesa1-task__step-badge {
+  color: #102438;
+  background: var(--ug-gold, #d4a238);
+}
+
+.mesa1-task__step-list > li.is-answered .mesa1-task__step-badge {
+  background: #2f6944;
+}
+
+.mesa1-task__step-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mesa1-task__step-copy strong {
+  flex: none;
+  font-size: 12px;
+  color: var(--ug-navy, #102438);
+}
+
+.mesa1-task__step-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #52616d;
+  font-size: 11px;
+}
+
+.mesa1-task__step-action {
+  color: #795b22;
+  font-size: 10.5px;
+  font-weight: 750;
+}
+
+.mesa1-task__desk-panel[data-progressive="true"] .mesa1-task__progressive-form .mesa1-task__form {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 10px;
+}
+
+.mesa1-task__progressive-form[data-active-step="0"] .mesa1-task__form fieldset:not(:nth-of-type(1)),
+.mesa1-task__progressive-form[data-active-step="1"] .mesa1-task__form fieldset:not(:nth-of-type(2)),
+.mesa1-task__progressive-form[data-active-step="2"] .mesa1-task__form fieldset:not(:nth-of-type(3)),
+.mesa1-task__progressive-form[data-active-step="3"] .mesa1-task__form fieldset:not(:nth-of-type(4)) {
+  display: none;
+}
+
+.mesa1-task__desk-panel[data-progressive="true"] .mesa1-task__choices {
+  margin: 0;
+  padding: 11px 12px;
+  border: 2px solid var(--ug-gold, #d4a238);
+  border-radius: 8px;
+  background: #fffdf7;
+  box-shadow: 0 3px 10px rgba(147, 107, 26, 0.14);
+}
+
+.mesa1-task__desk-panel[data-can-register="true"] .mesa1-task__form button[type="submit"]:not(:disabled) {
+  color: var(--ug-navy, #102438);
+  background: var(--ug-surface-gold-btn, linear-gradient(180deg, #ebc25d 0%, #d4a238 100%));
+  background-color: var(--ug-gold, #d4a238);
+  border: 1.5px solid var(--ug-gold-edge, #936b1a);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 #fff1b5, 0 2px 0 var(--ug-gold-edge, #936b1a);
+  font-weight: 800;
+}
+
+.mesa1-task__desk-panel .mesa1-task__form button[type="submit"]:disabled {
+  color: #4a5568;
+  background: #ebe4d6;
+  border: 1px dashed #b2a791;
+  box-shadow: none;
+  opacity: 1;
+}
+
+@media (min-width: 1024px) {
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .mesa1-task--split {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .mesa1-task--split > header,
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .mesa1-task--split > .mesa1-task__ribbon {
+    flex-shrink: 0;
+  }
+
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .mesa1-task--split > .mesa1-task__desk-columns {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+    align-items: stretch;
+  }
+
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .mesa1-task--split .mesa1-task__desk-document,
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .mesa1-task--split .mesa1-task__desk-panel {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }
 
 @media (max-width: 860px) {
   .mesa1-task__header--unified {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .mesa1-task__unit-pill {
-    justify-self: start;
+  .mesa1-task__brand {
+    display: none;
   }
 
   .mesa1-task__desk-columns {
@@ -1574,6 +2059,11 @@
   color: var(--mesa1-navy);
 }
 
+.mesa1-task__header.mesa1-task__header--unified h1 {
+  margin: 0.1rem 0 0;
+  color: #fdfbf6;
+}
+
 .mesa1-task__eyebrow {
   margin: 0;
   color: #80652f;
@@ -1605,35 +2095,48 @@
 .mesa1-task__case dl {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
-  margin: 0;
+  gap: 0.5rem 1.25rem;
+  margin: 0.75rem 0;
+  cursor: default;
+  pointer-events: none;
 }
 
 .mesa1-task__case dl div {
-  padding: 0.65rem;
-  border: 1px solid #e4dfd5;
-  border-radius: 0.25rem;
-  background: var(--mesa1-paper-muted);
+  padding: 0.45rem 0 0.55rem;
+  border: 0;
+  border-bottom: 1px solid rgba(16, 36, 56, 0.14);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
 }
 
 .mesa1-task__case dt {
-  color: #617878;
-  font-size: 0.75rem;
+  color: #5b6b78;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .mesa1-task__case dd {
-  margin: 0.25rem 0 0;
+  margin: 0.2rem 0 0;
+  color: #102438;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .mesa1-task__document {
   display: grid;
-  gap: 0.4rem;
-  padding: 0.9rem;
-  border: 1px solid #e0d8c8;
-  border-left: 3px solid var(--mesa1-gold);
-  background: #fffefa;
+  gap: 0.35rem;
+  padding: 0.6rem 0 0.75rem;
+  border: 0;
+  border-bottom: 1px solid rgba(16, 36, 56, 0.14);
+  background: transparent;
   color: #263b4a;
+  cursor: default;
+  pointer-events: none;
 }
 
 .mesa1-task__document h3 {
