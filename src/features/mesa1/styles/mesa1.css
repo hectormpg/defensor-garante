@@ -282,6 +282,28 @@
   min-height: 2.25rem;
   padding: 0.34rem 0.72rem;
   font-size: 0.77rem;
+  white-space: nowrap;
+}
+
+.mesa1-game-topbar .mesa1-office-toggle-btn {
+  min-height: 2.02rem;
+  padding: 0.24rem 0.56rem;
+  font-size: 0.71rem;
+  font-weight: 700;
+  border-color: rgb(212 162 56 / 58%);
+  background: rgb(16 42 66 / 72%);
+  color: #f6e7be;
+}
+
+.mesa1-game-topbar .mesa1-office-toggle-btn[aria-pressed="true"] {
+  border-color: var(--ug-gold-bright, #ebc25d);
+  background: rgb(212 162 56 / 20%);
+  color: #fff6dc;
+}
+
+.mesa1-game-topbar .mesa1-office-toggle-btn:hover {
+  background: rgb(212 162 56 / 26%);
+  border-color: var(--ug-gold-bright, #ebc25d);
 }
 
 .mesa1-game-notices {
@@ -823,6 +845,10 @@
   border: 2px solid #fff3c4;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
   font: 900 1.25rem/1 Georgia, serif;
+}
+
+.mesa1-feedback-card.is-procedure-complete .mesa1-feedback-card__medal {
+  box-shadow: 0 0 0 4px rgba(235, 194, 93, 0.28), 0 6px 14px rgba(0, 0, 0, 0.32);
 }
 
 .mesa1-feedback-card__seal-tag {
@@ -1368,6 +1394,71 @@
 
 .mesa1-office__points {
   display: none;
+}
+
+.mesa1-station-tags {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mesa1-station-tag {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.22rem 0.52rem;
+  border: 1.5px solid var(--ug-gold, #d4a238);
+  border-radius: 999px;
+  background: rgb(10 36 56 / 90%);
+  color: #fff7e2;
+  box-shadow: 0 6px 14px rgb(6 18 30 / 34%);
+  font: 700 0.71rem/1.15 system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.mesa1-station-tag:hover {
+  transform: translate(-50%, calc(-100% - 2px));
+  background: #14446b;
+  border-color: var(--ug-gold-bright, #ebc25d);
+}
+
+.mesa1-station-tag.is-active {
+  background: linear-gradient(180deg, #ebc25d 0%, #d4a238 100%);
+  border-color: #fff4ce;
+  color: #102438;
+  box-shadow: 0 0 0 2px rgb(212 162 56 / 36%), 0 8px 18px rgb(6 18 30 / 38%);
+}
+
+.mesa1-station-tag.is-complete:not(.is-active) {
+  border-color: #49b879;
+}
+
+.mesa1-station-tag.is-blocked:not(.is-active) {
+  border-style: dashed;
+  opacity: 0.76;
+}
+
+.mesa1-station-tag__mark {
+  color: #7ee3a8;
+  font-weight: 800;
+}
+
+.mesa1-station-tag.is-active .mesa1-station-tag__mark {
+  color: #102438;
+}
+
+@media (max-width: 680px) {
+  .mesa1-station-tags {
+    display: none;
+  }
 }
 
 .mesa1-office-hud {
@@ -2470,7 +2561,72 @@
     min-height: 19rem;
   }
 
-  .mesa1-office-hud {
+  .mesa1-station-tags {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mesa1-station-tag {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.22rem 0.52rem;
+  border: 1.5px solid var(--ug-gold, #d4a238);
+  border-radius: 999px;
+  background: rgb(10 36 56 / 90%);
+  color: #fff7e2;
+  box-shadow: 0 6px 14px rgb(6 18 30 / 34%);
+  font: 700 0.71rem/1.15 system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.mesa1-station-tag:hover {
+  transform: translate(-50%, calc(-100% - 2px));
+  background: #14446b;
+  border-color: var(--ug-gold-bright, #ebc25d);
+}
+
+.mesa1-station-tag.is-active {
+  background: linear-gradient(180deg, #ebc25d 0%, #d4a238 100%);
+  border-color: #fff4ce;
+  color: #102438;
+  box-shadow: 0 0 0 2px rgb(212 162 56 / 36%), 0 8px 18px rgb(6 18 30 / 38%);
+}
+
+.mesa1-station-tag.is-complete:not(.is-active) {
+  border-color: #49b879;
+}
+
+.mesa1-station-tag.is-blocked:not(.is-active) {
+  border-style: dashed;
+  opacity: 0.76;
+}
+
+.mesa1-station-tag__mark {
+  color: #7ee3a8;
+  font-weight: 800;
+}
+
+.mesa1-station-tag.is-active .mesa1-station-tag__mark {
+  color: #102438;
+}
+
+@media (max-width: 680px) {
+  .mesa1-station-tags {
+    display: none;
+  }
+}
+
+.mesa1-office-hud {
     top: auto;
     right: 0;
     bottom: 0.4rem;

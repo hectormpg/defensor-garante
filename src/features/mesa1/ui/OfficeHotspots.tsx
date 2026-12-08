@@ -4,15 +4,20 @@ import type { InteractionPointId } from '../domain/interactionGraph';
 import { getOfficeObjectPosition } from './officePresentation';
 import { OfficePointObject } from './OfficeObjects';
 
-export function OfficeHotspots({ activePoint, availablePoints, completedPoints, onSelectPoint, onActivatePoint }: {
+export function OfficeHotspots({ activePoint, availablePoints, completedPoints, onSelectPoint, onActivatePoint, onSceneSelectPoint }: {
   readonly activePoint: InteractionPointId | null;
   readonly availablePoints?: readonly InteractionPointId[];
   readonly completedPoints?: ReadonlySet<InteractionPointId>;
   readonly onSelectPoint: (pointId: InteractionPointId) => void;
   readonly onActivatePoint?: (pointId: InteractionPointId) => void;
+  readonly onSceneSelectPoint?: (pointId: InteractionPointId) => void;
 }): React.JSX.Element {
   const handleClick = (pointId: InteractionPointId, available: boolean) => (event: ThreeEvent<MouseEvent>): void => {
     event.stopPropagation();
+    if (onSceneSelectPoint) {
+      onSceneSelectPoint(pointId);
+      return;
+    }
     if (pointId === activePoint && available && onActivatePoint) {
       onActivatePoint(pointId);
       return;

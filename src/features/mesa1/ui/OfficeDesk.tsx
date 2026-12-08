@@ -1,9 +1,60 @@
 import { RoundedBox } from '@react-three/drei';
+import { useEffect, useState } from 'react';
+import { subscribeDeskMugHeld, triggerCoffeeEasterEgg } from './officePresentation';
 
 const WOOD = '#704425';
 const WOOD_EDGE = '#8a5a32';
 const WOOD_DARK = '#42291d';
 const GOLD = '#c79236';
+
+function DeskInstitutionalMug(): React.JSX.Element {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => subscribeDeskMugHeld(setHidden), []);
+
+  const setCursor = (cursor: string): void => {
+    if (typeof document !== 'undefined') document.body.style.cursor = cursor;
+  };
+
+  return (
+    <group
+      name="desk-institutional-mug"
+      position={[-0.18, 1.045, 0.28]}
+      visible={!hidden}
+      onClick={(event) => {
+        if (hidden) return;
+        event.stopPropagation();
+        triggerCoffeeEasterEgg();
+      }}
+      onPointerOver={(event) => {
+        if (hidden) return;
+        event.stopPropagation();
+        setCursor('pointer');
+      }}
+      onPointerOut={(event) => {
+        event.stopPropagation();
+        setCursor('auto');
+      }}
+    >
+      <mesh castShadow receiveShadow>
+        <cylinderGeometry args={[0.046, 0.042, 0.11, 20]} />
+        <meshStandardMaterial color="#0e2c48" roughness={0.28} />
+      </mesh>
+      <mesh position={[0, 0.01, 0]}>
+        <cylinderGeometry args={[0.0475, 0.0475, 0.024, 20]} />
+        <meshStandardMaterial color={GOLD} metalness={0.55} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 0.056, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.039, 18]} />
+        <meshStandardMaterial color="#4e311d" roughness={0.22} />
+      </mesh>
+      <mesh position={[0.048, 0.002, 0]} rotation={[0, 0, -Math.PI / 2]}>
+        <torusGeometry args={[0.026, 0.0085, 8, 16, Math.PI]} />
+        <meshStandardMaterial color="#0e2c48" roughness={0.28} />
+      </mesh>
+    </group>
+  );
+}
 
 export const OFFICE_DESK_DIMENSIONS = {
   tabletop: [2.15, 0.14, 1.4] as const,
@@ -103,6 +154,7 @@ export function OfficeDesk(): React.JSX.Element {
           <meshStandardMaterial color="#b28b45" roughness={0.4} />
         </mesh>
       </group>
+      <DeskInstitutionalMug />
     </group>
   );
 }

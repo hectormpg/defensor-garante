@@ -1,4 +1,5 @@
-import { DoubleSide, Path, Shape } from 'three';
+import { useMemo } from 'react';
+import { CanvasTexture, DoubleSide, Path, Shape, SRGBColorSpace } from 'three';
 import { getOfficeObjectPosition } from './officePresentation';
 
 const NAVY = '#0A263D';
@@ -112,6 +113,106 @@ function DeskChair(): React.JSX.Element {
   );
 }
 
+function InstitutionalWallSign(): React.JSX.Element {
+  const faceTexture = useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 176;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = NAVY;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#d4a238';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+    ctx.fillStyle = '#f5da88';
+    ctx.font = '700 54px Georgia, "Times New Roman", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('UNIDAD DE TRANSPARENCIA', canvas.width / 2, canvas.height / 2 + 2);
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    texture.needsUpdate = true;
+    return texture;
+  }, []);
+
+  return (
+    <group name="institutional-wall-sign" position={[1.05, 3.88, -4.3]}>
+      <Box position={[0, 0, 0.025]} size={[2.76, 0.52, 0.05]} color="#d4a238" roughness={0.32} />
+      <Box position={[0, 0, 0.045]} size={[2.62, 0.41, 0.03]} color={NAVY} roughness={0.55} />
+      <mesh position={[0, 0, 0.064]}>
+        <planeGeometry args={[2.56, 0.37]} />
+        <meshStandardMaterial color="#ffffff" map={faceTexture ?? undefined} emissive="#5c4212" emissiveIntensity={faceTexture ? 0.16 : 0} roughness={0.42} />
+      </mesh>
+      {[-1.24, 1.24].map((x) => (
+        <Box key={x} position={[x, 0, 0.064]} size={[0.045, 0.045, 0.018]} color="#ebc25d" roughness={0.28} />
+      ))}
+    </group>
+  );
+}
+
+const WORKFLOW_CURVES: ReadonlyArray<readonly [readonly [number, number], readonly [number, number], readonly [number, number]]> = [
+  [[-2.55, 1.3], [-2.3, -0.6], [-0.55, -2.55]],
+  [[-0.75, -2.85], [-1.85, -2.9], [-2.95, -1.92]],
+  [[-2.55, -1.18], [1.35, -1.42], [1.95, 1.15]],
+];
+
+function FloorWorkflowPaths(): React.JSX.Element {
+  const dashes = useMemo(() => WORKFLOW_CURVES.flatMap(([p0, p1, p2], curveIdx) => {
+    const steps = 8;
+    return Array.from({ length: steps }, (_, i) => {
+      const t = (i + 0.5) / steps;
+      const omt = 1 - t;
+      const x = omt * omt * p0[0] + 2 * omt * t * p1[0] + t * t * p2[0];
+      const z = omt * omt * p0[1] + 2 * omt * t * p1[1] + t * t * p2[1];
+      const dx = 2 * omt * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]);
+      const dz = 2 * omt * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]);
+      return { key: `${curveIdx}:${i}`, x, z, angle: -Math.atan2(dz, dx), isHead: i === steps - 1 };
+    });
+  }), []);
+
+  return (
+    <group name="workflow-floor-arrows">
+      {dashes.map((dash) => (
+        <mesh
+          key={dash.key}
+          position={[dash.x, 0.024, dash.z]}
+          rotation={[-Math.PI / 2, 0, dash.angle]}
+          renderOrder={0}
+          raycast={() => null}
+        >
+          <planeGeometry args={dash.isHead ? [0.16, 0.08] : [0.14, 0.042]} />
+          <meshBasicMaterial color={dash.isHead ? '#d4a238' : '#b88b32'} transparent opacity={dash.isHead ? 0.58 : 0.36} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function AfternoonLightRays(): React.JSX.Element {
+  const beams = [
+    { x: -3.25, y: 1.48, z: -0.25, w: 1.35, h: 3.35, opacity: 0.075 },
+    { x: -2.45, y: 1.15, z: 0.5, w: 1.55, h: 3.15, opacity: 0.055 },
+  ] as const;
+  return (
+    <group name="afternoon-window-rays">
+      {beams.map((beam, index) => (
+        <mesh
+          key={index}
+          position={[beam.x, beam.y, beam.z]}
+          rotation={[0.06, 0.18, -0.78]}
+          renderOrder={2}
+          raycast={() => null}
+        >
+          <planeGeometry args={[beam.w, beam.h]} />
+          <meshBasicMaterial color="#ffe5a3" transparent opacity={beam.opacity} side={DoubleSide} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 export function OfficeEnvironment(): React.JSX.Element {
   return (
     <>
@@ -123,15 +224,18 @@ export function OfficeEnvironment(): React.JSX.Element {
       <group name="office-diorama-shell">
         <Box position={[0, -0.17, 0]} size={[10.2, 0.32, 9.2]} color="#b4a18d" />
         {Array.from({ length: 10 }, (_, x) => Array.from({ length: 9 }, (_, z) => <Box key={`${x}:${z}`} position={[x - 4.5, 0, z - 4]} size={[0.985, 0.035, 0.985]} color={(x + z) % 3 === 0 ? '#d8c5a8' : '#e6d7c0'} roughness={0.76} />))}
-        {/* Warm sunlit patches cast through the arched window */}
-        <mesh position={[-2.2, 0.022, 0.3]} rotation={[-Math.PI / 2, 0, -0.22]}>
-          <planeGeometry args={[2.9, 2.2]} />
-          <meshBasicMaterial color="#ffe4a6" transparent opacity={0.14} depthWrite={false} />
+        {/* Warm sunlit patches and afternoon light rays cast through the arched window */}
+        <mesh position={[-2.2, 0.022, 0.3]} rotation={[-Math.PI / 2, 0, -0.22]} raycast={() => null}>
+          <planeGeometry args={[3.1, 2.35]} />
+          <meshBasicMaterial color="#ffe4a6" transparent opacity={0.18} depthWrite={false} />
         </mesh>
+        <AfternoonLightRays />
+        <FloorWorkflowPaths />
         <Box position={[0, 2.4, -4.48]} size={[10, 4.8, 0.18]} color={IVORY} />
-        {/* Warm architectural recessed backdrop panel and subtle brass trim on the back wall */}
+        {/* Warm architectural recessed backdrop panel, brass trim, and raised institutional plaque */}
         <Box position={[1.8, 2.8, -4.37]} size={[4.6, 2.8, 0.04]} color="#e7dac2" roughness={0.92} />
         <Box position={[1.8, 3.35, -4.34]} size={[2.9, 0.035, 0.03]} color={GOLD} roughness={0.42} />
+        <InstitutionalWallSign />
         <ArchedWindow />
         <PottedPlant />
         {[0.25, 1.15, 4.56].map(y => <group key={y}><Box position={[0, y, -4.32]} size={[10, 0.1, 0.13]} color={y > 4 ? GOLD : '#c7b291'} />{y === 1.15 ? [-3.2, 3.2].map(z => <Box key={z} position={[-4.76, y, z]} size={[0.13, 0.1, 2.6]} color="#c7b291" />) : <Box position={[-4.76, y, 0]} size={[0.13, 0.1, 9]} color={y > 4 ? GOLD : '#c7b291'} />}</group>)}
@@ -145,7 +249,7 @@ export function OfficeEnvironment(): React.JSX.Element {
         </group>
         <DeskChair />
         {[-3.8, 3.8].map(x => <group key={x} position={[x, 3.1, -4.12]}><Box position={[0, 0, 0]} size={[0.25, 0.65, 0.22]} color={GOLD} /><mesh position={[0, 0, 0.13]}><boxGeometry args={[0.14, 0.5, 0.03]} /><meshStandardMaterial color="#ffdf97" emissive="#ffc46b" emissiveIntensity={1.65} /></mesh><pointLight position={[0, 0, 0.4]} color="#ffd89c" intensity={2.4} distance={3.6} /></group>)}
-        <LibraryPennant x={-2.55} /><LibraryPennant x={2.55} />
+        <LibraryPennant x={-2.55} /><LibraryPennant x={3.15} />
       </group>
     </>
   );
