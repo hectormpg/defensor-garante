@@ -22,17 +22,15 @@
 .search-desk .reception-desk__header .desk-button--quiet { color:#fffefa; }
 .evidence-reader__papers { display:grid; gap:14px; align-items:start; }
 .evidence-reader__papers.is-comparing { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.search-desk .evidence-reader__paper { min-height:520px; padding:28px; font-size:16px; line-height:1.7; overflow-wrap:anywhere; }
+.search-desk .evidence-reader__paper { min-height:300px; padding:26px; font-size:16px; line-height:1.7; overflow-wrap:anywhere; }
 .search-desk .evidence-reader__paper h2 { font-size:23px; }
 .evidence-reader__notice { font:12px/1.6 'Segoe UI',sans-serif; color:#425566; padding-block:12px; border-bottom:1px solid #d8d1c5; }
 .evidence-reader__text { white-space:pre-line; }
-.search-desk .mesa1-task__form { display:grid; gap:16px; }
-.search-desk .mesa1-task__form .mesa1-choice-grid { display:block; }
-.search-desk .mesa1-task__form .mesa1-choice { display:block; width:100%; min-height:44px; margin:0; padding:10px 8px; border:0; border-bottom:1px solid #c5c3ba; border-radius:0; text-align:left; color:#172c3b; background:transparent; box-shadow:none; }
-.search-desk .mesa1-task__form .mesa1-choice.is-selected { background:#12334b; color:#fffefa; }
-.search-desk .mesa1-task__form button:disabled { opacity:1; color:#425566; background:#e1e0d9; }
-.search-desk .mesa1-task__form button[type=submit] { background:#d4a238; color:#102438; border:1px solid #936b1a; }
-.search-desk .mesa1-task__form button[type=submit]:disabled { background:#e1e0d9; color:#425566; }
+.search-desk .mesa1-task__form { display:grid; gap:14px; }
+.search-desk .mesa1-task__form .mesa1-choice-grid { display:grid; gap:8px; }
+.search-desk .mesa1-task__form button:disabled { opacity:1; color:#566066; background:#e7e0cf; border:1px dashed #b2a791; box-shadow:none; }
+.search-desk .mesa1-task__form button[type=submit]:not(:disabled) { background:var(--ug-surface-gold-btn, #d4a238); color:#102438; border:1.5px solid #936b1a; }
+.search-desk .mesa1-task__form button[type=submit]:disabled { background:#e7e0cf; color:#566066; border:1px dashed #b2a791; box-shadow:none; }
 .search-record { margin:0 0 16px; }
 .search-record div { padding:10px 0; border-bottom:1px solid #c5c3ba; }
 .search-record dt { font-weight:650; font-size:12px; }
@@ -41,8 +39,8 @@
 .search-background .mesa1-task__facts { display:block; }
 .search-background .mesa1-task__facts > div { border:0; background:transparent; padding:8px 0; }
 .search-feedback { max-width:1540px; margin:16px auto; }
-.search-feedback .mesa1-task { max-width:none; margin:0; border:0; box-shadow:none; background:transparent; }
-.search-desk .search-feedback h1 { color:#0a263d; }
+.search-feedback .mesa1-task { max-width:none; margin:0; }
+.search-desk .search-feedback .mesa1-feedback-card__seal-head h1 { color:#fdfbf6; }
 .search-feedback .mesa1-task__actions { flex-wrap:wrap; }
 .search-valuation,.evidence-reader__index,.evidence-reader__paper,.search-feedback,.search-desk fieldset { scroll-margin-top:calc(var(--search-tools-height,140px) + 12px); }
 .search-desk .search-valuation:focus,.search-desk .evidence-reader__index:focus,.search-desk .evidence-reader__paper:focus,.search-desk .search-operations button:focus-visible,.search-desk .search-feedback button:focus-visible { outline:3px solid #0a263d; outline-offset:3px; }

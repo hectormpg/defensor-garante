@@ -8,6 +8,7 @@ import { isSearchEvidenceDocument } from './isSearchEvidenceDocument';
 import { DocumentAnnotations } from './DocumentAnnotations';
 import { ReceptionEvidenceWorkbench, type ReceptionEvidenceItem, type ReceptionWorkbenchLevel } from './ReceptionEvidenceWorkbench';
 import type { DocumentAnnotation } from '../../documents/DocumentAnnotations';
+import { hasSyntheticPrefix, stripSyntheticPrefix } from './documentPresentation';
 
 export type TriageCompetence = '' | CompetenceAssessment;
 export type PublicInformationAssessment = '' | PublicationAssessment;
@@ -71,8 +72,7 @@ export function ChoiceGroup<Id extends string>({ label, options, value, multiple
     })}
   </div></fieldset>;
 }
-function selectParagraphRange(button: HTMLButtonElement): void {
-  const paragraph = button.previousElementSibling;
+function selectParagraphRange(paragraph: HTMLElement | null): void {
   if (!paragraph) return;
   const range = document.createRange();
   range.selectNodeContents(paragraph);
@@ -100,28 +100,35 @@ function RequestTriageDocument({
   readonly onAnnotationsChange?: (annotations: readonly DocumentAnnotation[]) => void;
 }): React.JSX.Element {
   const documentRoot = useRef<HTMLElement>(null);
-  return <article ref={documentRoot} className="mesa1-task__case" aria-label="Solicitud y hechos del expediente">
-    <h2>{variant.caseDefinition.title}</h2>
-    <p className="reception-document__narrative">{variant.caseDefinition.narrative}</p>
-    {enableAnnotations && !locked && (
-      <button
-        type="button"
-        className="mesa1-passage-select"
-        aria-label="Seleccionar párrafo de la solicitud"
-        title="Seleccionar párrafo de la solicitud"
-        onClick={(event) => selectParagraphRange(event.currentTarget)}
-      >
-        <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 4.5h12" />
-          <path d="M3 9h9" />
-          <path d="M3 13.5h6" />
-          <path d="M13 11.5l2.5 2.5L13 16.5" />
-        </svg>
-        <span>Seleccionar pasaje</span>
-      </button>
-    )}
+  const narrativeRef = useRef<HTMLParagraphElement>(null);
+  return <article ref={documentRoot} className="mesa1-task__case ug-paper-sheet" aria-label="Solicitud y hechos del expediente">
+    <span className="ug-paper-sheet__clip" aria-hidden="true" />
+    <header className="ug-paper-sheet__header-row">
+      <h2>{variant.caseDefinition.title}</h2>
+      {hasSyntheticPrefix(variant.caseDefinition.narrative) && <span className="ug-paper-sheet__seal">MATERIAL FICTICIO DE PRÁCTICA<span className="sr-only"> · SIN VALIDEZ OFICIAL</span></span>}
+    </header>
+    <p ref={narrativeRef} className="reception-document__narrative">{stripSyntheticPrefix(variant.caseDefinition.narrative)}</p>
     <CaseFacts facts={variant.caseDefinition.facts} />
-    {variant.caseDefinition.documents.filter((document) => showSearchEvidence || !isSearchEvidenceDocument(document.documentId)).map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{document.content}</p></section>)}
+    {variant.caseDefinition.documents.filter((document) => showSearchEvidence || !isSearchEvidenceDocument(document.documentId)).map((document) => <section className="mesa1-task__document" key={document.documentId}><h3>{document.title}</h3><p>{stripSyntheticPrefix(document.content)}</p></section>)}
+    {enableAnnotations && !locked && (
+      <div className="mesa1-passage-footer">
+        <button
+          type="button"
+          className="mesa1-passage-select"
+          aria-label="Seleccionar párrafo de la solicitud"
+          title="Seleccionar párrafo de la solicitud"
+          onClick={() => selectParagraphRange(narrativeRef.current)}
+        >
+          <svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 4.5h12" />
+            <path d="M3 9h9" />
+            <path d="M3 13.5h6" />
+            <path d="M13 11.5l2.5 2.5L13 16.5" />
+          </svg>
+          <span>Citar texto en notas</span>
+        </button>
+      </div>
+    )}
     {enableAnnotations && <DocumentAnnotations documentRoot={documentRoot} locked={locked} allowLocateWhenLocked={submitted} value={annotations} onChange={onAnnotationsChange} />}
   </article>;
 }

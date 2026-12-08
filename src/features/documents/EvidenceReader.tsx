@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { DocumentViewport, useDocumentViewport } from './DocumentViewport';
+import { hasSyntheticPrefix, stripSyntheticPrefix } from '../mesa1/ui/documentPresentation';
 
 export interface EvidenceText {
   readonly id: string;
@@ -29,11 +30,19 @@ export function EvidenceReader({ documents, children, state: retainedState, onSt
     update({ ...state, openedId: id, consultedIds: [...new Set([...state.consultedIds, id])] });
   };
   const locate = (element: HTMLElement | null): void => { element?.focus({ preventScroll: true }); element?.scrollIntoView({ block: 'start' }); };
-  const renderText = (document: EvidenceText, primary: boolean) => <article key={document.id} ref={primary ? view.documentRef : undefined} tabIndex={-1} className={`reception-document mesa1-task__case evidence-reader__paper${view.pageView === 'width' ? ' reception-document--width' : ''}`} aria-label={primary ? 'Documento abierto' : 'Documento para comparar'} data-document-id={document.id} style={{ '--document-zoom': view.zoom / 100 } as React.CSSProperties}>
-    <header><span>{document.provenance}</span><h2>{document.title}</h2></header>
-    {document.descriptionOnly && <p className="evidence-reader__notice">Descripción incorporada al expediente. Se muestra únicamente el texto disponible.</p>}
-    <p className="evidence-reader__text">{document.content}</p>
-  </article>;
+  const renderText = (document: EvidenceText, primary: boolean) => {
+    const cleanContent = stripSyntheticPrefix(document.content);
+    const showSeal = hasSyntheticPrefix(document.content);
+    return <article key={document.id} ref={primary ? view.documentRef : undefined} tabIndex={-1} className={`reception-document mesa1-task__case evidence-reader__paper ug-paper-sheet${view.pageView === 'width' ? ' reception-document--width' : ''}`} aria-label={primary ? 'Documento abierto' : 'Documento para comparar'} data-document-id={document.id} style={{ '--document-zoom': view.zoom / 100 } as React.CSSProperties}>
+      <span className="ug-paper-sheet__clip" aria-hidden="true" />
+      <header className="ug-paper-sheet__header-row">
+        <div><span>{document.provenance}</span><h2>{document.title}</h2></div>
+        {showSeal && <span className="ug-paper-sheet__seal">MATERIAL FICTICIO DE PRÁCTICA<span className="sr-only"> · SIN VALIDEZ OFICIAL</span></span>}
+      </header>
+      {document.descriptionOnly && <p className="evidence-reader__notice">Descripción incorporada al expediente. Se muestra únicamente el texto disponible.</p>}
+      <p className="evidence-reader__text">{cleanContent}</p>
+    </article>;
+  };
   return <>
     <nav className="search-tools" aria-label="Herramientas de investigación">
       <div className="search-tools__actions"><button type="button" className="desk-tool" onClick={() => locate(index.current)}>Documentos</button><button type="button" className="desk-tool" onClick={() => locate(view.documentRef.current)}>Leer documento</button><button type="button" className="desk-tool" onClick={() => { const tray = index.current?.closest('.search-workspace')?.querySelector<HTMLElement>('.search-valuation'); locate(tray ?? null); }}>{valuationActionLabel}</button></div>

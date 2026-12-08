@@ -5,6 +5,7 @@ import { NOMINA_FULL_PROCESS_DOCUMENT_AREAS } from '../content/caseVariants/nomi
 import { DecisionReviewDialog } from '../../documents/DecisionReviewDialog';
 import { getAvailableMesa1ResponseOutcomes, type Mesa1ResponseOutcome } from './ResponseDecisionTask';
 import type { ExperimentalNominaOutputState } from './experimentalNominaOutputState';
+import { stripSyntheticPrefix } from './documentPresentation';
 import './experimentalNominaOutputDesk.css';
 import './mesa1DeskChassis.css';
 
@@ -73,17 +74,46 @@ export function ExperimentalNominaOutputDesk(props: ExperimentalNominaOutputDesk
     setReviewOpen(false);
   };
 
-  return <main className="nomina-output" data-testid="experimental-nomina-output-desk">
-    <header className="nomina-output__mission">
-      <div><p className="nomina-output__eyebrow">Unidad de Transparencia · Salida</p><h1>Prepara la actuación del expediente</h1><p>Consulta lo actuado y registra la salida del expediente.</p></div>
-      <aside aria-label="Estado de misión"><span>Expediente de práctica · Nómina</span><strong>{registeredDecision ? 'Actuación registrada' : workflow.kind === 'SEARCH_IN_PROGRESS' ? 'Búsqueda adicional solicitada · sigue en curso' : workflow.kind === 'CLARIFICATION_PENDING' ? 'Aclaración pendiente' : workflow.kind === 'RESPONSE_READY' ? 'Preparación disponible' : 'Estado por resolver'}</strong><span>{registeredDecision ? 'Consulta de solo lectura' : 'Acceso a estación · revisión de respuesta condicionada'}</span></aside>
-      <nav aria-label="Enfocar zona de Salida" className="nomina-output__focus">{([['file', 'Expediente'], ['documents', `Documentos (${documents.length})`], ['tray', 'Bandeja de decisión']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={focusId === id} onClick={() => setFocusId(id)}>{label}</button>)}</nav>
+  return <main className={`nomina-output${registeredDecision ? ' is-registered' : ''}`} data-testid="experimental-nomina-output-desk">
+    <header className="nomina-output__header">
+      <button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}><span aria-hidden="true">← </span>Volver a la oficina</button>
+      <div className="nomina-output__title">
+        <h1>Prepara la actuación del expediente</h1>
+        <p className="mesa1-task__case-context" data-case-id={variant.caseDefinition.caseId}>Expediente de práctica · Nómina <strong>{variant.caseDefinition.title}</strong></p>
+      </div>
+      <div className="nomina-output__brand" aria-hidden="true">
+        <span className="nomina-output__brand-medal">DG</span>
+        <div className="nomina-output__brand-copy"><span>DEFENSOR GARANTE</span><strong>Mesa 1 · Salida</strong></div>
+      </div>
     </header>
+
+    <aside className="nomina-output__mission-band" aria-label="Estado de misión">
+      <div className="nomina-output__mission-copy">
+        <span aria-hidden="true" className="nomina-output__mission-icon">✦</span>
+        <div>
+          <strong>Misión · Salida</strong>
+          <span>Consulta lo actuado y registra la salida del expediente.</span>
+        </div>
+      </div>
+      <div className="nomina-output__mission-status">
+        <span>{registeredDecision ? 'Consulta de solo lectura' : 'Revisión condicionada'}</span>
+        <strong>{registeredDecision ? 'Actuación registrada' : workflow.kind === 'SEARCH_IN_PROGRESS' ? 'Búsqueda adicional solicitada · sigue en curso' : workflow.kind === 'CLARIFICATION_PENDING' ? 'Aclaración pendiente' : workflow.kind === 'RESPONSE_READY' ? 'Preparación disponible' : 'Estado por resolver'}</strong>
+      </div>
+    </aside>
+
+    <nav aria-label="Enfocar zona de Salida" className="nomina-output__focus">{([['file', 'Expediente'], ['documents', `Documentos (${documents.length})`], ['tray', 'Bandeja de decisión']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={focusId === id} onClick={() => setFocusId(id)}>{label}</button>)}</nav>
+
     <div className={`nomina-output__desk nomina-output__focus-${focusId}`}>
-      <section className="nomina-output__file object-card" aria-label="Expediente recibido">
+      <div className="nomina-output__left-column">
+        <section className="nomina-output__file object-card" aria-label="Expediente recibido">
         <header><span>Expediente · original y actuaciones</span><strong>{variant.caseDefinition.caseId}</strong></header>
-        <article className="nomina-output__paper">
-          <p className="nomina-output__stamp">EXPEDIENTE DE PRÁCTICA</p><h2>Solicitud recibida</h2><p>{variant.caseDefinition.narrative}</p>
+        <article className="nomina-output__paper ug-paper-sheet">
+          <span className="ug-paper-sheet__clip" aria-hidden="true" />
+          <header className="ug-paper-sheet__header-row">
+            <h2>Solicitud recibida</h2>
+            <span className="nomina-output__stamp ug-paper-sheet__seal">EXPEDIENTE DE PRÁCTICA</span>
+          </header>
+          <p>{stripSyntheticPrefix(variant.caseDefinition.narrative)}</p>
           <h3>Recepción · decisión registrada</h3><ul><li>Información solicitada: {(receptionValue.requestedInformationIds ?? []).map((id) => variant.options.requestedInformation.find((item) => item.id === id)?.label ?? id).join('; ') || 'sin detalle registrado en esta vista'}</li><li>Competencia registrada: {receptionValue.competence ?? 'no consta en la decisión disponible'}</li><li>Disponibilidad pública registrada: {receptionValue.alreadyPublic ?? 'no consta en la decisión disponible'}</li></ul>
           <h3>Turnado · destinatarios elegidos</h3><p>{selectedAreas.map(({ label }) => label).join(' · ') || 'No hay áreas seleccionadas en el registro disponible.'}</p>
           <h3>Búsqueda · actuación registrada</h3><p>Valoración elegida: {searchValue.assessment ?? 'no disponible'} · actuación: {searchValue.requestedAction ?? 'no disponible'}.</p>
@@ -97,10 +127,12 @@ export function ExperimentalNominaOutputDesk(props: ExperimentalNominaOutputDesk
         <header><span>Carpeta de consulta</span><strong>{documents.length} constancias disponibles</strong></header>
         {documents.length ? documents.map((document, index) => <details className="nomina-output__folder object-card" key={document.documentId} open={focusId === 'documents' || undefined}>
           <summary><span className="nomina-output__folder-tab">Constancia {index + 1}</span><strong>{document.title}</strong><span>Abrir documento</span></summary>
-          <article className="nomina-output__paper"><p className="nomina-output__stamp">CITA Y PROCEDENCIA · EXPEDIENTE DE PRÁCTICA</p><p>{document.content}</p><footer>Procedencia de ejercicio: {variant.options.areas.find(({ id }) => id === NOMINA_FULL_PROCESS_DOCUMENT_AREAS[document.documentId])?.label ?? 'área no identificada'}</footer></article>
+          <article className="nomina-output__paper ug-paper-sheet">
+          <span className="ug-paper-sheet__clip" aria-hidden="true" /><header className="ug-paper-sheet__header-row"><strong>{document.title}</strong><span className="nomina-output__stamp ug-paper-sheet__seal">CITA Y PROCEDENCIA · EXPEDIENTE DE PRÁCTICA</span></header><p>{stripSyntheticPrefix(document.content)}</p><footer>Procedencia de ejercicio: {variant.options.areas.find(({ id }) => id === NOMINA_FULL_PROCESS_DOCUMENT_AREAS[document.documentId])?.label ?? 'área no identificada'}</footer></article>
         </details>) : <p role="status">No se turnaron áreas que aporten constancias para consulta. No se incorporan documentos de otras áreas.</p>}
         <aside className="nomina-output__pending"><strong>Sin respuesta sustantiva</strong><span>Esta mesa no contiene una respuesta institucional, documento de salida, envío ni notificación.</span></aside>
-      </section>
+        </section>
+      </div>
       <section className="nomina-output__tray object-card" aria-label="Bandeja de preparación de salida">
         <header><span>Hoja de preparación</span><strong>{registeredDecision ? 'Sello de registro' : 'Borrador · no registrado'}</strong></header>
         {registeredDecision ? <div className="nomina-output__registered" data-testid="nomina-output-registered"><div className="nomina-output__seal" aria-label="Actuación registrada">REGISTRADA</div><h2>Actuación incorporada al expediente</h2><p>{decisionOutcomeLabel(variant, registeredValue.outcome, registeredValue.targetLevel)}</p><p>Registro de práctica. No representa respuesta enviada ni notificación realizada.</p></div> : workflow.kind === 'CLARIFICATION_PENDING' || workflow.kind === 'UNRESOLVED' ? <div className="nomina-output__blocked"><strong>{workflow.kind === 'CLARIFICATION_PENDING' ? 'No hay decisión de salida habilitada' : 'No se puede preparar una decisión'}</strong><p>La estación permanece abierta para consultar documentos y revisar las actuaciones. El registro queda deshabilitado.</p></div> : <>
@@ -111,7 +143,6 @@ export function ExperimentalNominaOutputDesk(props: ExperimentalNominaOutputDesk
         </>}
       </section>
     </div>
-    <footer className="nomina-output__actions"><p>Tu resolución quedará asentada en el expediente de práctica.</p><button type="button" onClick={onReturnToOffice}>Volver a la oficina</button></footer>
     {registeredDecision && (
       <div className="mesa1-desk-continue-bar" role="region" aria-label="Continuar expediente">
         <div className="mesa1-desk-continue-bar__copy">
@@ -123,6 +154,6 @@ export function ExperimentalNominaOutputDesk(props: ExperimentalNominaOutputDesk
         </button>
       </div>
     )}
-    <DecisionReviewDialog dialogRef={dialog} titleId="nomina-output-review-title" introduction="Revisa la resolución de salida elegida antes de confirmarla." notice="Al confirmar, la decisión elegida quedará asentada en el expediente de práctica." summary={[{ label: 'Actuación elegida', values: selectedLabel ? [selectedLabel] : [] }, { label: 'Estado del expediente', values: [workflow.kind === 'SEARCH_IN_PROGRESS' ? 'Búsqueda adicional solicitada.' : 'Preparación lista para registro.'] }]} editNames={['decisión']} onEdit={() => { setReviewOpen(false); setFocusId('tray'); }} onClose={() => setReviewOpen(false)} onConfirm={register} />
+    <DecisionReviewDialog dialogRef={dialog} titleId="nomina-output-review-title" introduction="Revisa la resolución de salida elegida antes de confirmarla." notice="Al confirmar, la decisión elegida quedará asentada en el expediente de práctica." summary={[{ label: 'Actuación elegida', values: selectedLabel ? [selectedLabel] : [] }, { label: 'Estado del expediente', values: [workflow.kind === 'SEARCH_IN_PROGRESS' ? 'Búsqueda adicional solicitada; no hay ampliación posterior registrada.' : 'Preparación lista para registro.'] }]} editNames={['decisión']} onEdit={() => { setReviewOpen(false); setFocusId('tray'); }} onClose={() => setReviewOpen(false)} onConfirm={register} />
   </main>;
 }

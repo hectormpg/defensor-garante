@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import './goldenReception.css';
+import './mesa1DeskChassis.css';
 
 const valuationNames = ['identificación', 'aclaración', 'competencia', 'publicación'] as const;
 const toolNames = ['Identificar información', 'Valorar aclaración', 'Valorar competencia', 'Revisar publicación'] as const;
@@ -239,12 +240,15 @@ export function GoldenReceptionDesk({
           </div>
         </div>
         <div className="golden-desk__header-actions">
-          <span className="golden-desk__station-pill">Mesa de actuación · Unidad de Transparencia</span>
           {practiceCanRequestGuidance && (
             <button type="button" className="golden-desk__hint-button" onClick={onRequestGuidance}>
               Solicitar pista
             </button>
           )}
+          <div className="golden-desk__brand" aria-hidden="true">
+            <span>DG</span>
+            <div>DEFENSOR GARANTE<strong>Mesa 1 · Recepción</strong></div>
+          </div>
         </div>
       </div>
 
@@ -279,7 +283,7 @@ export function GoldenReceptionDesk({
           <span className="golden-desk__synthetic-stamp" aria-hidden="true">DOCUMENTO SINTÉTICO DE PRÁCTICA</span>
         )}
       </div>
-      <div className="golden-desk__paper">{documentContent}</div>
+      <div className="golden-desk__paper ug-paper-sheet">{documentContent}</div>
       {mode === 'PRACTICE' && (
         <div className="golden-desk__request-footer">
           <button
@@ -336,11 +340,24 @@ export function GoldenReceptionDesk({
             <strong>Qué sigue:</strong>{' '}
             {allAnnotated
               ? 'Revisa tus 4 valoraciones y confirma el registro.'
-              : `Elige opciones para ${activeRow?.label.toLocaleLowerCase() ?? 'este paso'} y pulsa Anotar valoración.`}
+              : activeHasSelection
+                ? `Pulsa Anotar valoración para guardar ${activeRow?.label.toLocaleLowerCase() ?? 'este paso'}.`
+                : `Elige una opción para ${activeRow?.label.toLocaleLowerCase() ?? 'este paso'}.`}
           </p>
           <div className="golden-desk__action-row">
-            <button type="button" className="golden-desk__annotate" disabled={!activeHasSelection} onClick={annotateActiveValuation}>Anotar valoración</button>
-            <button ref={reviewButton} type="button" className="golden-desk__review-button" disabled={!allAnnotated} onClick={beginReview}>Revisar y registrar<span aria-hidden="true"> →</span></button>
+            <button
+              type="button"
+              className={`golden-desk__annotate${activeHasSelection && (!allAnnotated || activeNeedsAnnotation) ? ' is-primary' : ''}`}
+              disabled={!activeHasSelection}
+              onClick={annotateActiveValuation}
+            >Anotar valoración</button>
+            <button
+              ref={reviewButton}
+              type="button"
+              className={`golden-desk__review-button${allAnnotated && !activeNeedsAnnotation ? ' is-primary' : ''}`}
+              disabled={!allAnnotated}
+              onClick={beginReview}
+            >Revisar y registrar<span aria-hidden="true"> →</span></button>
           </div>
           <p className="golden-desk__register-note">Anotar mantiene tus selecciones en este borrador. El expediente cambia solo al confirmar el registro.</p>
         </>}

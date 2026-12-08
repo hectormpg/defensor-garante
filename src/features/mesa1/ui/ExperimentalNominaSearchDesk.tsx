@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import type { SearchAssessmentTaskProps } from './SearchAssessmentTask';
 import { DecisionReviewDialog, type DecisionSummaryItem } from '../../documents/DecisionReviewDialog';
 import { NOMINA_FULL_PROCESS_AREA_IDS, NOMINA_FULL_PROCESS_DOCUMENT_AREAS } from '../content/caseVariants/nominaFullProcessPractice';
+import { hasSyntheticPrefix, stripSyntheticPrefix } from './documentPresentation';
 import './experimentalNominaSearchDesk.css';
 import './mesa1DeskChassis.css';
 
@@ -100,6 +101,7 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
   const [openedDocumentId, setOpenedDocumentId] = useState('@request');
   const [comparisonId, setComparisonId] = useState<string | null>(null);
   const [findings, setFindings] = useState<readonly TemporaryFinding[]>([]);
+  const [findingsOpen, setFindingsOpen] = useState(false);
   const [activeView, setActiveView] = useState<DeskView>('FILE');
   const [focusedFragment, setFocusedFragment] = useState<FocusedFragment | null>(null);
   const [focusedPaperId, setFocusedPaperId] = useState<string | null>(null);
@@ -135,6 +137,7 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
     const id = `${document.documentId}:${quote}`;
     if (findings.some((item) => item.id === id)) return;
     setFindings((items) => [...items, { id, documentId: document.documentId, quote, interpretation: 'PENDING' }]);
+    setFindingsOpen(true);
     setLastFiledFindingId(id);
     setLastActionFeedback(`Cita trasladada a la bandeja desde ${areaForDocument(document.documentId)}.`);
     setActiveView('TOOLS');
@@ -169,6 +172,7 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
     skipReviewReturnFocus.current = true;
     dialog.current?.close();
     if (index === 3) {
+      setFindingsOpen(true);
       setFocusFindingsAfterReviewEdit(true);
       setActiveView('TOOLS');
       setLastActionFeedback('Revisión abierta en la bandeja para corregir o retirar apuntes temporales.');
@@ -187,19 +191,26 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
       ? 'Solicitud original abierta. Examina su texto y procedencia.'
       : `Constancia abierta: ${document.title}.`);
   };
-  const renderDocument = (document: SearchDocument, comparison = false): React.JSX.Element => <article className={`nomina-search__paper${(focusedPaperId ?? openedDocumentId) === document.documentId ? ' is-mobile-focused' : ''}`} key={document.documentId} aria-label={comparison ? 'Documento para comparar' : 'Documento abierto'} data-document-id={document.documentId} data-state={comparison ? 'contrasted' : 'opened'}>
-    <header><span>{areaForDocument(document.documentId)}</span><h2>{document.title}</h2></header>
-    <p className="nomina-search__synthetic">MATERIAL FICTICIO DE PRÁCTICA · SIN VALIDEZ OFICIAL</p>
-    <div className="nomina-search__fragments" aria-label="Fragmentos consultables">
-      {fragments(document.content).map((quote, index) => {
-        const focused = focusedFragment?.documentId === document.documentId && focusedFragment.quote === quote;
-        const filed = findings.some((finding) => finding.id === `${document.documentId}:${quote}`);
-        return <button type="button" className={`nomina-search__fragment${focused ? ' is-focused' : ''}${filed ? ' is-filed' : ''}`} key={`${index}:${quote}`} aria-pressed={focused} aria-label={`Enfocar fragmento: ${quote}`} onClick={() => { setFocusedFragment({ documentId: document.documentId, quote }); setFocusedPaperId(document.documentId); setActiveView('DOCUMENTS'); setLastActionFeedback(`Fragmento enfocado de ${document.title}; revisa la cita y su procedencia.`); }}>
-          <span>{quote}</span>{filed && <small>En hallazgos</small>}
-        </button>;
-      })}
-    </div>
-  </article>;
+  const renderDocument = (document: SearchDocument, comparison = false): React.JSX.Element => {
+    const cleanBody = stripSyntheticPrefix(document.content);
+    const showSyntheticSeal = hasSyntheticPrefix(document.content) || document.documentId === '@request';
+    return <article className={`nomina-search__paper ug-paper-sheet${(focusedPaperId ?? openedDocumentId) === document.documentId ? ' is-mobile-focused' : ''}`} key={document.documentId} aria-label={comparison ? 'Documento para comparar' : 'Documento abierto'} data-document-id={document.documentId} data-state={comparison ? 'contrasted' : 'opened'}>
+      <span className="ug-paper-sheet__clip" aria-hidden="true" />
+      <header className="ug-paper-sheet__header-row">
+        <div><span>{areaForDocument(document.documentId)}</span><h2>{document.title}</h2></div>
+        {showSyntheticSeal && <span className="ug-paper-sheet__seal">MATERIAL FICTICIO DE PRÁCTICA<span className="sr-only"> · SIN VALIDEZ OFICIAL</span></span>}
+      </header>
+      <div className="nomina-search__fragments" aria-label="Fragmentos consultables">
+        {fragments(cleanBody).map((quote, index) => {
+          const focused = focusedFragment?.documentId === document.documentId && focusedFragment.quote === quote;
+          const filed = findings.some((finding) => finding.id === `${document.documentId}:${quote}`);
+          return <button type="button" className={`nomina-search__fragment${focused ? ' is-focused' : ''}${filed ? ' is-filed' : ''}`} key={`${index}:${quote}`} aria-pressed={focused} aria-label={`Enfocar fragmento: ${quote}`} onClick={() => { setFocusedFragment({ documentId: document.documentId, quote }); setFocusedPaperId(document.documentId); setActiveView('DOCUMENTS'); setLastActionFeedback(`Fragmento enfocado de ${document.title}; revisa la cita y su procedencia.`); }}>
+            <span>{quote}</span>{filed && <small>En hallazgos</small>}
+          </button>;
+        })}
+      </div>
+    </article>;
+  };
 
   const focusedDocument = focusedFragment && documents.find(({ documentId }) => documentId === focusedFragment.documentId);
 
@@ -229,14 +240,29 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
 
   return <section ref={root} className="nomina-search" data-testid="experimental-nomina-search-desk" data-point-id="ARCHIVE" aria-label="Investigación documental de Práctica" onSubmitCapture={interceptSubmit}>
     <header className="nomina-search__header">
-      <div className="nomina-search__brand"><span aria-hidden="true">DG</span><div>DEFENSOR GARANTE<strong>Mesa 1 · Búsqueda</strong></div></div>
-      <div><p className="nomina-search__eyebrow">MISIÓN DE PRÁCTICA · NÓMINA</p><h1>Investiga las constancias turnadas</h1><p>Compara las constancias con la solicitud y prepara tu valoración.</p></div>
       <button type="button" className="desk-button desk-button--quiet" onClick={onReturnToOffice}><span aria-hidden="true">← </span>Volver a la oficina</button>
+      <div className="nomina-search__title">
+        <span className="sr-only">MISIÓN DE PRÁCTICA · NÓMINA</span>
+        <h1>Investiga las constancias turnadas</h1>
+        <p className="mesa1-task__case-context" data-case-id={variant.caseDefinition.caseId}>Expediente de práctica · Nómina <strong>{variant.caseDefinition.title}</strong></p>
+      </div>
+      <div className="nomina-search__brand" aria-hidden="true">
+        <span className="nomina-search__brand-medal">DG</span>
+        <div className="nomina-search__brand-copy"><span>DEFENSOR GARANTE</span><strong>Mesa 1 · Búsqueda</strong></div>
+      </div>
     </header>
 
     <section className="nomina-search__mission" aria-label="Progreso de la misión">
-      <div className="nomina-search__mission-title"><p className="nomina-search__eyebrow">{submitted ? 'ACTUACIÓN REGISTRADA · SOLO LECTURA' : 'INVESTIGACIÓN EN CURSO'}</p><h2>{submitted ? 'La búsqueda quedó incorporada al expediente' : 'Contrasta las constancias y organiza lo que dicen'}</h2><p>{submitted ? 'El expediente conserva tus decisiones en solo lectura.' : 'Revisa las constancias paso a paso y registra tu valoración al terminar.'}</p></div>
-      <ol aria-label={`${progress.completedCount} de 4 acciones completadas`}>{progress.steps.map((step, index) => <li key={step.label} data-state={step.complete ? 'complete' : index === progress.completedCount ? 'current' : 'waiting'}><span aria-hidden="true">{step.complete ? '✓' : index + 1}</span>{step.label}</li>)}</ol>
+      <div className="nomina-search__mission-top">
+        <div className="nomina-search__mission-title">
+          <span aria-hidden="true" className="nomina-search__mission-icon">✦</span>
+          <div className="nomina-search__mission-copy">
+            <span className="nomina-search__eyebrow">{submitted ? 'ACTUACIÓN REGISTRADA · SOLO LECTURA' : 'INVESTIGACIÓN EN CURSO'}</span>
+            <h2>{submitted ? 'La búsqueda quedó incorporada al expediente' : 'Contrasta las constancias y organiza lo que dicen'}</h2>
+          </div>
+        </div>
+        <ol aria-label={`${progress.completedCount} de 4 acciones completadas`}>{progress.steps.map((step, index) => <li key={step.label} data-state={step.complete ? 'complete' : index === progress.completedCount ? 'current' : 'waiting'}><span aria-hidden="true">{step.complete ? '✓' : index + 1}</span>{step.label}</li>)}</ol>
+      </div>
       <div className="nomina-search__mission-cue">
         <p className="nomina-search__registration-status" role="status" aria-label="Estado del registro" data-state={submitted ? 'registered' : props.canRegisterAssessment ? 'ready' : 'draft'}><strong>Estado del registro</strong>{submitted ? 'Actuación registrada · solo lectura' : props.canRegisterAssessment ? 'Borrador preparado · falta confirmar el registro' : 'Borrador en preparación · todavía sin registrar'}</p>
         <p className="nomina-search__next-action" role="status" aria-label="Siguiente acción"><strong>Siguiente acción</strong>{progress.nextAction}</p>
@@ -249,7 +275,8 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
     </nav>
 
     <div className="nomina-search__desk" aria-label="Superficie de trabajo documental">
-      <section className={`nomina-search__zone nomina-search__zone--file${activeView === 'FILE' ? ' is-active' : ''}`} aria-label="Expediente y solicitud">
+      <div className="nomina-search__left-column">
+        <section className={`nomina-search__zone nomina-search__zone--file${activeView === 'FILE' ? ' is-active' : ''}`} aria-label="Expediente y solicitud">
         <div className="nomina-search__dossier">
           <p className="nomina-search__eyebrow">EXPEDIENTE RECIBIDO DESDE TURNADO</p>
           <h2>{variant.caseDefinition.title}</h2>
@@ -304,18 +331,32 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
             <button type="button" className="desk-tool" disabled={findings.some(({ id }) => id === `${focusedFragment.documentId}:${focusedFragment.quote}`)} onClick={() => addFinding(focusedDocument, focusedFragment.quote)}>{findings.some(({ id }) => id === `${focusedFragment.documentId}:${focusedFragment.quote}`) ? 'Cita incorporada a hallazgos' : 'Incorporar fragmento a hallazgos'}</button>
           </div>}
         </section>
-      </section>
+        </section>
+      </div>
 
       <section className={`nomina-search__zone nomina-search__zone--tools${activeView === 'TOOLS' ? ' is-active' : ''}`} aria-label="Hallazgos temporales y herramientas de decisión">
-        <section className="nomina-search__findings">
-          <div><p className="nomina-search__eyebrow">BANDEJA FÍSICA</p><h2 ref={findingsHeading} tabIndex={-1}>Hallazgos provisionales</h2><p>Fija citas desde los documentos y clasifica tu lectura. Estas notas son temporales; el registro guarda únicamente tus tres decisiones.</p><p className="nomina-search__eyebrow">Apuntes temporales · no forman parte del registro</p></div>
-          {findings.length === 0 ? <div className="nomina-search__empty"><p>La bandeja está vacía. Fija un fragmento para crear un hallazgo.</p><dl><div><dt>Cita original</dt><dd>Texto exacto del documento</dd></div><div><dt>Procedencia</dt><dd>Solicitud o carpeta turnada</dd></div><div><dt>Interpretación del jugador</dt><dd>Hecho expreso, lectura propia o pendiente</dd></div></dl></div> : <ul>{findings.map((finding) => <li className={finding.id === lastFiledFindingId ? 'is-recent' : ''} key={finding.id}>
-            <blockquote><span>Cita original</span>“{finding.quote}”</blockquote>
-            <p><strong>Procedencia:</strong> {areaForDocument(finding.documentId)}</p>
-            <fieldset disabled={submitted}><legend>Interpretación del jugador</legend>{(Object.entries(interpretationLabels) as [FindingInterpretation, string][]).map(([id, label]) => <button key={id} type="button" className={finding.interpretation === id ? 'is-selected' : ''} aria-pressed={finding.interpretation === id} onClick={() => setInterpretation(finding.id, id)}>{label}</button>)}</fieldset>
-            {!submitted && <button type="button" className="desk-tool desk-tool--quiet" aria-label="Retirar cita del borrador" onClick={() => { setFindings((items) => items.filter(({ id }) => id !== finding.id)); setLastFiledFindingId(null); setLastActionFeedback('Cita retirada de la bandeja. El texto original permanece en la constancia.'); }}>Retirar de la bandeja</button>}
-          </li>)}</ul>}
-        </section>
+        <details
+          className="nomina-search__findings nomina-search__findings-accordion"
+          open={findingsOpen}
+          onToggle={(event) => setFindingsOpen(event.currentTarget.open)}
+        >
+          <summary className="nomina-search__findings-summary">
+            <span className="nomina-search__findings-summary-copy">
+              <strong>Apuntes de lectura · {findings.length} {findings.length === 1 ? 'fijado' : 'fijados'}</strong>
+              <small>Apuntes temporales · no forman parte del registro</small>
+            </span>
+            <span className="nomina-search__findings-chevron" aria-hidden="true">{findingsOpen ? '▴' : '▾'}</span>
+          </summary>
+          <div className="nomina-search__findings-body">
+            <div><p className="nomina-search__eyebrow">BANDEJA FÍSICA</p><h2 ref={findingsHeading} tabIndex={-1}>Hallazgos provisionales</h2><p>Fija citas desde los documentos y clasifica tu lectura. Estas notas son temporales; el registro guarda únicamente tus tres decisiones.</p></div>
+            {findings.length === 0 ? <div className="nomina-search__empty"><p>La bandeja está vacía. Fija un fragmento para crear un hallazgo.</p><dl><div><dt>Cita original</dt><dd>Texto exacto del documento</dd></div><div><dt>Procedencia</dt><dd>Solicitud o carpeta turnada</dd></div><div><dt>Interpretación del jugador</dt><dd>Hecho expreso, lectura propia o pendiente</dd></div></dl></div> : <ul>{findings.map((finding) => <li className={finding.id === lastFiledFindingId ? 'is-recent' : ''} key={finding.id}>
+              <blockquote><span>Cita original</span>“{finding.quote}”</blockquote>
+              <p><strong>Procedencia:</strong> {areaForDocument(finding.documentId)}</p>
+              <fieldset disabled={submitted}><legend>Interpretación del jugador</legend>{(Object.entries(interpretationLabels) as [FindingInterpretation, string][]).map(([id, label]) => <button key={id} type="button" className={finding.interpretation === id ? 'is-selected' : ''} aria-pressed={finding.interpretation === id} onClick={() => setInterpretation(finding.id, id)}>{label}</button>)}</fieldset>
+              {!submitted && <button type="button" className="desk-tool desk-tool--quiet" aria-label="Retirar cita del borrador" onClick={() => { setFindings((items) => items.filter(({ id }) => id !== finding.id)); setLastFiledFindingId(null); setLastActionFeedback('Cita retirada de la bandeja. El texto original permanece en la constancia.'); }}>Retirar de la bandeja</button>}
+            </li>)}</ul>}
+          </div>
+        </details>
         <section className="nomina-search__decision" aria-label="Preparar decisión de búsqueda">
           {submitted ? <><h2>Actuación de Búsqueda registrada</h2><p role="status">Solo lectura. Tu valoración quedó asentada en el expediente de práctica.</p><dl>{summary.map(({ label, values }) => <div key={label}><dt>{label}</dt><dd>{values.join('; ') || 'Pendiente'}</dd></div>)}</dl></> : <><h2>Bandeja de actuación</h2><p>Valora los textos consultados y elige la actuación que registras.</p>{props.children[0]}</>}
           {props.children[1]}
@@ -336,7 +377,7 @@ export function ExperimentalNominaSearchDesk(props: ExperimentalNominaSearchDesk
       </div>
     )}
     <p className="nomina-search__integrity">Todo el material de esta misión y sus áreas es ficticio. No acredita competencia, publicación, custodia ni una conclusión jurídica.</p>
-    <DecisionReviewDialog dialogRef={dialog} titleId="nomina-search-review-title" summary={reviewSummary} editNames={['valoración', 'brechas', 'actuación', 'citas']} introduction="Revisa tu borrador de valoración antes de registrarlo en el expediente." notice="Al confirmar, tu valoración quedará asentada en el expediente de práctica (tus apuntes temporales permanecen aparte)." onEdit={editDecision} onClose={() => { if (skipReviewReturnFocus.current) { skipReviewReturnFocus.current = false; return; } form.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus(); }} onConfirm={() => {
+    <DecisionReviewDialog dialogRef={dialog} titleId="nomina-search-review-title" summary={reviewSummary} editNames={['valoración', 'brechas', 'actuación', 'citas']} introduction="Revisa tu borrador de valoración antes de registrarlo en el expediente." notice="Al confirmar, tu valoración quedará asentada en el expediente de práctica. Las citas e interpretaciones de la bandeja no se guardan en la decisión." onEdit={editDecision} onClose={() => { if (skipReviewReturnFocus.current) { skipReviewReturnFocus.current = false; return; } form.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus(); }} onConfirm={() => {
       if (!props.canRegisterAssessment) return;
       confirmed.current = true;
       dialog.current?.close();

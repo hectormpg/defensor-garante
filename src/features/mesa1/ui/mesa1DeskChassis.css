@@ -4,6 +4,7 @@
 .mesa1-desk-overlay > .mesa1-experience--overlay > .routing-desk.mesa1-task,
 .mesa1-desk-overlay > .mesa1-experience--overlay > .search-desk.mesa1-task,
 .mesa1-desk-overlay > .mesa1-experience--overlay > .output-desk,
+.mesa1-desk-overlay > .mesa1-experience--overlay > .reception-workbench.mesa1-task,
 .mesa1-desk-overlay > .mesa1-experience--overlay > .experimental-turnado.mesa1-task,
 .mesa1-desk-overlay > .mesa1-experience--overlay > .nomina-search,
 .mesa1-desk-overlay > .mesa1-experience--overlay > .nomina-output {
@@ -30,6 +31,7 @@
 .routing-desk.mesa1-task,
 .search-desk.mesa1-task,
 .output-desk,
+.reception-workbench.mesa1-task,
 .experimental-turnado.mesa1-task,
 .nomina-search,
 .nomina-output {
@@ -51,16 +53,18 @@
 .output-desk .output-desk__header,
 .experimental-turnado .experimental-turnado__header,
 .nomina-search .nomina-search__header,
-.nomina-output .nomina-output__mission {
+.nomina-output .nomina-output__header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px 14px;
+  width: 100%;
   max-width: 1540px;
-  min-height: auto;
+  min-height: 56px;
   margin: 0 auto 8px;
-  padding: 8px 14px;
-  color: #fff8e7;
+  padding: 7px 14px;
+  flex-shrink: 0;
+  color: #f7f1e3;
   background: linear-gradient(180deg, #0d243a 0%, #091a2a 100%);
   border: 1px solid #d4a238;
   border-bottom: 2px solid #d4a238;
@@ -68,16 +72,12 @@
   box-shadow: 0 6px 16px rgba(6, 18, 30, 0.28);
 }
 
-.experimental-turnado .experimental-turnado__header,
-.nomina-output .nomina-output__mission {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-
 .routing-desk .reception-desk__header > .desk-button--quiet,
 .search-desk .reception-desk__header > .desk-button--quiet,
 .output-desk .output-desk__header > .output-desk__back,
 .experimental-turnado .experimental-turnado__header > .desk-button--quiet,
-.nomina-search .nomina-search__header > .desk-button--quiet {
+.nomina-search .nomina-search__header > .desk-button--quiet,
+.nomina-output .nomina-output__header > .desk-button--quiet {
   order: -1;
   justify-self: start;
 }
@@ -85,22 +85,30 @@
 .routing-desk .reception-desk__brand,
 .search-desk .reception-desk__brand,
 .output-desk .output-desk__brand,
-.nomina-search .nomina-search__brand {
+.experimental-turnado .experimental-turnado__brand,
+.nomina-search .nomina-search__brand,
+.nomina-output .nomina-output__brand {
   order: 2;
   justify-self: end;
   display: flex;
   align-items: center;
   gap: 9px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(212, 162, 56, 0.35);
   color: #e9c97a;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
 }
 
 .routing-desk .reception-desk__brand > span,
 .search-desk .reception-desk__brand > span,
 .output-desk .output-desk__brand > span,
-.nomina-search .nomina-search__brand > span {
+.experimental-turnado .experimental-turnado__brand-medal,
+.nomina-search .nomina-search__brand-medal,
+.nomina-output .nomina-output__brand-medal {
+  flex: none;
   display: grid;
   place-items: center;
   width: 34px;
@@ -112,19 +120,49 @@
   font: 700 12px Georgia, serif;
 }
 
+.experimental-turnado .experimental-turnado__brand-copy,
+.nomina-search .nomina-search__brand-copy,
+.nomina-output .nomina-output__brand-copy {
+  display: grid;
+  gap: 2px;
+  line-height: 1.15;
+}
+
 .routing-desk .reception-desk__header .reception-desk__brand > div,
-.search-desk .reception-desk__header .reception-desk__brand > div {
-  color: #d6c59c;
+.search-desk .reception-desk__header .reception-desk__brand > div,
+.experimental-turnado .experimental-turnado__brand-copy > span,
+.nomina-search .nomina-search__brand-copy > span,
+.nomina-output .nomina-output__brand-copy > span {
+  color: #e9c97a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
 .routing-desk .reception-desk__header .reception-desk__brand strong,
 .search-desk .reception-desk__header .reception-desk__brand strong,
 .output-desk .output-desk__brand strong,
-.nomina-search .nomina-search__brand strong {
+.experimental-turnado .experimental-turnado__brand-copy > strong,
+.nomina-search .nomina-search__brand-copy > strong,
+.nomina-output .nomina-output__brand-copy > strong {
   display: block;
-  color: #fff6dc;
-  font: 700 13px/1.25 Georgia, serif;
+  margin-top: 0;
+  color: #f7f1e3;
+  font: 700 12.5px/1.2 Georgia, serif;
   letter-spacing: 0.01em;
+}
+
+.routing-desk .reception-desk__header > div:not(.reception-desk__brand),
+.search-desk .reception-desk__header > div:not(.reception-desk__brand),
+.output-desk .output-desk__title,
+.experimental-turnado .experimental-turnado__title,
+.nomina-search .nomina-search__title,
+.nomina-output .nomina-output__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  min-width: 0;
 }
 
 .routing-desk .reception-desk__header h1,
@@ -132,29 +170,34 @@
 .output-desk .output-desk__header h1,
 .experimental-turnado .experimental-turnado__header h1,
 .nomina-search .nomina-search__header h1,
-.nomina-output .nomina-output__mission h1 {
+.nomina-output .nomina-output__header h1 {
   margin: 0;
-  color: #fffcf3;
-  font: 700 clamp(17px, 1.8vw, 22px)/1.18 Georgia, serif;
+  color: #f7f1e3;
+  font: 700 clamp(16px, 1.45vw, 20px)/1.18 Georgia, serif;
+  text-shadow: none;
+  white-space: nowrap;
 }
 
 .routing-desk .reception-desk__header .mesa1-task__case-context,
 .search-desk .reception-desk__header .mesa1-task__case-context,
-.output-desk .output-desk__header p,
-.output-desk .output-desk__eyebrow,
-.experimental-turnado .experimental-turnado__header span,
-.experimental-turnado .experimental-turnado__header p,
-.nomina-search .nomina-search__eyebrow,
-.nomina-search .nomina-search__header p,
-.nomina-output .nomina-output__eyebrow,
-.nomina-output .nomina-output__mission > div > p {
-  margin: 2px 0 0;
-  color: #d0dce6;
+.reception-workbench .reception-workbench__header .mesa1-task__case-context,
+.output-desk .output-desk__header .mesa1-task__case-context,
+.experimental-turnado .experimental-turnado__header .mesa1-task__case-context,
+.nomina-search .nomina-search__header .mesa1-task__case-context,
+.nomina-output .nomina-output__header .mesa1-task__case-context {
+  margin: 0;
+  color: #f7f1e3;
   font-size: 12.5px;
+  line-height: 1.3;
 }
 
 .routing-desk .reception-desk__header .mesa1-task__case-context strong,
-.search-desk .reception-desk__header .mesa1-task__case-context strong {
+.search-desk .reception-desk__header .mesa1-task__case-context strong,
+.reception-workbench .reception-workbench__header .mesa1-task__case-context strong,
+.output-desk .output-desk__header .mesa1-task__case-context strong,
+.experimental-turnado .experimental-turnado__header .mesa1-task__case-context strong,
+.nomina-search .nomina-search__header .mesa1-task__case-context strong,
+.nomina-output .nomina-output__header .mesa1-task__case-context strong {
   color: #f8de93;
   font-weight: 700;
 }
@@ -164,9 +207,9 @@
 .output-desk .output-desk__back,
 .experimental-turnado .experimental-turnado__header .desk-button--quiet,
 .nomina-search .nomina-search__header .desk-button--quiet,
-.nomina-output .nomina-output__actions button {
-  min-height: 36px;
-  padding: 6px 13px;
+.nomina-output .nomina-output__header .desk-button--quiet {
+  min-height: 34px;
+  padding: 5px 12px;
   color: #fff6dc;
   background: #163b57;
   border: 1px solid #d4a238;
@@ -174,6 +217,7 @@
   box-shadow: 0 2px 0 #071b2a;
   font-size: 12px;
   font-weight: 750;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -182,7 +226,7 @@
 .output-desk .output-desk__back:hover,
 .experimental-turnado .experimental-turnado__header .desk-button--quiet:hover,
 .nomina-search .nomina-search__header .desk-button--quiet:hover,
-.nomina-output .nomina-output__actions button:hover {
+.nomina-output .nomina-output__header .desk-button--quiet:hover {
   background: #1e4d70;
 }
 
@@ -191,28 +235,394 @@
 .search-desk .reception-desk__instruction,
 .output-desk .output-desk__instruction,
 .experimental-turnado .experimental-turnado__instruction {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   max-width: 1540px;
+  min-height: 36px;
   margin: 0 auto 10px;
-  padding: 7px 12px;
+  padding: 6px 12px;
   color: #142f44;
   background: linear-gradient(180deg, #fbf7ec 0%, #f4ecd7 100%);
   border: 1px solid #d2ad63;
   border-left: 4px solid #d4a238;
   border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(16, 29, 42, 0.16);
   font-size: 12.5px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
-.experimental-turnado .experimental-turnado__mission,
-.nomina-search .nomina-search__mission {
+.routing-desk .reception-desk__instruction::before,
+.search-desk .reception-desk__instruction::before,
+.output-desk .output-desk__instruction::before {
+  content: "✦";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: #f9dc87;
+  background: #0e2840;
+  border: 1px solid #d4a238;
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+.experimental-turnado .experimental-turnado__mission {
+  display: grid;
+  gap: 4px;
+  width: 100%;
   max-width: 1540px;
-  margin: 0 auto 10px;
-  color: var(--ug-ink);
+  margin: 0 auto 8px;
+  padding: 6px 12px;
+  flex-shrink: 0;
+  color: #142f44;
   background: linear-gradient(180deg, #fbf7ec 0%, #f4ecd7 100%);
   border: 1px solid #d2ad63;
   border-left: 4px solid var(--ug-gold);
-  border-radius: 9px;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(16, 29, 42, 0.16);
+}
+
+.experimental-turnado .experimental-turnado__mission-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.experimental-turnado .experimental-turnado__mission-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 420px;
+}
+
+.experimental-turnado .experimental-turnado__mission-icon,
+.nomina-search .nomina-search__mission-icon,
+.nomina-output .nomina-output__mission-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: #f9dc87;
+  background: #0e2840;
+  border: 1px solid var(--ug-gold);
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+.experimental-turnado .experimental-turnado__mission-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 9px;
+  min-width: 0;
+}
+
+.experimental-turnado .experimental-turnado__mission-text strong {
+  color: #0e2840;
+  font: 700 13px Georgia, serif;
+  white-space: nowrap;
+}
+
+.experimental-turnado .experimental-turnado__mission-text p {
+  margin: 0;
+  color: #364a5b;
+  font-size: 12px;
+  line-height: 1.28;
+}
+
+.experimental-turnado .experimental-turnado__next-action {
+  color: var(--ug-navy);
+  font-weight: 700;
+}
+
+.experimental-turnado .experimental-turnado__mission-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.experimental-turnado .experimental-turnado__progress {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+  gap: 5px;
+}
+
+.experimental-turnado .experimental-turnado__progress li {
+  min-height: 22px;
+  padding: 1px 8px 1px 3px;
+  font-size: 10.5px;
+}
+
+.experimental-turnado .experimental-turnado__progress li span {
+  width: 16px;
+  height: 16px;
+  font-size: 9px;
+}
+
+.experimental-turnado .experimental-turnado__mission-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  color: #f9e3a4;
+  background: #0e2840;
+  border: 1px solid var(--ug-gold);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.experimental-turnado .experimental-turnado__sr-only,
+.experimental-turnado .sr-only,
+.nomina-search .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Compact cream mission ribbon for Misión de Nómina · Búsqueda */
+.nomina-search .nomina-search__mission {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  max-width: 1540px;
+  margin: 0 auto 8px;
+  padding: 5px 12px;
+  flex-shrink: 0;
+  color: #142f44;
+  background: linear-gradient(180deg, #fbf7ec 0%, #f4ecd7 100%);
+  border: 1px solid #d2ad63;
+  border-left: 4px solid var(--ug-gold);
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(16, 29, 42, 0.16);
+  font-family: var(--ug-font-ui);
+}
+
+.nomina-search .nomina-search__mission-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.nomina-search .nomina-search__mission-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nomina-search .nomina-search__mission-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.nomina-search .nomina-search__mission-copy .nomina-search__eyebrow {
+  margin: 0 !important;
+  color: #795b22 !important;
+  font: 800 10px/1.2 var(--ug-font-ui);
+  letter-spacing: 0.08em;
+}
+
+.nomina-search .nomina-search__mission-copy h2 {
+  margin: 0;
+  color: var(--ug-navy);
+  font: 700 12.5px/1.2 Georgia, serif;
+}
+
+.nomina-search .nomina-search__mission ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.nomina-search .nomina-search__mission li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 20px;
+  padding: 1px 7px 1px 3px;
+  border: 1px solid #c4bba8;
+  border-radius: 999px;
+  color: #4b5b66;
+  background: #fffdf7;
+  font: 700 10px/1.15 var(--ug-font-ui);
+}
+
+.nomina-search .nomina-search__mission li span {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  color: #fff;
+  background: #677782;
+  font-size: 9px;
+}
+
+.nomina-search .nomina-search__mission li[data-state="complete"] {
+  border-color: #54765d;
+  color: #254631;
+  background: #e2eddf;
+}
+
+.nomina-search .nomina-search__mission li[data-state="complete"] span {
+  color: #fff;
+  background: #477253;
+}
+
+.nomina-search .nomina-search__mission li[data-state="current"] {
+  border-color: #c29539;
+  color: #442e11;
+  background: #fff0bf;
+  box-shadow: none;
+}
+
+.nomina-search .nomina-search__mission li[data-state="current"] span {
+  color: #182f40;
+  background: #e6bb49;
+}
+
+.nomina-search .nomina-search__mission-cue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding-top: 3px;
+  border-top: 1px solid rgba(185, 150, 91, 0.35);
+}
+
+.nomina-search .nomina-search__registration-status,
+.nomina-search .nomina-search__next-action,
+.nomina-search .nomina-search__action-feedback {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 2px 8px;
+  border: 1px solid #d4c39d;
+  border-radius: 999px;
+  background: #fffdf7;
+  color: #203749;
+  box-shadow: none;
+  font: 600 10.5px/1.2 var(--ug-font-ui);
+}
+
+.nomina-search .nomina-search__registration-status strong,
+.nomina-search .nomina-search__next-action strong,
+.nomina-search .nomina-search__action-feedback strong {
+  color: #7c5e25;
+  font: 800 9px/1.2 var(--ug-font-ui);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.nomina-search .nomina-search__next-action {
+  border-color: #d4a238;
+  background: #fff4d2;
+}
+
+.nomina-search .nomina-search__action-feedback {
+  flex: 1 1 220px;
+  border-style: dashed;
+}
+
+.nomina-search .nomina-search__registration-status[data-state="registered"] {
+  border-color: #54765d;
+  background: #e2eddf;
+}
+
+/* Compact 1-line cream mission ribbon for Misión de Nómina · Salida */
+.nomina-output .nomina-output__mission-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  width: 100%;
+  max-width: 1540px;
+  min-height: 36px;
+  margin: 0 auto 8px;
+  padding: 6px 12px;
+  flex-shrink: 0;
+  color: #142f44;
+  background: linear-gradient(180deg, #fbf7ec 0%, #f4ecd7 100%);
+  border: 1px solid #d2ad63;
+  border-left: 4px solid var(--ug-gold);
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(16, 29, 42, 0.16);
+  font-family: var(--ug-font-ui);
+}
+
+.nomina-output .nomina-output__mission-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nomina-output .nomina-output__mission-copy > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.nomina-output .nomina-output__mission-copy strong {
+  color: #0e2840;
+  font: 700 13px Georgia, serif;
+}
+
+.nomina-output .nomina-output__mission-copy span {
+  color: #364a5b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nomina-output .nomina-output__mission-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.nomina-output .nomina-output__mission-status > span {
+  color: #52616d;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.nomina-output .nomina-output__mission-status > strong {
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #f9e3a4;
+  background: #0e2840;
+  border: 1px solid var(--ug-gold);
+  font-size: 11px;
+  font-weight: 750;
 }
 
 /* Warm parchment toolbars (Turnado & Búsqueda) */
@@ -232,10 +642,83 @@
   box-shadow: 0 4px 12px rgba(32, 20, 10, 0.22);
 }
 
+/* Base status pills (visible across viewports with high-contrast UG Navy + Gold) */
 .routing-desk .routing-assignment-status,
 .search-desk .search-tools output:not(.desk-zoom) {
-  color: #2f4354;
+  padding: 3px 11px;
+  color: #f7f1e3;
+  background: var(--ug-navy);
+  border: 1px solid var(--ug-gold);
+  border-radius: 999px;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Hide redundant jump sub-bars visually on desktop (>= 1024px) without breaking E2E/keyboard navigation */
+@media (min-width: 1024px) {
+  .routing-desk .routing-tools,
+  .search-desk .search-tools {
+    position: static;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 24px;
+    margin: 0 auto 6px;
+    padding: 0 2px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .routing-desk .routing-tools__navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .routing-desk .routing-tools__navigation > button:not(:focus-visible),
+  .search-desk .search-tools__actions > button:not(:focus-visible),
+  .nomina-output .nomina-output__focus > button:not(:focus-visible) {
+    min-height: 20px;
+    height: 20px;
+    padding: 0 6px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 11px !important;
+    opacity: 0;
+  }
+
+  .routing-desk .routing-tools__navigation > button:focus-visible,
+  .search-desk .search-tools__actions > button:focus-visible,
+  .nomina-output .nomina-output__focus > button:focus-visible {
+    min-height: 24px;
+    padding: 2px 10px;
+    color: #fff8e7;
+    background: var(--ug-navy);
+    border: 1px solid var(--ug-gold);
+    border-radius: 999px;
+    opacity: 1;
+  }
+
+  .nomina-output .nomina-output__focus {
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+  }
+
+  .routing-desk .routing-assignment-status,
+  .search-desk .search-tools output:not(.desk-zoom) {
+    margin-left: auto;
+    color: #f7f1e3;
+    background: var(--ug-navy);
+    border: 1px solid var(--ug-gold);
+    box-shadow: 0 2px 6px rgba(9, 23, 36, 0.35);
+  }
 }
 
 .routing-desk .desk-tool,
@@ -265,28 +748,238 @@
   color: #102b43;
 }
 
-/* Physical sheets & clipboards */
+/* Remove brown EXPEDIENTE EN CONSULTA stage frame in Turnado & Búsqueda */
 .routing-desk .reception-desk__stage,
-.search-desk .reception-desk__stage {
-  padding: 0;
+.search-desk .reception-desk__stage,
+.routing-desk .document-stage,
+.search-desk .document-stage {
+  padding: 16px 12px 18px 8px;
   background: transparent;
   border: 0;
   box-shadow: none;
 }
 
 .routing-desk .reception-document.mesa1-task__case,
+.experimental-turnado .experimental-turnado__document {
+  margin-top: 6px;
+  padding: 32px 34px 26px;
+}
+
+.experimental-turnado__citations .ug-help-tooltip__popover {
+  left: 0;
+  right: auto;
+  transform: none;
+  max-width: min(260px, calc(100vw - 64px));
+}
+
+.ug-paper-sheet__header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #203d51;
+}
+
+.ug-paper-sheet__header-row > div {
+  min-width: 0;
+}
+
+.ug-paper-sheet__header-row h2 {
+  margin: 4px 0 2px !important;
+}
+
+.ug-paper-sheet__seal {
+  flex: none;
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1.5px double rgba(164, 34, 34, 0.72);
+  border-radius: 3px;
+  background: rgba(255, 247, 244, 0.88);
+  color: #961c1c;
+  font: 800 9px/1.2 var(--ug-font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  white-space: nowrap;
+}
+
+.routing-desk .document-stage__label,
+.search-desk .document-stage__label {
+  display: none;
+}
+
+/* Unified realistic ivory paper sheet (.ug-paper-sheet) with stacked effect & gold clip */
+.ug-paper-sheet,
+.routing-desk .reception-document.mesa1-task__case,
 .search-desk .evidence-reader__paper,
 .output-desk .output-desk__document,
 .experimental-turnado .experimental-turnado__document,
+.nomina-search .nomina-search__paper,
 .nomina-output .nomina-output__paper {
+  position: relative;
   width: 100%;
   max-width: none;
   color: var(--ug-ink);
-  background: var(--ug-texture-paper);
-  background-color: var(--ug-paper);
-  border: 1px solid #8a6c40;
-  border-radius: var(--ug-radius-sm);
-  box-shadow: var(--ug-shadow-sheet);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(180, 146, 86, 0.035) 0%, transparent 48%),
+    linear-gradient(175deg, #fffefb 0%, #fdfbf6 60%, #f8f2e5 100%);
+  background-color: #fdfbf6;
+  border: 1px solid #d5c5a7;
+  border-radius: 3px;
+  box-shadow:
+    4px 4px 0 0 #f4ecda,
+    4px 4px 0 1px #c7b89c,
+    8px 9px 0 0 #ebe0c9,
+    8px 9px 0 1px #b6a484,
+    0 18px 34px rgba(14, 9, 4, 0.42);
+  font-family: var(--ug-font-ui);
+  line-height: 1.62;
+}
+
+.nomina-search .nomina-search__paper::before,
+.experimental-turnado .experimental-turnado__document::before,
+.experimental-turnado .experimental-turnado__document::after,
+.experimental-turnado .experimental-turnado__reception::before {
+  display: none;
+}
+
+.experimental-turnado .experimental-turnado__reception {
+  box-shadow: var(--ug-shadow-tray);
+}
+
+.nomina-search .nomina-search__paper {
+  border-top: 1px solid #d5c5a7;
+}
+
+.ug-paper-sheet__clip,
+.output-desk .output-desk__paperclip {
+  position: absolute;
+  top: -10px;
+  left: 24px;
+  z-index: 3;
+  width: 14px;
+  height: 30px;
+  background: transparent;
+  border: 2.5px solid #d4a238;
+  border-radius: 999px;
+  box-shadow:
+    0 3px 5px rgba(16, 10, 4, 0.34),
+    inset 0 0 0 1px #fff3c4;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.ug-paper-sheet h2,
+.ug-paper-sheet h3 {
+  color: var(--ug-navy);
+  font-family: var(--ug-font-display);
+}
+
+/* Printed non-interactive document fields inside .ug-paper-sheet (eliminate false button/chip boxes) */
+.ug-paper-sheet .mesa1-task__facts,
+.ug-paper-sheet .routing-prior {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+  margin: 12px 0;
+  padding: 0;
+  cursor: default;
+  pointer-events: none;
+}
+
+.ug-paper-sheet .mesa1-task__facts > div,
+.ug-paper-sheet .routing-prior > div,
+.experimental-turnado__reception .experimental-turnado__decision-summary > div {
+  margin: 0;
+  padding: 7px 0 9px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(16, 36, 56, 0.14);
+  border-radius: 0;
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+}
+
+.ug-paper-sheet .mesa1-task__facts dt,
+.ug-paper-sheet .routing-prior dt,
+.experimental-turnado__reception .experimental-turnado__decision-summary dt {
+  color: #5b6b78;
+  font: 700 10.5px/1.25 var(--ug-font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ug-paper-sheet .mesa1-task__facts dd,
+.ug-paper-sheet .routing-prior dd,
+.experimental-turnado__reception .experimental-turnado__decision-summary dd {
+  margin: 3px 0 0;
+  color: var(--ug-ink);
+  font: 500 14px/1.45 var(--ug-font-ui);
+}
+
+.ug-paper-sheet .mesa1-task__document {
+  display: grid;
+  gap: 4px;
+  margin: 14px 0 0;
+  padding: 10px 0 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(16, 36, 56, 0.14);
+  border-radius: 0;
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+}
+
+.ug-paper-sheet .mesa1-task__document h3 {
+  margin: 0;
+  color: #5b6b78;
+  font: 700 11px/1.3 var(--ug-font-ui);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.ug-paper-sheet .mesa1-task__document p {
+  margin: 0;
+  color: var(--ug-ink);
+  font: 400 14.5px/1.6 var(--ug-font-ui);
+}
+
+.ug-paper-sheet .mesa1-passage-select,
+.ug-paper-sheet .reception-document__select,
+.ug-paper-sheet .golden-annotations,
+.ug-paper-sheet .golden-annotations * {
+  pointer-events: auto;
+}
+
+.search-desk .evidence-reader__paper,
+.search-desk .evidence-reader__paper header,
+.search-desk .evidence-reader__paper p,
+.search-desk .evidence-reader__paper h2,
+.search-desk .evidence-reader__notice,
+.search-desk .evidence-reader__text {
+  cursor: default;
+}
+
+.search-desk .evidence-reader__paper:hover {
+  transform: none;
+  border-color: #d5c5a7;
+  box-shadow:
+    4px 4px 0 0 #f4ecda,
+    4px 4px 0 1px #c7b89c,
+    8px 9px 0 0 #ebe0c9,
+    8px 9px 0 1px #b6a484,
+    0 18px 34px rgba(14, 9, 4, 0.42);
+}
+
+@media (max-width: 640px) {
+  .ug-paper-sheet .mesa1-task__facts,
+  .ug-paper-sheet .routing-prior {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
 }
 
 .routing-desk .routing-directory,
@@ -309,6 +1002,183 @@
   border: 1px solid var(--ug-gold-edge);
   border-radius: 10px;
   box-shadow: var(--ug-shadow-tray);
+}
+
+.nomina-output .nomina-output__tray {
+  position: relative;
+  color: var(--ug-ink);
+  background: var(--ug-surface-parchment);
+  background-color: var(--ug-paper-alt);
+  border: 5px solid #6c4623;
+  outline: 1.5px solid var(--ug-gold);
+  outline-offset: -1px;
+  border-radius: 10px;
+  box-shadow: var(--ug-shadow-tray);
+  font-family: var(--ug-font-ui);
+}
+
+.nomina-output .nomina-output__tray > header h2,
+.nomina-output .nomina-output__tray > header strong,
+.nomina-output .nomina-output__tray > header span,
+.nomina-output .nomina-output__tray legend {
+  color: var(--ug-navy);
+}
+
+.nomina-output .nomina-output__choice {
+  color: var(--ug-ink);
+  background: linear-gradient(180deg, #fffefb 0%, #f6eddb 100%);
+  border: 1.5px solid #bfa97c;
+  box-shadow: 0 2px 0 rgba(147, 107, 26, 0.16);
+}
+
+.nomina-output .nomina-output__choice.is-selected {
+  color: #fffdf7;
+  background: linear-gradient(180deg, #173a54 0%, #102b43 100%);
+  border-color: var(--ug-gold);
+  box-shadow: inset 4px 0 var(--ug-gold), 0 3px 8px rgba(16, 36, 56, 0.22);
+}
+
+.nomina-output .nomina-output__choice.is-selected .nomina-output__choice-mark {
+  color: var(--ug-gold-bright);
+}
+
+.nomina-output .nomina-output__file,
+.nomina-output .nomina-output__documents {
+  transform: none;
+  color: var(--ug-ink);
+  background: var(--ug-surface-parchment);
+  border: 1px solid var(--ug-gold-edge);
+  box-shadow: var(--ug-shadow-tray);
+}
+
+.nomina-search .nomina-search__zone {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nomina-search .nomina-search__findings,
+.nomina-search .nomina-search__decision,
+.nomina-search .nomina-search__dossier,
+.nomina-search .nomina-search__comparison {
+  color: var(--ug-ink);
+  background: var(--ug-surface-parchment);
+  border: 1px solid var(--ug-gold-edge);
+  border-radius: 10px;
+  box-shadow: var(--ug-shadow-tray);
+  font-family: var(--ug-font-ui);
+}
+
+.nomina-search .nomina-search__findings-accordion {
+  padding: 0;
+  overflow: hidden;
+}
+
+.nomina-search .nomina-search__findings-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 38px;
+  padding: 7px 13px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ug-navy);
+}
+
+.nomina-search .nomina-search__findings-summary::-webkit-details-marker {
+  display: none;
+}
+
+.nomina-search .nomina-search__findings-summary-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.nomina-search .nomina-search__findings-summary-copy strong {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ug-navy);
+}
+
+.nomina-search .nomina-search__findings-summary-copy small {
+  color: #5b6b78;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.nomina-search .nomina-search__findings-chevron {
+  color: var(--ug-gold-edge);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.nomina-search .nomina-search__findings-body {
+  padding: 10px 13px 13px;
+  border-top: 1px solid rgba(185, 150, 91, 0.38);
+}
+
+.nomina-search .nomina-search__findings-body h2 {
+  margin: 2px 0 6px;
+  font-size: 17px;
+  color: var(--ug-navy);
+}
+
+.nomina-search .nomina-search__decision .mesa1-choice.is-selected {
+  color: #fffdf7;
+  background: linear-gradient(180deg, #173a54 0%, #102b43 100%);
+  border-color: var(--ug-gold);
+  box-shadow: inset 4px 0 var(--ug-gold), 0 3px 8px rgba(16, 36, 56, 0.22);
+}
+
+.nomina-search .nomina-search__integrity {
+  width: 100%;
+  max-width: 1540px;
+  margin: 6px auto 0;
+  padding: 4px 12px;
+  flex-shrink: 0;
+  color: #f3e8cf;
+  background: rgba(9, 23, 36, 0.65);
+  border: 1px solid rgba(212, 162, 56, 0.3);
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.nomina-search .nomina-search__receipt {
+  width: 100%;
+  max-width: 1540px;
+  margin: 0 auto 8px;
+  padding: 7px 14px;
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  background: linear-gradient(#fffaf0, #f3e8ce);
+  border: 1px solid #9e7521;
+  border-left: 4px solid #245441;
+  border-radius: 8px;
+}
+
+.nomina-search .nomina-search__receipt .nomina-search__seal {
+  position: static;
+  transform: rotate(-3deg);
+  padding: 2px 7px;
+  font-size: 10px;
+}
+
+.nomina-search .nomina-search__receipt h2 {
+  margin: 0;
+  font: 700 14px/1.2 Georgia, serif;
+}
+
+.nomina-search .nomina-search__receipt p {
+  margin: 0;
+  font-size: 12px;
 }
 
 .output-desk .output-desk__tray {
@@ -334,20 +1204,127 @@
   border-bottom: 2px solid #d5b779;
 }
 
-.output-desk .output-desk__tray .mesa1-choice {
-  color: var(--ug-ink);
-  background: linear-gradient(#fffdf7, #f4ebda);
-  background-color: #faf3e5;
-  border: 1px solid #ab9670;
-  border-radius: 7px;
+/* Selectable decision cards with visual radio/check indicators & numbered step blocks */
+.search-desk .mesa1-task__choices,
+.output-desk .output-desk__tray .mesa1-task__choices,
+.nomina-search .mesa1-task__choices {
+  margin: 0;
+  padding: 12px;
+  background: rgba(255, 253, 247, 0.72);
+  border: 1px solid #ccb68b;
+  border-radius: 9px;
 }
 
-.output-desk .output-desk__tray .mesa1-choice.is-selected {
+.search-desk .mesa1-task__choices[data-step]::before {
+  content: attr(data-step);
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #efe3c6;
+  border: 1px solid #d0b272;
+  color: var(--ug-gold-edge);
+  font: 800 10px/1.2 var(--ug-font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.search-desk .mesa1-task__choices legend,
+.output-desk .output-desk__tray .mesa1-task__choices legend,
+.nomina-search .mesa1-task__choices legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--ug-navy);
+  font: 700 14px/1.3 var(--ug-font-display);
+}
+
+.search-desk .mesa1-task__choices .mesa1-choice-grid,
+.output-desk .output-desk__tray .mesa1-choice-grid,
+.nomina-search .mesa1-task__choices .mesa1-choice-grid {
+  clear: both;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.search-desk .mesa1-task__form .mesa1-choice.mesa1-choice--card,
+.output-desk .output-desk__tray .mesa1-choice.mesa1-choice--card,
+.nomina-search .mesa1-task__form .mesa1-choice.mesa1-choice--card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  color: var(--ug-ink);
+  background: linear-gradient(180deg, #fffefb 0%, #f6eddb 100%);
+  background-color: #faf3e5;
+  border: 1.5px solid #bfa97c;
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgba(147, 107, 26, 0.16);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.search-desk .mesa1-task__form .mesa1-choice.mesa1-choice--card:hover:not(:disabled),
+.output-desk .output-desk__tray .mesa1-choice.mesa1-choice--card:hover:not(:disabled),
+.nomina-search .mesa1-task__form .mesa1-choice.mesa1-choice--card:hover:not(:disabled) {
+  border-color: var(--ug-gold-edge);
+  background: #fff9e8;
+}
+
+.search-desk .mesa1-task__form .mesa1-choice.mesa1-choice--card.is-selected,
+.output-desk .output-desk__tray .mesa1-choice.mesa1-choice--card.is-selected,
+.nomina-search .mesa1-task__form .mesa1-choice.mesa1-choice--card.is-selected {
   color: #fffdf7;
-  background: linear-gradient(#173a54, #102b43);
+  background: linear-gradient(180deg, #173a54 0%, #102b43 100%);
   background-color: var(--ug-navy);
   border-color: var(--ug-gold);
-  box-shadow: inset 4px 0 var(--ug-gold);
+  box-shadow: inset 4px 0 var(--ug-gold), 0 3px 8px rgba(16, 36, 56, 0.22);
+}
+
+.mesa1-choice__indicator {
+  flex: none;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #8c6f3e;
+  background: #fffdf7;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.mesa1-choice__indicator--radio {
+  border-radius: 50%;
+}
+
+.mesa1-choice__indicator--check {
+  border-radius: 4px;
+}
+
+.mesa1-choice.is-selected .mesa1-choice__indicator--radio {
+  border-color: var(--ug-gold-bright);
+  background: var(--ug-navy);
+  box-shadow: inset 0 0 0 4px var(--ug-gold-bright);
+}
+
+.mesa1-choice.is-selected .mesa1-choice__indicator--check {
+  border-color: var(--ug-gold-bright);
+  background: var(--ug-gold-bright);
+}
+
+.mesa1-choice.is-selected .mesa1-choice__indicator--check::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--ug-navy);
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(45deg);
 }
 
 /* Primary action buttons inside trays */
@@ -355,14 +1332,53 @@
 .routing-desk .routing-tray form > button,
 .search-desk .search-valuation form button[type="submit"],
 .output-desk .output-desk__tray button[type="submit"],
-.experimental-turnado .experimental-turnado__register button[type="submit"] {
+.experimental-turnado .experimental-turnado__register button[type="submit"],
+.nomina-search .mesa1-task__form button[type="submit"],
+.nomina-output .nomina-output__register {
+  min-height: 44px;
   color: var(--ug-navy);
   background: var(--ug-surface-gold-btn);
   background-color: var(--ug-gold);
-  border: 1px solid var(--ug-gold-edge);
-  border-radius: 7px;
+  border: 1.5px solid var(--ug-gold-edge);
+  border-radius: 8px;
   font-weight: 800;
-  box-shadow: 0 2px 0 var(--ug-gold-edge);
+  box-shadow: inset 0 1px 0 #fff1b5, 0 2px 0 var(--ug-gold-edge);
+  cursor: pointer;
+}
+
+.routing-desk .routing-tray form > button:hover:not(:disabled),
+.search-desk .search-valuation form button[type="submit"]:hover:not(:disabled),
+.output-desk .output-desk__tray button[type="submit"]:hover:not(:disabled),
+.experimental-turnado .experimental-turnado__register button[type="submit"]:hover:not(:disabled),
+.nomina-search .mesa1-task__form button[type="submit"]:hover:not(:disabled),
+.nomina-output .nomina-output__register:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f3ce72 0%, var(--ug-gold-bright) 100%);
+  border-color: var(--ug-navy);
+}
+
+/* Secondary subtle/outline buttons inside trays post-registration (so bottom continue bar CTA stands alone) */
+.routing-desk .routing-tray .routing-tray__secondary-return,
+.search-desk .search-valuation .search-valuation__secondary,
+.nomina-output .nomina-output__actions.is-registered button {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 6px 12px;
+  color: var(--ug-ink-muted);
+  background: transparent;
+  border: 1px solid rgba(147, 107, 26, 0.45);
+  border-radius: 7px;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.routing-desk .routing-tray .routing-tray__secondary-return:hover,
+.search-desk .search-valuation .search-valuation__secondary:hover,
+.nomina-output .nomina-output__actions.is-registered button:hover {
+  color: var(--ug-navy);
+  background: rgba(255, 253, 247, 0.72);
+  border-color: var(--ug-navy);
 }
 
 .routing-desk .routing-directory button[aria-pressed="true"]:not(:disabled),
@@ -516,12 +1532,16 @@ dialog.document-review .desk-button--gold:hover:not(:disabled) {
   border-color: var(--ug-gold-edge);
 }
 
-/* Receipts & feedback blocks inside paper/wood theme */
+/* Compact registered receipts so bottom continue bar remains visible in viewport */
 .routing-desk .reception-desk__receipt,
 .search-desk .reception-desk__receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
   max-width: 1540px;
-  margin: 0 auto 10px;
-  padding: 10px 14px;
+  margin: 0 auto 8px;
+  padding: 7px 13px;
   color: #102b43;
   background: linear-gradient(#fffaf0, #f3e8ce);
   background-color: #f9efda;
@@ -532,15 +1552,40 @@ dialog.document-review .desk-button--gold:hover:not(:disabled) {
 
 .routing-desk .reception-desk__receipt h2,
 .search-desk .reception-desk__receipt h2 {
-  margin: 0 0 4px;
+  margin: 0;
   color: #102b43;
-  font: 700 18px/1.2 Georgia, serif;
+  font: 700 14.5px/1.2 Georgia, serif;
 }
 
 .routing-desk .reception-desk__receipt p,
 .search-desk .reception-desk__receipt p {
-  margin: 2px 0;
+  margin: 0;
   color: #314453;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.routing-desk .routing-feedback .mesa1-feedback-card__seal-head h1,
+.search-desk .search-feedback .mesa1-feedback-card__seal-head h1 {
+  color: #fdfbf6;
+}
+
+.routing-desk .routing-feedback .mesa1-feedback-card .desk-button--quiet,
+.search-desk .search-feedback .mesa1-feedback-card .desk-button--quiet {
+  color: var(--ug-navy);
+  background-color: #fffdf7;
+  background-image: none;
+  border: 1px solid #936b1a;
+  font-weight: 700;
+}
+
+.routing-desk .routing-feedback .mesa1-feedback-card .desk-button--gold,
+.search-desk .search-feedback .mesa1-feedback-card .desk-button--gold {
+  color: var(--ug-navy);
+  background-color: var(--ug-gold);
+  background-image: linear-gradient(180deg, var(--ug-gold-bright) 0%, var(--ug-gold) 100%);
+  border: 1.5px solid var(--ug-gold-edge);
+  font-weight: 800;
 }
 
 .routing-desk .routing-feedback summary,
@@ -604,10 +1649,297 @@ dialog.document-review .desk-button--gold:hover:not(:disabled) {
   opacity: 0.96;
 }
 
+/* Unified Viewport-Locked 2-Column Split on Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .routing-desk.mesa1-task,
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .search-desk.mesa1-task,
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .output-desk,
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .reception-workbench.mesa1-task,
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .experimental-turnado.mesa1-task,
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .nomina-search,
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .nomina-output {
+    display: flex !important;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden !important;
+  }
+
+  .routing-desk > header,
+  .routing-desk > .reception-desk__instruction,
+  .routing-desk > .routing-tools,
+  .routing-desk > .reception-desk__receipt,
+  .routing-desk > .mesa1-desk-continue-bar,
+  .search-desk > header,
+  .search-desk > .reception-desk__instruction,
+  .search-desk > .search-tools,
+  .search-desk > .reception-desk__receipt,
+  .search-desk > .mesa1-desk-continue-bar,
+  .output-desk > header,
+  .output-desk > .output-desk__instruction,
+  .output-desk > .mesa1-desk-continue-bar,
+  .reception-workbench > header,
+  .reception-workbench > .mesa1-desk-continue-bar,
+  .reception-workbench__desk-surface > .reception-workbench__mission,
+  .experimental-turnado > header,
+  .experimental-turnado > .experimental-turnado__mission,
+  .experimental-turnado > .experimental-turnado__registered,
+  .experimental-turnado > .mesa1-desk-continue-bar,
+  .nomina-search > header,
+  .nomina-search > .nomina-search__mission,
+  .nomina-search > .nomina-search__receipt,
+  .nomina-search > .nomina-search__integrity,
+  .nomina-search > .mesa1-desk-continue-bar,
+  .nomina-output > header,
+  .nomina-output > .nomina-output__mission-band,
+  .nomina-output > .mesa1-desk-continue-bar {
+    flex-shrink: 0;
+  }
+
+  .routing-desk > .routing-feedback,
+  .search-desk > .search-feedback {
+    flex-shrink: 0;
+    width: 100%;
+    margin: 6px auto 0;
+    padding: 8px 14px;
+  }
+
+  .routing-desk > .routing-feedback[open],
+  .search-desk > .search-feedback[open] {
+    max-height: 36vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .reception-workbench__desk-surface {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .routing-desk .routing-workspace,
+  .search-desk .search-workspace,
+  .output-desk .output-desk__workbench,
+  .reception-workbench .reception-workbench__layout,
+  .experimental-turnado .experimental-turnado__layout,
+  .nomina-search .nomina-search__desk,
+  .nomina-output .nomina-output__desk {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    width: 100%;
+    max-width: 1540px;
+    margin: 0 auto !important;
+    display: grid;
+    align-items: stretch !important;
+    gap: 16px;
+  }
+
+  .routing-desk .routing-workspace {
+    grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
+  }
+
+  .search-desk .search-workspace {
+    grid-template-columns: minmax(0, 1.22fr) minmax(350px, 0.78fr);
+  }
+
+  .output-desk .output-desk__workbench {
+    grid-template-columns: minmax(0, 1.05fr) minmax(340px, 0.95fr);
+  }
+
+  .reception-workbench .reception-workbench__layout {
+    grid-template-columns: minmax(0, 1.12fr) minmax(380px, 0.88fr);
+  }
+
+  .experimental-turnado .experimental-turnado__layout {
+    grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
+  }
+
+  .nomina-search .nomina-search__desk {
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 410px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .nomina-output .nomina-output__desk {
+    grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .routing-desk .routing-documents,
+  .search-desk .search-documents,
+  .output-desk .output-desk__document-col,
+  .reception-workbench .reception-workbench__paper-column,
+  .experimental-turnado .experimental-turnado__file-column,
+  .nomina-search .nomina-search__left-column,
+  .nomina-output .nomina-output__left-column {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 12px 18px 8px;
+    scroll-padding-top: 18px;
+    scrollbar-width: thin;
+    scrollbar-color: #b79458 rgba(16, 29, 42, 0.16);
+  }
+
+  .routing-desk .routing-operations,
+  .search-desk .search-operations,
+  .output-desk .output-desk__tray,
+  .reception-workbench .reception-workbench__dossier,
+  .experimental-turnado .experimental-turnado__operations,
+  .nomina-search .nomina-search__zone--tools,
+  .nomina-output .nomina-output__tray {
+    position: static !important;
+    top: auto !important;
+    max-height: none !important;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #b79458 rgba(16, 29, 42, 0.16);
+  }
+
+  .routing-desk .routing-operations > *,
+  .search-desk .search-operations > *,
+  .experimental-turnado .experimental-turnado__operations > *,
+  .nomina-search .nomina-search__zone--tools > *,
+  .nomina-output .nomina-output__tray > * {
+    flex-shrink: 0;
+  }
+
+  .routing-desk .routing-documents > *,
+  .search-desk .search-documents > *,
+  .output-desk .output-desk__document-col > *,
+  .reception-workbench .reception-workbench__paper-column > *,
+  .experimental-turnado .experimental-turnado__file-column > *,
+  .nomina-search .nomina-search__left-column > *,
+  .nomina-output .nomina-output__left-column > * {
+    flex-shrink: 0;
+  }
+
+  .output-desk .output-desk__tray,
+  .nomina-output .nomina-output__tray {
+    padding: 18px;
+  }
+
+  .nomina-search .nomina-search__zone--tools {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .nomina-search .nomina-search__findings {
+    min-height: auto;
+  }
+
+  .nomina-output .nomina-output__tray {
+    grid-area: auto;
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .nomina-output .nomina-output__file,
+  .nomina-output .nomina-output__documents,
+  .nomina-output .nomina-output__tray {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  .nomina-output .nomina-output__focus {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    width: 100%;
+    max-width: 1540px;
+    margin: 0 auto 6px;
+    flex-shrink: 0;
+  }
+
+  .nomina-output .nomina-output__focus button {
+    min-height: 24px;
+    padding: 2px 10px;
+    border: 1px solid rgba(212, 162, 56, 0.55);
+    border-radius: 999px;
+    color: #f7f1e3;
+    background: rgba(16, 36, 56, 0.78);
+    box-shadow: none;
+    font: 700 11px/1.2 var(--ug-font-ui);
+    cursor: pointer;
+  }
+
+  .nomina-output .nomina-output__focus button[aria-pressed="true"] {
+    color: var(--ug-navy);
+    background: var(--ug-gold);
+    border-color: var(--ug-gold-edge);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .reception-workbench .reception-workbench__paper.ug-paper-sheet {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  .output-desk .output-desk__document {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .output-desk .output-desk__document-col,
+  .reception-workbench .reception-workbench__paper-column,
+  .nomina-search .nomina-search__left-column,
+  .nomina-output .nomina-output__left-column {
+    display: contents;
+  }
+
+  .routing-desk .routing-workspace,
+  .search-desk .search-workspace,
+  .output-desk .output-desk__workbench,
+  .reception-workbench .reception-workbench__layout,
+  .experimental-turnado .experimental-turnado__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .routing-desk .routing-operations,
+  .search-desk .search-operations,
+  .experimental-turnado .experimental-turnado__operations {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .nomina-search .nomina-search__mission-cue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 760px) {
   .mesa1-desk-overlay > .mesa1-experience--overlay > .routing-desk.mesa1-task,
   .mesa1-desk-overlay > .mesa1-experience--overlay > .search-desk.mesa1-task,
   .mesa1-desk-overlay > .mesa1-experience--overlay > .output-desk,
+  .mesa1-desk-overlay > .mesa1-experience--overlay > .reception-workbench.mesa1-task,
   .mesa1-desk-overlay > .mesa1-experience--overlay > .experimental-turnado.mesa1-task,
   .mesa1-desk-overlay > .mesa1-experience--overlay > .nomina-search,
   .mesa1-desk-overlay > .mesa1-experience--overlay > .nomina-output {
@@ -620,7 +1952,7 @@ dialog.document-review .desk-button--gold:hover:not(:disabled) {
   .output-desk .output-desk__header,
   .experimental-turnado .experimental-turnado__header,
   .nomina-search .nomina-search__header,
-  .nomina-output .nomina-output__mission {
+  .nomina-output .nomina-output__header {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 6px 10px;
     padding: 8px 10px;
@@ -630,14 +1962,26 @@ dialog.document-review .desk-button--gold:hover:not(:disabled) {
   .search-desk .reception-desk__header > div,
   .output-desk .output-desk__header > div,
   .experimental-turnado .experimental-turnado__header > div,
-  .nomina-search .nomina-search__header > div {
+  .nomina-search .nomina-search__header > div,
+  .nomina-output .nomina-output__header > div {
     min-width: 0;
+  }
+
+  .routing-desk .reception-desk__header h1,
+  .search-desk .reception-desk__header h1,
+  .output-desk .output-desk__header h1,
+  .experimental-turnado .experimental-turnado__header h1,
+  .nomina-search .nomina-search__header h1,
+  .nomina-output .nomina-output__header h1 {
+    white-space: normal;
   }
 
   .routing-desk .reception-desk__brand,
   .search-desk .reception-desk__brand,
   .output-desk .output-desk__brand,
-  .nomina-search .nomina-search__brand {
+  .experimental-turnado .experimental-turnado__brand,
+  .nomina-search .nomina-search__brand,
+  .nomina-output .nomina-output__brand {
     display: none;
   }
 }
