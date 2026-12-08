@@ -306,6 +306,53 @@
   border-color: var(--ug-gold-bright, #ebc25d);
 }
 
+.mesa1-audio-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding-right: 0.48rem;
+  border: 1px solid rgb(212 162 56 / 52%);
+  border-radius: 0.55rem;
+  background: rgb(16 42 66 / 72%);
+}
+
+.mesa1-game-topbar .mesa1-audio-control .mesa1-office-toggle-btn {
+  border: 0;
+  border-right: 1px solid rgb(212 162 56 / 32%);
+  border-radius: 0.5rem 0 0 0.5rem;
+  background: transparent;
+}
+
+.mesa1-audio-control__volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.mesa1-audio-control__volume input[type='range'] {
+  width: 3.6rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: #ebc25d;
+  cursor: pointer;
+}
+
+.mesa1-audio-control__volume input[type='range']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mesa1-audio-control__pct {
+  min-width: 2rem;
+  color: #f6e7be;
+  font-size: 0.67rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 .mesa1-game-notices {
   display: flex;
   flex-wrap: wrap;
@@ -2565,6 +2612,9 @@
     gap: 0.18rem 0.3rem;
   }
   .mesa1-experience__office-actions .mesa1-button { min-height: 28px; padding: 0.18rem 0.45rem; font-size: 0.68rem; }
+  .mesa1-audio-control { gap: 0.24rem; padding-right: 0.34rem; }
+  .mesa1-audio-control__volume input[type='range'] { width: 2.5rem; }
+  .mesa1-audio-control__pct { min-width: 1.75rem; font-size: 0.6rem; }
   .mesa1-game-topbar .mesa1-experience__office-actions .mesa1-task__note {
     flex: 1 1 100%;
     font-size: 0.58rem;

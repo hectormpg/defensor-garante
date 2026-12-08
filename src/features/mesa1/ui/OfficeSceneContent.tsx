@@ -923,7 +923,7 @@ export function OfficeSceneContent({
     <>
       <OfficeCameraRig targetPoint={cameraMode === 'FOCUS' ? activePoint : null} />
       <StationLabelProjector enabled={projectTags} />
-      <OfficeEnvironment />
+      <OfficeEnvironment animated={idleAnimated && !reducedMotion} />
       <OfficeHotspots
         activePoint={activePoint}
         availablePoints={availablePoints}

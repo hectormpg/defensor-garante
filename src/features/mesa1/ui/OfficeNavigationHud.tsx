@@ -3,6 +3,52 @@ import { cloneElement, useEffect, useId, useRef, useState, type ReactElement, ty
 import type { InteractionPointId } from '../domain/interactionGraph';
 import '../styles/mesa1.css';
 
+export interface OfficeAudioControlProps {
+  readonly muted: boolean;
+  readonly volume: number;
+  readonly onToggleMute: () => void;
+  readonly onVolumeChange: (volume: number) => void;
+}
+
+export function OfficeAudioControl({
+  muted,
+  volume,
+  onToggleMute,
+  onVolumeChange,
+}: OfficeAudioControlProps): React.JSX.Element {
+  const percent = Math.round(Math.min(1, Math.max(0, volume)) * 100);
+  return (
+    <div className="mesa1-audio-control" role="group" aria-label="Control de audio">
+      <button
+        type="button"
+        className="mesa1-button mesa1-button--quiet mesa1-office-toggle-btn"
+        data-testid="office-audio-toggle"
+        aria-pressed={!muted}
+        aria-label={muted ? 'Audio silenciado, activar sonido' : 'Audio activo, silenciar sonido'}
+        onClick={onToggleMute}
+      >
+        {muted ? 'Audio: Silencio' : 'Audio: Activo'}
+      </button>
+      <label className="mesa1-audio-control__volume" title={`Volumen: ${percent}%`}>
+        <span className="sr-only">Volumen de efectos</span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={percent}
+          disabled={muted}
+          data-testid="office-audio-volume"
+          aria-label="Volumen de efectos"
+          aria-valuetext={`${percent}%`}
+          onChange={(event) => onVolumeChange(Number(event.currentTarget.value) / 100)}
+        />
+        <span className="mesa1-audio-control__pct" aria-hidden="true">{percent}%</span>
+      </label>
+    </div>
+  );
+}
+
 export interface OfficeNavigationHudProps {
   readonly activePoint: InteractionPointId | null;
   readonly states: Readonly<Record<InteractionPointId, { readonly completed: boolean; readonly unavailableReason: string | null }>>;

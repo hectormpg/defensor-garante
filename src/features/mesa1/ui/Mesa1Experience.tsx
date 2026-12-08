@@ -39,11 +39,11 @@ import type { SessionStore } from '../../../persistence/session-store';
 import type { Mesa1ToMesa2Handoff } from '../../mesa2/domain/longitudinalCase';
 import { FallbackOffice } from './FallbackOffice';
 import { TestadoDesk } from '../../testado/TestadoDesk';
-import type { OfficeNavigationHudProps } from './OfficeNavigationHud';
+import { OfficeAudioControl, type OfficeNavigationHudProps } from './OfficeNavigationHud';
 import type { OfficeCameraMode } from './OfficeScene';
 import { SceneShell } from './SceneShell';
 import { DiegeticMissionOverlay } from './DiegeticMissionOverlay';
-import { isOfficeSfxMuted, playComplete, playPaperClick, playStamp, toggleOfficeSfxMuted } from '../../shared/audio/officeSfx';
+import { getMasterVolume, isOfficeSfxMuted, playComplete, playPaperClick, playStamp, setMasterVolume, toggleOfficeSfxMuted } from '../../shared/audio/officeSfx';
 import '../styles/mesa1.css';
 
 const OfficeScene = lazy(() => import('./OfficeScene').then(({ OfficeScene: scene }) => ({ default: scene })));
@@ -206,6 +206,7 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
   const [activePoint, setActivePoint] = useState<InteractionPointId | null>(null);
   const [cameraMode, setCameraMode] = useState<OfficeCameraMode>('OVERVIEW');
   const [sfxMuted, setSfxMuted] = useState<boolean>(() => isOfficeSfxMuted());
+  const [sfxVolume, setSfxVolume] = useState<number>(() => getMasterVolume());
   const [completedPoints, setCompletedPoints] = useState<ReadonlySet<InteractionPointId>>(() => new Set());
   const [transitioning, setTransitioning] = useState(false);
   const [queuedOpenPoint, setQueuedOpenPoint] = useState<InteractionPointId | null>(null);
@@ -768,20 +769,19 @@ export function Mesa1Experience({ presentation = 'AUTO', webglAvailable, reduced
                   {cameraMode === 'OVERVIEW' ? 'Enfocar estación' : 'Vista general'}
                 </button>
               )}
-              <button
-                type="button"
-                className="mesa1-button mesa1-button--quiet mesa1-office-toggle-btn"
-                data-testid="office-audio-toggle"
-                aria-pressed={!sfxMuted}
-                aria-label={sfxMuted ? 'Audio silenciado, activar sonido' : 'Audio activo, silenciar sonido'}
-                onClick={() => {
+              <OfficeAudioControl
+                muted={sfxMuted}
+                volume={sfxVolume}
+                onToggleMute={() => {
                   const nextMuted = toggleOfficeSfxMuted();
                   setSfxMuted(nextMuted);
                   if (!nextMuted) playPaperClick();
                 }}
-              >
-                {sfxMuted ? 'Audio: Silencio' : 'Audio: Activo'}
-              </button>
+                onVolumeChange={(nextVolume) => {
+                  const updated = setMasterVolume(nextVolume);
+                  setSfxVolume(updated);
+                }}
+              />
               {mode === 'PRACTICE' && introductoryPhase === null && (
                 <button type="button" className="mesa1-button mesa1-button--primary" onClick={() => { playPaperClick(); setScreen('TESTADO'); }}>
                   Práctica de Testado

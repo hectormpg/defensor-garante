@@ -118,14 +118,17 @@ for (const width of [1440, 390]) {
     // The full-app before capture intentionally retains its original return/scroll state.
     const directory = test.info().outputPath('previous-ui');
     mkdirSync(directory, { recursive: true });
-    const base = 'f919bc9d5efc6d83211c0c51f028747a911acfbc';
+    const base = '139a80799ed1da45597eeb4e7fcb75f9b43a48a6';
     const original = execFileSync('git', ['show', `${base}:src/features/testado/TestadoDesk.tsx`], { encoding: 'utf8' });
     writeFileSync(directory + '/TestadoDesk.tsx', original
       .replace("from './payroll'", "from '/src/features/testado/payroll'")
-      .replace("from './state'", "from '/src/features/testado/state'")
-      .replace('<strong>Familiarización documental.</strong> Este expediente es sintético; el registro documenta tus actuaciones', '<strong>Práctica de Testado.</strong> El registro documenta tus actuaciones en el expediente')
-      .replace('Acuse de recibo digital · representación sintética', 'Acuse de recibo digital'));
-    writeFileSync(directory + '/testado.css', execFileSync('git', ['show', `${base}:src/features/testado/testado.css`], { encoding: 'utf8' }));
+      .replace("from '../documents/DocumentViewport'", "from '/src/features/documents/DocumentViewport'")
+      .replace("from './state'", "from '/src/features/testado/state'"));
+    writeFileSync(
+      directory + '/testado.css',
+      execFileSync('git', ['show', `${base}:src/features/testado/testado.css`], { encoding: 'utf8' })
+        .replace("'../../styles/designTokens.css'", "'/src/styles/designTokens.css'"),
+    );
     writeFileSync(directory + '/entry.tsx', "import {StrictMode} from 'react'; import {createRoot} from 'react-dom/client'; import {TestadoDesk} from './TestadoDesk'; createRoot(document.getElementById('root')!).render(<StrictMode><TestadoDesk onBack={()=>{}} /></StrictMode>);");
     writeFileSync(directory + '/index.html', '<!doctype html><html lang="es"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /></head><body><div id="root"></div><script type="module" src="./entry.tsx"></script></body></html>');
     const previousUrl = '/test-results' + directory.split('test-results')[1].replaceAll('\\', '/') + '/index.html';
