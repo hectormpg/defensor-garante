@@ -46,6 +46,7 @@ export interface Mesa3ComplianceDeskProps {
   readonly sealedCompliance?: ComplianceEvaluationResult | null;
   readonly onRecordCompliance: (input: ComplianceEvaluationInput, result: ComplianceEvaluationResult) => void;
   readonly onBackToResolution: () => void;
+  readonly onOpenFinalConstancia?: () => void;
   readonly onReturnHome: () => void;
 }
 
@@ -60,6 +61,7 @@ export function Mesa3ComplianceDesk({
   sealedCompliance = null,
   onRecordCompliance,
   onBackToResolution,
+  onOpenFinalConstancia,
   onReturnHome,
 }: Mesa3ComplianceDeskProps): React.JSX.Element {
   const locked = Boolean(sealedCompliance);
@@ -330,11 +332,23 @@ export function Mesa3ComplianceDesk({
                   Sellar acuerdo de cumplimiento
                 </button>
               ) : (
-                isFixedFacts && (
-                  <button type="button" className="mesa3-btn-gold" onClick={onReturnHome}>
-                    Volver al Banco de Expedientes →
-                  </button>
-                )
+                <div className="mesa3-sense-row">
+                  {onOpenFinalConstancia && (
+                    <button
+                      type="button"
+                      className="mesa3-btn-gold"
+                      data-testid="mesa3-view-constancia"
+                      onClick={onOpenFinalConstancia}
+                    >
+                      Ver constancia de expediente concluido →
+                    </button>
+                  )}
+                  {(isFixedFacts || onOpenFinalConstancia) && (
+                    <button type="button" className="mesa3-btn-quiet" onClick={onReturnHome}>
+                      Volver al Banco de Expedientes →
+                    </button>
+                  )}
+                </div>
               )}
             </>
           ) : (

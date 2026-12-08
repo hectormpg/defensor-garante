@@ -32,6 +32,7 @@ export interface Mesa3AdmissibilityDeskProps {
   readonly locked: boolean;
   readonly onInputChange: (next: AdmissibilityInput) => void;
   readonly onContinueToResolution: () => void;
+  readonly accumulatedAntecedents?: string | null;
   readonly onReturnHome: () => void;
 }
 
@@ -60,6 +61,7 @@ export function Mesa3AdmissibilityDesk({
   locked,
   onInputChange,
   onContinueToResolution,
+  accumulatedAntecedents = null,
   onReturnHome,
 }: Mesa3AdmissibilityDeskProps): React.JSX.Element {
   const isFixedFacts = factsMode === 'FIXED_FACTS' && Boolean(fixedFacts);
@@ -168,6 +170,12 @@ export function Mesa3AdmissibilityDesk({
         })}
         contextNote="Cómputo legal de interposición"
       />
+
+      {accumulatedAntecedents && (
+        <section className="mesa3-panel" data-testid="mesa3-accumulated-antecedents" aria-label="Antecedentes acumulados Mesa 1 y Mesa 2">
+          <strong>Expediente acumulado (Mesa 1 → Mesa 2):</strong> {accumulatedAntecedents}
+        </section>
+      )}
 
       <p className="mesa3-mission-brief">
         Revisa el plazo de {MAX_FILING_BUSINESS_DAYS} días hábiles y verifica si el recurso procede antes de pasar al estudio de fondo.

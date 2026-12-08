@@ -13,6 +13,32 @@ export type UGCaseFactsMode = 'FREE_LAB' | 'FIXED_FACTS';
 
 export type UGCaseProgressStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
 
+export interface UGCaseMesa1Deliverable {
+  readonly folioRecepcion: string;
+  readonly unidadesTurnadas: readonly string[];
+  readonly resultadoBusqueda: string;
+  readonly sentidoSalida: string;
+  readonly dictamen: string;
+  readonly completedAt: string;
+}
+
+export interface UGCaseMesa2Deliverable {
+  readonly sentidoComite: string;
+  readonly accuracyPercent: number;
+  readonly redactionSummary: string;
+  readonly blocksAppliedCount: number;
+  readonly actaSummary: string;
+  readonly completedAt: string;
+}
+
+export interface UGCaseMesa3Deliverable {
+  readonly admisibilidad: string;
+  readonly sentidoResolucion: string;
+  readonly medidasCumplimiento: string;
+  readonly dictamenFinal: string;
+  readonly completedAt: string;
+}
+
 export type ComiteRemedyOptionId =
   | 'CONFIRM_AREA_PROPOSAL'
   | 'PROTECT_PENDING_COMPLAINT_SO_005_2024'

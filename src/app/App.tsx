@@ -6,16 +6,24 @@ import { createBrowserSessionStore } from '../persistence/browser-session-store'
 import { createEvaluationRecord } from '../persistence/evaluation-record';
 import { evaluateSession } from '../engine/evaluate-session';
 import { recordDecisionSubmitted } from '../audit/audit-event';
-import { UG_CASE_BANK } from '../features/casebank/domain/ugCaseBank';
+import {
+  getMesa2StorageKeyForFolio,
+  getMesa3StorageKeyForFolio,
+  getUGCaseByFolio,
+  UG_CASE_BANK,
+} from '../features/casebank/domain/ugCaseBank';
 import type { UGCaseBankEntry, UGCaseFactsMode, UGCaseFolio } from '../features/casebank/domain/ugCaseBankTypes';
 import {
   createBrowserCaseBankProgressStore,
   type UGCaseProgressRecord,
 } from '../features/casebank/persistence/caseBankProgressStore';
 import { CaseBankSelector } from '../features/casebank/ui/CaseBankSelector';
+import { CaseExpedienteConstanciaModal } from '../features/casebank/ui/CaseExpedienteConstanciaModal';
 import { Mesa1Experience } from '../features/mesa1/ui/Mesa1Experience';
 import type { Mesa1ToMesa2Handoff, Mesa2ToMesa3Handoff } from '../features/mesa2/domain/longitudinalCase';
+import { createBrowserMesa2ExpedienteStore } from '../features/mesa2/persistence/mesa2ExpedienteStore';
 import { Mesa2Experience } from '../features/mesa2/ui/Mesa2Experience';
+import { createBrowserMesa3ExpedienteStore } from '../features/mesa3/persistence/mesa3ExpedienteStore';
 import { Mesa3Experience } from '../features/mesa3/ui/Mesa3Experience';
 import {
   evaluateCertificateEligibility,
@@ -204,6 +212,8 @@ export default function App(): React.JSX.Element {
   const [activeCaseFolio, setActiveCaseFolio] = useState<UGCaseFolio>('UG-2026-0142');
   const [activeFactsMode, setActiveFactsMode] = useState<UGCaseFactsMode>('FREE_LAB');
   const [activeOffice3d, setActiveOffice3d] = useState<boolean>(false);
+  const [activeModePreference, setActiveModePreference] = useState<'PRACTICE' | 'EVALUATION'>('PRACTICE');
+  const [constanciaModalFolio, setConstanciaModalFolio] = useState<UGCaseFolio | null>(null);
   const [progressByFolio, setProgressByFolio] = useState<Readonly<Record<UGCaseFolio, UGCaseProgressRecord>>>(() =>
     loadCaseBankProgress(),
   );
@@ -260,6 +270,7 @@ export default function App(): React.JSX.Element {
     setActiveCaseFolio(entry.folio);
     setActiveFactsMode('FIXED_FACTS');
     setActiveOffice3d(false);
+    setActiveModePreference('PRACTICE');
     setMesa2Handoff(null);
     setMesa3Handoff(null);
     setActiveView(entry.entryMesa);
@@ -275,6 +286,7 @@ export default function App(): React.JSX.Element {
     setActiveCaseFolio(entry.folio);
     setActiveFactsMode('FIXED_FACTS');
     setActiveOffice3d(true);
+    setActiveModePreference('PRACTICE');
     setMesa2Handoff(null);
     setMesa3Handoff(null);
     setActiveView(entry.entryMesa);
@@ -289,7 +301,20 @@ export default function App(): React.JSX.Element {
     }
     setActiveCaseFolio(entry.folio);
     setActiveFactsMode('FIXED_FACTS');
+    setActiveModePreference('PRACTICE');
     setActiveView('MESA1');
+  };
+
+  const handleResetCaseFromBank = (entry: UGCaseBankEntry): void => {
+    try {
+      createBrowserCaseBankProgressStore().resetCase(entry.folio);
+      createBrowserMesa2ExpedienteStore(undefined, getMesa2StorageKeyForFolio(entry.folio)).clearHandoff();
+      createBrowserMesa3ExpedienteStore(undefined, getMesa3StorageKeyForFolio(entry.folio)).clearRecord();
+      createBrowserTrainingStore().clearCaseMerit(entry.folio);
+      refreshProgress();
+    } catch {
+      // Safe fallback
+    }
   };
 
   if (activeView === 'MESA1') {
@@ -309,13 +334,16 @@ export default function App(): React.JSX.Element {
         </nav>
         <Mesa1Experience
           ugCaseFolio={activeFactsMode === 'FIXED_FACTS' ? activeCaseFolio : undefined}
+          onProgressUpdated={refreshProgress}
           onOpenMesa2Direct={() => {
             setActiveOffice3d(false);
             setMesa2Handoff(null);
             setActiveView('MESA2');
           }}
           onContinueToMesa2={(handoff) => {
-            setActiveOffice3d(false);
+            refreshProgress();
+            setActiveOffice3d(handoff.viewPreference === '3D');
+            setActiveModePreference(handoff.sourceMode);
             setMesa2Handoff(handoff);
             setActiveView('MESA2');
           }}
@@ -327,14 +355,23 @@ export default function App(): React.JSX.Element {
   if (activeView === 'MESA2') {
     return (
       <Mesa2Experience
-        key={`mesa2-${activeCaseFolio}-${activeFactsMode}-${activeOffice3d ? '3d' : 'desk'}`}
+        key={`mesa2-${activeCaseFolio}-${activeFactsMode}-${activeOffice3d ? '3d' : 'desk'}-${activeModePreference}`}
         caseFolio={activeCaseFolio}
         factsMode={activeFactsMode}
         initialHandoff={mesa2Handoff}
         initialViewMode={activeOffice3d ? '3D' : 'DESK'}
+        initialMode={activeModePreference}
         onProgressUpdated={refreshProgress}
-        onContinueToMesa3={(handoff) => {
-          setActiveOffice3d(false);
+        onOpenFinalConstancia={(folio) => {
+          refreshProgress();
+          setMesa2Handoff(null);
+          setConstanciaModalFolio(folio);
+          setActiveView('HOME');
+        }}
+        onContinueToMesa3={(handoff, ctx) => {
+          refreshProgress();
+          setActiveOffice3d(ctx.viewMode === '3D');
+          setActiveModePreference(ctx.mode);
           setMesa3Handoff(handoff);
           setActiveView('MESA3');
         }}
@@ -351,12 +388,19 @@ export default function App(): React.JSX.Element {
   if (activeView === 'MESA3') {
     return (
       <Mesa3Experience
-        key={`mesa3-${activeCaseFolio}-${activeFactsMode}-${activeOffice3d ? '3d' : 'desk'}`}
+        key={`mesa3-${activeCaseFolio}-${activeFactsMode}-${activeOffice3d ? '3d' : 'desk'}-${activeModePreference}`}
         caseFolio={activeCaseFolio}
         factsMode={activeFactsMode}
         initialHandoff={mesa3Handoff}
         initialViewMode={activeOffice3d ? '3D' : 'DESK'}
+        initialMode={activeModePreference}
         onProgressUpdated={refreshProgress}
+        onOpenFinalConstancia={(folio) => {
+          refreshProgress();
+          setMesa3Handoff(null);
+          setConstanciaModalFolio(folio);
+          setActiveView('HOME');
+        }}
         onBack={() => {
           setActiveOffice3d(false);
           setMesa3Handoff(null);
@@ -393,6 +437,8 @@ export default function App(): React.JSX.Element {
           onOpenCase={handleOpenCaseFromBank}
           onOpenMesa1ForCase={handleOpenMesa1ForCase}
           onOpenOffice3dForCase={handleOpenOffice3dForCase}
+          onViewConstancia={(entry) => setConstanciaModalFolio(entry.folio)}
+          onResetCase={handleResetCaseFromBank}
         />
 
         <footer className="dg-home__free-practice" aria-label="Práctica libre por mesa">
@@ -485,6 +531,14 @@ export default function App(): React.JSX.Element {
           profile={trainingProfile}
           eligibility={certificateEligibility}
           onClose={() => setCertificateModalOpen(false)}
+        />
+      )}
+
+      {constanciaModalFolio && (
+        <CaseExpedienteConstanciaModal
+          entry={getUGCaseByFolio(constanciaModalFolio)}
+          progress={progressByFolio[constanciaModalFolio]}
+          onClose={() => setConstanciaModalFolio(null)}
         />
       )}
     </main>
